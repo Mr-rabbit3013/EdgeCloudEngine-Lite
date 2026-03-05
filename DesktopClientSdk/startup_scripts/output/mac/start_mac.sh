@@ -1,0 +1,21 @@
+#!/bin/bash
+# -*- coding:utf-8 -*-
+# Time:3/31/25 AM10:05
+# Author:秋田
+# FileName:start_mac.sh
+# SoftWare:PyCharm
+"""
+Mac平台原生机器人启动脚本
+使用Token认证模式，从命令行参数获取所有配置
+"""
+
+# 获取脚本所在目录
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# 切换到项目目录
+cd "$PROJECT_DIR" || exit 1
+
+# 执行Python主程序
+python -m desktop_client.__main__ "$@"
+
