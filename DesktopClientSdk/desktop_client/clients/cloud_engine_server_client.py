@@ -12,6 +12,7 @@ from desktop_client.cloud_engine_config import CloudEngineConfig
 from desktop_client.cloud_engine_context import logger
 from desktop_client.communications.base_comm_adapter import CommunicationConfig
 from desktop_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
+from desktop_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
 from desktop_client.communications.observables.comm_observatble import CommunicationListener
 from desktop_client.models import BaseProtoModel
 
@@ -223,3 +224,108 @@ class CloudEngineServiceClient(BaseEngineClient):
                     self.callback.on_cloud_process_destroy()
         except Exception as e:
             logger.error(f"Error processing message: {e}")
+
+
+class WebSocketCloudEngineServiceClient(BaseEngineClient):
+    """
+    使用 WebSocket 通道的 Engine Service 端实现。
+    """
+
+    client_comm = None
+
+    def __init__(self, config: CommunicationConfig):
+        super().__init__(config)
+        self.ws_client = None
+        self.topic = config.topic
+        self.push_topic = config.push_topic
+        self.client_comm_callback = None
+        self.health_listener: ChannelHealthListener = None
+        self.callback: ClientCallback = None
+        self.function_invokers = []
+        self.limited_size_dict = LimitedSizeDict(maxlen=1000)
+
+        self.lock = Lock()
+
+    def init_client(self):
+        # WebSocket 服务端适配器：启动服务并注册监听
+        cloud_engine_server_listener = CloudEngineServerClientListener(self.topic, self)
+        WebSocketCommunicationAdapter.get_instance().register_listener(cloud_engine_server_listener)
+        self.client_comm_callback = cloud_engine_server_listener
+        WebSocketCommunicationAdapter.create_server(self.engine_config)
+
+    def send_command_to_service(self, base_proto: BaseProtoModel):
+        if base_proto is None:
+            return
+        base_proto.serverTraceId = self.server_trace_id
+        WebSocketCommunicationAdapter.get_instance().publish_message(
+            self.topic,
+            self.push_topic,
+            base_proto,
+        )
+
+    def send_file_to_service(self, file_name, file_path):
+        WebSocketCommunicationAdapter.get_instance().send_file_to_service(file_name, file_path)
+
+    def destroy(self):
+        logger.info("websocket cloud engine server client destroy")
+        self.limited_size_dict.clear()
+        self.callback = None
+        WebSocketCommunicationAdapter.get_instance().unregister_listener(self.client_comm_callback)
+
+    def connect_complete(self, reconnect: bool, server_uri: str) -> None:
+        if self.callback:
+            self.callback.connect(self.cloud_engine_context)
+
+    def connection_lost(self, cause: Exception) -> None:
+        if self.callback:
+            self.callback.disconnected()
+
+    def connect_failed(self, exception: Exception) -> None:
+        if self.callback:
+            self.callback.connect_failed(exception)
+
+    def set_health_listener(self, listener):
+        self.health_listener = listener
+
+    def set_channel_callback(self, callback):
+        self.client_comm_callback = callback
+
+    def set_function_ext_invoker(self, function_invoker_cls_list):
+        self.function_invokers = function_invoker_cls_list
+
+    def message_arrived(self, topic, message):
+        """
+        WebSocket 版本的消息处理：payload 可能是 str，需做兼容。
+        """
+        body_raw = message.payload
+        if isinstance(body_raw, bytes):
+            body = body_raw.decode("utf-8")
+        else:
+            body = str(body_raw)
+
+        topic = message.topic
+        logger.debug(f"WebSocket messageArrived topic: {topic} message: {body}")
+        try:
+            model = BaseProtoModel.from_json(body)
+            action_key = model.actionId
+            with self.lock:
+                if not action_key:
+                    action_key = str(model.timestamp)
+                if action_key in self.limited_size_dict.keys():
+                    return
+                self.limited_size_dict.update({action_key: message})
+            model.traceId = self.trace_id
+            if model.action == MSG_INIT_CLOUD_ENGINE:
+                robot_client = RobotClientModel.from_json(body)
+                self.callback.register_cloud_rpa_complete(robot_client)
+            elif model.action == MSG_CHECK_HEALTH:
+                if self.health_listener:
+                    self.health_listener.on_channel_heartbeat_rec(model.to_json())
+            elif model.action == MSG_EXIT_PROCESS:
+                upload_proto_model = UploadProtoModel()
+                upload_proto_model.actionId = action_key
+                self.send_command_to_service(upload_proto_model)
+                if self.callback:
+                    self.callback.on_cloud_process_destroy()
+        except Exception as e:
+            logger.error(f"Error processing websocket message: {e}")

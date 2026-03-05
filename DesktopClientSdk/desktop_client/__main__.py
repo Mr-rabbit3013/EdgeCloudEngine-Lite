@@ -26,6 +26,7 @@ _initialize_logger(encrypt_enabled=_log_encrypt_enabled)
 
 # 现在可以安全导入其他模块
 from desktop_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
+from desktop_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
 from desktop_client.models.activity_robot_model import ActivityRobotModel
 
 from desktop_client.clients.callback.iengine_remote_status_callback import EngineRemoteStatusCallback
@@ -103,7 +104,7 @@ if __name__ == '__main__':
     parser.add_argument('--auto_mm_target_id', type=str, required=True, help='AutoMM目标ID')
     parser.add_argument('--robot_target_id', type=str, required=True, help='机器人目标ID')
     
-    # MQTT配置
+    # 通信配置
     parser.add_argument('--access_key_id', type=str, required=True, help='Access Key ID')
     parser.add_argument('--access_token', type=str, required=True, help='Access Token')
     parser.add_argument('--bucket_name', type=str, required=True, help='OSS桶名称')
@@ -111,19 +112,22 @@ if __name__ == '__main__':
     parser.add_argument('--oss_endpoint', type=str, required=True, help='OSS端点')
     parser.add_argument('--region_id', type=str, required=True, help='区域ID')
     parser.add_argument('--rpc_share_key', type=str, required=True, help='RPC共享密钥')
-    parser.add_argument('--server_uri', type=str, required=True, help='MQTT服务器URI')
+    parser.add_argument('--server_uri', type=str, required=True, help='服务器URI（MQTT 或 WebSocket）')
     
     # 可选参数
     parser.add_argument('--config_id', type=str, default='97ab99413570e0887b8474f3aeb6c587', help='配置ID')
     parser.add_argument('--run_mode', type=str, default='LOCAL', help='运行模式')
     parser.add_argument('--open_site', type=str, default='', help='启动后自动打开的网址，留空则不打开浏览器')
-    parser.add_argument('--log_encrypt', type=str, default='true', choices=['true', 'false'], 
+    parser.add_argument('--log_encrypt', type=str, default='true', choices=['true', 'false'],
                        help='是否启用日志加密（默认: true）')
+    parser.add_argument('--connect_type', type=str, default='mqtt', choices=['mqtt', 'websocket'],
+                       help='通信类型: mqtt 或 websocket（默认: mqtt）')
     
     args = parser.parse_args()
     
     # 日志加密已经在导入时设置，这里只是获取状态用于显示
     log_encrypt_enabled = args.log_encrypt.lower() == 'true'
+    connect_type = args.connect_type.lower()
     
     robot_config = NativeRobotConfig(
         robot_id=args.robot_id,
@@ -149,7 +153,8 @@ if __name__ == '__main__':
     logger.info(f"   User Client ID: {robot_config.user_client_id}")
     logger.info(f"   Robot Target ID: {robot_config.robot_target_id}")
     logger.info(f"   AutoMM Target ID: {robot_config.auto_mm_target_id}")
-    logger.info(f"   MQTT Server: {robot_config.server_uri}")
+    logger.info(f"   Connect Type: {connect_type}")
+    logger.info(f"   Server URI: {robot_config.server_uri}")
     logger.info(f"   Access Key ID: {robot_config.access_key_id}")
     logger.info(f"   Access Key Secret: {robot_config.access_key_secret}")
     logger.info(f"   Bucket Name: {robot_config.bucket_name}")
@@ -179,7 +184,13 @@ if __name__ == '__main__':
     cloud_engine_cfg.oss_endpoint = robot_config.oss_endpoint
     cloud_engine_cfg.region_id = robot_config.region_id
     cloud_engine_cfg.rpc_share_key = robot_config.rpc_share_key
-    cloud_engine_cfg.server_uri = robot_config.server_uri
+
+    # 根据 connect_type 规范化 server_uri，WebSocket 模式下若未携带 ws:// / wss:// 则自动补全
+    server_uri = robot_config.server_uri
+    if connect_type == 'websocket' and not (server_uri.startswith('ws://') or server_uri.startswith('wss://')):
+        server_uri = f"ws://{server_uri}"
+    cloud_engine_cfg.server_uri = server_uri
+
     cloud_engine_cfg.run_mode = args.run_mode
     cloud_engine_cfg.function_invoker_cls_list = []
     cloud_engine_cfg.is_self_check_off = False
@@ -212,7 +223,7 @@ if __name__ == '__main__':
 
     class MyRobotConnectionStatusListener(RobotConnectionStatusListener):
         def connect(self, context: CloudEngineContext):
-            logger.info('✅ 已连接到MQTT服务器')
+            logger.info(f'✅ 已连接到服务器（{connect_type}）')
             engine_core.create_cloud_engine_runtime(robot_config.config_id, EngineStatusCallback())
 
             class RobotContext:
@@ -226,19 +237,27 @@ if __name__ == '__main__':
             
             from_client = f"TP_CHAT_RPA_TASK_CMD/p2p/GID_CHAT_RPA_TASK_CMD@@@{robot_config.user_client_id}"
             to_client = f"TP_CHAT_RPA_TASK_CMD/p2p/GID_CHAT_RPA_TASK_CMD@@@{robot_config.auto_mm_target_id}"
-            
-            MqttCommunicationAdapter.get_instance().publish_message(
-                from_client=from_client,
-                to_client=to_client,
-                proto_model=model
-            )
-            logger.info(f'📢 已发送机器人活动通知')
+
+            # 根据通信类型选择对应的适配器发送“机器人活动”通知
+            if connect_type == 'websocket':
+                WebSocketCommunicationAdapter.get_instance().publish_message(
+                    from_client=from_client,
+                    to_client=to_client,
+                    proto_model=model
+                )
+            else:
+                MqttCommunicationAdapter.get_instance().publish_message(
+                    from_client=from_client,
+                    to_client=to_client,
+                    proto_model=model
+                )
+            logger.info('📢 已发送机器人活动通知')
 
         def disconnected(self):
-            logger.warning('⚠️  与MQTT服务器断开连接')
+            logger.warning(f'⚠️  与服务器（{connect_type}）断开连接')
 
         def connect_failed(self, exception: str):
-            logger.error(f'❌ MQTT连接失败: {exception}')
+            logger.error(f'❌ {connect_type} 连接失败: {exception}')
 
     try:
         callback = MyRobotConnectionStatusListener()

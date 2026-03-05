@@ -12,6 +12,7 @@ from desktop_client.clients.base_engine_client import BaseEngineClient
 from desktop_client.cloud_engine_context import logger
 from desktop_client.communications.base_comm_adapter import CommunicationConfig
 from desktop_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
+from desktop_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
 from desktop_client.communications.observables.comm_observatble import CommunicationListener
 from desktop_client.error.target_not_found_error import TargetNotFoundError
 from desktop_client.execute.execute_script_mode import execute_script_model, OcrSelectorModel, Rect
@@ -305,6 +306,142 @@ class CloudEngineClient(BaseEngineClient):
             upload_proto_model.data.response = NormalResponse(-1, 'error', self._convert_with_object_cache(str(e)))
         self.send_command_to_service(upload_proto_model)
         return ""
+
+
+class WebSocketCloudEngineClient(BaseEngineClient):
+    """
+    使用 WebSocket 通道的 CloudEngineClient 实现。
+    """
+
+    client_comm = None
+
+    def __init__(self, config: CommunicationConfig):
+        super().__init__(config)
+        self.ws_client = None
+        self.topic = config.topic
+        self.push_topic = config.push_topic
+        self.cloud_engine_listener = None
+        self.normal_data_case = (
+            int,
+            float,
+            str,
+            bool,
+            list,
+            tuple,
+            dict,
+            set,
+        )
+        self.function_invokers = []
+        self.limited_proto_dict = LimitedSizeDict(maxlen=1000)
+        self.limited_object_dict = LimitedSizeDict(maxlen=10000)
+        self.lock = Lock()
+        self.engine_manager = EngineManager.get_instance()
+
+    def _convert_with_object_cache(self, value):
+        with self.limited_object_dict.borrow_builtin_dict() as cache_dict:
+            return native_data_to_remote(object_value=value, data_cached=cache_dict)
+
+    def init_client(self):
+        # WebSocket server 由服务端适配器负责创建，这里只需注册监听
+        if not WebSocketCommunicationAdapter.get_instance().is_connected():
+            raise RuntimeError("WebSocket 通道未连接，无法创建 runtime client")
+        self.client_comm = WebSocketCommunicationAdapter.get_instance()
+        self.limited_proto_dict.clear()
+        self.limited_object_dict.clear()
+        self.cloud_engine_listener = CloudEngineClientListener(self.topic, self)
+        WebSocketCommunicationAdapter.get_instance().register_listener(self.cloud_engine_listener)
+        # WebSocket 模式下，推送目标使用 client_id 语义，这里仍沿用 push_topic 作为对端标识
+
+    def exchange_context_to_remote(self, context: dict):
+        return self._convert_with_object_cache(context)
+
+    def send_command_to_service(self, base_proto: BaseProtoModel):
+        if base_proto is None or hasattr(base_proto, "serverTraceId") is False:
+            return
+        base_proto.serverTraceId = self.server_trace_id
+        WebSocketCommunicationAdapter.get_instance().publish_message(
+            from_client=self.topic,
+            to_client=self.push_topic,
+            proto_model=base_proto,
+        )
+
+    def send_file_to_service(self, file_name, file_path):
+        # 当前 WebSocket 适配器尚未实现文件上传，可根据需要扩展为二进制帧发送
+        WebSocketCommunicationAdapter.get_instance().send_file_to_service(file_name, file_path)
+
+    def destroy(self):
+        logger.info("websocket cloud engine client destroy")
+        self.limited_proto_dict.clear()
+        self.callback = None
+        WebSocketCommunicationAdapter.get_instance().unregister_listener(self.cloud_engine_listener)
+
+    def message_arrived(self, topic, message):
+        """
+        WebSocket 版本的消息处理：payload 可能已是 str，因此先做兼容处理后复用与 MQTT 相同的逻辑。
+        """
+        body_raw = message.payload
+        if isinstance(body_raw, bytes):
+            body = body_raw.decode("utf-8")
+        else:
+            body = str(body_raw)
+
+        topic = message.topic
+        logger.debug(f"WebSocketCloudEngineClient messageArrived topic: {topic} message: {body}")
+        if len(self.limited_proto_dict) == 1:
+            if self.callback:
+                self.callback.on_start_task()
+        model = BaseProtoModel.from_json(body)
+        action_key = model.actionId
+        with self.lock:
+            if not action_key:
+                action_key = str(model.timestamp)
+            if action_key in self.limited_proto_dict.keys():
+                return
+            self.limited_proto_dict.update({action_key: message})
+        if model.action == "finishScript":
+            finish_task_model = json.loads(body)
+            upload_proto_model = UploadProtoModel()
+            upload_proto_model.actionId = finish_task_model.get("actionId")
+            self.send_command_to_service(upload_proto_model)
+            if self.callback:
+                mExecutorService.submit(lambda: self.callback.on_finish_task(finish_task_model.get("data")))
+        else:
+            flowable_data = {
+                "action": model.action,
+                "data": body,
+            }
+            mExecutorService.submit(lambda: self.do_flow_data(flowable_data))
+
+    def do_flow_data(self, flowable_data):
+        self.process_flow_data(flowData=flowable_data)
+
+    def process_flow_data(self, flowData):
+        # 直接复用 MQTT 客户端的处理逻辑
+        run_script_model = None
+        if flowData["action"] == FunctionAction.RUN_SCRIPT.value:
+            run_script_model = RunScriptModel.from_json(flowData["data"])
+        elif flowData["action"] == FunctionAction.CALL_METHOD.value:
+            run_script_model = CallMethodModel.from_json(flowData["data"])
+        elif flowData["action"] == FunctionAction.RUN_AUTO_SCRIPT.value:
+            run_script_model = RunAutoScriptModel.from_json(flowData["data"])
+        elif flowData["action"] == FunctionAction.CALL_AUTO_METHOD.value:
+            run_script_model = CallAutoMethodModel.from_json(flowData["data"])
+        elif flowData["action"] == FunctionAction.INVOKE_NATIVE_METHOD.value:
+            run_script_model = NativeFunctionModel.from_json(flowData["data"])
+        elif flowData["action"] == FunctionAction.RUN_WIN_SCRIPT.value:
+            run_script_model = RunWindowScriptModel.from_json(flowData["data"])
+        if run_script_model is None:
+            return
+        future_task = mExecutorService.submit(lambda: self.handle_run_script(run_script_model, flowData))
+        try:
+            if run_script_model.timeout < 60:
+                run_script_model.timeout = 60
+            future_task.result(timeout=60)
+        except (TimeoutError, Exception) as e:
+            upload_proto_model = self.create_upload_proto_model(run_script_model)
+            upload_proto_model.data.response.code = -1
+            upload_proto_model.data.response.message = "function timeout"
+            self.send_command_to_service(upload_proto_model)
     
     def set_engine(self, engine_type: str) -> bool:
         """
