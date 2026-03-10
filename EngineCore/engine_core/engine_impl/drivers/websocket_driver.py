@@ -82,6 +82,8 @@ class WebSocketClientDriver(DriverAdapter):
         self.task_p2p_topic = self.TASK_CLIENT_TOPIC + "/p2p/" + DEF_TOPIC_SERVER + target_id
 
         self.futures = {}
+        # 与 MQTT 驱动保持一致：首次连接时发送初始化配置
+        self.init = True
 
         # 绑定 DriverListener，与 MQTT 驱动保持一致
         if role == "robot":
@@ -119,8 +121,17 @@ class WebSocketClientDriver(DriverAdapter):
 
     # WebSocket 回调
     def _on_open(self, ws):
-        self.logger.info("[WebSocketDriver] 连接已建立 ws_url={}", self.ws_url)
-        # 可在此发送注册消息或心跳
+        # 连接建立后执行与 MQTT Driver on_connect 相同的初始化逻辑：
+        # 仅在首次连接时发送初始化配置
+        if self.init:
+            self.logger.info(
+                "[WebSocketDriver _on_open],Connected ws_url={}", self.ws_url
+            )
+            # 复用 DriverAdapter/子类中定义的初始化配置下发逻辑
+            try:
+                self.push_config()
+            finally:
+                self.init = False
 
     def _on_message(self, ws, message: str):
         """
