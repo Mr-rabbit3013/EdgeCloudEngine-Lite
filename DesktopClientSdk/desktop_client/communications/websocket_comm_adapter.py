@@ -161,11 +161,23 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
         client_id = None
         remote = f"{websocket.remote_address[0]}:{websocket.remote_address[1]}"
         try:
-            # 先按 remote 地址记录 websocket，便于后续广播
+            # 先按 remote 地址记录 websocket，便于后续广播，并回调上层通知有客户端连接
             with self._clients_lock:
                 is_reconnect = remote in self._remote_clients
                 self._remote_clients[remote] = websocket
             logger.debug("%s client connected from %s (reconnect=%s)", self.TAG, remote, is_reconnect)
+            try:
+                self._ws_callback_observable.connect_complete(
+                    reconnect=is_reconnect,
+                    server_uri=f"client://{remote}",
+                )
+            except Exception as e:
+                logger.exception(
+                    "%s connect_complete callback error for remote=%s: %s",
+                    self.TAG,
+                    remote,
+                    e,
+                )
 
             async for raw in websocket:
                 try:
@@ -194,29 +206,16 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
                             client_id,
                             is_reconnect,
                         )
-                        # 仅在首次注册（非重连）时回调上层，触发初始化命令下发，行为与 MQTT 保持一致
-                        if not is_reconnect:
-                            try:
-                                self._ws_callback_observable.connect_complete(
-                                    reconnect=False,
-                                    server_uri=f"client://{client_id}",
-                                )
-                            except Exception as e:
-                                logger.exception(
-                                    "%s connect_complete callback error for client_id=%s: %s",
-                                    self.TAG,
-                                    client_id,
-                                    e,
-                                )
                 # 解析 topic：优先使用显式 topic，其次在初始化命令(initConfig)中解析 clientTopic/serverTopic
                 topic = data.get("topic")
-                if not topic:
-                    action = data.get("action")
-                    if action == "initConfig":
-                        cfg = data.get("data") or {}
-                        topic = cfg.get("clientTopic") or cfg.get("serverTopic") or (client_id or "")
-                    else:
-                        topic = client_id or ""
+                action = data.get("action")
+                if action == "initConfig":
+                    # 为后续发送场景建立 topic -> websocket 的映射（如通过 push_topic 精确投递）
+                    if topic:
+                        with self._clients_lock:
+                            self._clients.setdefault(topic, websocket)
+                else:
+                    topic = client_id or ""
                 msg = _WsMessage(topic=topic, payload=text)
                 try:
                     self._ws_callback_observable.message_arrived(topic, msg)
@@ -352,7 +351,7 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
 
     def is_connected(self):
         with self._clients_lock:
-            return len(self._clients) > 0
+            return len(self._clients) > 0 or len(self._remote_clients) > 0
 
 
 def create_websocket_adapter(name, comm_config: CommunicationConfig):
