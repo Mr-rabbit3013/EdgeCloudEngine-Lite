@@ -214,8 +214,8 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
                     if topic:
                         with self._clients_lock:
                             self._clients.setdefault(topic, websocket)
-                else:
-                    topic = client_id or ""
+                    else:
+                        topic = client_id or ""
                 msg = _WsMessage(topic=topic, payload=text)
                 try:
                     self._ws_callback_observable.message_arrived(topic, msg)
