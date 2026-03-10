@@ -253,6 +253,13 @@ class WebSocketCloudEngineServiceClient(BaseEngineClient):
         self.client_comm_callback = cloud_engine_server_listener
         WebSocketCommunicationAdapter.create_server(self.engine_config)
 
+        server_uri = getattr(
+            getattr(self.engine_config, "engine_config", None),
+            "server_uri",
+            None,
+        ) or "ws://0.0.0.0:8765"
+        logger.info("📡 WebSocket 服务端已启动，监听地址: %s", server_uri)
+
     def send_command_to_service(self, base_proto: BaseProtoModel):
         if base_proto is None:
             return

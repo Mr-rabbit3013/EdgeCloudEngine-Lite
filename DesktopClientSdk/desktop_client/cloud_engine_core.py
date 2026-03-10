@@ -155,10 +155,19 @@ class CloudEngineCore(object):
         callback: RobotConnectionStatusListener,
         init_local_automation: bool = True,
     ) -> bool:
-        if (config is None or TextUtils.isEmpty(config.access_key_id) or
-                (TextUtils.isEmpty(config.access_key_secret) and TextUtils.isEmpty(config.access_token)) or
-                TextUtils.isEmpty(config.server_uri)):
-            raise InvalidParameterException("initCloudRpa ak sk / ak token is null")
+        if config is None:
+            raise InvalidParameterException("initCloudRpa config is null")
+
+        # 根据 server_uri 判断模式：WebSocket 不需要校验 AKSK，MQTT 需要
+        is_websocket = (config.server_uri or "").strip().lower().startswith(("ws://", "wss://"))
+        if is_websocket:
+            if TextUtils.isEmpty(config.server_uri):
+                raise InvalidParameterException("initCloudRpa server_uri is null")
+        else:
+            if (TextUtils.isEmpty(config.access_key_id) or
+                    (TextUtils.isEmpty(config.access_key_secret) and TextUtils.isEmpty(config.access_token)) or
+                    TextUtils.isEmpty(config.server_uri)):
+                raise InvalidParameterException("initCloudRpa ak sk / ak token is null")
 
         # 根据配置自动选择 MQTT / WebSocket
         self.mode_type = self._detect_mode_from_config(config)
@@ -188,8 +197,14 @@ class CloudEngineCore(object):
         self.cloud_engine_context.device_token = token
         self.cloud_engine_context.server_topic = clientTopic
         self.cloud_engine_server_client = self.create_new_server(self.mode_type, clientId, clientTopic)
-        if isinstance(self.cloud_engine_server_client, CloudEngineServiceClient):
-            self.cloud_engine_server_client.set_function_ext_invoker(self.engine_config.function_invoker_cls_list)
+        # MQTT 与 WebSocket 的 Service 端均需初始化：设置扩展调用器并启动客户端
+        if isinstance(
+            self.cloud_engine_server_client,
+            (CloudEngineServiceClient, WebSocketCloudEngineServiceClient),
+        ):
+            self.cloud_engine_server_client.set_function_ext_invoker(
+                self.engine_config.function_invoker_cls_list
+            )
             self.cloud_engine_server_client.init_client()
 
         return True
