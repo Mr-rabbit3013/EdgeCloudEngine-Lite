@@ -212,6 +212,10 @@ class WebSocketClientDriver(DriverAdapter):
         """
         通过 WebSocket 发送一条 JSON 消息，结构与 MQTT 驱动的消息尽量保持一致。
         """
+        # 将 MQTT 中的外层 topic 显式写入消息体，方便 WebSocket 服务端使用统一的解析逻辑
+        if "topic" not in data:
+            data["topic"] = topic
+
         self.logger.info("[ws_p2p_push_message_start],topic={},data={}", topic, str(data))
         if self.verify_sign:
             sign = self.hmac_util.sign_message(

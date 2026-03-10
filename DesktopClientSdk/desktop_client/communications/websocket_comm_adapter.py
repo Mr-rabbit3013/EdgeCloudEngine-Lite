@@ -5,12 +5,23 @@
 # SoftWare:PyCharm
 # WebSocket 服务端通信适配器：作为服务端接受客户端连接，与 BaseCommAdapter 接口对齐
 
+import atexit
 import asyncio
 import json
 import logging
 import threading
 from types import SimpleNamespace
 from urllib.parse import urlparse
+
+# 进程退出时置位，用于在收到消息时提前跳过，避免调用下游 mExecutorService.submit 触发 shutdown 异常
+_shutdown_event = threading.Event()
+
+
+def _on_process_exit():
+    _shutdown_event.set()
+
+
+atexit.register(_on_process_exit)
 
 from desktop_client.cloud_engine_context import logger
 from desktop_client.communications.base_comm_adapter import BaseCommAdapter, CommunicationConfig
@@ -21,6 +32,7 @@ from desktop_client.utils.rpc_sign_utils import sign
 try:
     import websockets
     from websockets.server import serve
+
     HAS_WEBSOCKETS = True
 except ImportError:
     HAS_WEBSOCKETS = False
@@ -29,6 +41,7 @@ try:
     from engine_bridge.cloud_bridge.data_cast import CustomJSONEncoder
 except ImportError:
     CustomJSONEncoder = None
+
 
 # 与 MQTT 的 message 对象兼容：提供 .payload 和 .topic
 class _WsMessage:
@@ -61,7 +74,10 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
         self.TAG = "WebSocketCommunicationAdapter"
         self.config = None
         self._comm_config: CommunicationConfig = None
-        self._clients = {}  # client_id -> websocket
+        # 有注册 topic/client_id 的客户端：client_id -> websocket
+        self._clients = {}
+        # 按远端地址记录的客户端："{ip}:{port}" -> websocket
+        self._remote_clients = {}
         self._clients_lock = threading.Lock()
         self._topics = []
         self._server = None
@@ -131,22 +147,26 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
     async def _serve(self, host: str, port: int):
         server_uri = f"ws://{host}:{port}"
         async with serve(
-            self._handler,
-            host,
-            port,
-            ping_interval=20,
-            ping_timeout=20,
-            close_timeout=5,
+                self._handler,
+                host,
+                port,
+                ping_interval=20,
+                ping_timeout=20,
+                close_timeout=5,
         ) as self._server:
             logger.info("%s WebSocket server listening on %s", self.TAG, server_uri)
-            self._ws_callback_observable.connect_complete(reconnect=False, server_uri=server_uri)
             await asyncio.Future()
 
     async def _handler(self, websocket):
         client_id = None
+        remote = f"{websocket.remote_address[0]}:{websocket.remote_address[1]}"
         try:
-            remote = f"{websocket.remote_address[0]}:{websocket.remote_address[1]}"
-            logger.debug("%s client connected from %s", self.TAG, remote)
+            # 先按 remote 地址记录 websocket，便于后续广播
+            with self._clients_lock:
+                is_reconnect = remote in self._remote_clients
+                self._remote_clients[remote] = websocket
+            logger.debug("%s client connected from %s (reconnect=%s)", self.TAG, remote, is_reconnect)
+
             async for raw in websocket:
                 try:
                     if isinstance(raw, bytes):
@@ -161,27 +181,65 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
                     continue
                 msg_type = data.get("type") or data.get("action")
                 if msg_type == "register" or "client_id" in data and not client_id:
-                    client_id = data.get("client_id", "").strip()
-                    if client_id:
+                    new_client_id = data.get("client_id", "").strip()
+                    if new_client_id:
+                        client_id = new_client_id
+                        # 判断是否为重连：该 client_id 是否已在字典中存在
                         with self._clients_lock:
+                            is_reconnect = client_id in self._clients
                             self._clients[client_id] = websocket
-                        logger.info("%s client registered: %s", self.TAG, client_id)
-                topic = data.get("topic", client_id or "")
-                payload = data.get("payload", data.get("data", text))
-                if isinstance(payload, dict):
-                    import json as _json
-                    payload = _json.dumps(payload)
-                msg = _WsMessage(topic=topic, payload=payload)
-                self._ws_callback_observable.message_arrived(topic, msg)
+                        logger.info(
+                            "%s client registered: %s (reconnect=%s)",
+                            self.TAG,
+                            client_id,
+                            is_reconnect,
+                        )
+                        # 仅在首次注册（非重连）时回调上层，触发初始化命令下发，行为与 MQTT 保持一致
+                        if not is_reconnect:
+                            try:
+                                self._ws_callback_observable.connect_complete(
+                                    reconnect=False,
+                                    server_uri=f"client://{client_id}",
+                                )
+                            except Exception as e:
+                                logger.exception(
+                                    "%s connect_complete callback error for client_id=%s: %s",
+                                    self.TAG,
+                                    client_id,
+                                    e,
+                                )
+                # 解析 topic：优先使用显式 topic，其次在初始化命令(initConfig)中解析 clientTopic/serverTopic
+                topic = data.get("topic")
+                if not topic:
+                    action = data.get("action")
+                    if action == "initConfig":
+                        cfg = data.get("data") or {}
+                        topic = cfg.get("clientTopic") or cfg.get("serverTopic") or (client_id or "")
+                    else:
+                        topic = client_id or ""
+                msg = _WsMessage(topic=topic, payload=text)
+                try:
+                    self._ws_callback_observable.message_arrived(topic, msg)
+                except RuntimeError as e:
+                    # 解释器关闭时 ThreadPoolExecutor 已 shutdown，submit 会抛错，优雅忽略
+                    if "cannot schedule new futures" in str(e) or "interpreter shutdown" in str(e):
+                        logger.debug("%s 忽略消息（进程已关闭）: %s", self.TAG, e)
+                    else:
+                        raise
         except websockets.exceptions.ConnectionClosed as e:
             logger.debug("%s connection closed: %s", self.TAG, e)
         except Exception as e:
             logger.exception("%s handler error: %s", self.TAG, e)
         finally:
+            with self._clients_lock:
+                if client_id and self._clients.get(client_id) == websocket:
+                    del self._clients[client_id]
+                if self._remote_clients.get(remote) == websocket:
+                    del self._remote_clients[remote]
             if client_id:
-                with self._clients_lock:
-                    if self._clients.get(client_id) == websocket:
-                        del self._clients[client_id]
+                logger.debug("%s client disconnected: %s", self.TAG, client_id)
+            else:
+                logger.debug("%s client disconnected: %s", self.TAG, remote)
 
     def register_listener(self, listener: CommunicationListener):
         self._ws_callback_observable.add_observer(listener)
@@ -238,20 +296,44 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
             payload = message
         self._send_to_client(to_client, payload)
 
+    def _send_ws(self, ws, payload: str):
+        try:
+            # 若当前已在事件循环线程内，run_coroutine_threadsafe 会死锁，改用 create_task 异步发送
+            try:
+                running_loop = asyncio.get_running_loop()
+            except RuntimeError:
+                running_loop = None
+            if running_loop is self._loop:
+                asyncio.ensure_future(ws.send(payload), loop=self._loop)
+            else:
+                future = asyncio.run_coroutine_threadsafe(
+                    ws.send(payload),
+                    self._loop,
+                )
+                future.result(timeout=10)
+        except Exception as e:
+            logger.exception("%s send failed: %s", self.TAG, e)
+
     def _send_to_client(self, client_id: str, payload: str):
         with self._clients_lock:
             ws = self._clients.get(client_id)
+            registered_ids = list(self._clients.keys())
+            # 当前所有连接的 websocket（按 remote 地址记录）
+            all_ws = list(self._remote_clients.values())
         if ws is None:
-            logger.warning("%s no client for id: %s", self.TAG, client_id)
-            return
-        try:
-            future = asyncio.run_coroutine_threadsafe(
-                ws.send(payload),
-                self._loop,
+            # 找不到指定 client_id，改为对所有连接进行广播
+            logger.warning(
+                "%s no client for id: %s, registered clients: %s, broadcast to %d connections",
+                self.TAG,
+                client_id,
+                registered_ids,
+                len(all_ws),
             )
-            future.result(timeout=10)
-        except Exception as e:
-            logger.exception("%s send to %s failed: %s", self.TAG, client_id, e)
+            for target_ws in set(all_ws):
+                self._send_ws(target_ws, payload)
+            return
+        # 正常按 client_id 单播
+        self._send_ws(ws, payload)
 
     def remove_subscribe_to_topic(self, topic):
         if not topic:
