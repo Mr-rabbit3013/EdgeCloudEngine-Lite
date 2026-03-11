@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-uiautomation 独立包 setup
-从 desktop_client.drivers.automation_impl.uiautomation 提取出来作为独立包
+auto_engine_uiautomation 独立包 setup
+打包 DesktopClientSdk/auto_engine_uiautomation 目录为独立 Python 包，内含 Windows UI Automation 及 Automator 等驱动。
 """
 from setuptools import setup, find_packages
 import os
@@ -13,28 +13,30 @@ def read_readme():
     if os.path.exists(readme_path):
         with open(readme_path, 'r', encoding='utf-8') as f:
             return f.read()
-    return 'Python UI Automation Library for Windows'
+    return 'Windows UI Automation and Automator driver package'
+
+# 仅打包 auto_engine_uiautomation 及其子包（含 auto_engine_uiautomation.uiautomation 等）
+PACKAGE_ROOT = os.path.dirname(os.path.abspath(__file__))
+packages = find_packages(where=PACKAGE_ROOT, include=['auto_engine_uiautomation', 'auto_engine_uiautomation.*'])
 
 setup(
-    name='bee-uiautomation',
+    name='auto-engine-uiautomation',
     version='1.0.0',
-    description='UI Automation Library for Windows (extracted from desktop_client)',
+    description='Windows UI Automation and Automator driver package',
     long_description=read_readme(),
     long_description_content_type='text/markdown',
     author='AutoBee Team',
     author_email='support@autobee.com',
-    url='https://github.com/autobee/uiautomation',
-    
-    # 包配置
-    packages=['bee_uiautomation', 'bee_uiautomation.bin'],
-    package_dir={
-        'bee_uiautomation': 'desktop_client/drivers/automation_impl/uiautomation',
-    },
+    url='https://github.com/autobee/auto-engine',
+
+    # 包配置：打包 auto_engine_uiautomation 目录为根包
+    packages=packages,
+    package_dir={'': PACKAGE_ROOT},
     package_data={
-        'bee_uiautomation': ['bin/*.dll'],
+        'auto_engine_uiautomation.uiautomation': ['bin/*.dll'],
     },
     include_package_data=True,
-    
+
     # 依赖
     install_requires=[
         'comtypes>=1.1.0',
@@ -42,10 +44,10 @@ setup(
         'pycaw',
         'pywin32',
     ],
-    
+
     # Python 版本要求
     python_requires='>=3.7',
-    
+
     # 分类信息
     classifiers=[
         'Development Status :: 4 - Beta',
@@ -60,14 +62,10 @@ setup(
         'Topic :: Software Development :: Testing',
         'Topic :: Software Development :: Libraries :: Python Modules',
     ],
-    
-    # 关键词
-    keywords='ui automation windows testing uiautomation',
-    
-    # License
+
+    keywords='ui automation windows testing uiautomation automator',
+
     license='MIT',
-    
-    # Zip safe
+
     zip_safe=False,
 )
-

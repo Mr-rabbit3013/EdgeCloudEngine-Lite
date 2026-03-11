@@ -7,12 +7,12 @@ import json
 import random
 import time
 
-from desktop_client.drivers.webdriver_impl.playwright_impl import playwright_context
+from auto_engine_client.drivers.webdriver_impl.playwright_impl import playwright_context
 
-from desktop_client.api.web.automator import *
-from desktop_client.api.by import By
-from desktop_client.cloud_engine_context import logger
-from desktop_client.ext_modules.automator_ext_module import find_dict_by_child_has_key, find_dict_by_key
+from auto_engine_client.api.web.automator import *
+from auto_engine_client.api.by import By
+from auto_engine_client.cloud_engine_context import logger
+from auto_engine_client.ext_modules.automator_ext_module import find_dict_by_child_has_key, find_dict_by_key
 
 
 def test():

@@ -8,7 +8,7 @@ import logging
 import threading
 from typing import Any, Dict, List
 
-from desktop_client.models.native_ui_function_model import NativeUiFunctionModel
+from auto_engine_client.models.native_ui_function_model import NativeUiFunctionModel
 
 
 # 假设这些类和方法已经定义好了

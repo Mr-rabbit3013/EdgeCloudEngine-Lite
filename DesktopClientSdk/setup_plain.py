@@ -22,7 +22,7 @@ setup(
     packages=find_packages(exclude=[
         'tests', 'build', 'dist', 
         'desktop_client_original', 'desktop_client_encrypted', 'desktop_client_backup',
-        'test_driver', 'test_driver.*'
+        'auto_engine_uiautomation', 'auto_engine_uiautomation.*'
     ]),
     
     # 包含所有文件

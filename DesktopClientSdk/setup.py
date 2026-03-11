@@ -150,7 +150,7 @@ class bdist_wheel_filtered(_bdist_wheel):
 
 
 # 获取所有需要编译的 Python 文件
-cython_modules = get_all_py_files('desktop_client')
+cython_modules = get_all_py_files('auto_engine_client')
 
 # 显示编译信息（参考 AutoAi-Core 的简洁风格）
 if cython_modules:
@@ -198,8 +198,8 @@ setup(
         'desktop_client_encrypted.*',
         'desktop_client_backup',
         'desktop_client_backup.*',
-        'test_driver',
-        'test_driver.*',
+        'auto_engine_uiautomation',
+        'auto_engine_uiautomation.*',
     ]),
     
     # 包数据配置（参考 AutoAi-Core 的简洁配置）
@@ -211,7 +211,7 @@ setup(
             '**/*.dll',     # Windows 动态库
             '**/*.dylib',   # Mac 动态库
         ],
-        'desktop_client': [
+        'auto_engine_client': [
             '**/*.so',
             '**/*.pyd',
         ],

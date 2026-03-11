@@ -17,11 +17,11 @@
 import os
 import time
 
-from desktop_client.api.web.automator import *
-from desktop_client.api.by import By
-from desktop_client.cloud_engine_context import logger
-from desktop_client.ext_modules.data_collector_module import collect_node_data_to_csv, collect_multiple_fields_to_csv
-from desktop_client.drivers.webdriver_impl.webdriver_impl import engine_webdriver
+from auto_engine_client.api.web.automator import *
+from auto_engine_client.api.by import By
+from auto_engine_client.cloud_engine_context import logger
+from auto_engine_client.ext_modules.data_collector_module import collect_node_data_to_csv, collect_multiple_fields_to_csv
+from auto_engine_client.drivers.webdriver_impl.webdriver_impl import engine_webdriver
 
 
 def test_1688_image_search():

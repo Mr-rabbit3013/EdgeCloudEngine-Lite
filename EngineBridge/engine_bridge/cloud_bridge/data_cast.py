@@ -438,7 +438,7 @@ def remote_data_to_native(parameters_dto: ParametersDTO, cached_map=None):
     elif TextUtils.isEmpty(parameters_dto.type):
         raise ValueError("键值对错误")
     elif TextUtils.isEmpty(parameters_dto.type) is not None and TextUtils.isEmpty(parameters_dto.value) is not None:
-        if parameters_dto.type == 'desktop_client.tests.run_script.NormalResponse':
+        if parameters_dto.type == 'auto_engine_client.tests.run_script.NormalResponse':
             return parameters_dto.value
         remote_obj = RemoteEnvObject()
         remote_obj.remote_obj_point = parameters_dto.value
@@ -449,7 +449,7 @@ def remote_data_to_native(parameters_dto: ParametersDTO, cached_map=None):
 
 if __name__ == '__main__':
     data_cached = {}
-    from desktop_client.models import BaseProtoModel
+    from auto_engine_client.models import BaseProtoModel
 
     model = BaseProtoModel()
     model2 = BaseProtoModel()

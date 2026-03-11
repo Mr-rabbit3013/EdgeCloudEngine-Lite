@@ -18,19 +18,19 @@ _parser.add_argument('--log_encrypt', type=str, default='true', choices=['true',
 _pre_args, _ = _parser.parse_known_args()
 
 # 设置日志加密开关（在导入 logger 之前）
-from desktop_client.logger import _initialize_logger
+from auto_engine_client.logger import _initialize_logger
 _log_encrypt_enabled = _pre_args.log_encrypt.lower() == 'true'
 _initialize_logger(encrypt_enabled=_log_encrypt_enabled)
 
 # 导入启动器模块
-from desktop_client.robot_launcher import (
+from auto_engine_client.robot_launcher import (
     NativeRobotConfig,
     validate_task_token,
     validate_api_base_url,
     get_start_params_by_task_token,
     RobotLauncher
 )
-from desktop_client.cloud_engine_context import logger
+from auto_engine_client.cloud_engine_context import logger
 
 
 if __name__ == '__main__':

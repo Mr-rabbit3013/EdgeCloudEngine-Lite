@@ -39,7 +39,7 @@ def get_package_data():
                   'logger', 'models', 'utils']
     
     for module in submodules:
-        package_key = f'desktop_client.{module}'
+        package_key = f'auto_engine_client.{module}'
         package_data[package_key] = [
             'pyarmor_runtime_*/*',
             'pyarmor_runtime_*/**/*',
@@ -47,7 +47,7 @@ def get_package_data():
         ]
     
     # UIAutomation 特殊处理
-    package_data['desktop_client.drivers.automation_impl.uiautomation'] = [
+    package_data['auto_engine_client.drivers.automation_impl.uiautomation'] = [
         'bin/*',
         'bin/**/*',
     ]
@@ -66,7 +66,7 @@ setup(
     license='Apache License 2.0',
     url='https://www.autobeeagents.com',
     keywords=['automation', 'desktop', 'rpa'],
-    packages=find_packages(exclude=['tests', 'build', 'dist', 'desktop_client_original', 'desktop_client_encrypted', 'desktop_client_backup', 'test_driver', 'test_driver.*']),
+    packages=find_packages(exclude=['tests', 'build', 'dist', 'desktop_client_original', 'desktop_client_encrypted', 'desktop_client_backup', 'auto_engine_uiautomation', 'auto_engine_uiautomation.*']),
     package_data={
         '': [
             # Python 文件（包括加密后的）

@@ -3,17 +3,17 @@
 # Author:秋田
 # FileName:main.py
 # SoftWare:PyCharm
-from desktop_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
-from desktop_client.models.activity_robot_model import ActivityRobotModel
+from auto_engine_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
+from auto_engine_client.models.activity_robot_model import ActivityRobotModel
 
 import app_configs
-from desktop_client.clients.callback.iengine_remote_status_callback import EngineRemoteStatusCallback
-from desktop_client.cloud_engine_config import CloudEngineConfig
-from desktop_client.cloud_engine_context import CloudEngineContext, logger
-from desktop_client.cloud_engine_core import CloudEngineCore
-from desktop_client.listeners.robot_channel_status_listener import RobotConnectionStatusListener
-from desktop_client.listeners.robot_task_status_listener import RpaTaskStatusCallback
-from desktop_client.models.robot_client_model import RobotClientModel
+from auto_engine_client.clients.callback.iengine_remote_status_callback import EngineRemoteStatusCallback
+from auto_engine_client.cloud_engine_config import CloudEngineConfig
+from auto_engine_client.cloud_engine_context import CloudEngineContext, logger
+from auto_engine_client.cloud_engine_core import CloudEngineCore
+from auto_engine_client.listeners.robot_channel_status_listener import RobotConnectionStatusListener
+from auto_engine_client.listeners.robot_task_status_listener import RpaTaskStatusCallback
+from auto_engine_client.models.robot_client_model import RobotClientModel
 
 MSG_WATCH_DOG = 9100012
 DEF_WATCH_DOG_MAX_TIME = 100000

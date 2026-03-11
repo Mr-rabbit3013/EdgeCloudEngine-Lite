@@ -3,9 +3,9 @@
 # Author:秋田
 # FileName:automator_dumps.py
 # SoftWare:PyCharm
-from desktop_client.drivers.automation_impl.automator_ext_impl import find_dict_by_key_impl, \
+from auto_engine_client.drivers.automation_impl.automator_ext_impl import find_dict_by_key_impl, \
     search_dict_by_child_has_key_impl
-from desktop_client.ext_modules.automator_ext_module import find_auto_dict_by_key, find_auto_dict_by_child_has_key
+from auto_engine_client.ext_modules.automator_ext_module import find_auto_dict_by_key, find_auto_dict_by_child_has_key
 
 test_dump = {
     "注册 和另外 1 个页面 - 用户配置 1 - Microsoft​ Edge": {

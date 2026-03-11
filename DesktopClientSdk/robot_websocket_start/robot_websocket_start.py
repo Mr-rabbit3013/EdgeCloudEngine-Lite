@@ -25,21 +25,21 @@ _parser.add_argument(
 _pre_args, _ = _parser.parse_known_args()
 
 # 设置日志加密开关（在导入 logger 之前）
-from desktop_client.logger import _initialize_logger
+from auto_engine_client.logger import _initialize_logger
 
 _log_encrypt_enabled = _pre_args.log_encrypt.lower() == "true"
 _initialize_logger(encrypt_enabled=_log_encrypt_enabled)
 
-from desktop_client.cloud_engine_config import CloudEngineConfig
-from desktop_client.cloud_engine_context import CloudEngineContext, logger
-from desktop_client.cloud_engine_core import CloudEngineCore
-from desktop_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
-from desktop_client.listeners.robot_channel_status_listener import RobotConnectionStatusListener
-from desktop_client.listeners.robot_task_status_listener import RpaTaskStatusCallback
-from desktop_client.models.activity_robot_model import ActivityRobotModel
-from desktop_client.models.robot_client_model import RobotClientModel
+from auto_engine_client.cloud_engine_config import CloudEngineConfig
+from auto_engine_client.cloud_engine_context import CloudEngineContext, logger
+from auto_engine_client.cloud_engine_core import CloudEngineCore
+from auto_engine_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
+from auto_engine_client.listeners.robot_channel_status_listener import RobotConnectionStatusListener
+from auto_engine_client.listeners.robot_task_status_listener import RpaTaskStatusCallback
+from auto_engine_client.models.activity_robot_model import ActivityRobotModel
+from auto_engine_client.models.robot_client_model import RobotClientModel
 
-from desktop_client.robot_launcher import (
+from auto_engine_client.robot_launcher import (
     NativeRobotConfig,
     validate_task_token,
     validate_api_base_url,
@@ -48,7 +48,7 @@ from desktop_client.robot_launcher import (
     _force_gc,
     _get_memory_usage_mb,
 )
-from desktop_client.clients.callback.iengine_remote_status_callback import (
+from auto_engine_client.clients.callback.iengine_remote_status_callback import (
     EngineRemoteStatusCallback,
 )
 

@@ -7,11 +7,11 @@ import json
 import random
 import time
 
-from desktop_client.api.app.automator import *
-from desktop_client.cloud_engine_context import logger
+from auto_engine_client.api.app.automator import *
+from auto_engine_client.cloud_engine_context import logger
 
-from desktop_client.api.by import By
-from desktop_client.drivers.automation_impl.automator_client_impl import engine_automator
+from auto_engine_client.api.by import By
+from auto_engine_client.drivers.automation_impl.automator_client_impl import engine_automator
 
 
 def test():

@@ -5,6 +5,6 @@
 # @Last Modified by:  sephyioth
 # @Last Modified time: 2025/12/27
 # @File: test_ocr.py
-from desktop_client.drivers.ocr_driver_impl import process_long_image_with_rapidocr
+from auto_engine_client.drivers.ocr_driver_impl import process_long_image_with_rapidocr
 
 print(process_long_image_with_rapidocr("/tmp/tmptnw2rw0x.png"))

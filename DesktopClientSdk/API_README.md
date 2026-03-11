@@ -31,21 +31,21 @@ desktop_client/api/
 
 ```python
 # 方式1: 使用引擎代理（推荐，自动适配不同引擎）
-from desktop_client.api.engine_proxy import (
+from auto_engine_client.api.engine_proxy import (
     click, click_by_selector, text, get_text,
     exists, wait, snapshot, dump, open_url
 )
-from desktop_client.api.by import By
-from desktop_client.api.click_event_type import ClickEvent
+from auto_engine_client.api.by import By
+from auto_engine_client.api.click_event_type import ClickEvent
 
 # 方式2: 使用特定引擎的 API
 # 桌面应用自动化
-from desktop_client.api.app.automator import (
+from auto_engine_client.api.app.automator import (
     click, click_by_selector, text, get_text
 )
 
 # Web 自动化
-from desktop_client.api.web.automator import (
+from auto_engine_client.api.web.automator import (
     click, click_by_selector, text, get_text
 )
 ```
@@ -53,7 +53,7 @@ from desktop_client.api.web.automator import (
 ### 设置引擎
 
 ```python
-from desktop_client.api.engine_proxy import set_engine, get_engine_type
+from auto_engine_client.api.engine_proxy import set_engine, get_engine_type
 
 # 设置为 WebDriver 引擎
 set_engine('webdriver')
@@ -76,7 +76,7 @@ current_engine = get_engine_type()  # 返回 'webdriver' 或 'automator'
 #### 创建选择器
 
 ```python
-from desktop_client.api.by import By
+from auto_engine_client.api.by import By
 
 # 通过文本定位
 selector = By.text("登录")
@@ -146,7 +146,7 @@ selector = By.text("父元素").has_descendant(child_selector, max_depth=2)
 ### 2. 点击事件类型 (ClickEvent)
 
 ```python
-from desktop_client.api.click_event_type import ClickEvent
+from auto_engine_client.api.click_event_type import ClickEvent
 
 # 可用的事件类型
 ClickEvent.CLICK          # 左键单击 (默认)
@@ -172,7 +172,7 @@ ClickEvent.DOUBLE_CLICK   # 左键双击
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import set_engine
+from auto_engine_client.api.engine_proxy import set_engine
 
 set_engine('webdriver')   # 切换到 WebDriver 引擎
 set_engine('automator')   # 切换到 Automator 引擎
@@ -186,7 +186,7 @@ set_engine('automator')   # 切换到 Automator 引擎
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import get_engine_type
+from auto_engine_client.api.engine_proxy import get_engine_type
 
 engine_type = get_engine_type()
 print(f"当前引擎: {engine_type}")
@@ -216,8 +216,8 @@ print(f"当前引擎: {engine_type}")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import click
-from desktop_client.api.click_event_type import ClickEvent
+from auto_engine_client.api.engine_proxy import click
+from auto_engine_client.api.click_event_type import ClickEvent
 
 # 左键单击
 click(100, 200)
@@ -243,8 +243,8 @@ click(100, 200, times=2, click_event=ClickEvent.DOUBLE_CLICK)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import click_by_selector
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import click_by_selector
+from auto_engine_client.api.by import By
 
 selector = By.text("登录")
 click_by_selector(selector)
@@ -273,7 +273,7 @@ click_by_selector(selector, timeout=10.0)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import touch
+from auto_engine_client.api.engine_proxy import touch
 
 touch(100, 200)
 touch(100, 200, times=2)  # 触摸两次
@@ -292,8 +292,8 @@ touch(100, 200, times=2)  # 触摸两次
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import touch_by_selector
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import touch_by_selector
+from auto_engine_client.api.by import By
 
 selector = By.text("确定")
 touch_by_selector(selector)
@@ -315,7 +315,7 @@ touch_by_selector(selector)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import hover
+from auto_engine_client.api.engine_proxy import hover
 
 hover(100, 200)
 ```
@@ -332,8 +332,8 @@ hover(100, 200)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import hover_by_selector
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import hover_by_selector
+from auto_engine_client.api.by import By
 
 selector = By.text("菜单")
 hover_by_selector(selector)
@@ -355,7 +355,7 @@ hover_by_selector(selector)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import swipe
+from auto_engine_client.api.engine_proxy import swipe
 
 # 方式1: 使用元组
 swipe((100, 200, 300, 400), 10)
@@ -376,7 +376,7 @@ swipe(100, 200, 300, 400, 10)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import swipe_by_points
+from auto_engine_client.api.engine_proxy import swipe_by_points
 
 points = [
     {"x": 100, "y": 200},
@@ -402,7 +402,7 @@ swipe_by_points(points, 10)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import drag
+from auto_engine_client.api.engine_proxy import drag
 
 # 方式1: 使用元组
 drag((100, 200, 300, 400), 10)
@@ -423,7 +423,7 @@ drag(100, 200, 300, 400, 10)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import drag_by_points
+from auto_engine_client.api.engine_proxy import drag_by_points
 
 points = [
     {"x": 100, "y": 200},
@@ -450,8 +450,8 @@ drag_by_points(points, 10)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import text
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import text
+from auto_engine_client.api.by import By
 
 selector = By.text("用户名")
 text(selector, "admin")
@@ -472,8 +472,8 @@ text(selector, "追加内容", is_clear=False)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import get_text
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import get_text
+from auto_engine_client.api.by import By
 
 selector = By.text("标题")
 content = get_text(selector)
@@ -496,8 +496,8 @@ print(f"文本内容: {content}")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import exists
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import exists
+from auto_engine_client.api.by import By
 
 selector = By.text("登录按钮")
 if exists(selector):
@@ -518,8 +518,8 @@ else:
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import wait
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import wait
+from auto_engine_client.api.by import By
 
 selector = By.text("加载完成")
 if wait(selector, timeout=10.0):
@@ -545,8 +545,8 @@ else:
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import get_property
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import get_property
+from auto_engine_client.api.by import By
 
 selector = By.text("链接")
 href = get_property(selector, "href")
@@ -569,8 +569,8 @@ print(f"链接地址: {href}")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import get_parents
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import get_parents
+from auto_engine_client.api.by import By
 
 selector = By.text("子元素")
 parents = get_parents(selector)
@@ -589,8 +589,8 @@ parents = get_parents(selector)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import get_child
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import get_child
+from auto_engine_client.api.by import By
 
 selector = By.text("父元素")
 first_child = get_child(selector, 0)
@@ -608,8 +608,8 @@ first_child = get_child(selector, 0)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import get_children_count
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import get_children_count
+from auto_engine_client.api.by import By
 
 selector = By.text("列表")
 count = get_children_count(selector)
@@ -628,8 +628,8 @@ print(f"子元素数量: {count}")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import get_selector_count
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import get_selector_count
+from auto_engine_client.api.by import By
 
 selector = By.text("按钮")
 count = get_selector_count(selector)
@@ -646,7 +646,7 @@ print(f"匹配的元素数量: {count}")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import home
+from auto_engine_client.api.engine_proxy import home
 
 home()
 ```
@@ -657,7 +657,7 @@ home()
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import back
+from auto_engine_client.api.engine_proxy import back
 
 back()
 ```
@@ -668,7 +668,7 @@ back()
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import recent
+from auto_engine_client.api.engine_proxy import recent
 
 recent()
 ```
@@ -687,7 +687,7 @@ recent()
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import start_app
+from auto_engine_client.api.engine_proxy import start_app
 
 # 启动应用
 start_app("notepad.exe", "")
@@ -705,7 +705,7 @@ start_app("chrome.exe", "--new-window")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import open_url
+from auto_engine_client.api.engine_proxy import open_url
 
 open_url("https://www.example.com")
 ```
@@ -725,7 +725,7 @@ open_url("https://www.example.com")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import snapshot
+from auto_engine_client.api.engine_proxy import snapshot
 
 # 使用默认路径
 snapshot_path = snapshot()
@@ -745,7 +745,7 @@ snapshot_path = snapshot("./screenshots/screen.png")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import dump
+from auto_engine_client.api.engine_proxy import dump
 
 # 使用默认路径
 dump_path = dump()
@@ -762,7 +762,7 @@ dump_path = dump("./dumps/page.xml")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import dump_tree
+from auto_engine_client.api.engine_proxy import dump_tree
 
 tree = dump_tree()
 print(tree)
@@ -780,7 +780,7 @@ print(tree)
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import get_display_width
+from auto_engine_client.api.engine_proxy import get_display_width
 
 width = get_display_width()
 print(f"屏幕宽度: {width}px")
@@ -794,7 +794,7 @@ print(f"屏幕宽度: {width}px")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import get_display_height
+from auto_engine_client.api.engine_proxy import get_display_height
 
 height = get_display_height()
 print(f"屏幕高度: {height}px")
@@ -813,7 +813,7 @@ print(f"屏幕高度: {height}px")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import send_keyboard
+from auto_engine_client.api.engine_proxy import send_keyboard
 
 # 发送普通文本
 send_keyboard("Hello, World!")
@@ -838,7 +838,7 @@ send_keyboard("{TAB}")    # Tab 键
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import execute_shell_command
+from auto_engine_client.api.engine_proxy import execute_shell_command
 
 execute_shell_command("echo Hello")
 ```
@@ -854,7 +854,7 @@ execute_shell_command("echo Hello")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import find_selector_by_ocr
+from auto_engine_client.api.engine_proxy import find_selector_by_ocr
 
 selector_str = find_selector_by_ocr("登录")
 print(f"找到的选择器: {selector_str}")
@@ -874,7 +874,7 @@ print(f"找到的选择器: {selector_str}")
 
 **示例**:
 ```python
-from desktop_client.api.web import get_cookies
+from auto_engine_client.api.web import get_cookies
 
 cookies = get_cookies()
 for cookie in cookies:
@@ -896,7 +896,7 @@ for cookie in cookies:
 
 **示例**:
 ```python
-from desktop_client.api.web import request
+from auto_engine_client.api.web import request
 
 # GET 请求
 response = request('GET', 'https://api.example.com/data')
@@ -924,7 +924,7 @@ response = request('POST', 'https://api.example.com/data',
 
 **示例**:
 ```python
-from desktop_client.api.windows import find_windows_by_keyword
+from auto_engine_client.api.windows import find_windows_by_keyword
 
 windows = find_windows_by_keyword("记事本")
 for window in windows:
@@ -942,7 +942,7 @@ for window in windows:
 
 **示例**:
 ```python
-from desktop_client.api.windows import maximize_window
+from auto_engine_client.api.windows import maximize_window
 
 maximize_window("记事本")
 ```
@@ -957,7 +957,7 @@ maximize_window("记事本")
 
 **示例**:
 ```python
-from desktop_client.api.windows import split_window_app_window
+from auto_engine_client.api.windows import split_window_app_window
 
 split_window_app_window("记事本", "计算器")
 ```
@@ -981,8 +981,8 @@ split_window_app_window("记事本", "计算器")
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import save_element_screenshot
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import save_element_screenshot
+from auto_engine_client.api.by import By
 
 # WebDriver: 优先下载原图，失败则截图
 selector = By.res('logo')
@@ -1012,8 +1012,8 @@ save_element_screenshot(selector, './login_button.png')
 
 **示例**:
 ```python
-from desktop_client.api.engine_proxy import upload_files
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import upload_files
+from auto_engine_client.api.by import By
 
 # WebDriver: 单文件上传
 selector = By.id('file-upload')
@@ -1034,10 +1034,10 @@ upload_files(selector, 'C:\\Users\\user\\Documents\\file.png')
 ### 示例1: Web 自动化
 
 ```python
-from desktop_client.api.engine_proxy import (
+from auto_engine_client.api.engine_proxy import (
     set_engine, open_url, click_by_selector, text, get_text, wait
 )
-from desktop_client.api.by import By
+from auto_engine_client.api.by import By
 
 # 设置 WebDriver 引擎
 set_engine('webdriver')
@@ -1069,10 +1069,10 @@ print(f"搜索结果: {result_text}")
 ### 示例2: 桌面应用自动化
 
 ```python
-from desktop_client.api.engine_proxy import (
+from auto_engine_client.api.engine_proxy import (
     set_engine, start_app, click_by_selector, text, snapshot
 )
-from desktop_client.api.by import By
+from auto_engine_client.api.by import By
 
 # 设置 Automator 引擎
 set_engine('automator')
@@ -1098,8 +1098,8 @@ snapshot("./notepad_screenshot.png")
 ### 示例3: 复杂选择器使用
 
 ```python
-from desktop_client.api.engine_proxy import click_by_selector, get_text
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import click_by_selector, get_text
+from auto_engine_client.api.by import By
 
 # 组合多个条件
 selector = (
@@ -1149,8 +1149,8 @@ click_by_selector(selector)
 ### 4. 错误处理
 
 ```python
-from desktop_client.api.engine_proxy import click_by_selector, exists
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import click_by_selector, exists
+from auto_engine_client.api.by import By
 
 selector = By.text("按钮")
 
@@ -1181,7 +1181,7 @@ else:
 ### Q: 如何判断当前使用的是哪个引擎？
 
 ```python
-from desktop_client.api.engine_proxy import get_engine_type
+from auto_engine_client.api.engine_proxy import get_engine_type
 
 engine = get_engine_type()
 print(f"当前引擎: {engine}")
@@ -1197,8 +1197,8 @@ print(f"当前引擎: {engine}")
 ### Q: 如何处理动态加载的元素？
 
 ```python
-from desktop_client.api.engine_proxy import wait
-from desktop_client.api.by import By
+from auto_engine_client.api.engine_proxy import wait
+from auto_engine_client.api.by import By
 
 # 等待元素出现，设置较长的超时时间
 selector = By.text("动态内容")

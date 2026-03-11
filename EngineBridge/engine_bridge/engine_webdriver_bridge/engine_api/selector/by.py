@@ -14,12 +14,12 @@ from engine_bridge.engine_webdriver_bridge.engine_api.selector.by_selector impor
 class By(RemoteEnvObject):
 
     def __init__(self):
-        self.class_name = "desktop_client.api.by.By"
+        self.class_name = "auto_engine_client.api.by.By"
         super().__init__(cls_name=self.class_name)
 
     @staticmethod
     def get_class_name():
-        return "desktop_client.api.by.By"
+        return "auto_engine_client.api.by.By"
 
     @staticmethod
     def checkable(isCheckable: bool):
@@ -141,7 +141,7 @@ class By(RemoteEnvObject):
         return f"BySelector({self.__name__()})"
 
     def __name__(self):
-        return "desktop_client.api.webdriver_by"
+        return "auto_engine_client.api.webdriver_by"
 
     @staticmethod
     def xpath(xpath):

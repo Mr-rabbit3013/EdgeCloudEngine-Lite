@@ -10,16 +10,16 @@
 import time
 import os
 
-from desktop_client.api.web.automator import (
+from auto_engine_client.api.web.automator import (
     open_url,
     text,
     touch_by_selector,
     save_element_screenshot
 )
-from desktop_client.api.by import By
-from desktop_client.drivers.webdriver_impl.webdriver_impl import engine_webdriver
-from desktop_client.cloud_engine_context import logger
-from desktop_client.ext_modules.composite_api_module import send_text_by_characters
+from auto_engine_client.api.by import By
+from auto_engine_client.drivers.webdriver_impl.webdriver_impl import engine_webdriver
+from auto_engine_client.cloud_engine_context import logger
+from auto_engine_client.ext_modules.composite_api_module import send_text_by_characters
 
 
 def test_save_element_screenshot():

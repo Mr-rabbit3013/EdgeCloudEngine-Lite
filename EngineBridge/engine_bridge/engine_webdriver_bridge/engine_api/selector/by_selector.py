@@ -12,7 +12,7 @@ from engine_core import remote_call_selector_decorator
 
 
 class BySelector(RemoteEnvObject):
-    obj_cls_name = "desktop_client.api.by_selector.BySelector"
+    obj_cls_name = "auto_engine_client.api.by_selector.BySelector"
 
     def __init__(self):
         super().__init__(cls_name=self.obj_cls_name)

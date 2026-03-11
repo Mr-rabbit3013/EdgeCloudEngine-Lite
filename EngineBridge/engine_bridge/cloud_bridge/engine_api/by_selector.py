@@ -10,7 +10,7 @@ from typing import List, Optional, Pattern
 
 
 class BySelector(object):
-    obj_cls_name = "desktop_client.api.BySelector"
+    obj_cls_name = "auto_engine_client.api.BySelector"
 
     def __init__(self):
         super().__init__()

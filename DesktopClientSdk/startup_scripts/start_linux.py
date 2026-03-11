@@ -21,24 +21,24 @@ _parser.add_argument('--log_encrypt', type=str, default='true', choices=['true',
 _pre_args, _ = _parser.parse_known_args()
 
 # 设置日志加密开关（在导入 logger 之前）
-from desktop_client.logger import _initialize_logger
+from auto_engine_client.logger import _initialize_logger
 
 _log_encrypt_enabled = _pre_args.log_encrypt.lower() == 'true'
 _initialize_logger(encrypt_enabled=_log_encrypt_enabled)
 
 # 现在可以安全导入其他模块
-from desktop_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
-from desktop_client.models.activity_robot_model import ActivityRobotModel
+from auto_engine_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
+from auto_engine_client.models.activity_robot_model import ActivityRobotModel
 
-from desktop_client.clients.callback.iengine_remote_status_callback import EngineRemoteStatusCallback
-from desktop_client.cloud_engine_config import CloudEngineConfig
-from desktop_client.cloud_engine_context import CloudEngineContext, logger
-from desktop_client.cloud_engine_core import CloudEngineCore
-from desktop_client.listeners.robot_channel_status_listener import RobotConnectionStatusListener
-from desktop_client.listeners.robot_task_status_listener import RpaTaskStatusCallback
-from desktop_client.models.robot_client_model import RobotClientModel
-from desktop_client.api.web.automator import open_url
-from desktop_client.drivers.webdriver_impl.webdriver_impl import engine_webdriver
+from auto_engine_client.clients.callback.iengine_remote_status_callback import EngineRemoteStatusCallback
+from auto_engine_client.cloud_engine_config import CloudEngineConfig
+from auto_engine_client.cloud_engine_context import CloudEngineContext, logger
+from auto_engine_client.cloud_engine_core import CloudEngineCore
+from auto_engine_client.listeners.robot_channel_status_listener import RobotConnectionStatusListener
+from auto_engine_client.listeners.robot_task_status_listener import RpaTaskStatusCallback
+from auto_engine_client.models.robot_client_model import RobotClientModel
+from auto_engine_client.api.web.automator import open_url
+from auto_engine_client.drivers.webdriver_impl.webdriver_impl import engine_webdriver
 
 MSG_WATCH_DOG = 9100012
 DEF_WATCH_DOG_MAX_TIME = 100000

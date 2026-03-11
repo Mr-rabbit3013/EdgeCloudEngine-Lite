@@ -17,5 +17,5 @@ PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_DIR" || exit 1
 
 # 执行Python主程序
-python -m desktop_client.__main__ "$@"
+python -m auto_engine_client.__main__ "$@"
 
