@@ -485,6 +485,8 @@ class RobotLauncher(object):
                 print(e)
 
             self._check_memory_usage("启动完成")
+            # 主线程保活：阻塞直到收到退出信号，避免主线程退出导致线程池/解释器异常
+            self.engine_core.wait_until_shutdown()
         except MemoryError as e:
             logger.error(f'❌ 内存不足，机器人初始化失败: {str(e)}')
             _force_gc()

@@ -13,12 +13,30 @@ import threading
 from types import SimpleNamespace
 from urllib.parse import urlparse
 
-# 进程退出时置位，用于在收到消息时提前跳过，避免调用下游 mExecutorService.submit 触发 shutdown 异常
+# 进程退出标记（用于在收到消息时提前跳过，避免在解释器关闭阶段继续创建任务）
 _shutdown_event = threading.Event()
+
+# 全局回调事件循环：所有上层回调都应在该 loop 中执行，避免 loop 不一致
+_callback_loop: asyncio.AbstractEventLoop | None = None
+
+
+def set_callback_loop(loop: asyncio.AbstractEventLoop) -> None:
+    """
+    由外部显式设置统一使用的回调事件循环。
+    如果不设置，则在第一次初始化时尝试捕获当前线程的事件循环。
+    """
+    global _callback_loop
+    _callback_loop = loop
 
 
 def _on_process_exit():
     _shutdown_event.set()
+    try:
+        inst = WebSocketCommunicationAdapter.get_instance()
+        if getattr(inst, "stop_server_loop", None):
+            inst.stop_server_loop()
+    except Exception:
+        pass
 
 
 atexit.register(_on_process_exit)
@@ -71,6 +89,13 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
         if not hasattr(self, "_initialized"):
             self._initialized = True
             logger.debug("WebSocketCommunicationAdapter 初始化完成")
+            # 若外部尚未设置回调 loop，则尝试捕获当前线程的事件循环作为统一回调循环
+            global _callback_loop
+            if _callback_loop is None:
+                try:
+                    _callback_loop = asyncio.get_event_loop()
+                except RuntimeError:
+                    _callback_loop = None
         self.TAG = "WebSocketCommunicationAdapter"
         self.config = None
         self._comm_config: CommunicationConfig = None
@@ -87,6 +112,11 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
 
     @classmethod
     def create_server(cls, config: CommunicationConfig):
+        """
+        启动 WebSocket 服务端（在后台线程中运行）。调用方必须在启动后保活主线程，
+        例如在 init_cloud_engine() 之后调用 engine_core.wait_until_shutdown()，
+        否则主线程退出会导致主进程“失活”、线程池报错。
+        """
         if cls._instance is None:
             cls._instance = WebSocketCommunicationAdapter()
         if cls._instance._server_thread is None or not cls._instance._server_thread.is_alive():
@@ -129,33 +159,83 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
         self._server_thread = threading.Thread(
             target=self._run_server,
             args=(host, port),
-            daemon=True,
+            daemon=False,
         )
         self._server_thread.start()
 
-    def _run_server(self, host: str, port: int):
-        self._loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(self._loop)
+    def stop_server_loop(self):
+        """由信号处理或 atexit 调用，停止事件循环以使服务线程退出，从而让主进程能正常退出。"""
         try:
-            self._loop.run_until_complete(self._serve(host, port))
+            if self._loop is not None and not self._loop.is_closed():
+                self._loop.call_soon_threadsafe(self._loop.stop)
+        except Exception as e:
+            logger.debug("%s stop_server_loop: %s", self.TAG, e)
+
+    def _run_server(self, host: str, port: int):
+        """
+        在当前线程中运行 WebSocket server。
+
+        优化点：
+        - 优先复用当前线程已有的事件循环，避免无意义 new_loop
+        - 使用 run_forever 进行阻塞等待，生命周期由外部 stop 控制
+        """
+        try:
+            # 尝试复用当前线程的事件循环；没有则创建一个新的
+            try:
+                loop = asyncio.get_event_loop()
+            except RuntimeError:
+                loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(loop)
+            self._loop = loop
+
+            # 启动 WebSocket 服务协程
+            self._loop.create_task(self._serve(host, port))
+
+            # 使用事件循环自身的循环机制阻塞等待
+            self._loop.run_forever()
         except Exception as e:
             logger.exception("%s server error: %s", self.TAG, e)
             self._ws_callback_observable.connect_failed(e)
         finally:
-            self._loop.close()
+            # 退出时尽量清理未完成任务并关闭事件循环
+            try:
+                if self._loop and not self._loop.is_closed():
+                    pending = asyncio.all_tasks(loop=self._loop)
+                    for task in pending:
+                        task.cancel()
+                    if pending:
+                        self._loop.run_until_complete(
+                            asyncio.gather(*pending, return_exceptions=True)
+                        )
+                    self._loop.close()
+            except Exception:
+                pass
 
     async def _serve(self, host: str, port: int):
+        """
+        创建并运行 WebSocket server，直到事件循环停止或 server 被显式关闭。
+
+        注意：
+        - 避免使用永不完成的 Future 来阻塞，以便在退出时能优雅处理 CancelledError。
+        """
         server_uri = f"ws://{host}:{port}"
-        async with serve(
-                self._handler,
-                host,
-                port,
-                ping_interval=20,
-                ping_timeout=20,
-                close_timeout=5,
-        ) as self._server:
-            logger.info("%s WebSocket server listening on %s", self.TAG, server_uri)
-            await asyncio.Future()
+        # 先显式创建 server 对象，方便配合 wait_closed 做优雅退出
+        self._server = await serve(
+            self._handler,
+            host,
+            port,
+            ping_interval=20,
+            ping_timeout=20,
+            close_timeout=5,
+        )
+        logger.info("%s WebSocket server listening on %s", self.TAG, server_uri)
+        try:
+            # 等待 server 关闭；事件循环停止或外部调用 server.close() 时会触发 CancelledError
+            await self._server.wait_closed()
+        except asyncio.CancelledError:
+            # 退出阶段被取消是预期行为，避免抛出异常导致 "coroutine ignored GeneratorExit"
+            logger.debug("%s _serve cancelled during shutdown", self.TAG)
+            raise
 
     async def _handler(self, websocket):
         client_id = None
@@ -217,14 +297,8 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
                     else:
                         topic = client_id or ""
                 msg = _WsMessage(topic=topic, payload=text)
-                try:
-                    self._ws_callback_observable.message_arrived(topic, msg)
-                except RuntimeError as e:
-                    # 解释器关闭时 ThreadPoolExecutor 已 shutdown，submit 会抛错，优雅忽略
-                    if "cannot schedule new futures" in str(e) or "interpreter shutdown" in str(e):
-                        logger.debug("%s 忽略消息（进程已关闭）: %s", self.TAG, e)
-                    else:
-                        raise
+                # 始终在当前线程同步调用回调，保证一定能进入下游（不依赖其他 loop 是否在运行）
+                self._dispatch_message_sync(topic, msg)
         except websockets.exceptions.ConnectionClosed as e:
             logger.debug("%s connection closed: %s", self.TAG, e)
         except Exception as e:
@@ -239,6 +313,38 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
                 logger.debug("%s client disconnected: %s", self.TAG, client_id)
             else:
                 logger.debug("%s client disconnected: %s", self.TAG, remote)
+
+    def _dispatch_message_sync(self, topic: str, msg: _WsMessage):
+        """
+        同步回调分发：在当前线程直接调用 Observable，保证每次收到消息都会进入下游。
+        """
+        if _shutdown_event.is_set():
+            return
+        try:
+            self._ws_callback_observable.message_arrived(topic, msg)
+        except RuntimeError as e:
+            if "cannot schedule new futures" in str(e) or "interpreter shutdown" in str(e):
+                logger.debug("%s 忽略消息（进程已关闭）: %s", self.TAG, e)
+            else:
+                raise
+
+    async def _dispatch_message(self, topic: str, msg: _WsMessage):
+        """
+        协程形式的回调分发函数。
+
+        这样可以安全地通过 run_coroutine_threadsafe 投递到指定事件循环中，
+        同时内部仍然以同步方式调用上层的 Observable。
+        """
+        if _shutdown_event.is_set():
+            return
+        try:
+            self._ws_callback_observable.message_arrived(topic, msg)
+        except RuntimeError as e:
+            # 解释器关闭 / 线程池已关闭 时抛出的异常，安全忽略
+            if "cannot schedule new futures" in str(e) or "interpreter shutdown" in str(e):
+                logger.debug("%s 忽略消息（进程已关闭）: %s", self.TAG, e)
+            else:
+                raise
 
     def register_listener(self, listener: CommunicationListener):
         self._ws_callback_observable.add_observer(listener)
@@ -303,13 +409,23 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
             except RuntimeError:
                 running_loop = None
             if running_loop is self._loop:
-                asyncio.ensure_future(ws.send(payload), loop=self._loop)
+                try:
+                    asyncio.ensure_future(ws.send(payload), loop=self._loop)
+                except RuntimeError as e:
+                    if "cannot schedule new futures" in str(e) or "interpreter shutdown" in str(e):
+                        return
+                    raise
             else:
-                future = asyncio.run_coroutine_threadsafe(
-                    ws.send(payload),
-                    self._loop,
-                )
-                future.result(timeout=10)
+                try:
+                    future = asyncio.run_coroutine_threadsafe(
+                        ws.send(payload),
+                        self._loop,
+                    )
+                    future.result(timeout=10)
+                except RuntimeError as e:
+                    if "cannot schedule new futures" in str(e) or "interpreter shutdown" in str(e):
+                        return
+                    raise
         except Exception as e:
             logger.exception("%s send failed: %s", self.TAG, e)
 

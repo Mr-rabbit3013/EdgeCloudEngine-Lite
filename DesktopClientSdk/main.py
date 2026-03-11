@@ -112,3 +112,4 @@ if __name__ == '__main__':
     callback = MyRobotConnectionStatusListener()
     engine_core.init_cloud_engine(config=cloud_engine_cfg, callback=callback)
     engine_core.register_task_status_listener(ITaskStatusCallback())
+    engine_core.wait_until_shutdown()

@@ -17,7 +17,7 @@ from func_timeout import func_set_timeout
 
 from desktop_client.clients.base_engine_client import BaseEngineClient
 from desktop_client.clients.callback.iengine_remote_status_callback import EngineRemoteStatusCallback
-from desktop_client.clients.cloud_engine_client import CloudEngineClient, WebSocketCloudEngineClient
+from desktop_client.clients.cloud_engine_client import CloudEngineClient, WebSocketCloudEngineClient, wait_until_shutdown as _wait_until_shutdown
 from desktop_client.clients.cloud_engine_server_client import CloudEngineServiceClient, WebSocketCloudEngineServiceClient
 from desktop_client.cloud_engine_config import CloudEngineConfig
 from desktop_client.cloud_engine_context import CloudEngineContext, logger
@@ -208,6 +208,13 @@ class CloudEngineCore(object):
             self.cloud_engine_server_client.init_client()
 
         return True
+
+    def wait_until_shutdown(self):
+        """
+        在 ClientServer（Service 端）启动后调用，阻塞主线程直到收到退出信号（SIGINT/SIGTERM）或进程退出。
+        用于保活主进程，避免主线程结束后解释器关闭。
+        """
+        _wait_until_shutdown()
 
     def init_cloud_engine(self, config: CloudEngineConfig, callback: RobotConnectionStatusListener) -> bool:
         """
@@ -642,3 +649,4 @@ if __name__ == '__main__':
     callback = MyRobotConnectionStatusListener()
     engine_core.init_cloud_engine(config=cloud_engine_cfg, callback=callback)
     engine_core.register_task_status_listener(ITaskStatusCallback())
+    engine_core.wait_until_shutdown()

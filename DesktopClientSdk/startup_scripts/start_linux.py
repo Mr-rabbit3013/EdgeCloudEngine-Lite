@@ -403,6 +403,7 @@ if __name__ == '__main__':
         engine_core.init_cloud_engine(config=cloud_engine_cfg, callback=callback)
         engine_core.register_task_status_listener(ITaskStatusCallback())
         logger.info('🎉 机器人初始化完成，等待任务...')
+        engine_core.wait_until_shutdown()
     except Exception as e:
         logger.error(f'❌ 机器人初始化失败: {str(e)}')
         import traceback

@@ -374,6 +374,7 @@ if __name__ == "__main__":
         _check_memory_usage("云引擎初始化后")
 
         logger.info("🎉 WebSocket 机器人初始化完成，等待任务...")
+        engine_core.wait_until_shutdown()
     except Exception as e:
         logger.error(f"❌ WebSocket 机器人启动失败: {str(e)}")
         import traceback
