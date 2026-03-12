@@ -8,10 +8,10 @@
 
 | 模块 | 包名 | 职责 |
 |------|------|------|
-| **DesktopClientSdk** | `desktop_client` / AutoBeeRobot | 桌面端客户端 SDK：云连接、消息通道、脚本执行入口、WebDriver/Automator 驱动封装 |
+| **DesktopClientSdk** | `desktop_client` / AutoRobot | 桌面端客户端 SDK：云连接、消息通道、脚本执行入口、WebDriver/Automator 驱动封装 |
 | **EngineApi** | `engine_api` | 统一自动化 API：选择器、UI 自动化、事件、远程调用等抽象接口 |
 | **EngineBridge** | `engine_bridge` | 桥接层：云上下文、数据序列化、各端（WebDriver/Automator/Android）对 EngineApi 的适配 |
-| **EngineCore** | `engine_core` | 引擎核心：MQTT/WebSocket 驱动、任务路由、RPA 运行时、与云端/DesktopClient 的对接 |
+| **EngineCore** | `engine_core` | 引擎核心：WebSocket 驱动、任务路由、RPA 运行时、与云端/DesktopClient 的对接 |
 
 ---
 
@@ -26,8 +26,8 @@
 ┌───────────────────────────────────────────────────────────────────────────────────────────────┐
 │  DesktopClientSdk (桌面端 SDK)                                                                   │
 │  ├── cloud_engine_core     云引擎核心封装（初始化、连接、保活）                                    │
-│  ├── clients               通信客户端（MQTT / WebSocket CloudEngineClient）                      │
-│  ├── communications        通信适配器（MqttComm / WebSocketComm）、观察者                        │
+│  ├── clients               通信客户端（ WebSocket CloudEngineClient）                      │
+│  ├── communications        通信适配器（WebSocketComm）、观察者                        │
 │  ├── execute               脚本执行（execute_script_mode）                                      │
 │  ├── drivers               WebDriver / Automator 等驱动实现                                      │
 │  └── api / models / ...    对外 API、协议模型、回调                                                │
@@ -198,5 +198,4 @@ auto-engine/
 ## 八、许可证与联系
 
 - 各模块采用 Apache License 2.0 或项目内声明的许可证。
-- 官网：https://www.autobeeagent.com  
 - 技术支持：autobee-server@autobeeagent.com

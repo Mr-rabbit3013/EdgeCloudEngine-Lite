@@ -3,3 +3,4 @@
 /SampleAutoEngine/
 /dist/
 *.cpython-39.pyc
+/EngineCore/auto_engine_core.egg-info/
