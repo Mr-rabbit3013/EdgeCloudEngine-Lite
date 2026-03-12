@@ -2,3 +2,4 @@
 *.pyc
 /SampleAutoEngine/
 /dist/
+*.cpython-39.pyc
