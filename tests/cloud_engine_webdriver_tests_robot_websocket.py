@@ -136,8 +136,8 @@ def main():
 def switch_web_robot():
     robot_list = list(client_device_manager.engine_robot_clients.get(cloud_rpa_context.current_devices_id).keys())
     for robot_type in robot_list:
-        if robot_type.endswith("Webdriver"):
-            client_device_manager.switch_controller_robot(robot_type)
+        if robot_type.endswith("webdriver"):
+            client_device_manager.switch_engine_context_by_engine_id(robot_type)
             break
 
 
