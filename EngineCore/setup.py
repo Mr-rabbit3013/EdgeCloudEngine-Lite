@@ -19,8 +19,7 @@ cython_modules = [
     'engine_core/engine_impl/drivers/driver_observatble/__init__.py',
 
     'engine_core/engine_impl/drivers/__init__.py',
-    'engine_core/engine_impl/drivers/mqtt_clients.py',
-    'engine_core/engine_impl/drivers/mqtt_driver.py',
+    'engine_core/engine_impl/drivers/websocket_driver.py',
 
     'engine_core/engine_impl/bridge_client_core.py',
     'engine_core/engine_impl/cloud_rpa_route_impl.py',

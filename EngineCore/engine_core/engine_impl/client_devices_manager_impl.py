@@ -5,7 +5,7 @@
 # SoftWare:PyCharm
 import os
 import threading
-from typing import Dict, Union
+from typing import Dict, Union, Any
 
 
 from engine_api.events import event_handler
@@ -13,16 +13,16 @@ from engine_bridge.cloud_bridge.engine_context import EngineContext
 from engine_core import cloud_rpa_context
 from engine_core.engine_bridge_remote.user_reversal_control import init_event_handler
 from engine_core.engine_impl.drivers.driver_observatble.system_controller_driver_listener import SystemDriverListener
-from engine_core.engine_impl.drivers.mqtt_driver import MqttClientDriver
+from engine_core.engine_impl.engine_client_adapter import DriverAdapter
 
 
 class ClientDeviceManagerImpl(object):
     """多设备管理"""
 
     def __init__(self):
-        self.engine_clients: Dict[str, Dict[str, Union[EngineContext, MqttClientDriver]]] = {}
-        self.engine_robot_clients: Dict[str, Dict[str, Union[EngineContext, MqttClientDriver]]] = {}
-        self.engine_user_clients: Dict[str, Union[EngineContext, MqttClientDriver]] = {}
+        self.engine_clients: Dict[str, Dict[str, Union[EngineContext, DriverAdapter]]] = {}
+        self.engine_robot_clients: Dict[str, Dict[str, Union[EngineContext, DriverAdapter]]] = {}
+        self.engine_user_clients: Dict[str, Union[EngineContext, DriverAdapter]] = {}
         self.engine_system_clients: SystemDriverListener = SystemDriverListener()
         self.engine_current_client = ""
         self.engine_system_callback = []
@@ -60,11 +60,11 @@ class ClientDeviceManagerImpl(object):
     def get_engine_robot_clients(self):
         return self.engine_robot_clients
 
-    def get_device(self, client_id: str) -> MqttClientDriver:
+    def get_device(self, client_id: str) -> DriverAdapter:
         """获取设备实例"""
         return self.engine_clients.get(client_id).get("device")
 
-    def get_engine_Context(self, client_id: str) -> MqttClientDriver:
+    def get_engine_Context(self, client_id: str) -> DriverAdapter:
         """获取设备实例"""
         return self.engine_clients.get(client_id).get("context")
 
@@ -81,9 +81,20 @@ class ClientDeviceManagerImpl(object):
 
     def remove_device(self, client_id: str):
         """移除设备"""
-        if device := self.engine_clients.pop(client_id, None):
-            if isinstance(device, MqttClientDriver):
+        device = self.engine_clients.pop(client_id, None)
+        if not device:
+            return
+        try:
+            # 兼容 MQTT/WebSocket 等不同 driver 的关闭方式
+            if hasattr(device, "mqtt_client") and getattr(device, "mqtt_client", None) is not None:
                 device.mqtt_client.disconnect()
+            elif hasattr(device, "ws_app") and getattr(device, "ws_app", None) is not None:
+                try:
+                    device.ws_app.close()
+                except Exception:
+                    pass
+        except Exception:
+            pass
 
     def is_has_robot_client(self):
         if len(self.engine_robot_clients) > 0:
@@ -156,27 +167,33 @@ class ClientDeviceManagerImpl(object):
         if self.engine_user_clients:
             for engine_client_key in self.engine_clients.keys():
                 driver = self.engine_user_clients.get(engine_client_key)
-                if isinstance(driver, MqttClientDriver):
-                    result = driver.call_remote(action_id, message,
-                                                cloud_rpa_context.RPC_TIMEOUT)
-                    return result
-                    # driver.p2p_push_message(topic=driver.task_p2p_topic, data=message)
+                if isinstance(driver, DriverAdapter):
+                    return driver.call_remote(action_id, message, cloud_rpa_context.RPC_TIMEOUT)
         return None
 
     def activity_engine_client_device(self, target_id, role):
         # todo activity devices
         # 将目标函数封装到新线程中
         def async_task():
-            from engine_core.app import async_main_with_mqtt_token
-            async_main_with_mqtt_token(
+            # MQTT driver 已移除，统一改用 WebSocket driver。
+            from engine_core.app import async_main_with_websocket_token
+
+            ws_url = (
+                os.getenv("WS_URL")
+                or os.getenv("WSURL")
+                or os.getenv("SERVER_URI")
+                or os.getenv("SERVERURI")
+                or os.getenv("SERVER_URI".lower())
+                or "ws://127.0.0.1:8765"
+            )
+
+            async_main_with_websocket_token(
                 targetId=target_id,
-                clientId=os.getenv("clientId".upper()),
+                ws_url=ws_url,
+                clientId=os.getenv("CLIENTID") or os.getenv("clientId".upper()),
                 logger_switch=True,
-                ak=os.getenv("accessKeyId".upper()),
-                token=os.getenv("accessToken".upper()),
-                instance_id=os.getenv("mqttInstanceId".upper()),
-                rpc_signed=os.getenv("rpcShareKey".upper()),
-                role=role
+                token=os.getenv("ACCESSTOKEN") or os.getenv("accessToken".upper()) or "",
+                role=role,
             )
 
         if target_id not in self.engine_clients.keys():

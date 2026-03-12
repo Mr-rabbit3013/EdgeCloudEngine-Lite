@@ -88,7 +88,7 @@ class RobotClientModel(BaseProtoModel):
 if __name__ == "__main__":
     # 创建一个 ClientInfo 实例
     client_info = ClientInfo(
-        server_uri="mqtt://example.com",
+        server_uri="ws://example.com",
         client_id="client123",
         instance_id="instance456",
         client_topic="topic789",

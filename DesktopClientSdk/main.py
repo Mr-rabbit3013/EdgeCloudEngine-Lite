@@ -32,7 +32,7 @@ if __name__ == '__main__':
     cloud_engine_cfg.region_id = region_id
     cloud_engine_cfg.rpc_share_key = rpc_share_key
     cloud_engine_cfg.run_mode = 'LOCAL'
-    cloud_engine_cfg.server_uri = app_configs.mqtt_server_url
+    cloud_engine_cfg.server_uri = getattr(app_configs, "server_url", None) or getattr(app_configs, "ws_server_url", "")
     cloud_engine_cfg.verify_sign_enable = True
     # 创建一个 MyCloudRpaCallback 实例
     engine_core = CloudEngineCore()

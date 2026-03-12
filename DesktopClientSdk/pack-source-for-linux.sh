@@ -57,7 +57,7 @@ if [ $? -eq 0 ]; then
     echo ""
     echo "3. 安装："
     echo "   pip3 install dist/bee_uiautomation-*.whl"
-    echo "   pip3 install dist/autobeerobot-*-linux_aarch64.whl"
+    echo "   pip3 install dist/auto_engine_desktop-*-linux_aarch64.whl"
     echo ""
     echo "=========================================="
 else

@@ -14,11 +14,13 @@ from engine_api.remote.remote_object import RemoteObject
 from engine_api.selector.by import By
 from engine_api.automator.uiautomation import *
 from engine_core import finish_script, cloud_rpa_context, get_bounds_to_rects
-from engine_core.app import async_main_with_mqtt
+from engine_core.app import async_main_with_websocket
 from engine_core.client_devices_manager import client_device_manager
 
 from engine_core.logger import logger
 
+# WebSocket 配置：需先启动 tests/src/wy_robot_websocket.py
+WS_URL = "ws://127.0.0.1:8765"
 
 def test_native_function(test_code):
     result = invoke_native_method(className='desktop_client.llm_tests.test_remote_api',
@@ -107,9 +109,7 @@ def switch_web_robot():
 if __name__ == '__main__':
     try:
 
-        async_main_with_mqtt(targetId=app_configs.targetId, ak=access_key_id, sk=access_key_secret,
-                             instance_id=instance_id,
-                             rpc_signed=rpc_share_key)
+        async_main_with_websocket(targetId=app_configs.targetId, ws_url=WS_URL)
         switch_web_robot()
         main()
 

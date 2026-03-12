@@ -8,7 +8,6 @@ alibabacloud-appstream-center20210218==1.0.4
 alibabacloud-appstream-center20210901==3.2.2
 alibabacloud-credentials-api==1.0.0
 alibabacloud-fc20230330==4.3.0
-alibabacloud-onsmqtt20200420==1.2.0
 alibabacloud-tea==0.4.0
 alibabacloud_credentials==0.3.6
 alibabacloud_darabonba_stream==0.0.2
@@ -69,7 +68,6 @@ filelock==3.17.0
 fire==0.7.0
 Flask==3.1.2
 Flask-Cors==4.0.0
-Flask-MQTT==1.2.1
 Flask-SQLAlchemy==3.1.1
 flatbuffers==25.1.24
 fonttools==4.55.8
@@ -170,7 +168,6 @@ overrides==7.7.0
 packaging==24.2
 paddleocr==2.9.1
 paddlepaddle==3.0.0b0
-paho-mqtt==1.6.1
 pandocfilters==1.5.1
 parso==0.8.4
 pexpect==4.9.0

@@ -176,15 +176,15 @@ ext_modules = cythonize(
 )
 
 setup(
-    name='AutoBeeRobot',
+    name='AutoEngineRobot',
     version='0.0.34',
-    author='autobee',
-    author_email='autobee-server@autobeeagent.com',
+    author='autoengine',
+    author_email='autoengine-server@autoengineagent.com',
     description='RPA Framework - Desktop Client SDK (Cython Compiled)',
     long_descriptio='RPA Framework compiled with Cython for performance and security',
     long_description_content_type='text/markdown',
     license='Apache License 2.0',
-    url='https://www.autobeeagents.com',
+    url='https://www.autoengineagents.com',
     keywords=['automation', 'desktop', 'rpa', 'cython'],
     
     # 自动发现包，排除测试和临时目录（参考 AutoAi-Core 的配置方式）

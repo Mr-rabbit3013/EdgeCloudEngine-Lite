@@ -4,7 +4,7 @@
 # FileName:cloud_engine_webdriver_tests_robot_websocket.py
 # SoftWare:PyCharm
 """
-WebSocket 版机器人测试用例（参考 cloud_engine_webdriver_tests_robot.py 的 MQTT 实例）
+WebSocket 版机器人测试用例（参考 cloud_engine_webdriver_tests_robot.py）
 
 使用方式：
   1. 先启动 WebSocket 服务端：python src/wy_robot_websocket.py

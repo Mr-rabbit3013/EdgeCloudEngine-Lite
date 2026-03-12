@@ -5,7 +5,7 @@ echo "=========================================="
 echo "验证跨平台运行时库"
 echo "=========================================="
 
-WHEEL_FILE=$(ls -t dist/autobeerobot-*.whl 2>/dev/null | head -n 1)
+WHEEL_FILE=$(ls -t dist/auto_engine_desktop-*.whl 2>/dev/null | head -n 1)
 
 if [ -z "$WHEEL_FILE" ]; then
     echo "❌ 未找到 wheel 包文件"

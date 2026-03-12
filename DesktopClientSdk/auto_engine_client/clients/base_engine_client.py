@@ -68,9 +68,7 @@ class BaseEngineClient(object):
         '''
         pass
 
-    """
-    定义 MQTT 通信监听器的接口。
-    """
+    """定义通信监听器的接口（与传输层无关）。"""
 
     def connect_complete(self, reconnect: bool, server_uri: str) -> None:
         """

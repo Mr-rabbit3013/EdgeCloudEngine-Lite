@@ -11,7 +11,7 @@ from threading import Lock
 
 class CommunicationListener:
     """
-    定义 MQTT 通信监听器的接口。
+    定义通信监听器的接口（与传输层无关）。
     """
 
     def connect_complete(self, reconnect: bool, server_uri: str) -> None:
@@ -67,7 +67,7 @@ class CommunicationListener:
 
 class ExtendedObservable:
     """
-    实现 MQTT 回调扩展，并通知所有注册的监听器。
+    实现通信回调扩展，并通知所有注册的监听器。
     """
 
     def __init__(self):

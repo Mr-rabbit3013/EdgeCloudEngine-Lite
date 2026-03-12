@@ -47,6 +47,6 @@ def sign(key, message_bytes):
 if __name__ == '__main__':
     # 示例使用
     key = "your_secret_key"
-    mqtt_bytes = b'{"action": "some_action", "data": {"param1": "value1", "param2": "value2"}}'
-    signed_payload = sign(key, mqtt_bytes)
+    payload_bytes = b'{"action": "some_action", "data": {"param1": "value1", "param2": "value2"}}'
+    signed_payload = sign(key, payload_bytes)
     print(signed_payload)

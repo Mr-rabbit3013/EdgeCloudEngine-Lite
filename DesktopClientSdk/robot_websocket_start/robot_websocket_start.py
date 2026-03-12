@@ -262,8 +262,8 @@ if __name__ == "__main__":
     run_mode_value = start_params.get("runMode", args.run_mode)
     config_id_value = start_params.get("ConfigId", args.config_id)
 
-    server_uri = start_params.get("serverUri") or start_params.get("mqttServerURI", "")
-    instance_id = start_params.get("instanceId") or start_params.get("mqttInstanceId", "")
+    server_uri = start_params.get("serverUri", "")
+    instance_id = start_params.get("instanceId", "")
 
     # 从接口返回的数据中构建配置对象
     robot_config = NativeRobotConfig(

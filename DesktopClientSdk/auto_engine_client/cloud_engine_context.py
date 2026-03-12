@@ -12,8 +12,8 @@ from auto_engine_client.logger import logger
 
 class CloudEngineContext:
     def __init__(self):
-        # 链接标识，Mqtt 或者其他
-        self.communication_type: str = "mqtt"
+        # 链接标识（WebSocket）
+        self.communication_type: str = "websocket"
         self.client_id: str = ""
         self.engine_version: str = "1.0.0"
         self.task_payload: str = ""

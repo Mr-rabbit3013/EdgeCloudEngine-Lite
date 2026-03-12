@@ -22,7 +22,7 @@ DIST_PATH=${2:-"/Users/lingzhi/Workplace/AI_Workplace/CloudEngine/dist"}
 
 # 检查包文件
 UIAutomation_WHL="$DIST_PATH/bee_uiautomation-1.0.0-py3-none-any.whl"
-ROBOT_WHL="$DIST_PATH/autobeerobot-0.0.32-py3-none-any.whl"
+ROBOT_WHL="$DIST_PATH/auto_engine_desktop-1.0.0-py3-none-any.whl"
 
 if [ ! -f "$UIAutomation_WHL" ]; then
     echo "❌ 未找到: $UIAutomation_WHL"
@@ -48,10 +48,10 @@ scp "$UIAutomation_WHL" "$SERVER:/tmp/" || {
 echo "  ✓ bee_uiautomation 上传完成"
 
 scp "$ROBOT_WHL" "$SERVER:/tmp/" || {
-    echo "❌ 上传 autobeerobot 失败"
+    echo "❌ 上传 auto_engine_desktop 失败"
     exit 1
 }
-echo "  ✓ autobeerobot 上传完成"
+echo "  ✓ auto_engine_desktop 上传完成"
 echo ""
 
 # 在服务器上部署
@@ -64,10 +64,10 @@ echo "🧹 清理旧版本..."
 sudo pkill -f desktop_client 2>/dev/null || true
 sleep 1
 
-pip3 uninstall -y desktopappsdk autobeerobot bee-uiautomation 2>/dev/null || true
+pip3 uninstall -y desktopappsdk auto_engine_desktop bee-uiautomation 2>/dev/null || true
 rm -rf ~/.cache/pip
 find /usr/local/lib/python3.9/dist-packages -name "*desktop_client*" -delete 2>/dev/null || true
-find /usr/local/lib/python3.9/dist-packages -name "*autobeerobot*" -delete 2>/dev/null || true
+find /usr/local/lib/python3.9/dist-packages -name "*auto_engine_desktop*" -delete 2>/dev/null || true
 find /usr/local/lib/python3.9/dist-packages -name "*bee_uiautomation*" -delete 2>/dev/null || true
 
 echo "✅ 清理完成"
@@ -78,8 +78,8 @@ echo "📦 安装包（使用本地依赖解析）..."
 pip3 install --no-cache-dir /tmp/bee_uiautomation-1.0.0-py3-none-any.whl
 echo "  ✓ bee_uiautomation 安装完成"
 
-pip3 install --no-cache-dir /tmp/autobeerobot-0.0.32-py3-none-any.whl
-echo "  ✓ autobeerobot 安装完成"
+pip3 install --no-cache-dir /tmp/auto_engine_desktop-1.0.0-py3-none-any.whl
+echo "  ✓ auto_engine_desktop 安装完成"
 
 echo "✅ 所有包安装完成"
 echo ""

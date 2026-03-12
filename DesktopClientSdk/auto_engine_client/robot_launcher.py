@@ -17,7 +17,7 @@ import gc
 import sys
 import os
 
-from auto_engine_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
+from auto_engine_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
 from auto_engine_client.models.activity_robot_model import ActivityRobotModel
 from auto_engine_client.clients.callback.iengine_remote_status_callback import EngineRemoteStatusCallback
 from auto_engine_client.cloud_engine_config import CloudEngineConfig
@@ -44,7 +44,7 @@ class NativeRobotConfig(object):
         self.auto_mm_target_id = kwargs.get('auto_mm_target_id')
         self.robot_target_id = kwargs.get('robot_target_id')
 
-        # MQTT配置
+        # 通信配置（WebSocket）
         self.access_key_id = kwargs.get('access_key_id')
         self.access_key_secret = kwargs.get('access_key_secret')
         self.bucket_name = kwargs.get('bucket_name')
@@ -330,7 +330,7 @@ class NativeRobotConnectionStatusListener(RobotConnectionStatusListener):
         self.engine_callback = engine_callback
 
     def connect(self, context: CloudEngineContext):
-        logger.info('✅ 已连接到MQTT服务器')
+        logger.info('✅ 已连接到服务器')
         self.engine_core.create_cloud_engine_runtime(self.robot_config.config_id, self.engine_callback)
 
         class RobotContext:
@@ -346,7 +346,7 @@ class NativeRobotConnectionStatusListener(RobotConnectionStatusListener):
         from_client = f"TP_CHAT_RPA_TASK_CMD/p2p/GID_CHAT_RPA_TASK_CMD@@@{self.robot_config.user_client_id}"
         to_client = f"TP_CHAT_RPA_TASK_CMD/p2p/GID_CHAT_RPA_TASK_CMD@@@{self.robot_config.auto_mm_target_id}"
 
-        MqttCommunicationAdapter.get_instance().publish_message(
+        WebSocketCommunicationAdapter.get_instance().publish_message(
             from_client=from_client,
             to_client=to_client,
             proto_model=model
@@ -354,10 +354,10 @@ class NativeRobotConnectionStatusListener(RobotConnectionStatusListener):
         logger.info(f'📢 已发送机器人活动通知')
 
     def disconnected(self):
-        logger.warning('⚠️  与MQTT服务器断开连接')
+        logger.warning('⚠️  与服务器断开连接')
 
     def connect_failed(self, exception: str):
-        logger.error(f'❌ MQTT连接失败: {exception}')
+        logger.error(f'❌ 连接失败: {exception}')
 
 
 class RobotLauncher(object):

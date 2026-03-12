@@ -39,10 +39,12 @@ from app_configs import *
 from engine_api.selector.by import By
 from engine_api.automator.uiautomation import *
 from engine_core import finish_script, cloud_rpa_context, dump_with_times
-from engine_core.app import async_main_with_mqtt
+from engine_core.app import async_main_with_websocket
 from engine_core.client_devices_manager import client_device_manager
 from engine_core.logger import logger
 
+# WebSocket 配置：需先启动 tests/src/wy_robot_websocket.py
+WS_URL = "ws://127.0.0.1:8765"
 
 def switch_web_robot():
     """切换到WebDriver机器人"""
@@ -138,9 +140,7 @@ def main():
 
 if __name__ == '__main__':
     try:
-        async_main_with_mqtt(targetId=app_configs.targetId, ak=access_key_id, sk=access_key_secret,
-                             instance_id=instance_id,
-                             rpc_signed=rpc_share_key)
+        async_main_with_websocket(targetId=app_configs.targetId, ws_url=WS_URL)
         switch_web_robot()
         main()
 

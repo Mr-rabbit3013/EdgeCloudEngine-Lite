@@ -17,12 +17,11 @@ from func_timeout import func_set_timeout
 
 from auto_engine_client.clients.base_engine_client import BaseEngineClient
 from auto_engine_client.clients.callback.iengine_remote_status_callback import EngineRemoteStatusCallback
-from auto_engine_client.clients.cloud_engine_client import CloudEngineClient, WebSocketCloudEngineClient, wait_until_shutdown as _wait_until_shutdown
-from auto_engine_client.clients.cloud_engine_server_client import CloudEngineServiceClient, WebSocketCloudEngineServiceClient
+from auto_engine_client.clients.cloud_engine_client import WebSocketCloudEngineClient, wait_until_shutdown as _wait_until_shutdown
+from auto_engine_client.clients.cloud_engine_server_client import WebSocketCloudEngineServiceClient
 from auto_engine_client.cloud_engine_config import CloudEngineConfig
 from auto_engine_client.cloud_engine_context import CloudEngineContext, logger
 from auto_engine_client.communications.base_comm_adapter import CommunicationConfig
-from auto_engine_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
 from auto_engine_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
 from auto_engine_client.drivers.webdriver_impl.webdriver_impl import engine_webdriver
 from auto_engine_client.error.invalid_parameter_exception import InvalidParameterException
@@ -54,12 +53,11 @@ class CloudEngineCore(object):
     KEY_SERVER_CLIENT_ID = "GID_CHAT_RPA_TASK_CMD@@@"
     KEY_SERVER_TOPIC = "TP_CHAT_RPA_DEVICE/p2p/GID_CHAT_RPA_TASK_CMD@@@"
     KEY_DEVICE_TOPIC = "TP_CHAT_RPA_DEVICE"
-    DEF_MODE_TYPE_MQTT = "mqtt"
     DEF_MODE_TYPE_WEBSOCKET = "websocket"
 
     def create_new_client(self, modelType: str, clientTopic: str, pushTopic: str) -> Optional[
         BaseEngineClient]:
-        if modelType == self.DEF_MODE_TYPE_MQTT or modelType == self.DEF_MODE_TYPE_WEBSOCKET:
+        if modelType == self.DEF_MODE_TYPE_WEBSOCKET:
             config = CommunicationConfig()
             config.topic = clientTopic
             config.push_topic = pushTopic
@@ -69,17 +67,14 @@ class CloudEngineCore(object):
             if self.cloud_engine_runtime_client:
                 return self.cloud_engine_runtime_client
             else:
-                if modelType == self.DEF_MODE_TYPE_WEBSOCKET:
-                    client = WebSocketCloudEngineClient(config)
-                else:
-                    client = CloudEngineClient(config)
+                client = WebSocketCloudEngineClient(config)
                 client.set_engine_status_listener(self)
                 client.init_client()
                 return client
         return None
 
     def create_new_server(self, modelType: str, clientId: str, topic: str) -> Optional[BaseEngineClient]:
-        if modelType == self.DEF_MODE_TYPE_MQTT or modelType == self.DEF_MODE_TYPE_WEBSOCKET:
+        if modelType == self.DEF_MODE_TYPE_WEBSOCKET:
             config = CommunicationConfig()
             config.client_id = clientId
             config.topic = topic
@@ -90,10 +85,7 @@ class CloudEngineCore(object):
             if self.cloud_engine_server_client:
                 return self.cloud_engine_server_client
             else:
-                if modelType == self.DEF_MODE_TYPE_WEBSOCKET:
-                    client = WebSocketCloudEngineServiceClient(config)
-                else:
-                    client = CloudEngineServiceClient(config)
+                client = WebSocketCloudEngineServiceClient(config)
                 client.set_engine_status_listener(self)
                 client.set_health_listener(self)
                 client.set_channel_callback(self)
@@ -126,26 +118,24 @@ class CloudEngineCore(object):
             cls._instance.running = False
             cls._watch_dog_timer = None
             cls._instance.hash_code = hash(cls._instance)
-            cls._instance.mode_type = cls.DEF_MODE_TYPE_MQTT
+            cls._instance.mode_type = cls.DEF_MODE_TYPE_WEBSOCKET
         return cls._instance
 
     def _detect_mode_from_config(self, config: CloudEngineConfig) -> str:
         """
-        根据配置自动判断通信方式：
-        - server_uri 以 ws:// 或 wss:// 开头则使用 WebSocket；
-        - 其他情况默认继续使用 MQTT。
+        DesktopClientSdk 开源版本仅支持 WebSocket。
         """
         uri = (config.server_uri or "").strip().lower()
         if uri.startswith("ws://") or uri.startswith("wss://"):
             return self.DEF_MODE_TYPE_WEBSOCKET
-        return self.DEF_MODE_TYPE_MQTT
+        raise InvalidParameterException("仅支持 WebSocket 通信，server_uri 需以 ws:// 或 wss:// 开头")
 
     def init_remote_engine(self, config: CloudEngineConfig, callback: RobotConnectionStatusListener) -> bool:
         """
         初始化 remote engine。
 
         与 init_cloud_engine 类似，但保留为单独入口，便于区分远程执行场景。
-        会根据配置自动选择 MQTT 或 WebSocket 作为通信通道。
+        使用 WebSocket 作为通信通道。
         """
         return self._init_cloud_engine_internal(config, callback, init_local_automation=False)
 
@@ -158,18 +148,7 @@ class CloudEngineCore(object):
         if config is None:
             raise InvalidParameterException("initCloudRpa config is null")
 
-        # 根据 server_uri 判断模式：WebSocket 不需要校验 AKSK，MQTT 需要
-        is_websocket = (config.server_uri or "").strip().lower().startswith(("ws://", "wss://"))
-        if is_websocket:
-            if TextUtils.isEmpty(config.server_uri):
-                raise InvalidParameterException("initCloudRpa server_uri is null")
-        else:
-            if (TextUtils.isEmpty(config.access_key_id) or
-                    (TextUtils.isEmpty(config.access_key_secret) and TextUtils.isEmpty(config.access_token)) or
-                    TextUtils.isEmpty(config.server_uri)):
-                raise InvalidParameterException("initCloudRpa ak sk / ak token is null")
-
-        # 根据配置自动选择 MQTT / WebSocket
+        # WebSocket-only：只允许 ws:// 或 wss://
         self.mode_type = self._detect_mode_from_config(config)
 
         system = platform.system()
@@ -197,11 +176,8 @@ class CloudEngineCore(object):
         self.cloud_engine_context.device_token = token
         self.cloud_engine_context.server_topic = clientTopic
         self.cloud_engine_server_client = self.create_new_server(self.mode_type, clientId, clientTopic)
-        # MQTT 与 WebSocket 的 Service 端均需初始化：设置扩展调用器并启动客户端
-        if isinstance(
-            self.cloud_engine_server_client,
-            (CloudEngineServiceClient, WebSocketCloudEngineServiceClient),
-        ):
+        # WebSocket Service 端初始化：设置扩展调用器并启动客户端
+        if isinstance(self.cloud_engine_server_client, WebSocketCloudEngineServiceClient):
             self.cloud_engine_server_client.set_function_ext_invoker(
                 self.engine_config.function_invoker_cls_list
             )
@@ -219,7 +195,7 @@ class CloudEngineCore(object):
     def init_cloud_engine(self, config: CloudEngineConfig, callback: RobotConnectionStatusListener) -> bool:
         """
         初始化 cloud engine（本地模式），依旧保留原始入口。
-        内部会根据配置自动选择 MQTT 或 WebSocket 作为通信方式。
+        内部仅支持 WebSocket 作为通信方式。
         """
         return self._init_cloud_engine_internal(config, callback, init_local_automation=True)
 
@@ -261,7 +237,7 @@ class CloudEngineCore(object):
         self.cloud_engine_runtime_client.send_command_to_service(model)
 
     def start_communication_with_cloud(self, context: CloudEngineContext, taskInput: str,
-                                       connect_way: EngineSupportConnectType = EngineSupportConnectType.ENGINE_CONNECTED_TYPE_MQTT):
+                                       connect_way: EngineSupportConnectType = EngineSupportConnectType.ENGINE_CONNECTED_TYPE_WEBSOCKET):
         if self.self_check_running_time(context) is False:
             raise RuntimeError("初始化引擎失败")
         if context is None or self.cloud_engine_runtime_client is None:
@@ -336,14 +312,9 @@ class CloudEngineCore(object):
         watch_dog.stop()
 
     def create_cloud_engine_runtime(self, scriptFileId, engine_status_callback: EngineRemoteStatusCallback):
-        if self.mode_type == self.DEF_MODE_TYPE_WEBSOCKET:
-            if not WebSocketCommunicationAdapter.get_instance().is_connected():
-                print(f"{self.TAG} createCloudRpaRuntime app (WebSocket) not connected {scriptFileId}")
-                return
-        else:
-            if not MqttCommunicationAdapter.get_instance().isConnected():
-                print(f"{self.TAG} createCloudRpaRuntime app not connected {scriptFileId}")
-                return
+        if not WebSocketCommunicationAdapter.get_instance().is_connected():
+            print(f"{self.TAG} createCloudRpaRuntime app (WebSocket) not connected {scriptFileId}")
+            return
         self.engine_remote_status_callback = engine_status_callback
         reportDevicesInfo = ActivityDevicesInfoModel()
         reportDevicesInfo.init(self.cloud_engine_context)
@@ -373,10 +344,7 @@ class CloudEngineCore(object):
             self.init_cloud_engine(self.engine_config, self)
         except InvalidParameterException as e:
             raise RuntimeError(e)
-        if self.mode_type == self.DEF_MODE_TYPE_WEBSOCKET:
-            self.cloud_engine_context.isConnected = WebSocketCommunicationAdapter.get_instance().is_connected()
-        else:
-            self.cloud_engine_context.isConnected = MqttCommunicationAdapter.get_instance().isConnected()
+        self.cloud_engine_context.isConnected = WebSocketCommunicationAdapter.get_instance().is_connected()
         return True
 
     def on_channel_heartbeat_rec(self, message: str):
@@ -565,13 +533,13 @@ if __name__ == '__main__':
     cloud_engine_cfg.bucket_name = bucket_name
     cloud_engine_cfg.device_token = app_configs.targetId
     cloud_engine_cfg.function_invoker_cls_list = []
-    cloud_engine_cfg.instance_id = "mqtt-cn-20p367zc805"
+    cloud_engine_cfg.instance_id = "ws-cn-example"
     cloud_engine_cfg.is_self_check_off = False
     cloud_engine_cfg.oss_endpoint = oss_endpoint
     cloud_engine_cfg.region_id = region_id
     cloud_engine_cfg.rpc_share_key = rpc_share_key
     cloud_engine_cfg.run_mode = 'LOCAL'
-    cloud_engine_cfg.server_uri = "mqtt-cn-20p367zc805.mqtt.aliyuncs.com"
+    cloud_engine_cfg.server_uri = "wss://example.com"
     cloud_engine_cfg.verify_sign_enable = True
     # 创建一个 MyCloudRpaCallback 实例
     engine_core = CloudEngineCore()

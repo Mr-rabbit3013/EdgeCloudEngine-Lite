@@ -8,7 +8,7 @@ echo "=========================================="
 rm -rf ./dist/
 rm -rf ./build/
 rm -rf ./bee_uiautomation.egg-info/
-rm -rf ./AutoBeeRobot.egg-info/
+rm -rf ./AutoEngineRobot.egg-info/
 rm -rf ./bkAutoRobot.egg-info/
 
 echo ""
@@ -39,7 +39,7 @@ if [ -z "$ROBOT_WHL" ]; then
     exit 1
 fi
 ROBOT_SIZE=$(du -h "$ROBOT_WHL" | cut -f1)
-echo "✅ autobeerobot: $ROBOT_SIZE"
+echo "✅ auto_engine_desktop: $ROBOT_SIZE"
 
 # 复制到顶层 dist
 if [ -d "../../../dist" ]; then
@@ -52,7 +52,7 @@ fi
 # 清理
 rm -rf ./build/
 rm -rf ./bee_uiautomation.egg-info/
-rm -rf ./AutoBeeRobot.egg-info/
+rm -rf ./AutoEngineRobot.egg-info/
 rm -rf ./bkAutoRobot.egg-info/
 
 echo ""

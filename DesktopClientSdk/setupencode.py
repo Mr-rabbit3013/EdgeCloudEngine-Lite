@@ -55,16 +55,16 @@ def get_package_data():
     return package_data
 
 setup(
-    name='AutoBeeRobot',
+    name='AutoEngineRobot',
     version='0.0.34',
-    author='autobee',
-    homepage="https://www.autobeeagent.com",
-    author_email='autobee-server@autobeeagent.com',
+    author='autoengine',
+    homepage="https://www.autoengineagent.com",
+    author_email='autoengine-server@autoengineagent.com',
     description='RPA Framework - PyArmor Encrypted',
     long_description='RPA Framework with PyArmor encryption',
     long_description_content_type='text/markdown',
     license='Apache License 2.0',
-    url='https://www.autobeeagents.com',
+    url='https://www.autoengineagents.com',
     keywords=['automation', 'desktop', 'rpa'],
     packages=find_packages(exclude=['tests', 'build', 'dist', 'desktop_client_original', 'desktop_client_encrypted', 'desktop_client_backup', 'auto_engine_uiautomation', 'auto_engine_uiautomation.*']),
     package_data={
@@ -109,7 +109,7 @@ setup(
     install_requires=[
         'requests>=2.32.0',  # HTTP 请求库，robot_launcher.py 使用
         'psutil>=5.9.0',     # 系统资源监控，robot_launcher.py 使用（跨平台内存监控）
-        'paho-mqtt==1.6.0',  # MQTT 通信库
+        # WebSocket-only：已移除相关依赖
         'oss2'
     ],
     zip_safe=False,

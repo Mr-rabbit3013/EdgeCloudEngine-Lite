@@ -8,14 +8,14 @@ from setuptools import setup, find_packages
 setup(
     name='auto_engine_desktop',
     version='1.0.0',
-    author='autobee',
-    homepage="https://www.autobeeagent.com",
-    author_email='autobee-server@autobeeagent.com',
+    author='auto-engine',
+    homepage="https://www.example.com",
+    author_email='support@example.com',
     description='RPA Framework - Desktop Client SDK (Plain Python, No Encryption)',
     long_description='RPA Framework without encryption for Docker/VM environments',
     long_description_content_type='text/markdown',
     license='Apache License 2.0',
-    url='https://www.autobeeagents.com',
+    url='https://www.example.com',
     keywords=['automation', 'desktop', 'rpa'],
 
     # 包配置

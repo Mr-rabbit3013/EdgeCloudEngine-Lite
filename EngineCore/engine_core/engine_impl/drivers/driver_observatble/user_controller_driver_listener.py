@@ -13,7 +13,7 @@ from engine_core.logger import logger
 
 
 class UserDriverListener(DriverListener):
-    """MQTT通信监听器抽象基类，定义标准回调接口"""
+    """通信驱动监听器（用户侧），与具体协议无关。"""
 
     def __init__(self, driver, driver_name, driver_topic, driver_role):
         super().__init__(driver, driver_name, driver_topic, driver_role)

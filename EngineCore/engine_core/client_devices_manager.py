@@ -5,7 +5,7 @@
 # SoftWare:PyCharm
 
 from engine_core.engine_impl.client_devices_manager_impl import ClientDeviceManagerImpl
-from engine_core.engine_impl.drivers.mqtt_driver import MqttClientDriver
+from engine_core.engine_impl.engine_client_adapter import DriverAdapter
 
 
 class ClientDeviceManager(ClientDeviceManagerImpl):
@@ -36,11 +36,11 @@ class ClientDeviceManager(ClientDeviceManagerImpl):
     def get_engine_robot_clients(self):
         return super().get_engine_robot_clients()
 
-    def get_device(self, client_id: str) -> MqttClientDriver:
+    def get_device(self, client_id: str) -> DriverAdapter:
         """获取设备实例"""
         return super().get_device(client_id)
 
-    def get_engine_Context(self, client_id: str) -> MqttClientDriver:
+    def get_engine_Context(self, client_id: str) -> DriverAdapter:
         """获取设备实例"""
         return super().get_engine_Context(client_id)
 

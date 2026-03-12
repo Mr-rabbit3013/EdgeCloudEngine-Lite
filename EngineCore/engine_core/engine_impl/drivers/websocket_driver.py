@@ -47,7 +47,7 @@ class WebSocketClientDriver(DriverAdapter):
 
     职责：
     - 建立到 ws_url 的 WebSocket 连接；
-    - 以与 MQTT 驱动兼容的 JSON 结构发送/接收消息；
+    - 以与旧版驱动兼容的 JSON 结构发送/接收消息；
     - 通过 driver_subject_manager 与各类 DriverListener 协作。
     """
 
@@ -74,7 +74,7 @@ class WebSocketClientDriver(DriverAdapter):
         self.hmac_util = HmacUtil(shared_key=sign_key_name)
         self.role = role
 
-        # 与 MQTT 驱动保持一致的逻辑 topic 命名，方便上层路由复用
+        # 与旧版驱动保持一致的逻辑 topic 命名，方便上层路由复用
         self.device_topic = self.DRIVER_CLIENT_TOPIC
         self.task_topic = self.TASK_CLIENT_TOPIC + "/p2p/" + DEF_TOPIC_SERVER + target_id
         self.server_topic = self.TASK_CLIENT_TOPIC + "/p2p/" + DEF_TOPIC_SERVER + client_id
@@ -82,10 +82,10 @@ class WebSocketClientDriver(DriverAdapter):
         self.task_p2p_topic = self.TASK_CLIENT_TOPIC + "/p2p/" + DEF_TOPIC_SERVER + target_id
 
         self.futures = {}
-        # 与 MQTT 驱动保持一致：首次连接时发送初始化配置
+        # 与旧版驱动保持一致：首次连接时发送初始化配置
         self.init = True
 
-        # 绑定 DriverListener，与 MQTT 驱动保持一致
+        # 绑定 DriverListener，与旧版驱动保持一致
         if role == "robot":
             self.message_pipes: DriverListener = RobotDriverListener(
                 self, target_id, self.targetId, role
@@ -121,7 +121,7 @@ class WebSocketClientDriver(DriverAdapter):
 
     # WebSocket 回调
     def _on_open(self, ws):
-        # 连接建立后执行与 MQTT Driver on_connect 相同的初始化逻辑：
+        # 连接建立后执行与旧版 Driver on_connect 相同的初始化逻辑：
         # 仅在首次连接时发送初始化配置
         if self.init:
             self.logger.info(
@@ -156,7 +156,7 @@ class WebSocketClientDriver(DriverAdapter):
             result = payload.get("data", None)
 
             if action == "envReady":
-                # 与 MQTT 驱动保持一致，通知 ready
+                # 与旧版驱动保持一致，通知 ready
                 self.message_pipes.driver_ready(self, payload)
                 self.logger.info("WebSocket 远程设备准备完成，client_id={}", self.client_id)
             elif action == "uploadActionData":
@@ -210,9 +210,9 @@ class WebSocketClientDriver(DriverAdapter):
     # 供 DriverListener / 上层调用的发送方法
     def p2p_push_message(self, topic, data):
         """
-        通过 WebSocket 发送一条 JSON 消息，结构与 MQTT 驱动的消息尽量保持一致。
+        通过 WebSocket 发送一条 JSON 消息，结构与旧版驱动的消息尽量保持一致。
         """
-        # 将 MQTT 中的外层 topic 显式写入消息体，方便 WebSocket 服务端使用统一的解析逻辑
+        # 将旧协议中的外层 topic 显式写入消息体，方便 WebSocket 服务端使用统一的解析逻辑
         if "topic" not in data:
             data["topic"] = topic
 
@@ -241,7 +241,7 @@ class WebSocketClientDriver(DriverAdapter):
             self.logger.exception("[ws_p2p_push_message_exception],topic={},{}", topic, e)
         return None
 
-    # 心跳 / 健康检查相关占位方法（与 MQTT 驱动接口对齐）
+    # 心跳 / 健康检查相关占位方法（与旧版驱动接口对齐）
     def push_health_msg(self):
         """
         向对端发送健康检查消息（按需要实现）。

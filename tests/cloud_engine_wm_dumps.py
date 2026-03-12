@@ -10,14 +10,16 @@ import time
 
 from app_configs import *
 from engine_api.automator.uiautomation import *
-from engine_core.app import async_main_with_mqtt
+from engine_core.app import async_main_with_websocket
 from engine_core import finish_script
+
+# WebSocket 配置：需先启动 tests/src/wy_robot_websocket.py
+WS_URL = "ws://127.0.0.1:8765"
 
 if __name__ == '__main__':
     try:
 
-        async_main_with_mqtt(targetId="Bzgx1CiP8p", ak=access_key_id, sk=access_key_secret, instance_id=instance_id,
-                             rpc_signed=rpc_share_key)
+        async_main_with_websocket(targetId="Bzgx1CiP8p", ws_url=WS_URL)
 
         # main()
         open_url("https://www.taobao.com/")

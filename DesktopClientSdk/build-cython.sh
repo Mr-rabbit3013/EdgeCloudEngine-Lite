@@ -18,7 +18,7 @@ echo "=========================================="
 rm -rf ./dist/
 rm -rf ./build/
 rm -rf ./bee_uiautomation.egg-info/
-rm -rf ./AutoBeeRobot.egg-info/
+rm -rf ./AutoEngineRobot.egg-info/
 rm -rf ./bkAutoRobot.egg-info/
 
 # 打包 uiautomation
@@ -44,7 +44,7 @@ echo "=========================================="
 
 # 清理 build（保留 dist）
 rm -rf ./build/
-rm -rf ./AutoBeeRobot.egg-info/
+rm -rf ./AutoEngineRobot.egg-info/
 
 # 检查 Cython 是否安装
 if ! python3 -c "import Cython" 2>/dev/null; then
@@ -187,7 +187,7 @@ echo ""
 echo "步骤 8: 清理临时文件..."
 rm -rf ./build/
 rm -rf ./bee_uiautomation.egg-info/
-rm -rf ./AutoBeeRobot.egg-info/
+rm -rf ./AutoEngineRobot.egg-info/
 rm -rf ./bkAutoRobot.egg-info/
 echo "  ✓ 清理完成"
 

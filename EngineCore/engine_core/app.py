@@ -36,7 +36,7 @@ def async_main_with_websocket(targetId, ws_url, client_id=None, logger_switch=Tr
     使用 WebSocket 方式连接引擎的入口。
 
     注意：WebSocket 模式下不需要 AK/SK，仅依赖 WebSocket 客户端连接地址 ws_url。
-    当前 EngineCore 内部仍复用 MQTT 实现，后续可在实现层替换为真正的 WebSocket 驱动。
+    当前 EngineCore 内部使用 WebSocket driver 实现。
     """
     from engine_core.engine_impl.app import async_main_with_websocket_impl
     return async_main_with_websocket_impl(targetId, ws_url, client_id, logger_switch, role)
@@ -52,7 +52,7 @@ def async_main_with_websocket_token(targetId,
     使用 WebSocket + token 方式连接引擎的入口。
 
     注意：WebSocket 模式下不需要 AK/SK/instance_id，仅依赖 WebSocket 地址和 token。
-    当前 EngineCore 内部仍复用 MQTT 实现，后续可在实现层替换为真正的 WebSocket 驱动。
+    当前 EngineCore 内部使用 WebSocket driver 实现。
     """
     from engine_core.engine_impl.app import async_main_with_websocket_token_impl
     return async_main_with_websocket_token_impl(targetId, ws_url, clientId, logger_switch, token, role)

@@ -64,7 +64,7 @@ except ImportError:
     CustomJSONEncoder = None
 
 
-# 与 MQTT 的 message 对象兼容：提供 .payload 和 .topic
+# 与 message 对象兼容：提供 .payload 和 .topic
 class _WsMessage:
     def __init__(self, topic: str, payload):
         self.topic = topic

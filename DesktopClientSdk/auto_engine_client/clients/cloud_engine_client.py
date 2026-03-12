@@ -15,7 +15,6 @@ from threading import Lock
 from auto_engine_client.clients.base_engine_client import BaseEngineClient
 from auto_engine_client.cloud_engine_context import logger
 from auto_engine_client.communications.base_comm_adapter import CommunicationConfig
-from auto_engine_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
 from auto_engine_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
 from auto_engine_client.communications.observables.comm_observatble import CommunicationListener
 from auto_engine_client.error.target_not_found_error import TargetNotFoundError
@@ -37,7 +36,7 @@ from auto_engine_client.clients.engine_manager import EngineManager, EngineType
 
 class CloudEngineClientListener(CommunicationListener):
     """
-    定义 MQTT 通信监听器的接口。
+    定义通信监听器的接口（WebSocket）。
     """
 
     def __init__(self, topic, engine_client: BaseEngineClient):
@@ -239,8 +238,8 @@ class FunctionAction(Enum):
 
 class CloudEngineClientBase(BaseEngineClient):
     """
-    MQTT 与 WebSocket 共用的数据处理与脚本执行逻辑。
-    子类仅实现传输层：init_client、send_command_to_service、send_file_to_service、destroy、message_arrived 的解码部分。
+    数据处理与脚本执行逻辑（WebSocket）。
+    子类实现传输层：init_client、send_command_to_service、send_file_to_service、destroy、message_arrived 的解码部分。
     """
     client_comm = None
 
@@ -264,7 +263,7 @@ class CloudEngineClientBase(BaseEngineClient):
         return self._convert_with_object_cache(context)
 
     def _on_message_body(self, body: str, message) -> None:
-        """消息体解码后的统一处理（MQTT/WebSocket 一致）。"""
+        """消息体解码后的统一处理。"""
         topic = getattr(message, "topic", "")
         logger.debug(f"messageArrived topic: {topic} message: {body}")
         if len(self.limited_proto_dict) == 1 and self.callback:
@@ -360,63 +359,8 @@ class CloudEngineClientBase(BaseEngineClient):
         return ""
 
 
-class CloudEngineClient(CloudEngineClientBase):
-    """MQTT 通道的 CloudEngine 客户端，仅实现 MQTT 传输层。"""
-
-    def __init__(self, config: CommunicationConfig):
-        super().__init__(config)
-        self.mqtt_client = None
-
-    def init_client(self):
-        # todo make mqtt client
-        if MqttCommunicationAdapter.get_instance().isConnected() is False:
-            raise RuntimeError('错误创建管道')
-        self.client_comm = MqttCommunicationAdapter.get_instance()
-        self.limited_proto_dict.clear()
-        self.limited_object_dict.clear()
-        self.cloud_engine_listener = CloudEngineClientListener(self.topic, self)
-        MqttCommunicationAdapter.get_instance().register_listener(self.cloud_engine_listener)
-        MqttCommunicationAdapter.get_instance().add_subscribe_to_topic(self.push_topic)
-
-    def send_command_to_service(self, base_proto: BaseProtoModel):
-        '''
-        发送 cmd 到云端
-        :param base_proto:
-        :return:
-        '''
-        if base_proto is None or hasattr(base_proto, 'serverTraceId') == False:
-            return
-        base_proto.serverTraceId = self.server_trace_id
-        MqttCommunicationAdapter.get_instance().publish_message(from_client=self.topic, to_client=self.push_topic,
-                                                                proto_model=base_proto)
-
-    def send_file_to_service(self, file_name, file_path):
-        '''
-        发送 文件到云端
-        :param file_name:
-        :param file_path:
-        :return:
-        '''
-        MqttCommunicationAdapter.get_instance().send_file_to_service(file_name, file_path)
-
-    def destroy(self):
-        '''
-        销毁客户端对象
-        :return:
-        '''
-        logger.info('cloud engine client destroy')
-        self.limited_proto_dict.clear()
-        self.callback = None
-        MqttCommunicationAdapter.get_instance().unregister_listener(self.cloud_engine_listener)
-
-    def message_arrived(self, topic, message):
-        """MQTT：payload 为 bytes，解码后走统一 _on_message_body。"""
-        body = message.payload.decode("utf-8")
-        self._on_message_body(body, message)
-
-
 class WebSocketCloudEngineClient(CloudEngineClientBase):
-    """WebSocket 通道的 CloudEngine 客户端，仅实现 WebSocket 传输层；数据处理与 handle_run_script 继承自基类。"""
+    """WebSocket 通道的 CloudEngine 客户端。"""
 
     def __init__(self, config: CommunicationConfig):
         super().__init__(config)

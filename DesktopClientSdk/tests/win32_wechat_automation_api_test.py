@@ -21,21 +21,22 @@ def test_send_message():
 
     touch_by_selector(search_selector, 1, 10)
 
-    text(By.text('搜索'),'AutoBee小头目')
+    text(By.text('搜索'), 'AutoEngine小头目')
 
     time.sleep(2)
 
-    dumps_page = json.dumps(dump_tree(),ensure_ascii=False)
+    dumps_page = json.dumps(dump_tree(), ensure_ascii=False)
 
-    touch_by_selector(By.text_contains('AutoBee小头目').index(0))
+    touch_by_selector(By.text_contains('AutoEngine小头目').index(0))
 
     touch_by_selector(By.res('chat_input_field'))
 
-    text(By.res('chat_input_field'),'你好AutoBee')
+    text(By.res('chat_input_field'), '你好AutoEngine')
 
     touch_by_selector(By.text('发送(S)'))
 
     time.sleep(2)
+
 
 def test_add_friends():
     touch_by_selector(By.text('快捷操作'))
@@ -43,15 +44,15 @@ def test_add_friends():
     touch_by_selector(By.text('添加朋友'))
 
     text(By.text_contains('搜索'),
-         '18668086652')
+         '188123412333')
 
     touch_by_selector(By.text('搜索').index(1))
 
     touch_by_selector(By.text('添加到通讯录'))
 
-    text(By.text_contains('发送添加朋友申请'),'你好我是AutoBee小蜜蜂')
+    text(By.text_contains('发送添加朋友申请'), '你好我是AutoEngine小蜜蜂')
 
-    text(By.text('修改备注'),'AutoBee小头目')
+    text(By.text('修改备注'), 'AutoEngine小头目')
 
     touch_by_selector(By.text('确定'))
 
@@ -59,7 +60,6 @@ def test_add_friends():
 
 
 def test_publish_pyq():
-
     time.sleep(1)
 
     touch_by_selector(By.text('朋友圈'))
@@ -72,15 +72,13 @@ def test_publish_pyq():
 
     touch_by_selector(By.text('打开(O)'))
 
-    text(By.clazz('EditControl'),'测试AutoBee')
+    text(By.clazz('EditControl'), '测试AutoEngine')
 
     touch_by_selector(By.text('取消'))
 
     touch_by_selector(By.text('不保留'))
 
     touch_by_selector(By.text('关闭'))
-
-
 
 
 if __name__ == '__main__':

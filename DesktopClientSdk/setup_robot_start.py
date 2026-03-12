@@ -2,19 +2,19 @@
 # -*- coding: utf-8 -*-
 """
 robot_start 启动器包 setup
-独立的机器人启动器，依赖 autobeerobot
+独立的机器人启动器
 """
 from setuptools import setup
 
 setup(
     name='bee-robot-starter',
     version='1.0.0',
-    description='Robot Starter for AutoBee Robot',
-    long_description='Command-line starter for AutoBee Robot System',
+    description='Robot Starter for AutoEngine Robot',
+    long_description='Command-line starter for AutoEngine Robot System',
     long_description_content_type='text/markdown',
-    author='AutoBee Team',
-    author_email='support@autobeeagent.com',
-    url='https://www.autobeeagent.com',
+    author='AutoEngine Team',
+    author_email='support@example.com',
+    url='https://www.example.com',
     
     # 包配置 - robot_start 作为一个独立的包
     packages=['robot_start'],

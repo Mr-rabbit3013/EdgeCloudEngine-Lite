@@ -51,7 +51,7 @@ class DriverAdapter(object):
         """
         :param unique_id: 任务唯一id
         :param params: 任务参数
-        异步调用MQTT发送消息
+        异步发送通信消息
         """
         from engine_core import AsyncResult
         self.logger.info("[call_async_start],unique_id={},params={}", unique_id, str(params))
@@ -69,7 +69,7 @@ class DriverAdapter(object):
         """
         通过网络下发的离线性脚本
         """
-        self.logger.info("[run_script_by_mqtt_start],script_path={}", script_path)
+        self.logger.info("[run_script_by_network_start],script_path={}", script_path)
         # 使用 os 模块创建文件
         try:
             if not os.path.exists(script_path):

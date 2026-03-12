@@ -12,12 +12,12 @@ from engine_core.logger import logger
 
 
 class RobotDriverListener(DriverListener):
-    """MQTT通信监听器抽象基类，定义标准回调接口"""
+    """通信驱动监听器（机器人侧），与具体协议无关。"""
 
     def __init__(self, driver, driver_name, driver_topic, driver_role):
         super().__init__(driver, driver_name, driver_topic, driver_role)
-        from engine_core.engine_impl.drivers.mqtt_driver import MqttClientDriver
-        self.driver: MqttClientDriver = driver
+        from engine_core.engine_impl.engine_client_adapter import DriverAdapter
+        self.driver: DriverAdapter = driver
 
     def connect_complete(self, is_reconnect: bool) -> None:
         """连接/重连完成回调

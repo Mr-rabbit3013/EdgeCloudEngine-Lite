@@ -16,11 +16,11 @@ from engine_core.logger import logger
 
 
 class DriverListener(ABC):
-    """MQTT通信监听器抽象基类，定义标准回调接口"""
+    """通信驱动监听器抽象基类，定义标准回调接口（与具体协议无关）。"""
 
     def __init__(self, driver, driver_name, driver_topic, driver_role):
-        from engine_core.engine_impl.drivers.mqtt_driver import MqttClientDriver
-        self.driver: MqttClientDriver = driver
+        from engine_core.engine_impl.engine_client_adapter import DriverAdapter
+        self.driver: DriverAdapter = driver
         self.name = driver_name
         self.topic = driver_topic.split('@@@')[-1]
         self.role = driver_role
@@ -85,7 +85,7 @@ class DriverListener(ABC):
 
 
 class MessageSubjectManager:
-    """MQTT主题观察者管理器，实现线程安全的观察者模式<sup>2</sup><sup>8</sup>"""
+    """主题观察者管理器，实现线程安全的观察者模式<sup>2</sup><sup>8</sup>"""
 
     def __init__(self):
         self._observers: Dict[str, DriverListener] = {}

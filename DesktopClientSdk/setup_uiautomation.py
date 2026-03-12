@@ -25,9 +25,9 @@ setup(
     description='Windows UI Automation and Automator driver package',
     long_description=read_readme(),
     long_description_content_type='text/markdown',
-    author='AutoBee Team',
-    author_email='support@autobee.com',
-    url='https://github.com/autobee/auto-engine',
+    author='AutoEngine Team',
+    author_email='support@example.com',
+    url='https://github.com/auto-engine/auto-engine',
 
     # 包配置：打包 auto_engine_uiautomation 目录为根包
     packages=packages,

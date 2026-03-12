@@ -25,7 +25,6 @@ _log_encrypt_enabled = _pre_args.log_encrypt.lower() == 'true'
 _initialize_logger(encrypt_enabled=_log_encrypt_enabled)
 
 # 现在可以安全导入其他模块
-from auto_engine_client.communications.mqtt_comm_adapter import MqttCommunicationAdapter
 from auto_engine_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
 from auto_engine_client.models.activity_robot_model import ActivityRobotModel
 
@@ -56,7 +55,7 @@ class NativeRobotConfig(object):
         self.auto_mm_target_id = kwargs.get('auto_mm_target_id')
         self.robot_target_id = kwargs.get('robot_target_id')
         
-        # MQTT配置
+        # 通信配置（WebSocket）
         self.access_key_id = kwargs.get('access_key_id')
         self.access_key_secret = kwargs.get('access_key_secret')
         self.bucket_name = kwargs.get('bucket_name')
@@ -108,11 +107,11 @@ if __name__ == '__main__':
     parser.add_argument('--access_key_id', type=str, required=True, help='Access Key ID')
     parser.add_argument('--access_token', type=str, required=True, help='Access Token')
     parser.add_argument('--bucket_name', type=str, required=True, help='OSS桶名称')
-    parser.add_argument('--instance_id', type=str, required=True, help='MQTT实例ID')
+    parser.add_argument('--instance_id', type=str, required=True, help='实例ID')
     parser.add_argument('--oss_endpoint', type=str, required=True, help='OSS端点')
     parser.add_argument('--region_id', type=str, required=True, help='区域ID')
     parser.add_argument('--rpc_share_key', type=str, required=True, help='RPC共享密钥')
-    parser.add_argument('--server_uri', type=str, required=True, help='服务器URI（MQTT 或 WebSocket）')
+    parser.add_argument('--server_uri', type=str, required=True, help='服务器URI（WebSocket，ws:// 或 wss://）')
     
     # 可选参数
     parser.add_argument('--config_id', type=str, default='97ab99413570e0887b8474f3aeb6c587', help='配置ID')
@@ -120,8 +119,8 @@ if __name__ == '__main__':
     parser.add_argument('--open_site', type=str, default='', help='启动后自动打开的网址，留空则不打开浏览器')
     parser.add_argument('--log_encrypt', type=str, default='true', choices=['true', 'false'],
                        help='是否启用日志加密（默认: true）')
-    parser.add_argument('--connect_type', type=str, default='mqtt', choices=['mqtt', 'websocket'],
-                       help='通信类型: mqtt 或 websocket（默认: mqtt）')
+    parser.add_argument('--connect_type', type=str, default='websocket', choices=['websocket'],
+                       help='通信类型: websocket')
     
     args = parser.parse_args()
     
@@ -185,9 +184,9 @@ if __name__ == '__main__':
     cloud_engine_cfg.region_id = robot_config.region_id
     cloud_engine_cfg.rpc_share_key = robot_config.rpc_share_key
 
-    # 根据 connect_type 规范化 server_uri，WebSocket 模式下若未携带 ws:// / wss:// 则自动补全
+    # WebSocket：若未携带 ws:// / wss:// 则自动补全
     server_uri = robot_config.server_uri
-    if connect_type == 'websocket' and not (server_uri.startswith('ws://') or server_uri.startswith('wss://')):
+    if not (server_uri.startswith('ws://') or server_uri.startswith('wss://')):
         server_uri = f"ws://{server_uri}"
     cloud_engine_cfg.server_uri = server_uri
 
@@ -238,19 +237,12 @@ if __name__ == '__main__':
             from_client = f"TP_CHAT_RPA_TASK_CMD/p2p/GID_CHAT_RPA_TASK_CMD@@@{robot_config.user_client_id}"
             to_client = f"TP_CHAT_RPA_TASK_CMD/p2p/GID_CHAT_RPA_TASK_CMD@@@{robot_config.auto_mm_target_id}"
 
-            # 根据通信类型选择对应的适配器发送“机器人活动”通知
-            if connect_type == 'websocket':
-                WebSocketCommunicationAdapter.get_instance().publish_message(
-                    from_client=from_client,
-                    to_client=to_client,
-                    proto_model=model
-                )
-            else:
-                MqttCommunicationAdapter.get_instance().publish_message(
-                    from_client=from_client,
-                    to_client=to_client,
-                    proto_model=model
-                )
+            # WebSocket 发送“机器人活动”通知
+            WebSocketCommunicationAdapter.get_instance().publish_message(
+                from_client=from_client,
+                to_client=to_client,
+                proto_model=model
+            )
             logger.info('📢 已发送机器人活动通知')
 
         def disconnected(self):
