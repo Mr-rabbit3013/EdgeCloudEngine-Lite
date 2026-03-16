@@ -67,8 +67,12 @@ class PlayWrightContext(object):
     def __init__(self):
         self.is_start = False
         self.page_index = -1
-        self.user_dir = os.path.join(os.path.expanduser("~/.AutoAiChrome"))
-        self._cookies_dir = os.path.join(os.path.expanduser("~/.AutoAiChrome"), "cookies.json")
+        # 统一使用用户主目录下的持久化配置目录，并确保目录存在
+        home_dir = os.path.expanduser("~")
+        self.user_dir = os.path.join(home_dir, ".AutoEngineChrome")
+        os.makedirs(self.user_dir, exist_ok=True)
+        # 明确区分 cookies 文件路径，避免把目录当成文件写入
+        self._cookies_file = os.path.join(self.user_dir, "cookies.json")
 
     def refresh_page(self):
         self.page = self.context.pages[self.page_index]
@@ -77,13 +81,10 @@ class PlayWrightContext(object):
     def on_browser_save_cookies(self):
         print("浏览器已关闭，正在保存 cookies...")
         try:
-            # 获取当前上下文的 cookies
             cookies = self.context.cookies()
-            # 保存 cookies 到文件
-            cookies_file = os.path.join(self._cookies_dir)
-            with open(cookies_file, "w") as f:
+            with open(self._cookies_file, "w") as f:
                 json.dump(cookies, f)
-            print(f"Cookies 已保存到 {cookies_file}")
+            print(f"Cookies 已保存到 {self._cookies_file}")
         except Exception as e:
             print(f"保存 cookies 时出错：{e}")
 
@@ -867,7 +868,7 @@ class PlayWrightContext(object):
         """
         Playwright 的 user_data_dir 必须是目录。历史代码误传 cookies.json 会导致启动异常。
         """
-        user_data_dir = getattr(self, "user_dir", None) or os.path.expanduser("~/.AutoAiChrome")
+        user_data_dir = getattr(self, "user_dir", None) or os.path.expanduser("~/.AutoEngineChrome")
         user_data_dir = os.path.expanduser(user_data_dir)
 
         # 如果不小心传成文件路径（例如 cookies.json），则回退到其父目录
@@ -880,60 +881,126 @@ class PlayWrightContext(object):
         os.makedirs(user_data_dir, exist_ok=True)
         return user_data_dir
 
+    def _get_chrome_binary(self) -> str:
+        """
+        获取本机 Chrome 可执行文件路径。
+        优先使用环境变量 AUTOENGINE_CHROME_PATH，其次按系统常见安装路径 & PATH 猜测。
+        """
+        chrome_from_env = os.environ.get("AUTOENGINE_CHROME_PATH")
+        if chrome_from_env and os.path.exists(chrome_from_env):
+            return chrome_from_env
+
+        system = platform.system().lower()
+        candidates = []
+        if system == "darwin":
+            candidates = [
+                "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                "/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary",
+            ]
+        elif system == "windows":
+            candidates = [
+                r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+            ]
+        else:
+            # Linux: 尝试常见命令名
+            candidates = [
+                "/usr/bin/google-chrome",
+                "/usr/bin/google-chrome-stable",
+                "/usr/bin/chromium-browser",
+                "/usr/bin/chromium",
+            ]
+
+        for path in candidates:
+            if os.path.exists(path):
+                return path
+
+        # 兜底：依赖系统 PATH
+        return "google-chrome"
+
+    def _ensure_cdp_context(self) -> None:
+        """
+        确保通过 CDP 连接到已经启动的 Chrome 调试端口；
+        若未启动，则先以类似网页驱动的方式启动，再 connect_over_cdp。
+        """
+        if self.context is not None and self._get_current_page() is not None:
+            return
+
+        cdp_url = os.environ.get("AUTOENGINE_CDP_URL", "http://127.0.0.1:9222")
+        ua = self._get_default_user_agent()
+        user_data_dir = self._ensure_persistent_profile_dir()
+
+        def _connect_once() -> bool:
+            try:
+                browser = self.playwright.chromium.connect_over_cdp(cdp_url)
+                # 通常只会有一个 context，若没有则创建一个
+                if browser.contexts:
+                    self.context = browser.contexts[0]
+                else:
+                    self.context = browser.new_context()
+                if len(self.context.pages) == 0:
+                    self.context.new_page()
+                self.context.on("page", handle_new_page)
+                return True
+            except Exception:
+                return False
+
+        # 1. 优先尝试直接连接已启动的 Chrome
+        if _connect_once():
+            return
+
+        # 2. 启动一个带 remote-debugging-port 的 Chrome，再重试连接
+        parsed = None
+        try:
+            from urllib.parse import urlparse
+
+            parsed = urlparse(cdp_url)
+        except Exception:
+            parsed = None
+        port = 9222
+        if parsed and parsed.port:
+            port = parsed.port
+
+        chrome_bin = self._get_chrome_binary()
+        launch_args = [
+            chrome_bin,
+            f"--remote-debugging-port={port}",
+            f"--user-data-dir={user_data_dir}",
+            "--disable-infobars",
+            "--disable-blink-features=AutomationControlled",
+            "--ignore-certificate-errors",
+            "--password-store=basic",
+            "--no-sandbox",
+            "--disable-dev-shm-usage",
+            "--lang=zh-CN,zh",
+            f"--user-agent={ua}",
+        ]
+
+        try:
+            subprocess.Popen(
+                launch_args,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception as e:
+            logger.error("[Playwright] 启动 Chrome 失败: %s", e)
+            raise
+
+        # 等待 Chrome 打开调试端口
+        for _ in range(50):  # 最长约 10 秒
+            time.sleep(0.2)
+            if _connect_once():
+                return
+
+        raise RuntimeError(
+            f"无法通过 CDP({cdp_url}) 连接到 Chrome，请检查是否已成功启动带调试端口的浏览器"
+        )
+
     def goto(self, url: str, timeout: int = 30000):  # 默认超时时间为30秒
         if self.context is None or self._get_current_page() is None:
-            user_data_dir = self._ensure_persistent_profile_dir()
-            ua = self._get_default_user_agent()
-
-            if _is_linux_arm():
-                # Linux ARM 下默认使用 Firefox（Chrome 对 ARM 支持有限或需额外依赖）
-                logger.info("[Playwright] 检测到 Linux ARM，使用浏览器: Firefox")
-                self.context = self.playwright.firefox.launch_persistent_context(
-                    user_data_dir=user_data_dir,
-                    headless=False,
-                    viewport={"width": 1920, "height": 1080},
-                    ignore_https_errors=True,
-                    locale="zh-CN",
-                    user_agent=ua,
-                    args=[
-                        "--ignore-certificate-errors",
-                        "--no-sandbox",
-                        "--disable-dev-shm-usage",
-                    ],
-                )
-            else:
-                # 非 Linux ARM 使用 Chrome
-                logger.info("[Playwright] 使用浏览器: Chrome")
-                self.context = self.playwright.chromium.launch_persistent_context(
-                    user_data_dir=user_data_dir,
-                    headless=False,
-                    viewport={"width": 1920, "height": 1080},
-                    channel="chrome",
-                    ignore_https_errors=True,
-                    locale="zh-CN",
-                    user_agent=ua,
-                    extra_http_headers={
-                        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
-                    },
-                    args=[
-                        "--disable-infobars",
-                        "--disable-blink-features=AutomationControlled",
-                        "--ignore-certificate-errors",
-                        "--password-store=basic",
-                        "--no-sandbox",
-                        "--disable-dev-shm-usage",
-                        "--lang=zh-CN,zh",
-                        f"--user-agent={ua}",
-                    ],
-                    ignore_default_args=[
-                        "--enable-automation",
-                        "--use-mock-keychain"
-                    ]
-                )
-            # 确保有可用 page
-            if len(self.context.pages) == 0:
-                self.context.new_page()
-            self.context.on("page", handle_new_page)
+            # 使用 CDP 模式连接外部已启动的 Chrome，
+            # 若未启动则以与网页驱动类似的参数启动再连接。
+            self._ensure_cdp_context()
 
         try:
             return self._get_current_page().goto(
