@@ -177,7 +177,7 @@ ext_modules = cythonize(
 
 setup(
     name='AutoEngineRobot',
-    version='0.0.34',
+    version='0.0.35',
     author='autoengine',
     author_email='autoengine-server@autoengineagent.com',
     description='RPA Framework - Desktop Client SDK (Cython Compiled)',

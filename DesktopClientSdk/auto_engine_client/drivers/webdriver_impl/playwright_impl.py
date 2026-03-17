@@ -364,11 +364,12 @@ class PlayWrightContext(object):
 
         return xpath
 
-    def dump_with_context(self, frame, parentOffset=None):
+    def dump_with_context(self, frame, parentOffset=None, include_hidden=False):
         """
         构建指定 frame 的 DOM 树，并处理其内部的 iframe。
         :param frame: Playwright 的 Frame 对象
         :param parentOffset: 父级 iframe 的偏移量
+        :param include_hidden: 是否包含因父级隐藏而不可见的元素（如搜索建议下拉、弹窗等，在触发前处于 display:none 的容器内）
         :return: DOM 树结构
         """
         # parentOffset 可能来自 iframe bounding box；在某些场景下可能为 None/缺字段，需兜底
@@ -378,20 +379,36 @@ class PlayWrightContext(object):
             "x": parentOffset.get("x") or 0,
             "y": parentOffset.get("y") or 0
         }
+        options = {"include_hidden": bool(include_hidden)}
         try:
             dom_tree = frame.evaluate("""
-            (parentOffset) => {
+            (args) => {
+                const parentOffset = args.offset || { x: 0, y: 0 };
+                const includeHidden = args.options && args.options.include_hidden;
                 // 某些 frame 可能没有可用的 document/body（或执行上下文异常），直接返回 null
                 if (!document || !document.body) {
                     return null;
                 }
+                // 检查元素或其任意祖先是否因 display/visibility 被隐藏（用于 include_hidden 时保留“父级隐藏”的元素）
+                function hasHiddenAncestor(el) {
+                    let p = el;
+                    while (p && p !== document.body) {
+                        const s = window.getComputedStyle(p);
+                        if (s.display === 'none' || s.visibility === 'hidden') return true;
+                        p = p.parentElement;
+                    }
+                    return false;
+                }
+
                 // 定义递归函数，用于构建层级结构
                 function buildTree(element, iframeOffset = { x: 0, y: 0 }, isBody = false) {
                     try {
-                        // 检查元素是否可见
+                        // 检查元素是否可见（display/visibility/opacity）
                         const style = window.getComputedStyle(element);
-                        if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
-                            return null; // 跳过不可见元素
+                        const isElementHidden = style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0';
+                        // 关键：若父级被过滤，子节点永远不会被遍历。include_hidden 时需继续递归，否则搜索建议下拉等内的按钮会丢失
+                        if (isElementHidden && !includeHidden) {
+                            return null; // 跳过不可见元素（且未开启 include_hidden）
                         }
 
                         // 检查是否为非可视标签
@@ -402,13 +419,38 @@ class PlayWrightContext(object):
 
                         // 获取布局信息
                         const rect = element.getBoundingClientRect();
-                        const isVisible = rect.width > 0 && rect.height > 0; // 判断是否有实际大小
-                        if (!isVisible) {
-                            return null; // 跳过无实际大小的元素
+                        let isVisible = rect.width > 0 && rect.height > 0; // 判断是否有实际大小
+                        // include_hidden 时：元素自身隐藏或父级隐藏导致 rect 为 0，仍保留（如 .search-suggest 内的按钮）
+                        if (!isVisible && includeHidden && (isElementHidden || hasHiddenAncestor(element))) {
+                            isVisible = true; // 视为“可包含”，bounds 用占位 [0,0][0,0]
+                        }
+                        // 重要：对于 display:contents / 纯布局容器（自身 rect 可能为 0，但是子元素有实际大小），
+                        // 不应该直接 return null，否则类似 search-wrap / search-button 这类区域整体会被跳过。
+                        if (!isVisible && !includeHidden) {
+                            // 当前容器本身没有可视区域，但可能有可视子元素，继续向下递归。
+                            const children = [];
+                            Array.from(element.children).forEach(child => {
+                                const childNode = buildTree(child, iframeOffset, false);
+                                if (childNode) {
+                                    children.push(childNode);
+                                }
+                            });
+                            if (children.length === 0) {
+                                return null; // 真正无内容时再跳过
+                            }
+                            return { "children": children }; // 仅保留子节点，当前容器不作为可点击目标
                         }
 
                         // 提取元素信息
                         const node = {};
+
+                        // 预先提取一份完整文本（包含子元素），用于兜底字段 @text_full，避免丢失诸如“搜索”按钮这类重要文案
+                        let fullText = "";
+                        try {
+                            fullText = (element.innerText || element.textContent || "").trim();
+                        } catch (e) {
+                            fullText = "";
+                        }
 
                         // 只有当属性有值时才添加到节点中
                         const tag = element.tagName.toLowerCase();
@@ -469,6 +511,25 @@ class PlayWrightContext(object):
                                 let cleanedText = removeChildTexts(text, allChildTexts, allChildDescs);
                                 if (cleanedText && cleanedText.trim()) {
                                     node["@text"] = cleanedText.trim();
+                                }
+                            }
+                            // 兜底策略：如果经过清洗后依旧没有文本（例如按钮/标签的文字被误删），
+                            // 则回退使用 element.innerText/textContent，确保不会漏掉可见文案（如“搜索”按钮等）
+                            if ((!node["@text"] || !node["@text"].trim()) && element) {
+                                if (fullText) {
+                                    node["@text"] = fullText;
+                                }
+                            }
+                        }
+
+                        // 降低父级容器文本干扰：
+                        // 对于典型布局容器（div/section/form/ul/li 等），如果自身还有子节点，
+                        // 则优先让子节点承载可点击/语义信息，当前容器只保留 @text_full 作为参考，不暴露 @text 参与精确匹配。
+                        if (children.length > 0 && tag) {
+                            const containerTags = ['div', 'section', 'article', 'nav', 'main', 'header', 'footer', 'form', 'ul', 'ol', 'li'];
+                            if (containerTags.includes(tag)) {
+                                if (node["@text"]) {
+                                    delete node["@text"];  // 避免外层容器的文案干扰 By.text 匹配
                                 }
                             }
                         }
@@ -736,7 +797,7 @@ class PlayWrightContext(object):
                 const root = document.body;
                 return buildTree(root, parentOffset, true);
             }
-        """, parentOffset)
+        """, {"offset": parentOffset, "options": options})
             return dom_tree
         except Exception as e:
             # 某些 iframe（例如导航中/被销毁/特殊页面）在 evaluate 时会抛异常，需保证 dump 不被整体打断
@@ -746,9 +807,10 @@ class PlayWrightContext(object):
                 pass
             return None
 
-    def dump(self):
+    def dump(self, include_hidden=True):
         """
         遍历页面中的所有 iframe，并构建统一的 DOM 树。
+        :param include_hidden: 是否包含因父级隐藏而不可见的元素（如搜索建议下拉内的按钮，在触发前处于 display:none 的容器内）
         :return: 包含所有 iframe DOM 树的字典
         """
         # 获取所有 iframe
@@ -785,7 +847,7 @@ class PlayWrightContext(object):
                     }
 
                 # 构建当前 iframe 的 DOM 树
-                dom_temp_tree = self.dump_with_context(frame, iframe_offset)
+                dom_temp_tree = self.dump_with_context(frame, iframe_offset, include_hidden=include_hidden)
 
                 # 将结果存储到字典中
                 if dom_temp_tree:
