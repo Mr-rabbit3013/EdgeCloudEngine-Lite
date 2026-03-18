@@ -813,8 +813,22 @@ class PlayWrightContext(object):
         :param include_hidden: 是否包含因父级隐藏而不可见的元素（如搜索建议下拉内的按钮，在触发前处于 display:none 的容器内）
         :return: 包含所有 iframe DOM 树的字典
         """
-        # 获取所有 iframe
-        frames = self._get_current_page().frames
+        # 深度遍历当前页面上的所有 frame（包括嵌套 iframe）
+        page = self._get_current_page()
+        dom_tree = {}
+
+        seen = set()
+
+        def collect_frames(f):
+            if f in seen:
+                return
+            seen.add(f)
+            yield f
+            for child in getattr(f, "child_frames", []) or []:
+                for cf in collect_frames(child):
+                    yield cf
+
+        frames = list(collect_frames(page.main_frame))
         dom_tree = {}
 
         for frame in frames:

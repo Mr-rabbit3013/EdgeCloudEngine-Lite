@@ -890,6 +890,189 @@ def remote_automator_call_selector_decorator(f=None, tuple_fields=None):
     return wrapper
 
 
+def remote_appium_func_decorator(f=None, tuple_fields=None, return_func=None, print_return_value=True,
+                                function_alias=None):
+    """
+    Appium 版函数装饰器（与 remote_automator_func_decorator 同语义）。
+
+    设计目标：
+    - 走与 Automator 一致的远端调用通道（runAutoScript），但在桥接层区分为 Appium 逻辑使用；
+    - 便于 EngineBridge/engine_appium_bridge 在不改动上层 API 形态的前提下切换实现。
+    """
+    if f is None:
+        return partial(remote_appium_func_decorator, tuple_fields=tuple_fields, return_func=return_func,
+                       function_alias=function_alias)
+
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        from engine_core import Response
+
+        global java_type, py_cmd
+        if function_alias:
+            func_info = RunFunctionBean(function_alias)
+        else:
+            func_info = RunFunctionBean(f.__name__)
+        sig = inspect.signature(f)
+        bound_args = sig.bind(*args, **kwargs)
+        bound_args.apply_defaults()
+        try:
+            func_type_hints = get_type_hints(f)
+        except Exception:
+            func_type_hints = {}
+
+        for name, value in bound_args.arguments.items():
+            if name == "self":
+                continue
+            if name in func_type_hints:
+                python_type = func_type_hints[name]
+            else:
+                python_type = sig.parameters[name].annotation
+
+            python_type = _resolve_annotation_type(python_type)
+            if isinstance(value, tuple) and tuple_fields:
+                for field_name, field_value, annotation_type in zip(tuple_fields, value, python_type.__args__):
+                    param_type = python_to_remote_type(annotation_type)
+                    param_value = native_data_to_remote(field_value).value
+                    param_value = json.loads(json.dumps(param_value, cls=CustomJSONEncoder))
+                    func_info.add_parameter({"name": field_name, "type": param_type, "value": str(param_value)})
+                    if not isinstance(field_value, annotation_type):
+                        raise Exception(
+                            "函数:{},参数类型错误，参数{} 期望类型：{}，，实际值{},实际类型：{}".format(
+                                f.__name__, name, annotation_type, value, type(field_value)))
+            else:
+                match = False
+                if hasattr(python_type, "__args__"):
+                    for args_type in python_type.__args__:
+                        if isinstance(value, args_type):
+                            param_type = python_to_remote_type(args_type)
+                            match = True
+                            break
+                    if not match:
+                        raise Exception(
+                            "函数:{},参数类型错误，参数{} 期望类型：{}，实际值{},实际类型：{}".format(
+                                f.__name__, name, python_type, value, type(value)))
+                else:
+                    param_type = python_to_remote_type(python_type)
+                    if not isinstance(value, python_type):
+                        if isinstance(value, RemoteEnvObject):
+                            if value.remote_class_name != param_type:
+                                raise Exception(
+                                    "函数:{},参数类型错误，参数{} 期望类型：{}，实际值{},实际类型：{}".format(
+                                        f.__name__, name, python_type, value, type(value)))
+
+                param_value = native_data_to_remote(value).value
+                param_value = json.loads(json.dumps(param_value, cls=CustomJSONEncoder))
+                func_info.add_parameter({"name": name, "type": param_type, "value": param_value})
+
+        try:
+            from engine_core.engine_route.cloud_rpa_run_context import cloud_rpa_context
+            py_cmd = None
+            result = f(*args, **kwargs)
+            func_info.set_return_info(python_to_remote_type(type(result)))
+            action_id, data = generate_script_params(DEF_ACTION_RUN_AUTO_SCRIPT, cloud_rpa_context.traceId, func_info)
+            logger_app = cloud_rpa_context.logger
+            logger_app.info("[generate_script_params],action_id={},data={}", action_id, data)
+            py_cmd = cloud_rpa_context.current_robot_driver_adapter.call_remote(
+                action_id, data, cloud_rpa_context.RPC_TIMEOUT)
+            if print_return_value:
+                logger_app.info("method=[{}],action_id={},data={},pyCmd={}", f.__name__, action_id, data, py_cmd)
+            else:
+                logger_app.info("method=[{}],action_id={},data={}", f.__name__, action_id, data)
+        except BaseException as e:
+            print(e)
+
+        response: Response = json.loads(json.dumps(py_cmd["response"]), object_hook=lambda d: ParametersDTO(**d))
+        if response.code != 0:
+            raise Exception("函数:{},执行失败，失败原因：{}".format(f.__name__, response.message))
+        if return_func:
+            return return_func(response)
+        return remote_data_to_native(response.data)
+
+    return wrapper
+
+
+def remote_appium_call_selector_decorator(f=None, tuple_fields=None):
+    """
+    Appium 版 BySelector 对象装饰器（与 remote_automator_call_selector_decorator 同语义）。
+
+    说明：
+    - selector 的远端调用仍走 callAutoMethod（与 automator 保持一致），便于复用现有路由与序列化；
+    - EngineBridge/engine_appium_bridge 会统一使用该装饰器，避免误走 webdriver 的 callMethod 通道。
+    """
+    if f is None:
+        return partial(remote_appium_call_selector_decorator, tuple_fields=tuple_fields)
+
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        from engine_core import Response
+
+        func_info = RunFunctionBean(f.__name__)
+        sig = inspect.signature(f)
+        bound_args = sig.bind(*args, **kwargs)
+        bound_args.apply_defaults()
+        from engine_bridge.cloud_bridge.engine_api.by_selector import BySelector
+        this: BySelector = bound_args.arguments['self']
+        try:
+            func_type_hints = get_type_hints(f)
+        except Exception:
+            func_type_hints = {}
+
+        if this.remote_obj_point:
+            func_info.set_class_name(this.get_class_name())
+        else:
+            func_info.set_class_name(this.by.get_class_name())
+
+        for name, value in bound_args.arguments.items():
+            if name == "self":
+                continue
+            if name in func_type_hints:
+                python_type = func_type_hints[name]
+            else:
+                python_type = sig.parameters[name].annotation
+
+            python_type = _resolve_annotation_type(python_type)
+            params_tuple_fields = None
+            if isinstance(value, tuple) and tuple_fields:
+                for args_type in python_type.__args__:
+                    if hasattr(args_type, "__origin__") and args_type.__origin__ == tuple:
+                        params_tuple_fields = args_type.__args__
+                        break
+                for field_name, field_value, annotation_type in zip(tuple_fields, value, params_tuple_fields):
+                    remote_type = python_to_remote_type(annotation_type)
+                    if type(field_value) != annotation_type:
+                        raise Exception(
+                            "函数:{},参数类型错误，参数{} 期望类型：{},实际值{},实际类型：{}".format(
+                                f.__name__, name, annotation_type, value, type(field_value)))
+                    params_value = native_data_to_remote(field_value).value
+                    param_value = json.loads(json.dumps(params_value, cls=CustomJSONEncoder))
+                    func_info.add_parameter({"name": field_name, "type": remote_type, "value": param_value})
+            else:
+                remote_type = python_to_remote_type(python_type)
+                value = native_data_to_remote(value).value
+                param_value = json.loads(json.dumps(value, cls=CustomJSONEncoder))
+                func_info.add_parameter({"name": name, "type": remote_type, "value": param_value})
+                if type(value) != python_type:
+                    raise Exception(
+                        "函数:{},参数类型错误，参数{} 期望类型：{}，实际值{},实际类型：{}".format(
+                            f.__name__, name, python_type, value, type(value)))
+
+        from engine_core.engine_route.cloud_rpa_run_context import cloud_rpa_context
+        func_info.setObj(this.remote_obj_point)
+        result = f(*args, **kwargs)
+        func_info.set_return_info(python_to_remote_type(type(result)))
+        action_id, data = generate_script_params(DEF_ACTION_CALL_AUTO_METHOD, cloud_rpa_context.traceId, func_info)
+        driver_adapter = cloud_rpa_context.current_robot_driver_adapter
+        logger_app = cloud_rpa_context.logger
+        pyCmd = driver_adapter.call_remote(action_id, data, cloud_rpa_context.RPC_TIMEOUT)
+        logger_app.info("method=[{}],action_id={},data={},pyCmd={}", f.__name__, action_id, data, pyCmd)
+        response: Response = json.loads(json.dumps(pyCmd["response"]), object_hook=lambda d: SimpleNamespace(**d))
+        if response.code != 0:
+            raise Exception("函数:{},执行失败，失败原因：{}".format(f.__name__, response.message))
+        this.remote_obj_point = response.data.value
+        return this
+
+    return wrapper
+
 def get_payload():
     """
     获取payload

@@ -21,6 +21,8 @@ import os
 import re
 import threading
 import time
+from urllib.parse import urlparse, urlunparse
+import tempfile
 from typing import Literal, Any, Dict, Optional, Pattern
 
 from auto_engine_client.api.by_selector import BySelector
@@ -28,9 +30,14 @@ from auto_engine_client.cloud_engine_context import logger
 
 try:
     from appium import webdriver as appium_webdriver  # type: ignore
-except ImportError as e:  # pragma: no cover - 运行时缺依赖时提示
-    print(e)
+except ImportError:  # pragma: no cover - 运行时缺依赖时提示
     appium_webdriver = None
+
+try:
+    # Appium Python Client 2.x 推荐的 options 用法
+    from appium.options.android import UiAutomator2Options  # type: ignore
+except Exception:  # pragma: no cover - 依赖缺失或版本不匹配
+    UiAutomator2Options = None  # type: ignore[assignment]
 
 
 class EngineAppiumClient(object):
@@ -79,11 +86,99 @@ class EngineAppiumClient(object):
         """
         with self._lock:
             logger.info("[Appium] 初始化 driver, remote_url=%s", remote_url)
-            self.driver = appium_webdriver.Remote(  # type: ignore[arg-type]
-                command_executor=remote_url,
-                desired_capabilities=desired_caps,
-            )
-            return True
+            # 兼容“刚启动 Appium Server 尚未 ready”的场景：做短时间重试，避免主流程卡死
+            last_err: Optional[Exception] = None
+            deadline = time.time() + float(os.environ.get("AUTOENGINE_APPIUM_INIT_RETRY_SECONDS", "15"))
+            while time.time() < deadline:
+                try:
+                    # 某些 Appium Server 使用 base-path="/"，另一些使用 "/wd/hub"。
+                    # 当 base-path 不匹配时，创建 session 会直接 404（UnknownCommandError）。
+                    # 这里做自动兜底：优先使用传入 remote_url，失败后在 "/" 与 "/wd/hub" 间切换再试。
+                    candidate_urls = self._build_candidate_remote_urls(remote_url)
+
+                    # Appium Python Client 2.x：不支持 desired_capabilities=，应使用 options=
+                    options = None
+                    if UiAutomator2Options is not None:
+                        options = UiAutomator2Options().load_capabilities(desired_caps)
+
+                    last_candidate_err: Optional[Exception] = None
+                    for candidate in candidate_urls:
+                        try:
+                            if options is not None:
+                                self.driver = appium_webdriver.Remote(  # type: ignore[arg-type]
+                                    command_executor=candidate,
+                                    options=options,
+                                )
+                            else:
+                                # 兼容旧版 client（仍支持 desired_capabilities=）
+                                self.driver = appium_webdriver.Remote(  # type: ignore[arg-type]
+                                    command_executor=candidate,
+                                    desired_capabilities=desired_caps,
+                                )
+                            if candidate != remote_url:
+                                logger.warning(
+                                    "[Appium] remote_url=%s 创建会话失败，已自动切换到: %s",
+                                    remote_url,
+                                    candidate,
+                                )
+                            return True
+                        except Exception as e:
+                            last_candidate_err = e
+                            # 仅在明显的 base-path 404/UnknownCommandError 时才继续尝试下一个 candidate
+                            msg = str(e)
+                            if "UnknownCommandError" in msg or "requested resource could not be found" in msg:
+                                continue
+                            # 其他错误（capabilities/设备/driver 等）直接抛出，避免掩盖真实问题
+                            raise
+
+                    # candidate 都失败，抛出最后一次错误给外层重试
+                    raise last_candidate_err if last_candidate_err else RuntimeError("Appium 初始化失败（未知错误）")
+                    return True
+                except Exception as e:
+                    last_err = e
+                    time.sleep(1.0)
+            logger.error("[Appium] 初始化 driver 超时，remote_url=%s, err=%s", remote_url, last_err)
+            raise last_err if last_err else RuntimeError("Appium 初始化失败（未知错误）")
+
+    @staticmethod
+    def _build_candidate_remote_urls(remote_url: str) -> list:
+        """
+        根据 remote_url 生成候选 command_executor：
+        - 保留原始 remote_url 优先
+        - 自动补全/切换 base-path：/ 与 /wd/hub
+        """
+        url = (remote_url or "").strip()
+        if not url:
+            return []
+
+        parsed = urlparse(url)
+        path = (parsed.path or "").rstrip("/")
+
+        candidates = [url]
+
+        # 若没有 path 或 path 很短，给出 / 与 /wd/hub 两个候选
+        if path in ("", "/"):
+            wd_hub = urlunparse(parsed._replace(path="/wd/hub"))
+            root = urlunparse(parsed._replace(path=""))
+            for u in (root, wd_hub):
+                if u and u not in candidates:
+                    candidates.append(u)
+            return candidates
+
+        # 若显式是 /wd/hub，则补一个 root 作为兜底
+        if path == "/wd/hub":
+            root = urlunparse(parsed._replace(path=""))
+            if root not in candidates:
+                candidates.append(root)
+            return candidates
+
+        # 其他自定义 base path：同时补 /wd/hub 和 root
+        wd_hub = urlunparse(parsed._replace(path="/wd/hub"))
+        root = urlunparse(parsed._replace(path=""))
+        for u in (wd_hub, root):
+            if u and u not in candidates:
+                candidates.append(u)
+        return candidates
 
     def preload_webdriver_automator(self, shell_cmd, args) -> bool:
         """
@@ -297,6 +392,117 @@ class EngineAppiumClient(object):
             except Exception as e:
                 logger.error("[Appium] snapshot 失败: %s", e)
                 return False
+
+    def dump(self, path: str = "") -> str:
+        """
+        导出当前页面结构，返回与 webdriver / automator dump 一致的 DOM 树 JSON 格式。
+
+        - 结构示例参考 temp.json：
+          [
+            {
+              "@tag": "div",
+              "@bounds": "[l,t][r,b]",
+              "@text": "...",
+              "children": [...]
+            },
+            ...
+          ]
+
+        :param path: 可选，写入文件路径；为空则自动生成临时 json 文件。
+        :return: 最终写入的 json 文件路径。
+        """
+        with self._lock:
+            if not self.driver:
+                raise RuntimeError("Appium driver 尚未初始化")
+            try:
+                xml = self.driver.page_source or ""
+            except Exception as e:
+                logger.error("[Appium] dump(page_source) 失败: %s", e)
+                xml = ""
+
+            # 将 Appium page_source (XML) 转换为与 webdriver/automator dump 一致的 DOM 树结构
+            dom_tree = []
+            if xml:
+                try:
+                    import xml.etree.ElementTree as ET
+
+                    root = ET.fromstring(xml)
+
+                    def build_node(elem):
+                        # Android UIAutomator XML 节点通常使用 node 标签，核心信息在属性中
+                        cls = elem.get("class") or elem.tag
+                        text = (elem.get("text") or (elem.text or "")).strip()
+                        desc = elem.get("content-desc") or ""
+                        res_id = elem.get("resource-id") or ""
+                        bounds = elem.get("bounds") or ""
+
+                        node: Dict[str, Any] = {}
+                        if cls:
+                            node["@tag"] = cls
+                        if bounds:
+                            node["@bounds"] = bounds
+                        if res_id:
+                            node["@resource-id"] = res_id
+                        if desc:
+                            node["@desc"] = desc
+                        if text:
+                            node["@text"] = text
+
+                        children = []
+                        for child in list(elem):
+                            child_node = build_node(child)
+                            if child_node:
+                                children.append(child_node)
+                        if children:
+                            node["children"] = children
+
+                        # 过滤掉完全空的节点
+                        if not node:
+                            return None
+                        return node
+
+                    # Android page_source 通常根为 <hierarchy>，其子节点为实际根节点
+                    roots = list(root)
+                    if not roots:
+                        maybe = build_node(root)
+                        if maybe:
+                            dom_tree.append(maybe)
+                    else:
+                        for child in roots:
+                            n = build_node(child)
+                            if n:
+                                dom_tree.append(n)
+                except Exception as e:
+                    logger.error("[Appium] dump 解析 XML 失败: %s", e)
+                    dom_tree = []
+
+            dom_json = json.dumps(dom_tree, ensure_ascii=False)
+
+            # 若未指定 path，则生成临时 json 文件（与 webdriver_impl.dump 行为保持接近）
+            if not path:
+                with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False, encoding="utf-8") as temp_file:
+                    temp_file.write(dom_json)
+                    temp_path = temp_file.name
+                logger.info("Appium DOM 树已保存到临时文件: %s", temp_path)
+                return temp_path
+
+            # 若用户给出目录，自动在目录下生成文件
+            try:
+                if os.path.isdir(path) or path.endswith(os.sep):
+                    fd, auto_path = tempfile.mkstemp(suffix=".json", prefix="appium_dump_", dir=path if os.path.isdir(path) else None)
+                    os.close(fd)
+                    path = auto_path
+            except Exception:
+                pass
+
+            try:
+                os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(dom_json)
+                return path
+            except Exception as e:
+                logger.error("[Appium] dump 写 JSON 文件失败: %s", e)
+                return ""
 
     # ---------- 屏幕信息 ----------
     def get_display_width(self) -> int:

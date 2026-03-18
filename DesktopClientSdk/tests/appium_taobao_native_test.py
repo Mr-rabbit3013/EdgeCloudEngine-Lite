@@ -30,7 +30,7 @@ def main():
         "automationName": "UiAutomator2",
         # 淘宝 App 的包名与启动 Activity，按你设备上实际安装情况调整
         "appPackage": "com.taobao.taobao",
-        "appActivity": "com.taobao.taobao/com.taobao.tao.welcome.Welcome",
+        "appActivity": "com.taobao.tao.welcome.Welcome",
         # 不每次重装 / 不清数据，方便调试
         "noReset": True,
         "newCommandTimeout": 300,
