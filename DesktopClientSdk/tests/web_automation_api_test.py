@@ -15,8 +15,11 @@ from auto_engine_client.ext_modules.automator_ext_module import find_dict_by_chi
 
 
 def test():
-
     open_url("https://www.taobao.com/")
+
+    close("https://www.taobao.com/")
+
+    get_page()
 
     open_url('https://market.m.taobao.com/app/im/chat/index.html?&uid=cntaobao%E4%BC%98%E5%8B%A4%E5%AE%98%E6%96%B9%E6%97%97%E8%88%B0%E5%BA%97&gid=&type=web#/')
 

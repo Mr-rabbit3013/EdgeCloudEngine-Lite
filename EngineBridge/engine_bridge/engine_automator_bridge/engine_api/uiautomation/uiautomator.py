@@ -309,6 +309,25 @@ def open_url(url: str) -> None:
 
 
 @remote_automator_func_decorator()
+def close(target: str = "") -> bool:
+    """
+    关闭 Windows/UIAutomator 自动化目标：
+    - target 为空：关闭前台应用窗口
+    - target 非空：按应用/窗口名称关闭
+    """
+    return True
+
+
+@remote_automator_func_decorator()
+def get_page() -> str:
+    """
+    获取当前 Windows/UIAutomator 页面句柄信息。
+    - 返回当前前台窗口标题
+    """
+    return ""
+
+
+@remote_automator_func_decorator()
 def snapshot(path: str = "") -> str:
     """
     截取当前屏幕的快照并保存到指定路径。

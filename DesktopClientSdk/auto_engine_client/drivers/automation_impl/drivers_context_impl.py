@@ -1726,6 +1726,18 @@ public class AudioSessionHelper {{
     def get_focused_control(self):
         return uiauto.GetForegroundControl()
 
+    def get_page(self) -> str:
+        """
+        获取当前前台窗口信息（Windows/UIAutomator）：
+        - 返回 Win32 前台窗口标题（ForegroundControl.Name）
+        """
+        try:
+            fg = uiauto.GetForegroundControl()
+            title = getattr(fg, "Name", "") if fg else ""
+            return (title or "").strip()
+        except Exception:
+            return ""
+
     def refresh_page(self):
         """刷新当前页面引用"""
         uiauto.SendKey(Keys.VK_F5)
@@ -1998,6 +2010,32 @@ public class AudioSessionHelper {{
                     print(f"已关闭窗口: {title}")
 
         win32gui.EnumWindows(enum_windows_callback, None)
+
+    def close(self, target: str = "") -> bool:
+        """
+        关闭 Windows 应用/窗口：
+        - target 为空：尝试关闭当前前台窗口
+        - target 非空：按窗口标题包含匹配关闭窗口；若像进程名（xxx.exe）则兜底 kill
+        """
+        try:
+            if not target:
+                try:
+                    fg = uiauto.GetForegroundControl()
+                    title = getattr(fg, "Name", "") if fg else ""
+                    if title:
+                        self.close_window_by_title(title)
+                        return True
+                except Exception:
+                    pass
+                return False
+
+            self.close_window_by_title(target)
+            if isinstance(target, str) and target.lower().endswith(".exe"):
+                self.kill_process_by_name(target)
+            return True
+        except Exception as e:
+            logger.error("close(win) failed: %s", e, exc_info=True)
+            return False
 
     def __start_app(self, apps, packageName, args):
         for app in apps:

@@ -198,6 +198,25 @@ def open_url(url: str) -> None:
 
 
 @remote_java_func_decorator
+def close(target: str = "") -> bool:
+    """
+    关闭 Android/UIAutomator 自动化目标：
+    - target 为空：关闭当前前台应用
+    - target 非空：按包名关闭指定应用
+    """
+    return True
+
+
+@remote_java_func_decorator
+def get_page() -> str:
+    """
+    获取当前 Android/UIAutomator 页面句柄信息。
+    - 返回当前前台页面标识（如 activity）
+    """
+    return ""
+
+
+@remote_java_func_decorator
 def snapshot(path: str = "") -> str:
     return ""
 

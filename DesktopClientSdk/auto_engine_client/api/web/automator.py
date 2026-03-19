@@ -17,6 +17,23 @@ def preload_engine(shell_cmd: str, args: str):
     return engine_webdriver.preload_webdriver_automator(shell_cmd, args)
 
 
+def close(target: str = "") -> bool:
+    """
+    关闭 WebDriver：
+    - target 为空：关闭浏览器
+    - target 为 URL：关闭匹配 URL 的 TAB
+    """
+    return engine_webdriver.close(target)
+
+
+def get_page() -> str:
+    """
+    获取当前 Web 控制页面句柄信息：
+    - 返回当前 TAB 的 URL（字符串）
+    """
+    return engine_webdriver.get_page()
+
+
 def click(x, y, times: int = 1, click_event: (ClickEvent, str) = ClickEvent.CLICK.value) -> bool:
     """
     在指定坐标位置执行触摸操作。

@@ -12,6 +12,7 @@ import random
 import re
 import subprocess
 import time
+import urllib.request
 from typing import Optional, Dict, Any
 
 from playwright.sync_api import Browser, sync_playwright, Locator, Page
@@ -60,13 +61,21 @@ class PlayWrightContext(object):
     limited_selector_dict = LimitedSizeDict(maxlen=10000)
 
     def _get_current_page(self):
-        if len(self.context.pages) == 0:
+        if self.context is None:
             return None
-        return self.context.pages[self.page_index]
+        pages = list(getattr(self.context, "pages", []) or [])
+        if len(pages) == 0:
+            return None
+        # page_index 可能因标签页关闭/重建而越界，兜底回到最后一个可用页
+        if self.page_index < 0 or self.page_index >= len(pages):
+            self.page_index = len(pages) - 1
+        return pages[self.page_index]
 
     def __init__(self):
         self.is_start = False
         self.page_index = -1
+        self._cdp_browser = None
+        self._managed_chrome_proc = None
         # 统一使用用户主目录下的持久化配置目录，并确保目录存在
         home_dir = os.path.expanduser("~")
         self.user_dir = os.path.join(home_dir, ".AutoEngineChrome")
@@ -81,6 +90,8 @@ class PlayWrightContext(object):
     def on_browser_save_cookies(self):
         print("浏览器已关闭，正在保存 cookies...")
         try:
+            if not self.context:
+                return
             cookies = self.context.cookies()
             with open(self._cookies_file, "w") as f:
                 json.dump(cookies, f)
@@ -105,8 +116,75 @@ class PlayWrightContext(object):
     def stop(self):
         # 获取并保存 cookies
         self.on_browser_save_cookies()
-        self.context.close()
-        self.browser.close()
+        # 幂等关闭：context/browser 可能已为 None 或已提前关闭
+        try:
+            if self.context:
+                self.context.close()
+        except Exception:
+            pass
+        try:
+            if self.browser:
+                self.browser.close()
+        except Exception:
+            pass
+        try:
+            if self._cdp_browser:
+                self._cdp_browser.close()
+        except Exception:
+            pass
+        # 仅回收由当前进程拉起的 Chrome，避免误杀用户自己打开的浏览器
+        try:
+            if self._managed_chrome_proc and self._managed_chrome_proc.poll() is None:
+                self._managed_chrome_proc.terminate()
+        except Exception:
+            pass
+        self.context = None
+        self.browser = None
+        self._cdp_browser = None
+        self._managed_chrome_proc = None
+
+    def close(self, target: str = "") -> bool:
+        """
+        关闭浏览器/标签页：
+        - target 为空（或仅空白字符）：关闭整个浏览器（等价 stop）
+        - target 为 URL：仅关闭 URL 与 target 完全一致的 tab
+        """
+        try:
+            target = (target or "").strip()
+            if not target:
+                self.stop()
+                return True
+
+            if not self.context:
+                return False
+
+            pages = list(getattr(self.context, "pages", []) or [])
+            closed_any = False
+            for p in pages:
+                try:
+                    p_url = getattr(p, "url", "") or ""
+                    if p_url == target:
+                        p.close()
+                        closed_any = True
+                except Exception:
+                    continue
+            return closed_any
+        except Exception as e:
+            logger.error("close failed: %s", e)
+            return False
+
+    def get_page(self) -> str:
+        """
+        获取当前控制页面的信息（WebDriver）：
+        - 返回当前 TAB 的 URL（若不可用返回空字符串）
+        """
+        try:
+            if self.context is None or self._get_current_page() is None:
+                return ""
+            p = self._get_current_page()
+            return (getattr(p, "url", "") or "").strip()
+        except Exception:
+            return ""
 
     def get_viewport_rect(self):
         """
@@ -999,16 +1077,31 @@ class PlayWrightContext(object):
         确保通过 CDP 连接到已经启动的 Chrome 调试端口；
         若未启动，则先以类似网页驱动的方式启动，再 connect_over_cdp。
         """
+        # 已有上下文时，先做一次健康检查；避免句柄残留但连接不可用导致后续 goto 失败
         if self.context is not None and self._get_current_page() is not None:
-            return
+            try:
+                self._get_current_page().evaluate("() => document.readyState")
+                return
+            except Exception:
+                # 失效上下文，清理后重连
+                self.context = None
+                self.page = None
 
         cdp_url = os.environ.get("AUTOENGINE_CDP_URL", "http://127.0.0.1:9222")
         ua = self._get_default_user_agent()
         user_data_dir = self._ensure_persistent_profile_dir()
 
+        def _is_cdp_endpoint_ready() -> bool:
+            try:
+                with urllib.request.urlopen(f"{cdp_url.rstrip('/')}/json/version", timeout=1.5) as r:
+                    return r.status == 200
+            except Exception:
+                return False
+
         def _connect_once() -> bool:
             try:
                 browser = self.playwright.chromium.connect_over_cdp(cdp_url)
+                self._cdp_browser = browser
                 # 通常只会有一个 context，若没有则创建一个
                 if browser.contexts:
                     self.context = browser.contexts[0]
@@ -1021,8 +1114,8 @@ class PlayWrightContext(object):
             except Exception:
                 return False
 
-        # 1. 优先尝试直接连接已启动的 Chrome
-        if _connect_once():
+        # 1. 优先尝试直接连接已启动且可用的 Chrome
+        if _is_cdp_endpoint_ready() and _connect_once():
             return
 
         # 2. 启动一个带 remote-debugging-port 的 Chrome，再重试连接
@@ -1052,8 +1145,16 @@ class PlayWrightContext(object):
             f"--user-agent={ua}",
         ]
 
+        # 若之前由本进程拉起过 Chrome 但已僵死/异常，先回收后重启
         try:
-            subprocess.Popen(
+            if self._managed_chrome_proc and self._managed_chrome_proc.poll() is None:
+                self._managed_chrome_proc.terminate()
+                time.sleep(0.3)
+        except Exception:
+            pass
+
+        try:
+            self._managed_chrome_proc = subprocess.Popen(
                 launch_args,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -1063,9 +1164,9 @@ class PlayWrightContext(object):
             raise
 
         # 等待 Chrome 打开调试端口
-        for _ in range(50):  # 最长约 10 秒
+        for _ in range(60):  # 最长约 12 秒
             time.sleep(0.2)
-            if _connect_once():
+            if _is_cdp_endpoint_ready() and _connect_once():
                 return
 
         raise RuntimeError(
@@ -1073,27 +1174,60 @@ class PlayWrightContext(object):
         )
 
     def goto(self, url: str, timeout: int = 30000):  # 默认超时时间为30秒
-        if self.context is None or self._get_current_page() is None:
-            # 使用 CDP 模式连接外部已启动的 Chrome，
-            # 若未启动则以与网页驱动类似的参数启动再连接。
-            self._ensure_cdp_context()
-
-        try:
-            return self._get_current_page().goto(
-                url=url,
-                wait_until="commit",
-                timeout=timeout  # 设置超时时间
-            )
-        except TimeoutError:
-            logger.warning("Timeout reached while loading %s. The page may not be fully loaded.", url)
+        def _wait_cdp_page_ready(max_wait_s: float = 2.0):
+            """
+            等待 CDP 挂载完成：不仅有 page，还要能执行基础 evaluate。
+            避免 Chrome 端口刚起来时立即 goto 导致偶发失败。
+            """
+            deadline = time.time() + max_wait_s
+            while time.time() < deadline:
+                page = self._get_current_page()
+                if page is None:
+                    time.sleep(0.2)
+                    continue
+                try:
+                    # wait_for_function 自带超时，避免 evaluate 在异常状态下卡住
+                    page.wait_for_function("() => document.readyState !== null", timeout=500)
+                    return page
+                except Exception:
+                    time.sleep(0.2)
             return self._get_current_page()
-        finally:
-            # 确保页面已经加载完毕
+
+        def _navigate_once():
+            page = _wait_cdp_page_ready()
+            if page is None:
+                raise RuntimeError("当前无可用页面，无法执行 goto")
             try:
-                self._get_current_page().wait_for_load_state("load", timeout=5000)  # 额外等待5秒确保加载
-            except Exception:
-                # 如果等待失败，忽略错误
-                pass
+                return page.goto(
+                    url=url,
+                    wait_until="commit",
+                    timeout=timeout  # 设置超时时间
+                )
+            except TimeoutError:
+                logger.warning("Timeout reached while loading %s. The page may not be fully loaded.", url)
+                return page
+            finally:
+                # 确保页面已经加载完毕
+                try:
+                    page.wait_for_load_state("load", timeout=5000)  # 额外等待5秒确保加载
+                except Exception:
+                    # 如果等待失败，忽略错误
+                    pass
+
+        # 先确保 CDP 上下文；若首次跳转失败，强制重建连接并重试一次
+        try:
+            if self.context is None or self._get_current_page() is None:
+                # 使用 CDP 模式连接外部已启动的 Chrome，
+                # 若未启动则以与网页驱动类似的参数启动再连接。
+                self._ensure_cdp_context()
+            return _navigate_once()
+        except Exception as e:
+            logger.warning("goto first attempt failed, will reconnect CDP and retry once: %s", e)
+            self.context = None
+            self.page = None
+            self._cdp_browser = None
+            self._ensure_cdp_context()
+            return _navigate_once()
 
     def screenshot(self, path: str, full_page=False):
         return self._get_current_page().screenshot(path=path, full_page=full_page)

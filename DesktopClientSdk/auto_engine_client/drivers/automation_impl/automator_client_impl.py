@@ -247,6 +247,32 @@ class EngineAutomatorClient(object):
         """关闭浏览器并保存会话状态"""
         self.automator_driver.stop()
 
+    def close(self, target: str = "") -> bool:
+        """
+        关闭应用/窗口：
+        - target 为空：关闭当前前台窗口
+        - target 非空：关闭标题包含 target 的窗口（或 kill 对应进程名）
+        """
+        self.task_queue.put((self._close, (target,), {}))
+        return self.result_queue.get()
+
+    def _close(self, target: str = "") -> bool:
+        return bool(self.automator_driver.close(target))
+
+    def get_page(self) -> str:
+        """
+        获取当前控制页面句柄信息：
+        - UIAutomator(Windows) 返回当前前台窗口标题
+        """
+        self.task_queue.put((self._get_page, (), {}))
+        return self.result_queue.get()
+
+    def _get_page(self) -> str:
+        try:
+            return str(self.automator_driver.get_page() or "")
+        except Exception:
+            return ""
+
     def touch(self, selector, times, timeout, click_event=ClickEvent.CLICK.value):
         self.task_queue.put((self._touch, (selector, times, timeout, click_event), {}))
         return self.result_queue.get()

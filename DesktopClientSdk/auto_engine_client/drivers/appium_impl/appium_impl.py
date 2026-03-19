@@ -56,6 +56,7 @@ class EngineAppiumClient(object):
             )
         self.driver: Optional[appium_webdriver.Remote] = None  # type: ignore[valid-type]
         self._lock = threading.RLock()
+        self._last_caps: Dict[str, Any] = {}
 
     # ---------- 生命周期 ----------
     def init_webdriver(self) -> bool:
@@ -86,6 +87,7 @@ class EngineAppiumClient(object):
         """
         with self._lock:
             logger.info("[Appium] 初始化 driver, remote_url=%s", remote_url)
+            self._last_caps = desired_caps or {}
             # 兼容“刚启动 Appium Server 尚未 ready”的场景：做短时间重试，避免主流程卡死
             last_err: Optional[Exception] = None
             deadline = time.time() + float(os.environ.get("AUTOENGINE_APPIUM_INIT_RETRY_SECONDS", "15"))
@@ -139,6 +141,54 @@ class EngineAppiumClient(object):
                     time.sleep(1.0)
             logger.error("[Appium] 初始化 driver 超时，remote_url=%s, err=%s", remote_url, last_err)
             raise last_err if last_err else RuntimeError("Appium 初始化失败（未知错误）")
+
+    def close(self, target: str = "") -> bool:
+        """
+        关闭 Appium 场景下的应用：
+        - target 为空：优先关闭当前会话对应的 app（从 caps 的 appPackage 推断）；若无法推断则 quit session
+        - target 非空：按 target 作为 appPackage 调用 terminate_app
+        """
+        with self._lock:
+            if not self.driver:
+                return False
+
+            pkg = (target or "").strip()
+            if not pkg:
+                pkg = (self._last_caps.get("appPackage") or "").strip()
+
+            # 优先 terminate_app（Android）
+            if pkg:
+                try:
+                    self.driver.terminate_app(pkg)  # type: ignore[attr-defined]
+                    return True
+                except Exception:
+                    pass
+
+            # 兜底：关闭会话
+            try:
+                self.driver.quit()
+            finally:
+                self.driver = None
+            return True
+
+    def get_page(self) -> str:
+        """
+        获取当前控制页面句柄信息（Appium）：
+        - Android 返回当前 Activity（栈顶）
+        """
+        with self._lock:
+            if not self.driver:
+                return ""
+            try:
+                act = getattr(self.driver, "current_activity", None)
+                if isinstance(act, str):
+                    return act.strip()
+                # 兼容部分实现：可能是方法
+                if callable(act):
+                    return str(act()).strip()
+            except Exception:
+                pass
+            return ""
 
     @staticmethod
     def _build_candidate_remote_urls(remote_url: str) -> list:

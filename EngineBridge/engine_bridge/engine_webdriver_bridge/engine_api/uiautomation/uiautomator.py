@@ -309,6 +309,25 @@ def open_url(url: str) -> None:
 
 
 @remote_func_decorator()
+def close(target: str = "") -> bool:
+    """
+    关闭 Web 自动化目标：
+    - target 为空：关闭浏览器
+    - target 非空：按 URL 关闭对应 TAB
+    """
+    return True
+
+
+@remote_func_decorator()
+def get_page() -> str:
+    """
+    获取当前 Web 自动化页面句柄信息。
+    - 返回当前 URL
+    """
+    return ""
+
+
+@remote_func_decorator()
 def snapshot(path: str = "") -> str:
     """
     截取当前屏幕的快照并保存到指定路径。

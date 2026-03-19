@@ -88,6 +88,33 @@ class EngineWebdriverClient(object):
         if self.playwright_context:
             self.playwright_context.stop()
 
+    def close(self, target: str = "") -> bool:
+        """
+        关闭浏览器能力：
+        - target 为空：关闭整个浏览器
+        - target 为 URL：关闭匹配该 URL 的 TAB 页面
+        """
+        self.task_queue.put((self._close, (target,), {}))
+        return self.result_queue.get()
+
+    def _close(self, target: str = "") -> bool:
+        if not self.playwright_context:
+            return False
+        return self.playwright_context.close(target)
+
+    def get_page(self) -> str:
+        """
+        获取当前控制页面句柄信息：
+        - WebDriver 返回当前页面 URL
+        """
+        self.task_queue.put((self._get_page, (), {}))
+        return self.result_queue.get()
+
+    def _get_page(self) -> str:
+        if not self.playwright_context:
+            return ""
+        return self.playwright_context.get_page()
+
     def click(self, selector, times, timeout, click_event):
         self.task_queue.put((self._click, (selector, times, timeout, click_event), {}))
         return self.result_queue.get()

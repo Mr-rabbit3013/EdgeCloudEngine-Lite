@@ -17,6 +17,23 @@ def preload_engine(shell_cmd: str, args: str):
     return engine_automator.preload_win_automator(shell_cmd, args)
 
 
+def close(target: str = "") -> bool:
+    """
+    关闭 Windows 应用：
+    - target 为空：关闭当前前台窗口
+    - target 非空：关闭标题包含 target 的窗口（或 kill xxx.exe）
+    """
+    return engine_automator.close(target)
+
+
+def get_page() -> str:
+    """
+    获取当前 UIAutomator(Windows) 控制页面句柄信息：
+    - 返回当前前台窗口标题（Win32）
+    """
+    return engine_automator.get_page()
+
+
 def click(x, y, times: int = 1, click_event: (ClickEvent, str) = ClickEvent.CLICK) -> bool:
     """
     在指定坐标位置执行触摸操作。
