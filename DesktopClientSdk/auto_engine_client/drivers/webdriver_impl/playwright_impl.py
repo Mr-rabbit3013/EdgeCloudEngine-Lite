@@ -1468,6 +1468,53 @@ def _find_object_by_selector(by_selector):
             ]
             return filtered_elements
 
+        def _xpath_literal(value: str) -> str:
+            """
+            生成可安全嵌入 XPath 的字符串字面量，兼容单双引号混用场景。
+            """
+            if "'" not in value:
+                return f"'{value}'"
+            if '"' not in value:
+                return f'"{value}"'
+            parts = value.split("'")
+            return "concat(" + ", \"'\", ".join([f"'{p}'" for p in parts]) + ")"
+
+        def collect_all_frames(page: Page):
+            """
+            参考 dump 的遍历方式：从 main_frame 深度遍历所有子 frame，并做去重。
+            再兜底合并 page.frames，避免极端场景 child_frames 尚未完整挂载导致遗漏。
+            """
+            frames = []
+            seen = set()
+
+            def walk(frame):
+                if frame is None:
+                    return
+                frame_id = id(frame)
+                if frame_id in seen:
+                    return
+                seen.add(frame_id)
+                frames.append(frame)
+                try:
+                    children = list(getattr(frame, "child_frames", []) or [])
+                except Exception:
+                    children = []
+                for child in children:
+                    walk(child)
+
+            try:
+                walk(page.main_frame)
+            except Exception as e:
+                logger.warning(f"collect_all_frames main_frame traverse failed: {e}")
+
+            try:
+                for frame in getattr(page, "frames", []) or []:
+                    walk(frame)
+            except Exception as e:
+                logger.warning(f"collect_all_frames fallback page.frames failed: {e}")
+
+            return frames
+
         # 定义一个递归函数来处理主文档和 iframe
         def find_objects_in_context(context):
             objects = []
@@ -1486,10 +1533,28 @@ def _find_object_by_selector(by_selector):
                     else:
                         locator.locator(f'.{by_selector.mClazz}')
                 if isinstance(by_selector.mText, str) and by_selector.mText != '':
+                    target_text = str(by_selector.mText)
+                    # 兼容“视觉上分裂文本/引号展示”的场景：
+                    # 1) 先做整块文本精确匹配（normalize-space(.)）
+                    # 2) 再做 contains 兜底
+                    # 3) 若输入包含双引号，再做去引号匹配兜底
+                    normalized_text = " ".join(target_text.split())
+                    lit = _xpath_literal(normalized_text)
+                    xpath_candidates = [
+                        f"//*[normalize-space(.)={lit}]",
+                        f"//*[contains(normalize-space(.), {lit})]",
+                    ]
+                    text_without_quote = normalized_text.replace('"', "").strip()
+                    if text_without_quote and text_without_quote != normalized_text:
+                        lit_no_quote = _xpath_literal(text_without_quote)
+                        xpath_candidates.append(
+                            f"//*[contains(translate(normalize-space(.), '\"', ''), {lit_no_quote})]"
+                        )
+                    text_xpath = " | ".join(xpath_candidates)
                     if locator is None:
-                        locator = context.locator(f'xpath=//*[text()="{by_selector.mText}"]')
+                        locator = context.locator(f"xpath={text_xpath}")
                     else:
-                        locator.locator(f'xpath=//*[text()="{by_selector.mText}"]')
+                        locator = locator.locator(f"xpath={text_xpath}")
                 if isinstance(by_selector.mXpath, str) and by_selector.mXpath != '':
                     xpath = clean_xpath_whitespace(by_selector.mXpath)
                     if locator is None:
@@ -1522,24 +1587,21 @@ def _find_object_by_selector(by_selector):
                 if isinstance(by_selector.mText, Pattern):
                     objects.extend(context.get_by_text(by_selector.mText).all())
                     objects = filter_elements_by_text_regex(objects, by_selector.mText)
-                if isinstance(context, Page):
-                    iframes = context.frames
-                    # 查找所有 iframe 并递归处理
-                    for iframe in iframes:
-                        try:
-                            iframe_content = iframe
-                            if iframe_content.url == context.url:
-                                continue
-                            if iframe_content:
-                                objects.extend(find_objects_in_context(iframe_content))
-                        except Exception as e:
-                            logger.warning(f"Failed to process iframe (likely cross-origin): {e}")
             except Exception as e:
                 logger.error(f"Error while finding objects: {e}")
             return objects
 
-        # 从当前页面开始查找
-        all_objects = find_objects_in_context(playwright_context._get_current_page())
+        # 从当前页面的所有 frame 全局查找（包含主文档 + 嵌套 iframe）
+        page = playwright_context._get_current_page()
+        if page is None:
+            return None
+
+        all_objects = []
+        for frame in collect_all_frames(page):
+            try:
+                all_objects.extend(find_objects_in_context(frame))
+            except Exception as e:
+                logger.warning(f"Failed to find objects in frame: {getattr(frame, 'url', '')}, error: {e}")
 
         # 根据索引返回结果
         if index > 0:

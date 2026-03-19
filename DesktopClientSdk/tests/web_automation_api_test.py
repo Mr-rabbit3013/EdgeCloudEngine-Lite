@@ -21,6 +21,12 @@ def test():
 
     get_page()
 
+    open_url('https://buy.tmall.com/order/confirm_order.htm?x-itemid=860492258793&spm=pc_detail.30350276&mi_id=0000frMwO42NePIIrILpD5DKThpXYTbjOx4_ruoQqeICcaRxtg3rvNVbGLQpLxurnkaE')
+
+    get_selector_count()
+
+    exists(By.text('提交订单￥185'))
+
     open_url('https://market.m.taobao.com/app/im/chat/index.html?&uid=cntaobao%E4%BC%98%E5%8B%A4%E5%AE%98%E6%96%B9%E6%97%97%E8%88%B0%E5%BA%97&gid=&type=web#/')
 
     find_selector_by_ocr('登录')
