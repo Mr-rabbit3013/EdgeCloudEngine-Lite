@@ -1109,9 +1109,16 @@ class PlayWrightContext(object):
                     self.context = browser.new_context()
                 if len(self.context.pages) == 0:
                     self.context.new_page()
+                # 对齐页索引，避免后续读取当前页时出现短暂失配
+                pages = list(getattr(self.context, "pages", []) or [])
+                if len(pages) > 0:
+                    self.page_index = len(pages) - 1
+                    # 轻量健康检查，确保 page 可执行基础脚本
+                    pages[self.page_index].evaluate("() => document.readyState")
                 self.context.on("page", handle_new_page)
                 return True
-            except Exception:
+            except Exception as e:
+                logger.warning("connect_over_cdp failed once: %s", e)
                 return False
 
         # 1. 优先尝试直接连接已启动且可用的 Chrome
@@ -1174,6 +1181,35 @@ class PlayWrightContext(object):
         )
 
     def goto(self, url: str, timeout: int = 30000):  # 默认超时时间为30秒
+        def _ensure_active_page(max_wait_s: float = 4.0):
+            """
+            确保当前 context 内至少有一个可用 Page。
+            CDP 场景下偶发 pages 为空时，主动补一个新页并短暂等待挂载完成。
+            """
+            deadline = time.time() + max_wait_s
+            while time.time() < deadline:
+                if self.context is None:
+                    return None
+
+                page = self._get_current_page()
+                if page is not None:
+                    return page
+
+                # pages 为空时主动补页，避免仅靠被动等待导致 goto 失败
+                try:
+                    pages = list(getattr(self.context, "pages", []) or [])
+                    if len(pages) == 0:
+                        self.context.new_page()
+                        time.sleep(0.15)
+                    else:
+                        # _get_current_page 内会自动纠正 page_index，给一次短暂重试机会
+                        time.sleep(0.1)
+                except Exception as e:
+                    logger.warning("ensure_active_page failed to create page: %s", e)
+                    time.sleep(0.2)
+
+            return self._get_current_page()
+
         def _wait_cdp_page_ready(max_wait_s: float = 2.0):
             """
             等待 CDP 挂载完成：不仅有 page，还要能执行基础 evaluate。
@@ -1181,7 +1217,7 @@ class PlayWrightContext(object):
             """
             deadline = time.time() + max_wait_s
             while time.time() < deadline:
-                page = self._get_current_page()
+                page = _ensure_active_page(max_wait_s=0.5)
                 if page is None:
                     time.sleep(0.2)
                     continue
@@ -1191,7 +1227,7 @@ class PlayWrightContext(object):
                     return page
                 except Exception:
                     time.sleep(0.2)
-            return self._get_current_page()
+            return _ensure_active_page(max_wait_s=0.6)
 
         def _navigate_once():
             page = _wait_cdp_page_ready()
@@ -1220,6 +1256,8 @@ class PlayWrightContext(object):
                 # 使用 CDP 模式连接外部已启动的 Chrome，
                 # 若未启动则以与网页驱动类似的参数启动再连接。
                 self._ensure_cdp_context()
+            # context 已存在但无页面时，主动补页，避免直接触发“当前无可用页面”
+            _ensure_active_page(max_wait_s=1.0)
             return _navigate_once()
         except Exception as e:
             logger.warning("goto first attempt failed, will reconnect CDP and retry once: %s", e)
@@ -1227,6 +1265,7 @@ class PlayWrightContext(object):
             self.page = None
             self._cdp_browser = None
             self._ensure_cdp_context()
+            _ensure_active_page(max_wait_s=1.5)
             return _navigate_once()
 
     def screenshot(self, path: str, full_page=False):
@@ -1534,21 +1573,25 @@ def _find_object_by_selector(by_selector):
                         locator.locator(f'.{by_selector.mClazz}')
                 if isinstance(by_selector.mText, str) and by_selector.mText != '':
                     target_text = str(by_selector.mText)
-                    # 兼容“视觉上分裂文本/引号展示”的场景：
-                    # 1) 先做整块文本精确匹配（normalize-space(.)）
-                    # 2) 再做 contains 兜底
-                    # 3) 若输入包含双引号，再做去引号匹配兜底
+                    # 整块文本与字面量相等（normalize-space），且不要祖先“包含同一整段文本”的误命中：
+                    # 仅保留最内层满足条件的节点（无同样条件的 element 后代）。
+                    # 兼容“视觉上分裂文本/引号展示”：
+                    # 1) normalize-space(.) 精确等于目标
+                    # 2) 若输入含双引号，再对 DOM 去引号后与去引号后的目标做精确相等兜底
                     normalized_text = " ".join(target_text.split())
                     lit = _xpath_literal(normalized_text)
+                    exact_pred = f"normalize-space(.)={lit}"
                     xpath_candidates = [
-                        f"//*[normalize-space(.)={lit}]",
-                        f"//*[contains(normalize-space(.), {lit})]",
+                        f"//*[{exact_pred} and not(descendant::*[{exact_pred}])]",
                     ]
                     text_without_quote = normalized_text.replace('"', "").strip()
                     if text_without_quote and text_without_quote != normalized_text:
                         lit_no_quote = _xpath_literal(text_without_quote)
+                        no_quote_pred = (
+                            f"translate(normalize-space(.), '\"', '')={lit_no_quote}"
+                        )
                         xpath_candidates.append(
-                            f"//*[contains(translate(normalize-space(.), '\"', ''), {lit_no_quote})]"
+                            f"//*[{no_quote_pred} and not(descendant::*[{no_quote_pred}])]"
                         )
                     text_xpath = " | ".join(xpath_candidates)
                     if locator is None:
