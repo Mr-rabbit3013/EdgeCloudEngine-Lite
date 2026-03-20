@@ -43,6 +43,17 @@ def _is_linux_arm() -> bool:
 
 def handle_new_page(page):
     logger.info('open new browser page')
+    # page 事件触发时，对齐 page_index，避免 refresh_page 仍然落在旧的页面上。
+    try:
+        if playwright_context.context is not None:
+            pages = list(getattr(playwright_context.context, "pages", []) or [])
+            for idx, p in enumerate(pages):
+                if id(p) == id(page):
+                    playwright_context.page_index = idx
+                    break
+    except Exception:
+        pass
+
     playwright_context.refresh_page()
     page.on('close', playwright_context.on_browser_save_cookies)
 
@@ -66,9 +77,44 @@ class PlayWrightContext(object):
         pages = list(getattr(self.context, "pages", []) or [])
         if len(pages) == 0:
             return None
-        # page_index 可能因标签页关闭/重建而越界，兜底回到最后一个可用页
-        if self.page_index < 0 or self.page_index >= len(pages):
-            self.page_index = len(pages) - 1
+        # 启动后可能会出现多个 page（例如 chrome://omnibox-... 的弹窗页），
+        # 直接取“最后一个”容易拿到未渲染/不可导航的页导致卡壳。
+        # 这里改为：在可用 page 中选一个“最可能可导航”的页面。
+        indices = []
+        if 0 <= self.page_index < len(pages):
+            indices.append(self.page_index)
+        indices.extend([i for i in range(len(pages)) if i not in indices])
+
+        best_idx = None
+        best_score = None
+        for i in indices:
+            p = pages[i]
+            try:
+                # 部分页面可能在连接初期还未完全就绪，这里用 readyState 和 url 作为可导航性参考
+                state = p.evaluate("() => document.readyState")
+                url = (getattr(p, "url", "") or "").strip()
+                # 这类 omnibox 弹窗页在冷启动阶段经常抢占最后一个 tab，但不适合作为导航目标。
+                is_omnibox_page = "omnibox" in url
+
+                # score 越大越好；tuple 由左到右比较
+                score = (
+                    1 if state == "complete" else 0,
+                    1 if state != "loading" else 0,
+                    1 if (not url.startswith("chrome://") and not is_omnibox_page) else 0,
+                    1 if (url and url != "about:blank" and not is_omnibox_page) else 0,
+                )
+                if best_score is None or score > best_score:
+                    best_score = score
+                    best_idx = i
+            except Exception:
+                continue
+
+        if best_idx is not None:
+            self.page_index = best_idx
+            return pages[best_idx]
+
+        # 兜底：回到最后一个页面
+        self.page_index = len(pages) - 1
         return pages[self.page_index]
 
     def __init__(self):
@@ -84,7 +130,8 @@ class PlayWrightContext(object):
         self._cookies_file = os.path.join(self.user_dir, "cookies.json")
 
     def refresh_page(self):
-        self.page = self.context.pages[self.page_index]
+        # page_index 可能因标签页关闭/重建而越界，refresh_page 需要同样走兜底逻辑
+        self.page = self._get_current_page()
 
     # 监听浏览器关闭事件
     def on_browser_save_cookies(self):
@@ -1072,7 +1119,7 @@ class PlayWrightContext(object):
         # 兜底：依赖系统 PATH
         return "google-chrome"
 
-    def _ensure_cdp_context(self) -> None:
+    def _ensure_cdp_context(self, initial_url: Optional[str] = None) -> None:
         """
         确保通过 CDP 连接到已经启动的 Chrome 调试端口；
         若未启动，则先以类似网页驱动的方式启动，再 connect_over_cdp。
@@ -1113,8 +1160,10 @@ class PlayWrightContext(object):
                 pages = list(getattr(self.context, "pages", []) or [])
                 if len(pages) > 0:
                     self.page_index = len(pages) - 1
-                    # 轻量健康检查，确保 page 可执行基础脚本
-                    pages[self.page_index].evaluate("() => document.readyState")
+                    # 轻量健康检查：使用 _get_current_page() 再兜底一次，避免 pages 快照与 live pages 不一致
+                    current_page = self._get_current_page()
+                    if current_page is not None:
+                        current_page.evaluate("() => document.readyState")
                 self.context.on("page", handle_new_page)
                 return True
             except Exception as e:
@@ -1144,13 +1193,23 @@ class PlayWrightContext(object):
             f"--user-data-dir={user_data_dir}",
             "--disable-infobars",
             "--disable-blink-features=AutomationControlled",
+            "--disable-notifications",
+            "--disable-popup-blocking",
+            "--disable-features=OptimizationHints",  # 关键：新版屏蔽 infobar
+            "--disable-popup-blocking",
+            "--suppress-message-center-popups",  # 关键：屏蔽命令行标记提示
             "--ignore-certificate-errors",
             "--password-store=basic",
             "--no-sandbox",
             "--disable-dev-shm-usage",
             "--lang=zh-CN,zh",
+            "--suppress-message-center-popups",
             f"--user-agent={ua}",
         ]
+        # 冷启动时如果没有可用句柄，直接让 Chrome 带上目标 URL 首次打开，
+        # 避免启动后默认页/弹窗页抢占导致后续 page 选择错误。
+        if isinstance(initial_url, str) and initial_url.strip():
+            launch_args.append(initial_url.strip())
 
         # 若之前由本进程拉起过 Chrome 但已僵死/异常，先回收后重启
         try:
@@ -1210,11 +1269,12 @@ class PlayWrightContext(object):
 
             return self._get_current_page()
 
-        def _wait_cdp_page_ready(max_wait_s: float = 2.0):
+        def _wait_cdp_page_ready(max_wait_s: float = 5.0):
             """
             等待 CDP 挂载完成：不仅有 page，还要能执行基础 evaluate。
             避免 Chrome 端口刚起来时立即 goto 导致偶发失败。
             """
+            last_exc = None
             deadline = time.time() + max_wait_s
             while time.time() < deadline:
                 page = _ensure_active_page(max_wait_s=0.5)
@@ -1224,15 +1284,19 @@ class PlayWrightContext(object):
                 try:
                     # wait_for_function 自带超时，避免 evaluate 在异常状态下卡住
                     page.wait_for_function("() => document.readyState !== null", timeout=500)
+                    # 再做一次轻量 evaluate，确保当前 page 与浏览器仍处于可执行状态
+                    page.evaluate("() => navigator.userAgent")
                     return page
-                except Exception:
+                except Exception as e:
+                    last_exc = e
                     time.sleep(0.2)
-            return _ensure_active_page(max_wait_s=0.6)
+            raise RuntimeError(f"CDP page not ready after {max_wait_s}s: {last_exc}")
 
         def _navigate_once():
             page = _wait_cdp_page_ready()
             if page is None:
                 raise RuntimeError("当前无可用页面，无法执行 goto")
+            before_url = (getattr(page, "url", "") or "").strip()
             try:
                 return page.goto(
                     url=url,
@@ -1240,7 +1304,18 @@ class PlayWrightContext(object):
                     timeout=timeout  # 设置超时时间
                 )
             except TimeoutError:
-                logger.warning("Timeout reached while loading %s. The page may not be fully loaded.", url)
+                after_url = (getattr(page, "url", "") or "").strip()
+                # 若超时但 URL 没变化，通常意味着 CDP/页面未真正进入可导航状态
+                if after_url == before_url:
+                    raise
+                # 若 URL 有变化，也可能只是“提交了导航但没真正完成”，此时仍可能导致后续卡死。
+                # 只有当 document.readyState 进入 complete，才允许认为本次 goto 有效。
+                try:
+                    page.wait_for_function("() => document.readyState === 'complete'", timeout=1500)
+                except Exception:
+                    raise
+                logger.warning("Timeout reached while loading %s, but page appears loaded. Current url: %s", url,
+                               after_url)
                 return page
             finally:
                 # 确保页面已经加载完毕
@@ -1255,16 +1330,22 @@ class PlayWrightContext(object):
             if self.context is None or self._get_current_page() is None:
                 # 使用 CDP 模式连接外部已启动的 Chrome，
                 # 若未启动则以与网页驱动类似的参数启动再连接。
-                self._ensure_cdp_context()
-            # context 已存在但无页面时，主动补页，避免直接触发“当前无可用页面”
-            _ensure_active_page(max_wait_s=1.0)
+                self._ensure_cdp_context(initial_url=url)
             return _navigate_once()
         except Exception as e:
             logger.warning("goto first attempt failed, will reconnect CDP and retry once: %s", e)
             self.context = None
             self.page = None
             self._cdp_browser = None
-            self._ensure_cdp_context()
+            # 第一次失败后，若是本进程启动的 Chrome 句柄卡住，直接回收它，避免重复连到僵死实例。
+            try:
+                if self._managed_chrome_proc and self._managed_chrome_proc.poll() is None:
+                    self._managed_chrome_proc.terminate()
+                    time.sleep(0.3)
+            except Exception:
+                pass
+            self._managed_chrome_proc = None
+            self._ensure_cdp_context(initial_url=url)
             _ensure_active_page(max_wait_s=1.5)
             return _navigate_once()
 

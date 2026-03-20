@@ -23,7 +23,7 @@ def test():
 
     open_url('https://buy.tmall.com/order/confirm_order.htm?x-itemid=860492258793&spm=pc_detail.30350276&mi_id=0000frMwO42NePIIrILpD5DKThpXYTbjOx4_ruoQqeICcaRxtg3rvNVbGLQpLxurnkaE')
 
-    get_selector_count()
+    get_selector_count(By.text('提交订单￥185'))
 
     exists(By.text('提交订单￥185'))
 
