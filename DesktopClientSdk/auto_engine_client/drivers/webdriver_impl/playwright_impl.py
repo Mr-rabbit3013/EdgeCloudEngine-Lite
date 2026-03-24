@@ -43,14 +43,14 @@ def _is_linux_arm() -> bool:
 
 def handle_new_page(page):
     logger.info('open new browser page')
-    # page 事件触发时，对齐 page_index，避免 refresh_page 仍然落在旧的页面上。
+    # page 事件触发时，对齐 context/page_index，避免 refresh_page 仍然落在旧页面或旧 context 上。
     try:
-        if playwright_context.context is not None:
-            pages = list(getattr(playwright_context.context, "pages", []) or [])
-            for idx, p in enumerate(pages):
-                if id(p) == id(page):
-                    playwright_context.page_index = idx
-                    break
+        entries = playwright_context._list_pages_with_context()
+        for idx, (ctx, p) in enumerate(entries):
+            if id(p) == id(page):
+                playwright_context.context = ctx
+                playwright_context.page_index = idx
+                break
     except Exception:
         pass
 
@@ -71,51 +71,75 @@ class PlayWrightContext(object):
     playwright = None
     limited_selector_dict = LimitedSizeDict(maxlen=10000)
 
-    def _get_current_page(self):
-        if self.context is None:
-            return None
-        pages = list(getattr(self.context, "pages", []) or [])
-        if len(pages) == 0:
-            return None
-        # 启动后可能会出现多个 page（例如 chrome://omnibox-... 的弹窗页），
-        # 直接取“最后一个”容易拿到未渲染/不可导航的页导致卡壳。
-        # 这里改为：在可用 page 中选一个“最可能可导航”的页面。
-        indices = []
-        if 0 <= self.page_index < len(pages):
-            indices.append(self.page_index)
-        indices.extend([i for i in range(len(pages)) if i not in indices])
+    def _list_pages_with_context(self):
+        """
+        收集当前可见的所有 page（优先来自 CDP browser 的全部 contexts）。
+        返回 [(ctx, page), ...]，顺序尽量与浏览器的创建顺序一致。
+        """
+        entries = []
+        seen_page_ids = set()
+        try:
+            cdp_contexts = list(getattr(self._cdp_browser, "contexts", []) or [])
+        except Exception:
+            cdp_contexts = []
 
-        best_idx = None
-        best_score = None
-        for i in indices:
-            p = pages[i]
+        contexts = cdp_contexts
+        if not contexts and self.context is not None:
+            contexts = [self.context]
+
+        for ctx in contexts:
             try:
-                # 部分页面可能在连接初期还未完全就绪，这里用 readyState 和 url 作为可导航性参考
-                state = p.evaluate("() => document.readyState")
-                url = (getattr(p, "url", "") or "").strip()
-                # 这类 omnibox 弹窗页在冷启动阶段经常抢占最后一个 tab，但不适合作为导航目标。
-                is_omnibox_page = "omnibox" in url
-
-                # score 越大越好；tuple 由左到右比较
-                score = (
-                    1 if state == "complete" else 0,
-                    1 if state != "loading" else 0,
-                    1 if (not url.startswith("chrome://") and not is_omnibox_page) else 0,
-                    1 if (url and url != "about:blank" and not is_omnibox_page) else 0,
-                )
-                if best_score is None or score > best_score:
-                    best_score = score
-                    best_idx = i
+                pages = list(getattr(ctx, "pages", []) or [])
             except Exception:
-                continue
+                pages = []
+            for p in pages:
+                pid = id(p)
+                if pid in seen_page_ids:
+                    continue
+                seen_page_ids.add(pid)
+                entries.append((ctx, p))
+        return entries
 
-        if best_idx is not None:
-            self.page_index = best_idx
-            return pages[best_idx]
+    def _get_current_page(self):
+        page_entries = self._list_pages_with_context()
+        if len(page_entries) == 0:
+            return None
 
-        # 兜底：回到最后一个页面
-        self.page_index = len(pages) - 1
-        return pages[self.page_index]
+        # 控制页策略：默认始终跟随最后一个打开的页面（最新 tab）。
+        # 这样外联新开页后，不会继续停留在旧 tab，保证后续操作作用在最新页面上。
+        latest_idx = len(page_entries) - 1
+        latest_ctx, latest_page = page_entries[latest_idx]
+        try:
+            latest_page.evaluate("() => document.readyState")
+            self.context = latest_ctx
+            self.page_index = latest_idx
+            return latest_page
+        except Exception:
+            # 最新页若尚未就绪，再退回到当前索引页（若可用）
+            if 0 <= self.page_index < len(page_entries):
+                try:
+                    current_ctx, current_page = page_entries[self.page_index]
+                    current_page.evaluate("() => document.readyState")
+                    self.context = current_ctx
+                    return current_page
+                except Exception:
+                    pass
+
+            # 最后兜底：从后往前找一个可执行脚本的页面
+            for i in range(len(page_entries) - 1, -1, -1):
+                try:
+                    ctx_i, page_i = page_entries[i]
+                    page_i.evaluate("() => document.readyState")
+                    self.context = ctx_i
+                    self.page_index = i
+                    return page_i
+                except Exception:
+                    continue
+
+            # 如果全部不可用，仍返回最后一个 page，交由上层重试逻辑处理。
+            self.context = latest_ctx
+            self.page_index = latest_idx
+            return latest_page
 
     def __init__(self):
         self.is_start = False

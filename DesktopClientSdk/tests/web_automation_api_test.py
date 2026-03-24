@@ -21,8 +21,12 @@ def test():
 
     get_page()
 
-    open_url('https://buy.tmall.com/order/confirm_order.htm?x-itemid=860492258793&spm=pc_detail.30350276&mi_id=0000frMwO42NePIIrILpD5DKThpXYTbjOx4_ruoQqeICcaRxtg3rvNVbGLQpLxurnkaE')
+    open_url('https://buyertrade.taobao.com/trade/itemlist/list_bought_items.htm?spm=a21bo.jianhua/a.bought.1.5af92a89JlLebP')
+    touch_by_selector(By.text('Same外设'))
 
+    touch_by_selector(By.text('客服'))
+
+    print(json.dumps(dump_tree(),ensure_ascii=False))
     get_selector_count(By.text('提交订单￥185'))
 
     exists(By.text('提交订单￥185'))

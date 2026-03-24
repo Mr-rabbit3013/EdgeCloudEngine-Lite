@@ -305,6 +305,33 @@ def open_url(url: str) -> None:
     return __get_selector().open_url(url)
 
 
+def close(target: str = "") -> bool:
+    """
+    关闭当前自动化目标。
+
+    约定：
+    - WebDriver: target 为空关闭浏览器；target 为 URL 时关闭对应 TAB；
+    - Windows Automator: target 为空关闭前台应用；target 非空按应用/窗口名关闭；
+    - Appium: target 为空关闭当前会话 app；target 非空按 appPackage 关闭。
+
+    :param target: 关闭目标标识（URL / 应用名 / 包名），为空表示关闭当前默认目标。
+    :return: 是否关闭成功。
+    """
+    return __get_selector().close(target)
+
+
+def get_page() -> str:
+    """
+    获取当前控制页面句柄信息。
+
+    约定：
+    - WebDriver: 返回当前 URL；
+    - Appium: 返回当前 Activity（栈顶）；
+    - Windows/UIAutomator: 返回前台窗口标题。
+    """
+    return __get_selector().get_page()
+
+
 def snapshot(path: str = "") -> str:
     """
     截取当前屏幕的快照并保存到指定路径。

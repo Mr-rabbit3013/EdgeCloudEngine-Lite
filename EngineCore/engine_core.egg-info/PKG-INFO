@@ -1,13 +1,11 @@
-Metadata-Version: 2.1
-Name: engine-core
+Metadata-Version: 2.4
+Name: engine_core
 Version: 0.0.34
 Summary: A core engine for automation and RPA (Plain Python, No Cython).
 Home-page: https://rpa.qiutian.cn
 Author: qiutian
 Author-email: your_email@example.com
-License: UNKNOWN
 Keywords: automation,android,rpa
-Platform: UNKNOWN
 Classifier: Programming Language :: Python :: 3.6
 Classifier: Programming Language :: Python :: 3.7
 Classifier: Programming Language :: Python :: 3.8
@@ -17,6 +15,11 @@ Classifier: License :: OSI Approved :: MIT License
 Classifier: Operating System :: OS Independent
 Requires-Python: >=3.6
 Description-Content-Type: text/markdown
-
-UNKNOWN
-
+Dynamic: author
+Dynamic: author-email
+Dynamic: classifier
+Dynamic: description-content-type
+Dynamic: home-page
+Dynamic: keywords
+Dynamic: requires-python
+Dynamic: summary
