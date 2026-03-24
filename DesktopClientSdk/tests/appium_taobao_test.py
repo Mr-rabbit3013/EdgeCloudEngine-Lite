@@ -16,26 +16,69 @@ Appium 设备测试用例：
 """
 
 import json
+import os
+from pathlib import Path
 
-from auto_engine_client.drivers.appium_impl import EngineAppiumClient
+from auto_engine_client.drivers.appium_impl import EngineAppiumClient, ensure_appium_environment
+
+
+def _load_android_sdk_env_from_local_config() -> None:
+    config_path = Path(__file__).resolve().parent / "auto_engine_appium_config.json"
+    if not config_path.exists():
+        return
+    try:
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    if not isinstance(data, dict):
+        return
+
+    sdk_root = (
+        data.get("android_sdk_root")
+        or data.get("ANDROID_SDK_ROOT")
+        or data.get("ANDROID_HOME")
+    )
+    if not isinstance(sdk_root, str):
+        return
+    sdk_root = os.path.expanduser(sdk_root.strip())
+    if not sdk_root or not os.path.isdir(sdk_root):
+        return
+
+    os.environ["ANDROID_SDK_ROOT"] = sdk_root
+    os.environ["ANDROID_HOME"] = sdk_root
 
 
 def main():
      # 示例 desired capabilities，可根据实际设备调整
      desired_caps = {
          "platformName": "Android",
-         "platformVersion": "11",          # 设备系统版本
+         "platformVersion": "12",          # 设备系统版本
          "deviceName": "Android Emulator", # 或具体设备 ID
          "automationName": "UiAutomator2",
          "browserName": "Chrome",          # 使用移动 Chrome 浏览器
          "chromedriverExecutableDir": "",  # 如有定制 chromedriver，可在此指定目录
          "newCommandTimeout": 300,
+         "chromedriver_autodownload": True
      }
+
+     _load_android_sdk_env_from_local_config()
+     # 避免复用外部手动启动但未携带 SDK 环境变量的旧 Appium 服务，
+     # 单测场景默认拉起一个独立端口的本地服务。
+     appium_host = "127.0.0.1"
+     appium_port = 4725
+     ensure_appium_environment(
+         host=appium_host,
+         port=appium_port,
+         base_path="/",
+         auto_start_server=True,
+         check_plugin=False,
+         wait_seconds=8,
+     )
 
      client = EngineAppiumClient()
      # 直接通过 init_appium 初始化（也可以通过设置环境变量后调用 init_webdriver）
      client.init_appium(
-         remote_url="http://127.0.0.1:4723/wd/hub",
+         remote_url=f"http://{appium_host}:{appium_port}/wd/hub",
          desired_caps=desired_caps,
      )
 

@@ -17,8 +17,10 @@ Appium 版 WebDriver 设备实现。
 """
 
 import json
+import math
 import os
 import re
+import shlex
 import threading
 import time
 from urllib.parse import urlparse, urlunparse
@@ -27,6 +29,20 @@ from typing import Literal, Any, Dict, Optional, Pattern
 
 from auto_engine_client.api.by_selector import BySelector
 from auto_engine_client.cloud_engine_context import logger
+from auto_engine_client.drivers.appium_impl.env_config import (
+    load_android_sdk_env_from_project_config,
+)
+from auto_engine_client.drivers.ocr_driver_impl import process_long_image_with_rapidocr
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.actions import interaction
+from selenium.webdriver.common.actions.action_builder import ActionBuilder
+from selenium.webdriver.common.actions.pointer_input import PointerInput
+from selenium.webdriver.common.by import By
+
+try:
+    from appium.webdriver.common.appiumby import AppiumBy  # type: ignore
+except Exception:  # pragma: no cover
+    AppiumBy = None  # type: ignore[assignment]
 
 try:
     from appium import webdriver as appium_webdriver  # type: ignore
@@ -86,6 +102,9 @@ class EngineAppiumClient(object):
         :param desired_caps: Appium desired capabilities 字典
         """
         with self._lock:
+            sdk_root = load_android_sdk_env_from_project_config()
+            if sdk_root:
+                logger.info("[Appium] 初始化前已加载 Android SDK 配置: %s", sdk_root)
             logger.info("[Appium] 初始化 driver, remote_url=%s", remote_url)
             self._last_caps = desired_caps or {}
             # 兼容“刚启动 Appium Server 尚未 ready”的场景：做短时间重试，避免主流程卡死
@@ -348,38 +367,173 @@ class EngineAppiumClient(object):
 
     # ---------- 手势 ----------
     def swipe_location(self, start_x: int, start_y: int, end_x: int, end_y: int, steps: int) -> bool:
-        with self._lock:
-            if not self.driver:
-                raise RuntimeError("Appium driver 尚未初始化")
-            # 使用 TouchAction / W3C Actions，这里使用简化的 swipe
-            try:
-                self.driver.swipe(start_x, start_y, end_x, end_y, steps)
-                return True
-            except Exception as e:
-                logger.error("[Appium] swipe_location 失败: %s", e)
+        """
+        统一按“步长”语义执行：
+        - steps 表示路径被离散成多少步，而不是 Appium 原生 swipe 的 duration(ms)。
+        """
+        if steps <= 0:
+            return False
+        sampled_points = []
+        for i in range(steps + 1):
+            ratio = i / steps
+            x = start_x + (end_x - start_x) * ratio
+            y = start_y + (end_y - start_y) * ratio
+            sampled_points.append((x, y))
+        return self._perform_path_gesture(sampled_points)
+
+    def swipe(self, *args) -> bool:
+        """
+        与 webdriver 侧接口对齐：
+        - swipe((sx, sy, ex, ey), steps)
+        - swipe(sx, sy, ex, ey, steps)
+        """
+        if not args:
+            return False
+        if isinstance(args[0], tuple):
+            if len(args[0]) < 4 or len(args) < 2:
                 return False
+            return self.swipe_location(
+                int(args[0][0]),
+                int(args[0][1]),
+                int(args[0][2]),
+                int(args[0][3]),
+                int(args[1]),
+            )
+        if isinstance(args[0], int):
+            if len(args) < 5:
+                return False
+            return self.swipe_location(
+                int(args[0]),
+                int(args[1]),
+                int(args[2]),
+                int(args[3]),
+                int(args[4]),
+            )
+        return False
 
     def drag_location(self, start_x: int, start_y: int, end_x: int, end_y: int, steps: int) -> bool:
-        # 在大多数场景下，drag 与 swipe 行为类似
+        # drag 与 swipe 共用“按步长离散路径”的语义
         return self.swipe_location(start_x, start_y, end_x, end_y, steps)
+
+    def drag(self, *args) -> bool:
+        """
+        与 webdriver 侧接口对齐：
+        - drag((sx, sy, ex, ey), steps)
+        - drag(sx, sy, ex, ey, steps)
+        """
+        if not args:
+            return False
+        if isinstance(args[0], tuple):
+            if len(args[0]) < 4 or len(args) < 2:
+                return False
+            return self.drag_location(
+                int(args[0][0]),
+                int(args[0][1]),
+                int(args[0][2]),
+                int(args[0][3]),
+                int(args[1]),
+            )
+        if isinstance(args[0], int):
+            if len(args) < 5:
+                return False
+            return self.drag_location(
+                int(args[0]),
+                int(args[1]),
+                int(args[2]),
+                int(args[3]),
+                int(args[4]),
+            )
+        return False
 
     def swipe_array(self, arrayPoints, steps: int) -> bool:
         """
         与 EngineWebdriverClient 接口对齐：按点阵执行一系列滑动。
-        简单实现为依次对相邻点调用 swipe_location。
+        语义对齐 Web 端 drag_array/swipe_array：
+        - 将整条路径按总步数 steps 均分；
+        - 逐步沿路径推进，而不是“每段都跑一遍 steps”。
         """
-        if not isinstance(arrayPoints, (list, tuple)) or len(arrayPoints) < 2:
+        if not isinstance(arrayPoints, (list, tuple)) or len(arrayPoints) < 2 or steps <= 0:
             return False
-        ok = True
-        for i in range(len(arrayPoints) - 1):
-            (sx, sy), (ex, ey) = arrayPoints[i], arrayPoints[i + 1]
-            if not self.swipe_location(sx, sy, ex, ey, steps):
-                ok = False
-        return ok
+        try:
+            points = [(float(p[0]), float(p[1])) for p in arrayPoints]
+        except Exception:
+            return False
+
+        # 1) 计算每段长度与总长度
+        segment_lengths = []
+        total_length = 0.0
+        for i in range(1, len(points)):
+            x1, y1 = points[i - 1]
+            x2, y2 = points[i]
+            seg_len = math.hypot(x2 - x1, y2 - y1)
+            segment_lengths.append(seg_len)
+            total_length += seg_len
+        if total_length <= 0:
+            return False
+
+        # 2) 计算每一步对应的路径点（共 steps+1 个点，含起点）
+        sampled_points = [points[0]]
+        for step in range(1, steps + 1):
+            target_dist = (total_length * step) / steps
+            remain = target_dist
+            seg_idx = 0
+            while seg_idx < len(segment_lengths) and remain > segment_lengths[seg_idx]:
+                remain -= segment_lengths[seg_idx]
+                seg_idx += 1
+
+            if seg_idx >= len(segment_lengths):
+                sampled_points.append(points[-1])
+                continue
+
+            x1, y1 = points[seg_idx]
+            x2, y2 = points[seg_idx + 1]
+            seg_len = segment_lengths[seg_idx]
+            ratio = 0.0 if seg_len == 0 else (remain / seg_len)
+            cx = x1 + (x2 - x1) * ratio
+            cy = y1 + (y2 - y1) * ratio
+            sampled_points.append((cx, cy))
+
+        # 3) 一次完整触控链：pointer_down -> 连续 move -> pointer_up
+        return self._perform_path_gesture(sampled_points)
 
     def drag_array(self, arrayPoints, steps: int) -> bool:
-        """参考 swipe_array 实现 drag_array，保持接口一致。"""
+        """
+        参考 Web 端语义：沿整条路径按总步数推进。
+        Appium 下 drag 与 swipe 行为接近，复用 swipe_array 的路径采样逻辑。
+        """
         return self.swipe_array(arrayPoints, steps)
+
+    def _perform_path_gesture(self, sampled_points, move_duration_ms: int = 8) -> bool:
+        """
+        使用 W3C pointer action 执行连续路径手势（单次按下/抬起）。
+        """
+        with self._lock:
+            if not self.driver:
+                raise RuntimeError("Appium driver 尚未初始化")
+            if not sampled_points or len(sampled_points) < 2:
+                return False
+            try:
+                touch_input = PointerInput(interaction.POINTER_TOUCH, "touch")
+                actions = ActionChains(self.driver)
+                actions.w3c_actions = ActionBuilder(
+                    self.driver,
+                    mouse=touch_input,
+                    duration=max(1, int(move_duration_ms)),
+                )
+
+                start_x, start_y = sampled_points[0]
+                actions.w3c_actions.pointer_action.move_to_location(int(start_x), int(start_y))
+                actions.w3c_actions.pointer_action.pointer_down()
+
+                for x, y in sampled_points[1:]:
+                    actions.w3c_actions.pointer_action.move_to_location(int(x), int(y))
+
+                actions.w3c_actions.pointer_action.release()
+                actions.perform()
+                return True
+            except Exception as e:
+                logger.error("[Appium] 路径手势执行失败: %s", e)
+                return False
 
     # ---------- 等待 / 计数 ----------
     def wait(self, selector, timeout: float) -> bool:
@@ -394,12 +548,46 @@ class EngineAppiumClient(object):
         return False
 
     def get_selector_count(self, selector: BySelector, timeout: float) -> int:
-        """
-        简化实现：若能找到元素则返回 1，否则 0。
-        如需更精确统计，可按业务需要扩展为 find_elements。
-        """
-        elem = self._find_element_by_selector(selector, timeout)
-        return 1 if elem is not None else 0
+        elements = self._find_objects_by_selector(selector, timeout)
+        return len(elements or [])
+
+    def get_parents(self, selector: BySelector, timeout: float):
+        target = self._find_element_by_selector(selector, timeout)
+        if target is None:
+            return []
+        parents = []
+        current = target
+        for _ in range(30):
+            try:
+                p = current.find_element(By.XPATH, "..")
+            except Exception:
+                break
+            if p is None:
+                break
+            parents.append(p)
+            current = p
+        return parents
+
+    def get_child(self, selector: BySelector, index: int, timeout: float):
+        target = self._find_element_by_selector(selector, timeout)
+        if target is None:
+            return None
+        try:
+            children = target.find_elements(By.XPATH, "./*")
+        except Exception:
+            return None
+        if 0 <= index < len(children):
+            return children[index]
+        return None
+
+    def get_children_count(self, selector: BySelector, timeout: float):
+        target = self._find_element_by_selector(selector, timeout)
+        if target is None:
+            return 0
+        try:
+            return len(target.find_elements(By.XPATH, "./*"))
+        except Exception:
+            return 0
 
     # ---------- 浏览器 / 设备控制 ----------
     def open_url(self, url: str) -> bool:
@@ -409,28 +597,86 @@ class EngineAppiumClient(object):
         self.goto(url)
         return True
 
+    def start_app(self, package_name: str, app_args: str = "") -> bool:
+        """
+        启动/激活指定 Android App。
+        - app_args 可传 activity（例如 com.xxx.MainActivity）
+        """
+        with self._lock:
+            if not self.driver:
+                raise RuntimeError("Appium driver 尚未初始化")
+            try:
+                activity = (app_args or "").strip()
+                if activity:
+                    try:
+                        self.driver.start_activity(package_name, activity)  # type: ignore[attr-defined]
+                        return True
+                    except Exception:
+                        pass
+                self.driver.activate_app(package_name)  # type: ignore[attr-defined]
+                return True
+            except Exception as e:
+                logger.error("[Appium] start_app 失败: %s", e)
+                return False
+
     def back(self) -> bool:
         with self._lock:
             if not self.driver:
                 raise RuntimeError("Appium driver 尚未初始化")
             try:
-                self.driver.back()
+                # Android KEYCODE_BACK = 4
+                if hasattr(self.driver, "press_keycode"):
+                    self.driver.press_keycode(4)  # type: ignore[attr-defined]
+                else:
+                    self.driver.back()
                 return True
             except Exception as e:
-                logger.error("[Appium] back 失败: %s", e)
-                return False
+                logger.warning("[Appium] back(press_keycode) 失败，尝试 shell 兜底: %s", e)
+                try:
+                    self.driver.execute_script(
+                        "mobile: shell",
+                        {"command": "input", "args": ["keyevent", "4"]},
+                    )
+                    return True
+                except Exception as e2:
+                    logger.error("[Appium] back 失败: %s", e2)
+                    return False
 
     def home(self) -> bool:
-        """
-        Appium 下 home 行为与平台相关，这里暂不做强实现，仅记录日志。
-        上层如有需要，可通过 driver.execute_script 扩展。
-        """
-        logger.warning("[Appium] home 占位实现，未执行实际 Home 操作")
-        return True
+        with self._lock:
+            if not self.driver:
+                raise RuntimeError("Appium driver 尚未初始化")
+            try:
+                # Android KEYCODE_HOME = 3
+                if hasattr(self.driver, "press_keycode"):
+                    self.driver.press_keycode(3)  # type: ignore[attr-defined]
+                else:
+                    self.driver.execute_script(
+                        "mobile: shell",
+                        {"command": "input", "args": ["keyevent", "3"]},
+                    )
+                return True
+            except Exception as e:
+                logger.error("[Appium] home 失败: %s", e)
+                return False
 
     def recent(self) -> bool:
-        logger.warning("[Appium] recent 占位实现，未执行实际多任务操作")
-        return True
+        with self._lock:
+            if not self.driver:
+                raise RuntimeError("Appium driver 尚未初始化")
+            try:
+                # Android KEYCODE_APP_SWITCH = 187
+                if hasattr(self.driver, "press_keycode"):
+                    self.driver.press_keycode(187)  # type: ignore[attr-defined]
+                else:
+                    self.driver.execute_script(
+                        "mobile: shell",
+                        {"command": "input", "args": ["keyevent", "187"]},
+                    )
+                return True
+            except Exception as e:
+                logger.error("[Appium] recent 失败: %s", e)
+                return False
 
     def snapshot(self, path: str) -> bool:
         with self._lock:
@@ -487,8 +733,10 @@ class EngineAppiumClient(object):
                         bounds = elem.get("bounds") or ""
 
                         node: Dict[str, Any] = {}
+
+                        # 与 web dump 对齐：用 @class 表达节点类型，而不是 @tag
                         if cls:
-                            node["@tag"] = cls
+                            node["@class"] = cls
                         if bounds:
                             node["@bounds"] = bounds
                         if res_id:
@@ -497,6 +745,26 @@ class EngineAppiumClient(object):
                             node["@desc"] = desc
                         if text:
                             node["@text"] = text
+
+                        # 补充状态字段：即便为 false 也保留，便于后续分析“不可见/不可点”节点
+                        state_attr_map = {
+                            "clickable": "@clickable",
+                            "enabled": "@enabled",
+                            "displayed": "@displayed",
+                            "visible-to-user": "@visible-to-user",
+                            "focusable": "@focusable",
+                            "focused": "@focused",
+                            "selected": "@selected",
+                            "checkable": "@checkable",
+                            "checked": "@checked",
+                            "scrollable": "@scrollable",
+                            "long-clickable": "@long-clickable",
+                            "password": "@password",
+                        }
+                        for raw_key, out_key in state_attr_map.items():
+                            raw_val = elem.get(raw_key)
+                            if raw_val is not None and raw_val != "":
+                                node[out_key] = raw_val
 
                         children = []
                         for child in list(elem):
@@ -554,6 +822,116 @@ class EngineAppiumClient(object):
                 logger.error("[Appium] dump 写 JSON 文件失败: %s", e)
                 return ""
 
+    def dump_tree(self):
+        dump_path = self.dump()
+        if not dump_path:
+            return []
+        try:
+            with open(dump_path, "r", encoding="utf-8") as fp:
+                return json.load(fp)
+        except Exception:
+            return []
+
+    def execute_shell_command(self, shell: str) -> bool:
+        if not self.driver:
+            raise RuntimeError("Appium driver 尚未初始化")
+        try:
+            shell = (shell or "").strip()
+            if not shell:
+                return False
+            parts = shell.split()
+            command = parts[0]
+            args = parts[1:] if len(parts) > 1 else []
+            self.driver.execute_script("mobile: shell", {"command": command, "args": args})
+            return True
+        except Exception as e:
+            msg = str(e)
+            # Appium 3 默认禁用 adb_shell，自动回退到本机 adb shell，避免脚本失败。
+            if "adb_shell" in msg or "Potentially insecure feature" in msg:
+                try:
+                    shell = (shell or "").strip()
+                    argv = shlex.split(shell)
+                    if not argv:
+                        return False
+                    adb_cmd = ["adb"]
+                    udid = (self._last_caps.get("udid") or "").strip()
+                    device_name = (self._last_caps.get("deviceName") or "").strip()
+                    serial = udid or device_name
+                    # deviceName 可能是通用名（如 Android Emulator），这类值不作为 -s 传入
+                    if serial and " " not in serial and serial.lower() not in {"androidemulator", "android_emulator"}:
+                        adb_cmd.extend(["-s", serial])
+                    adb_cmd.extend(["shell", *argv])
+                    result = subprocess.run(
+                        adb_cmd,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        timeout=20,
+                    )
+                    if result.returncode == 0:
+                        return True
+                    logger.error("[Appium] execute_shell_command adb fallback failed: %s", result.stdout)
+                    return False
+                except Exception as e2:
+                    logger.error("[Appium] execute_shell_command adb fallback error: %s", e2)
+                    return False
+            logger.error("[Appium] execute_shell_command 失败: %s", e)
+            return False
+
+    def send_keyboard(self, key_text: str):
+        if not self.driver:
+            raise RuntimeError("Appium driver 尚未初始化")
+        try:
+            self.driver.execute_script("mobile: type", {"text": key_text})
+            return True
+        except Exception:
+            try:
+                self.driver.switch_to.active_element.send_keys(key_text)
+                return True
+            except Exception as e:
+                logger.error("[Appium] send_keyboard 失败: %s", e)
+                return False
+
+    def save_element_screenshot(self, selector: BySelector, save_path: str, timeout: float) -> bool:
+        target = self._find_element_by_selector(selector, timeout)
+        if target is None:
+            return False
+        try:
+            os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
+            if target.screenshot(save_path):
+                return True
+        except Exception:
+            pass
+        try:
+            import cv2
+
+            fd, full_path = tempfile.mkstemp(suffix=".png", prefix="appium_full_")
+            os.close(fd)
+            if not self.driver.get_screenshot_as_file(full_path):
+                return False
+            bounds = target.get_attribute("bounds") or ""
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+            if not m:
+                os.unlink(full_path)
+                return False
+            l, t, r, b = map(int, m.groups())
+            img = cv2.imread(full_path)
+            if img is None:
+                os.unlink(full_path)
+                return False
+            h, w = img.shape[:2]
+            l, r = max(0, min(l, w)), max(0, min(r, w))
+            t, b = max(0, min(t, h)), max(0, min(b, h))
+            if r <= l or b <= t:
+                os.unlink(full_path)
+                return False
+            ok = bool(cv2.imwrite(save_path, img[t:b, l:r]))
+            os.unlink(full_path)
+            return ok
+        except Exception as e:
+            logger.error("[Appium] save_element_screenshot 失败: %s", e)
+            return False
+
     # ---------- 屏幕信息 ----------
     def get_display_width(self) -> int:
         with self._lock:
@@ -569,94 +947,210 @@ class EngineAppiumClient(object):
             size = self.driver.get_window_size()
             return int(size.get("height", 0))
 
-    # ---------- 内部工具 ----------
-    def _find_element_by_selector(self, selector: BySelector, timeout: float):
+    def find_selector_by_ocr(self, text):
         """
-        将 BySelector 映射为适合 Appium 的定位方式，并在超时时间内多维度查找元素。
+        通过截图 + PC OCR 查找文本，返回与 webdriver OCR 一致的数据格式：
+        [{"text": "...", "rect": {"left":x1,"top":y1,"right":x2,"bottom":y2}}, ...]
+        """
+        temp_file_path = None
+        try:
+            if text is None:
+                text = ""
+            if not isinstance(text, str):
+                text = str(text)
 
-        优先级大致为：
-        1. xpath / mXpath
-        2. 资源 id（mRes）
-        3. 文本（mText，支持精确与正则）
-        4. content-desc（mDesc，支持精确与正则）
-        """
-        if not self.driver:
+            try:
+                from auto_engine_client.execute.execute_script_mode import OcrSelectorModel
+            except Exception as e:
+                logger.error("[Appium] 导入 OcrSelectorModel 失败: %s", e)
+                return None
+
+            try:
+                pattern = re.compile(f".*{re.escape(text)}.*")
+            except Exception as e:
+                logger.error("[Appium] OCR 正则编译失败: %s", e)
+                return None
+
+            try:
+                with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as temp_file:
+                    temp_file_path = temp_file.name
+            except Exception as e:
+                logger.error("[Appium] 创建 OCR 临时截图文件失败: %s", e)
+                return None
+
+            # 复用 Appium screenshot 能力生成图片
+            if not self.snapshot(temp_file_path):
+                logger.warning("[Appium] OCR 前截图失败")
+                return None
+
+            if not os.path.exists(temp_file_path):
+                logger.warning("[Appium] OCR 前截图文件不存在: %s", temp_file_path)
+                return None
+
+            file_size = os.path.getsize(temp_file_path)
+            if file_size > 100 * 1024 * 1024:
+                logger.warning("[Appium] OCR 图片过大，跳过处理: %s bytes", file_size)
+                return None
+
+            # 采用与 webdriver 近似的动态参数
+            if file_size > 10 * 1024 * 1024:
+                chunk_height, max_workers = 512, 1
+            elif file_size > 5 * 1024 * 1024:
+                chunk_height, max_workers = 512, 2
+            elif file_size > 2 * 1024 * 1024:
+                chunk_height, max_workers = 768, 2
+            else:
+                chunk_height, max_workers = 1024, 3
+
+            final_results = process_long_image_with_rapidocr(
+                temp_file_path,
+                chunk_height=chunk_height,
+                overlap=50,
+                max_workers=max_workers,
+            )
+            if not isinstance(final_results, (list, tuple)):
+                return None
+
+            ret = []
+            for result in final_results:
+                if not isinstance(result, dict):
+                    continue
+                ocr_text = result.get("text", "")
+                rect = result.get("rect")
+                if not isinstance(rect, (tuple, list)) or len(rect) != 4:
+                    continue
+                x, y, w, h = rect
+                if not all(isinstance(v, (int, float)) for v in [x, y, w, h]):
+                    continue
+                if pattern.match(str(ocr_text)):
+                    ocr_model = OcrSelectorModel(str(ocr_text), (x, y, x + w, y + h))
+                    ret.append(ocr_model.__dict__)
+            return ret
+        except Exception as e:
+            logger.error("[Appium] find_selector_by_ocr 失败: %s", e)
             return None
+        finally:
+            try:
+                if temp_file_path and os.path.exists(temp_file_path):
+                    os.unlink(temp_file_path)
+            except Exception:
+                pass
 
-        # 从 BySelector 中提取常用字段（与 playwright_impl 中使用的 mXxx 命名保持一致）
+    # ---------- 内部工具 ----------
+    def _extract_selector_fields(self, selector: BySelector):
         data = selector.__dict__
-        m_index = data.get("mIndex") or data.get("index")
-        m_xpath = data.get("mXpath") or data.get("xpath")
-        m_res = data.get("mRes") or data.get("res")
-        m_text = data.get("mText") or data.get("text")
-        m_desc = data.get("mDesc") or data.get("desc") or data.get("contentDescription")
-        m_clazz = data.get("mClazz") or data.get("clazz") or data.get("className")
+        m_index = data.get("mIndex")
+        if m_index is None:
+            m_index = data.get("index")
+        if m_index is None:
+            m_index = 0
+        return {
+            "m_index": m_index,
+            "m_xpath": data.get("mXpath") or data.get("xpath"),
+            "m_res": data.get("mRes") or data.get("res"),
+            "m_text": data.get("mText") or data.get("text"),
+            "m_desc": data.get("mDesc") or data.get("desc") or data.get("contentDescription"),
+            "m_clazz": data.get("mClazz") or data.get("clazz") or data.get("className"),
+            "m_tag": data.get("mTag") or data.get("tag"),
+        }
 
+    def _find_elements_by_selector_once(self, fields: Dict[str, Any]):
+        if not self.driver:
+            return []
+
+        m_xpath = fields["m_xpath"]
+        m_res = fields["m_res"]
+        m_text = fields["m_text"]
+        m_desc = fields["m_desc"]
+        m_clazz = fields["m_clazz"]
+        m_tag = fields["m_tag"]
+
+        # 1) xpath
+        if isinstance(m_xpath, str) and m_xpath.strip():
+            return self.driver.find_elements(By.XPATH, m_xpath)
+
+        xparts = []
+        # 2) res
+        if isinstance(m_res, str) and m_res.strip():
+            xparts.append(f"(@resource-id='{m_res}' or contains(@resource-id, '{m_res}'))")
+        # 3) text
+        if isinstance(m_text, str) and m_text.strip():
+            safe_text = m_text.replace("'", "\\'")
+            xparts.append(f"(@text='{safe_text}' or contains(@text, '{safe_text}') or contains(normalize-space(.), '{safe_text}'))")
+        # 4) desc
+        if isinstance(m_desc, str) and m_desc.strip():
+            safe_desc = m_desc.replace("'", "\\'")
+            xparts.append(f"(@content-desc='{safe_desc}' or contains(@content-desc, '{safe_desc}'))")
+        # 5) class
+        if isinstance(m_clazz, str) and m_clazz.strip():
+            safe_clazz = m_clazz.replace("'", "\\'")
+            xparts.append(f"(@class='{safe_clazz}' or contains(@class, '{safe_clazz}'))")
+        # 6) tag
+        if isinstance(m_tag, str) and m_tag.strip():
+            safe_tag = m_tag.replace("'", "\\'")
+            xparts.append(f"(name()='{safe_tag}' or contains(name(), '{safe_tag}'))")
+
+        if xparts:
+            xpath = "//*[" + " and ".join(xparts) + "]"
+            elements = self.driver.find_elements(By.XPATH, xpath)
+        else:
+            elements = []
+
+        # 7) 正则文本 / desc 过滤
+        if isinstance(m_text, Pattern):
+            if not elements:
+                elements = self.driver.find_elements(By.XPATH, "//*[@text or normalize-space(.)!='']")
+            elements = [el for el in elements if m_text.search(el.text or "")]
+        if isinstance(m_desc, Pattern):
+            if not elements:
+                elements = self.driver.find_elements(By.XPATH, "//*[@content-desc]")
+            elements = [el for el in elements if m_desc.search(el.get_attribute("contentDescription") or "")]
+        if isinstance(m_clazz, Pattern):
+            if not elements:
+                elements = self.driver.find_elements(By.XPATH, "//*[@class]")
+            elements = [el for el in elements if m_clazz.search(el.get_attribute("className") or "")]
+        if isinstance(m_tag, Pattern):
+            if not elements:
+                elements = self.driver.find_elements(By.XPATH, "//*")
+            elements = [el for el in elements if m_tag.search(el.tag_name or "")]
+
+        # 8) content-desc 精确匹配优先走 accessibility id（在新客户端上更稳定）
+        if not elements and isinstance(m_desc, str) and m_desc.strip():
+            try:
+                if AppiumBy is not None:
+                    elements = self.driver.find_elements(AppiumBy.ACCESSIBILITY_ID, m_desc)  # type: ignore[arg-type]
+            except Exception:
+                elements = []
+
+        return elements or []
+
+    def _find_objects_by_selector(self, selector: BySelector, timeout: float):
+        if not self.driver:
+            return []
+        fields = self._extract_selector_fields(selector)
         end_time = time.time() + timeout
         last_error = None
 
-        def _find_once():
-            # 1. xpath 优先
-            if isinstance(m_xpath, str) and m_xpath.strip():
-                return self.driver.find_elements_by_xpath(m_xpath)  # type: ignore[attr-defined]
-
-            # 2. 资源 id（Android）
-            if isinstance(m_res, str) and m_res.strip():
-                try:
-                    # 通常 resource-id 形如 package:id/name；这里直接按 contains 匹配
-                    return self.driver.find_elements_by_xpath(  # type: ignore[attr-defined]
-                        f"//*[@resource-id='{m_res}' or contains(@resource-id, '{m_res}')]"
-                    )
-                except Exception:
-                    pass
-
-            # 3. 文本匹配
-            if isinstance(m_text, str) and m_text.strip():
-                return self.driver.find_elements_by_xpath(  # type: ignore[attr-defined]
-                    f"//*[contains(@text, '{m_text}') or contains(., '{m_text}')]"
-                )
-            if isinstance(m_text, Pattern):
-                # 使用 XPath 无法直接表达正则，这里做粗略匹配：先取所有有 text 的元素，再在 Python 侧过滤
-                candidates = self.driver.find_elements_by_xpath("//*[@text or normalize-space(.)!='']")  # type: ignore[attr-defined]
-                return [el for el in candidates if m_text.search(el.text or "")]  # type: ignore[union-attr]
-
-            # 4. content-desc / accessibility id
-            if isinstance(m_desc, str) and m_desc.strip():
-                try:
-                    return self.driver.find_elements_by_accessibility_id(m_desc)  # type: ignore[attr-defined]
-                except Exception:
-                    # 回退到 xpath 方式
-                    return self.driver.find_elements_by_xpath(  # type: ignore[attr-defined]
-                        f"//*[@content-desc='{m_desc}' or contains(@content-desc, '{m_desc}')]"
-                    )
-            if isinstance(m_desc, Pattern):
-                candidates = self.driver.find_elements_by_xpath("//*[@content-desc]")  # type: ignore[attr-defined]
-                return [el for el in candidates if m_desc.search(el.get_attribute("contentDescription") or "")]
-
-            # 5. class name（clazz）
-            if isinstance(m_clazz, str) and m_clazz.strip():
-                try:
-                    return self.driver.find_elements_by_class_name(m_clazz)  # type: ignore[attr-defined]
-                except Exception:
-                    return self.driver.find_elements_by_xpath(  # type: ignore[attr-defined]
-                        f"//*[@class='{m_clazz}' or contains(@class, '{m_clazz}')]"
-                    )
-
-            return []
-
         while time.time() < end_time:
             try:
-                elements = _find_once() or []
+                elements = self._find_elements_by_selector_once(fields)
                 if elements:
-                    # 处理 index：与 EngineWebdriverClient 保持一致
-                    if isinstance(m_index, int) and 0 <= m_index < len(elements):
-                        return elements[m_index]
-                    return elements[0]
+                    return elements
             except Exception as e:
                 last_error = e
             time.sleep(0.2)
 
         if last_error:
-            logger.debug("[Appium] _find_element_by_selector 超时，最后一次错误: %s", last_error)
-        return None
+            logger.debug("[Appium] _find_objects_by_selector 超时，最后一次错误: %s", last_error)
+        return []
+
+    def _find_element_by_selector(self, selector: BySelector, timeout: float):
+        elements = self._find_objects_by_selector(selector, timeout)
+        if not elements:
+            return None
+        fields = self._extract_selector_fields(selector)
+        m_index = fields["m_index"]
+        if isinstance(m_index, int) and 0 <= m_index < len(elements):
+            return elements[m_index]
+        return elements[0]
 

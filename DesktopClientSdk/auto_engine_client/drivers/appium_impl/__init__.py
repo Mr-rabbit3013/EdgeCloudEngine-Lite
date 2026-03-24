@@ -37,6 +37,9 @@ from typing import Tuple
 
 from auto_engine_client.cloud_engine_context import logger
 from auto_engine_client.drivers.appium_impl.appium_impl import EngineAppiumClient
+from auto_engine_client.drivers.appium_impl.env_config import (
+    load_android_sdk_env_from_project_config,
+)
 
 
 def _check_appium_cli() -> bool:
@@ -166,6 +169,10 @@ def ensure_appium_environment(
        - 默认不等待（wait_seconds=0），避免卡住主流程；
          如你希望在这里同步等待，可传入 wait_seconds>0。
     """
+    sdk_root = load_android_sdk_env_from_project_config()
+    if sdk_root:
+        logger.info("[Appium] 已从项目配置加载 Android SDK: %s", sdk_root)
+
     if not _check_appium_cli():
         raise RuntimeError(
             "未检测到 appium 命令行（Appium 2.x）。\n"
