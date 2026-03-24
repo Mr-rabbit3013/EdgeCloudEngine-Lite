@@ -4,3 +4,6 @@
 /dist/
 *.cpython-39.pyc
 /EngineCore/auto_engine_core.egg-info/
+/EngineApi/auto_engine_api.egg-info/
+*.pyc
+/EngineCore/engine_core.egg-info/
