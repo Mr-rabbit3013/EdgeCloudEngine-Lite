@@ -22,3 +22,20 @@ from engine_core.engine_impl.engine_remote_impl import *
 from engine_core.engine_impl.engine_sdk_ext_impl import *
 from engine_core.engine_impl.bridge_client_core import *
 from engine_core.agent_plugin_event_manager import agent_notify_manager
+
+
+# 兼容导出：engine_appium_bridge.remote.remote_context 通过 `from engine_core import ...` 引用这些函数。
+# 这里使用惰性导入，避免 package 初始化时引入循环依赖。
+def sync_local_to_remote_context():
+    from engine_api.remote.remote_context import sync_local_to_remote_context as _impl
+    return _impl()
+
+
+def callback_context_to_local(values):
+    from engine_api.remote.remote_context import callback_context_to_local as _impl
+    return _impl(values)
+
+
+def assignment_context_finished():
+    from engine_api.remote.remote_context import assignment_context_finished as _impl
+    return _impl()

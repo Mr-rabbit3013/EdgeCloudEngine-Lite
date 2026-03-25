@@ -123,6 +123,7 @@ def python_to_java_type(python_type: type) -> str:
     from engine_core.engine_bridge_remote import JObject
     from engine_bridge.engine_android_bridge.engine_api.selector.direction import Direction
     from engine_bridge.engine_android_bridge.engine_api.selector.by_selector import BySelector
+    from engine_bridge.engine_appium_bridge.engine_api.selector.by_selector import BySelector as AppiumSelector
     type_mapping = {
         int: "int",
         float: "float",
@@ -136,6 +137,7 @@ def python_to_java_type(python_type: type) -> str:
         # coast to engine object
         Direction: Direction.java_cls_name,
         BySelector: BySelector.java_cls_name,
+        AppiumSelector: AppiumSelector.get_class_name(),
     }
     return type_mapping.get(python_type, "void")
 
@@ -149,6 +151,7 @@ def python_to_remote_type(python_type: type) -> str:
     from engine_bridge.engine_webdriver_bridge.engine_api.selector.by_selector import BySelector
     from engine_bridge.engine_automator_bridge.engine_api.selector.by_selector import BySelector as AutoSelector
     from engine_bridge.engine_android_bridge.engine_api.selector.by_selector import BySelector as AndroidSelector
+    from engine_bridge.engine_appium_bridge.engine_api.selector.by_selector import BySelector as AppiumSelector
 
     type_mapping = {
         int: "int",
@@ -164,7 +167,9 @@ def python_to_remote_type(python_type: type) -> str:
         Direction: Direction.java_cls_name,
         BySelector: BySelector.get_class_name(),
         AutoSelector: AutoSelector.get_class_name(),
-        AndroidSelector: AndroidSelector.get_class_name()
+        AndroidSelector: AndroidSelector.get_class_name(),
+        # appium bridge BySelector（移动端协议里会用到）
+        AppiumSelector: AppiumSelector.get_class_name(),
     }
     return type_mapping.get(python_type, "void")
 

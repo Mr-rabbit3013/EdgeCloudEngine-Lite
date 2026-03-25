@@ -12,6 +12,5 @@ from engine_bridge.engine_appium_bridge.engine_api.uiautomation.uiautomator impo
 from engine_bridge.engine_appium_bridge.engine_api.remote.remote_controller import *
 from engine_bridge.engine_appium_bridge.engine_api.remote.remote_object import *
 from engine_bridge.engine_appium_bridge.engine_api.remote.remote_context import *
-from engine_bridge.engine_appium_bridge.engine_api.windows import *
 from engine_bridge.engine_appium_bridge.engine_api.appium_device import *
 

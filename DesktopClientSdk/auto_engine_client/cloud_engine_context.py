@@ -30,6 +30,8 @@ class CloudEngineContext:
         self.session_id: str = str(uuid.uuid4()).replace("-", "")
         self.engine_type: str = ""
         self.support_engine_type_list: list = []
+        # 可选：mobile / pc，由宿主或子进程在发起通信前写入，供 CloudEngineCore 解析要初始化的引擎
+        self.worker_role: str = ""
         self.engine_connect_way: str = ''
         # 使用统一的 logger，不再重复初始化
         self.logger = logger

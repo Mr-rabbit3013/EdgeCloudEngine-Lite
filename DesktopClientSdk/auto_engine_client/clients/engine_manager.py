@@ -13,6 +13,7 @@ class EngineType(Enum):
     """引擎类型枚举"""
     WEBDRIVER = "webdriver"
     AUTOMATOR = "automator"
+    APPIUM = "appium"
 
 
 class EngineManager:
@@ -26,6 +27,7 @@ class EngineManager:
         """初始化引擎管理器"""
         self._webdriver_engine = None
         self._automator_engine = None
+        self._appium_engine = None
         self._load_engines()
     
     @classmethod
@@ -50,12 +52,19 @@ class EngineManager:
         except ImportError as e:
             logger.warning(f"无法加载 automator 引擎: {e}")
             self._automator_engine = None
+        
+        try:
+            from auto_engine_client.api.appium.automator import engine_appium
+            self._appium_engine = engine_appium
+        except ImportError as e:
+            logger.warning(f"无法加载 appium 引擎: {e}")
+            self._appium_engine = None
     
     def set_engine(self, engine_type: EngineType) -> bool:
         """
         设置当前使用的引擎
         
-        :param engine_type: 引擎类型 (EngineType.WEBDRIVER 或 EngineType.AUTOMATOR)
+        :param engine_type: 引擎类型 (EngineType.WEBDRIVER / EngineType.AUTOMATOR / EngineType.APPIUM)
         :return: 是否设置成功
         """
         if engine_type == EngineType.WEBDRIVER:
@@ -73,6 +82,14 @@ class EngineManager:
             self._current_engine = self._automator_engine
             self._current_engine_type = EngineType.AUTOMATOR
             logger.info("已切换到 Automator 引擎")
+            return True
+        elif engine_type == EngineType.APPIUM:
+            if self._appium_engine is None:
+                logger.error("Appium 引擎未加载")
+                return False
+            self._current_engine = self._appium_engine
+            self._current_engine_type = EngineType.APPIUM
+            logger.info("已切换到 Appium 引擎")
             return True
         else:
             logger.error(f"不支持的引擎类型: {engine_type}")
@@ -97,6 +114,9 @@ class EngineManager:
             if self._automator_engine is not None:
                 self._current_engine = self._automator_engine
                 self._current_engine_type = EngineType.AUTOMATOR
+            elif self._appium_engine is not None:
+                self._current_engine = self._appium_engine
+                self._current_engine_type = EngineType.APPIUM
             elif self._webdriver_engine is not None:
                 self._current_engine = self._webdriver_engine
                 self._current_engine_type = EngineType.WEBDRIVER
@@ -109,4 +129,8 @@ class EngineManager:
     def get_automator_engine(self):
         """获取 Automator 引擎实例"""
         return self._automator_engine
+
+    def get_appium_engine(self):
+        """获取 Appium 引擎实例"""
+        return self._appium_engine
 

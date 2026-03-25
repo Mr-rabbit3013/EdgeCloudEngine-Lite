@@ -3,6 +3,7 @@
 # Author:秋田
 # FileName:cloud_engine_core.py
 # SoftWare:PyCharm
+import os
 import platform
 import sys
 import threading
@@ -199,15 +200,107 @@ class CloudEngineCore(object):
         """
         return self._init_cloud_engine_internal(config, callback, init_local_automation=True)
 
+    def _resolve_runtime_engines(self, context: CloudEngineContext) -> None:
+        """
+        根据 context / 环境变量决定本次运行要挂载的引擎类型（写入 support_engine_type_list / engine_type）。
+        若调用方已设置 support_engine_type_list 非空，则不再覆盖。
+        """
+        if context.support_engine_type_list:
+            return
+        role = (getattr(context, "worker_role", None) or os.environ.get("ROBOT_WORKER_ROLE", "")).strip().lower()
+        if not getattr(context, "worker_role", ""):
+            context.worker_role = role
+        system = platform.system()
+        if role == "mobile":
+            context.support_engine_type_list = [EngineSupportType.ENGINE_TYPE_APPIUM.value]
+            context.engine_type = EngineSupportType.ENGINE_TYPE_APPIUM.value
+            return
+        if role == "pc":
+            if system == "Windows":
+                context.support_engine_type_list = [
+                    EngineSupportType.ENGINE_TYPE_WEBDRIVER.value,
+                    EngineSupportType.ENGINE_TYPE_WINDOWS_AUTOMATION.value,
+                ]
+            else:
+                context.support_engine_type_list = [EngineSupportType.ENGINE_TYPE_WEBDRIVER.value]
+            context.engine_type = EngineSupportType.ENGINE_TYPE_WEBDRIVER.value
+            return
+        # 未指定角色：保持历史默认（PC 侧 Web + 可选桌面自动化）
+        if system == "Windows":
+            context.support_engine_type_list = [
+                EngineSupportType.ENGINE_TYPE_WEBDRIVER.value,
+                EngineSupportType.ENGINE_TYPE_WINDOWS_AUTOMATION.value,
+            ]
+        else:
+            context.support_engine_type_list = [EngineSupportType.ENGINE_TYPE_WEBDRIVER.value]
+        context.engine_type = EngineSupportType.ENGINE_TYPE_WEBDRIVER.value
+
+    def _self_check_init_engines(self, context: CloudEngineContext) -> bool:
+        """按 support_engine_type_list 做自检期初始化；与 is_self_check_off 配合。"""
+        if self.engine_config.is_self_check_off:
+            return True
+        types = set(context.support_engine_type_list or [])
+        if EngineSupportType.ENGINE_TYPE_WEBDRIVER.value in types:
+            res = engine_webdriver.init_webdriver()
+            if res:
+                logger.info("self_check: webdriver init error (truthy return)")
+                return False
+        if (
+            EngineSupportType.ENGINE_TYPE_ANDROID.value in types
+            or EngineSupportType.ENGINE_TYPE_APPIUM.value in types
+        ):
+            from auto_engine_client.api.appium import automator as appium_automator
+
+            try:
+                ok = appium_automator.init_webdriver()
+                if not ok:
+                    logger.error("self_check: Appium init_webdriver 返回 False")
+                    return False
+            except Exception as e:
+                logger.error("self_check: Appium 初始化失败: %s", e)
+                return False
+        if (
+            EngineSupportType.ENGINE_TYPE_WINDOWS_AUTOMATION.value in types
+            and platform.system() == "Windows"
+        ):
+            from auto_engine_client.drivers.automation_impl.automator_client_impl import engine_automator
+
+            engine_automator.init_automator()
+        return True
+
+    def _self_check_cleanup_engines(self, context: CloudEngineContext) -> None:
+        """自检失败时按已声明引擎类型释放资源。"""
+        types = set(context.support_engine_type_list or [])
+        if EngineSupportType.ENGINE_TYPE_WEBDRIVER.value in types:
+            engine_webdriver.stop_webdriver()
+        if (
+            EngineSupportType.ENGINE_TYPE_ANDROID.value in types
+            or EngineSupportType.ENGINE_TYPE_APPIUM.value in types
+        ):
+            from auto_engine_client.api.appium import automator as appium_automator
+
+            try:
+                appium_automator.stop_webdriver()
+            except Exception:
+                pass
+        if (
+            EngineSupportType.ENGINE_TYPE_WINDOWS_AUTOMATION.value in types
+            and platform.system() == "Windows"
+        ):
+            from auto_engine_client.drivers.automation_impl.automator_client_impl import engine_automator
+
+            try:
+                engine_automator.stop_automator()
+            except Exception:
+                pass
+
     @func_set_timeout(120)
     def self_check_running_time(self, context: CloudEngineContext):
         if context is None:
             return False
         try:
-            if not self.engine_config.is_self_check_off:
-                if engine_webdriver.init_webdriver():
-                    logger.info('init error')
-                    return False
+            if not self._self_check_init_engines(context):
+                return False
             # step 1 : 建立与runtime的信道
             topic = context.server_topic
             clientTopic = context.client_topic
@@ -219,10 +312,7 @@ class CloudEngineCore(object):
             return True
         except Exception as e:
             print(f"Error: {e}")
-            engine_webdriver.stop_webdriver()
-            if EngineSupportType.ENGINE_TYPE_WINDOWS_AUTOMATION.value in context.support_engine_type_list:
-                from auto_engine_client.drivers.automation_impl.automator_client_impl import engine_automator
-                engine_automator.stop_automator()
+            self._self_check_cleanup_engines(context)
             return False
 
     def notify_robot_active(self, device_id):
@@ -238,21 +328,12 @@ class CloudEngineCore(object):
 
     def start_communication_with_cloud(self, context: CloudEngineContext, taskInput: str,
                                        connect_way: EngineSupportConnectType = EngineSupportConnectType.ENGINE_CONNECTED_TYPE_WEBSOCKET):
+        self._resolve_runtime_engines(context)
         if self.self_check_running_time(context) is False:
             raise RuntimeError("初始化引擎失败")
         if context is None or self.cloud_engine_runtime_client is None:
             raise RuntimeError("has no CommunicationCloud")
         try:
-            system = platform.system()
-            if system == "Windows":
-                # Windows 系统
-                context.support_engine_type_list = [EngineSupportType.ENGINE_TYPE_WEBDRIVER.value,
-                                                    EngineSupportType.ENGINE_TYPE_WINDOWS_AUTOMATION.value]
-                context.engine_type = EngineSupportType.ENGINE_TYPE_WEBDRIVER.value
-            else:
-                # 非 Windows 系统
-                context.support_engine_type_list = [EngineSupportType.ENGINE_TYPE_WEBDRIVER.value]
-                context.engine_type = EngineSupportType.ENGINE_TYPE_WEBDRIVER.value
             context.engine_connect_way = connect_way.value
             # step 1 ：信道构建成功，返回命令字段
             model = RobotReadyModel()
@@ -331,6 +412,8 @@ class CloudEngineCore(object):
     def destroy_cloud_engine_runtime(self, context):
         # 解注册逻辑
         logger.info("CloudEngineCore: destroy_cloud_engine_runtime")
+        ctx = context if context is not None else self.cloud_engine_context
+        support = list(ctx.support_engine_type_list) if ctx and ctx.support_engine_type_list else []
         self.cloud_engine_context = None
         if self.cloud_engine_server_client is not None:
             self.cloud_engine_server_client.destroy()
@@ -339,12 +422,34 @@ class CloudEngineCore(object):
         self.cloud_engine_server_client = None
         self.cloud_engine_runtime_client = None
         self.stop_communication_watch_dog()
-        engine_webdriver.stop_webdriver()
+        if EngineSupportType.ENGINE_TYPE_WEBDRIVER.value in support:
+            engine_webdriver.stop_webdriver()
+        if (
+            EngineSupportType.ENGINE_TYPE_ANDROID.value in support
+            or EngineSupportType.ENGINE_TYPE_APPIUM.value in support
+        ):
+            from auto_engine_client.api.appium import automator as appium_automator
+
+            try:
+                appium_automator.stop_webdriver()
+            except Exception:
+                pass
+        if (
+            EngineSupportType.ENGINE_TYPE_WINDOWS_AUTOMATION.value in support
+            and platform.system() == "Windows"
+        ):
+            from auto_engine_client.drivers.automation_impl.automator_client_impl import engine_automator
+
+            try:
+                engine_automator.stop_automator()
+            except Exception:
+                pass
         try:
             self.init_cloud_engine(self.engine_config, self)
         except InvalidParameterException as e:
             raise RuntimeError(e)
-        self.cloud_engine_context.isConnected = WebSocketCommunicationAdapter.get_instance().is_connected()
+        if self.cloud_engine_context is not None:
+            self.cloud_engine_context.isConnected = WebSocketCommunicationAdapter.get_instance().is_connected()
         return True
 
     def on_channel_heartbeat_rec(self, message: str):

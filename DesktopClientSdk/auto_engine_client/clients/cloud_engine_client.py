@@ -18,7 +18,13 @@ from auto_engine_client.communications.base_comm_adapter import CommunicationCon
 from auto_engine_client.communications.websocket_comm_adapter import WebSocketCommunicationAdapter
 from auto_engine_client.communications.observables.comm_observatble import CommunicationListener
 from auto_engine_client.error.target_not_found_error import TargetNotFoundError
-from auto_engine_client.execute.execute_script_mode import execute_script_model, OcrSelectorModel, Rect
+from auto_engine_client.execute.execute_script_mode import (
+    execute_script_model,
+    OcrSelectorModel,
+    Rect,
+    KEY_RUN_APPIUM_SCRIPT_FUNCTION,
+    KEY_RUN_APPIUM_CALL_FUNCTION,
+)
 from auto_engine_client.models.call_auto_method_model import CallAutoMethodModel
 from auto_engine_client.models.run_automator_script_model import RunAutoScriptModel
 from auto_engine_client.models.run_windows_script_model import RunWindowScriptModel
@@ -234,6 +240,10 @@ class FunctionAction(Enum):
     RUN_AUTO_SCRIPT = "runAutoScript"
     RUN_WIN_SCRIPT = "runWinScript"
     CALL_AUTO_METHOD = "callAutoMethod"
+    # Appium 协议 Action（移动端）
+    RUN_APPIUM_SCRIPT = "runAppiumScript"
+    CALL_APPIUM_METHOD = "callAppiumMethod"
+    INVOKE_APPIUM_NATIVE_METHOD = "invokeAppiumNativeMethod"
 
 
 class CloudEngineClientBase(BaseEngineClient):
@@ -299,6 +309,17 @@ class CloudEngineClientBase(BaseEngineClient):
             run_script_model = RunAutoScriptModel.from_json(flowData["data"])
         elif flowData["action"] == FunctionAction.CALL_AUTO_METHOD.value:
             run_script_model = CallAutoMethodModel.from_json(flowData["data"])
+        elif flowData["action"] == FunctionAction.RUN_APPIUM_SCRIPT.value:
+            run_script_model = RunScriptModel.from_json(flowData["data"])
+            # 替换为执行器可识别的三端命令 key
+            run_script_model.action = KEY_RUN_APPIUM_SCRIPT_FUNCTION
+        elif flowData["action"] == FunctionAction.CALL_APPIUM_METHOD.value:
+            run_script_model = CallMethodModel.from_json(flowData["data"])
+            run_script_model.action = KEY_RUN_APPIUM_CALL_FUNCTION
+        elif flowData["action"] == FunctionAction.INVOKE_APPIUM_NATIVE_METHOD.value:
+            # Appium native 调用无需独立 handler，仍走 invokeNativeMethod
+            run_script_model = NativeFunctionModel.from_json(flowData["data"])
+            run_script_model.action = FunctionAction.INVOKE_NATIVE_METHOD.value
         elif flowData["action"] == FunctionAction.INVOKE_NATIVE_METHOD.value:
             run_script_model = NativeFunctionModel.from_json(flowData["data"])
         elif flowData["action"] == FunctionAction.RUN_WIN_SCRIPT.value:

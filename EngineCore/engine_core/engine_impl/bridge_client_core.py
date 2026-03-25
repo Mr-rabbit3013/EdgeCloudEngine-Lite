@@ -22,8 +22,10 @@ from engine_core.engine_impl.beans.engine_function_type import RunFunctionBean
 
 DEF_ACTION_CALL_METHOD = 'callMethod'
 DEF_ACTION_CALL_AUTO_METHOD = 'callAutoMethod'
+DEF_ACTION_CALL_APPIUM_METHOD = 'callAppiumMethod'
 DEF_ACTION_RUN_SCRIPT = 'runScript'
 DEF_ACTION_RUN_AUTO_SCRIPT = 'runAutoScript'
+DEF_ACTION_RUN_APPIUM_SCRIPT = 'runAppiumScript'
 DEF_ACTION_RUN_WIN_SCRIPT = 'runWinScript'
 
 
@@ -784,7 +786,7 @@ def remote_automator_func_decorator(f=None, tuple_fields=None, return_func=None,
             py_cmd = None
             result = f(*args, **kwargs)
             func_info.set_return_info(python_to_remote_type(type(result)))
-            action_id, data = generate_script_params(DEF_ACTION_RUN_AUTO_SCRIPT, cloud_rpa_context.traceId, func_info)
+            action_id, data = generate_script_params(DEF_ACTION_RUN_APPIUM_SCRIPT, cloud_rpa_context.traceId, func_info)
             logger_app = cloud_rpa_context.logger
             logger_app.info("[generate_script_params],action_id={},data={}", action_id, data)
             py_cmd = cloud_rpa_context.current_robot_driver_adapter.call_remote(action_id, data,
@@ -875,7 +877,7 @@ def remote_automator_call_selector_decorator(f=None, tuple_fields=None):
         func_info.setObj(this.remote_obj_point)
         result = f(*args, **kwargs)
         func_info.set_return_info(python_to_remote_type(type(result)))
-        action_id, data = generate_script_params(DEF_ACTION_CALL_AUTO_METHOD, cloud_rpa_context.traceId,
+        action_id, data = generate_script_params(DEF_ACTION_CALL_APPIUM_METHOD, cloud_rpa_context.traceId,
                                                  func_info)
         driver_adapter = cloud_rpa_context.current_robot_driver_adapter
         logger_app = cloud_rpa_context.logger
@@ -891,7 +893,7 @@ def remote_automator_call_selector_decorator(f=None, tuple_fields=None):
 
 
 def remote_appium_func_decorator(f=None, tuple_fields=None, return_func=None, print_return_value=True,
-                                function_alias=None):
+                                 function_alias=None):
     """
     Appium 版函数装饰器（与 remote_automator_func_decorator 同语义）。
 
@@ -969,7 +971,7 @@ def remote_appium_func_decorator(f=None, tuple_fields=None, return_func=None, pr
             py_cmd = None
             result = f(*args, **kwargs)
             func_info.set_return_info(python_to_remote_type(type(result)))
-            action_id, data = generate_script_params(DEF_ACTION_RUN_AUTO_SCRIPT, cloud_rpa_context.traceId, func_info)
+            action_id, data = generate_script_params(DEF_ACTION_RUN_APPIUM_SCRIPT, cloud_rpa_context.traceId, func_info)
             logger_app = cloud_rpa_context.logger
             logger_app.info("[generate_script_params],action_id={},data={}", action_id, data)
             py_cmd = cloud_rpa_context.current_robot_driver_adapter.call_remote(
@@ -983,7 +985,8 @@ def remote_appium_func_decorator(f=None, tuple_fields=None, return_func=None, pr
 
         response: Response = json.loads(json.dumps(py_cmd["response"]), object_hook=lambda d: ParametersDTO(**d))
         if response.code != 0:
-            raise Exception("函数:{},执行失败，失败原因：{}".format(f.__name__, response.message))
+            raise Exception(
+                "函数:{},执行失败，失败原因：{}".format(f.__name__, f"{response.message}{response.data}"))
         if return_func:
             return return_func(response)
         return remote_data_to_native(response.data)
@@ -1060,7 +1063,7 @@ def remote_appium_call_selector_decorator(f=None, tuple_fields=None):
         func_info.setObj(this.remote_obj_point)
         result = f(*args, **kwargs)
         func_info.set_return_info(python_to_remote_type(type(result)))
-        action_id, data = generate_script_params(DEF_ACTION_CALL_AUTO_METHOD, cloud_rpa_context.traceId, func_info)
+        action_id, data = generate_script_params(DEF_ACTION_CALL_APPIUM_METHOD, cloud_rpa_context.traceId, func_info)
         driver_adapter = cloud_rpa_context.current_robot_driver_adapter
         logger_app = cloud_rpa_context.logger
         pyCmd = driver_adapter.call_remote(action_id, data, cloud_rpa_context.RPC_TIMEOUT)
@@ -1072,6 +1075,7 @@ def remote_appium_call_selector_decorator(f=None, tuple_fields=None):
         return this
 
     return wrapper
+
 
 def get_payload():
     """

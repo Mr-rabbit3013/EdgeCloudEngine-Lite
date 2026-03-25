@@ -209,9 +209,16 @@ class ClientDeviceManagerImpl(object):
 
     def switch_engine_context_by_type(self, engine_type='webdriver'):
         try:
+            normalized = (engine_type or '').strip().lower()
+            aliases = {normalized}
+            if normalized == 'appium':
+                aliases.add('phone')
+            elif normalized == 'phone':
+                aliases.add('appium')
             robot_list = list(self.engine_robot_clients.get(cloud_rpa_context.current_devices_id).keys())
             for robot_type in robot_list:
-                if robot_type.lower().endswith(engine_type.lower()):
+                rt = robot_type.lower()
+                if any(rt.endswith(alias) for alias in aliases):
                     self.switch_current_controller_robot_engine(robot_type)
                     return robot_type.lower()
         except BaseException:

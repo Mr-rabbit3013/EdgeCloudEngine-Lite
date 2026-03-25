@@ -184,17 +184,19 @@ def switch_engine(engine_type: str):
     """
     切换当前使用的引擎
     
-    :param engine_type: 引擎类型，'webdriver' 或 'automator' 或 'automation'
+    :param engine_type: 引擎类型，'webdriver' / 'automator' / 'automation' / 'appium' / 'phone'
     :return: 返回字典格式 {'code': 0, 'message': 'done', 'data': True/False}
     """
     try:
         from auto_engine_client.clients.engine_manager import EngineManager, EngineType
         from auto_engine_client.cloud_engine_context import logger
         
-        # 统一引擎类型名称：'automation' -> 'automator'
+        # 统一引擎类型名称
         normalized_engine_type = engine_type.lower()
         if normalized_engine_type == 'automation':
             normalized_engine_type = 'automator'
+        elif normalized_engine_type == 'phone':
+            normalized_engine_type = 'appium'
         
         # 获取引擎管理器并切换引擎
         manager = EngineManager.get_instance()
@@ -203,6 +205,8 @@ def switch_engine(engine_type: str):
             success = manager.set_engine(EngineType.WEBDRIVER)
         elif normalized_engine_type == 'automator':
             success = manager.set_engine(EngineType.AUTOMATOR)
+        elif normalized_engine_type == 'appium':
+            success = manager.set_engine(EngineType.APPIUM)
         else:
             logger.error(f'不支持的引擎类型: {engine_type}')
             return {'code': 1, 'message': f'不支持的引擎类型: {engine_type}', 'data': False}

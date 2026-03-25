@@ -9,6 +9,7 @@ from enum import Enum
 
 class EngineSupportType(Enum):
     ENGINE_TYPE_ANDROID = 'phone'
+    ENGINE_TYPE_APPIUM = 'appium'
     ENGINE_TYPE_WEBDRIVER = 'webdriver'
     ENGINE_TYPE_WINDOWS_AUTOMATION = 'automation'
 
@@ -56,9 +57,13 @@ class EngineContext(object):
         if self.engine_type.lower() == EngineSupportType.ENGINE_TYPE_WEBDRIVER.value:
             self.engine_modules = importlib.import_module('engine_bridge.engine_webdriver_bridge.engine_api')
             self.engine_remote_runtime = EngineRemoteRuntime.ENGINE_REMOTE_PYTHON
-        elif self.engine_type.lower() == EngineSupportType.ENGINE_TYPE_ANDROID.value:
+        elif self.engine_type.lower() in (
+            EngineSupportType.ENGINE_TYPE_ANDROID.value,
+            EngineSupportType.ENGINE_TYPE_APPIUM.value,
+        ):
             self.engine_remote_runtime = EngineRemoteRuntime.ENGINE_REMOTE_JAVA
-            self.engine_modules = importlib.import_module('engine_bridge.engine_android_bridge.engine_api')
+            # 兼容历史 "phone" 与新 "appium" 类型，统一走 appium bridge。
+            self.engine_modules = importlib.import_module('engine_bridge.engine_appium_bridge.engine_api')
         elif self.engine_type.lower() == EngineSupportType.ENGINE_TYPE_WINDOWS_AUTOMATION.value:
             self.engine_remote_runtime = EngineRemoteRuntime.ENGINE_REMOTE_PYTHON
             self.engine_modules = importlib.import_module('engine_bridge.engine_automator_bridge.engine_api')

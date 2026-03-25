@@ -58,6 +58,22 @@ def drag(pos: Tuple[int, int, int, int], steps: int) -> bool:
 
 
 @remote_appium_func_decorator()
+def drag_by_points(point_array: list, steps: int) -> bool:
+    """
+    Appium 端缺省实现（用于协议路由/反射匹配）。
+    底层真实执行由 EngineAppiumClient 的 swipe/drag_array 实现；这里仅返回占位值，
+    以便远端桥接层构造 action 并通过 selector/执行器分发到真实 driver。
+    """
+    return True
+
+
+@remote_appium_func_decorator()
+def swipe_by_points(point_array: list, steps: int) -> bool:
+    """同 `drag_by_points`：用于协议/反射匹配的占位实现。"""
+    return True
+
+
+@remote_appium_func_decorator()
 def text(selector: BySelector, text: str, timeout: float = FIND_TIMEOUT) -> bool:
     return True
 
@@ -169,4 +185,14 @@ def get_display_height() -> int:
 @remote_appium_func_decorator()
 def execute_shell_command(shell: str) -> bool:
     return True
+
+
+@remote_appium_func_decorator()
+def find_selector_by_ocr(byText: str) -> str:
+    """
+    Appium 端 OCR 查找选择器：
+    - 若你在 Appium 自身未实现 OCR 能力，这里返回空字符串仅用于协议/反射占位，避免缺失 API 报错。
+    - 若底层 Appium client 已支持 OCR，可在 EngineAppiumClient.find_selector_by_ocr 中实现并在此处接入。
+    """
+    return ""
 

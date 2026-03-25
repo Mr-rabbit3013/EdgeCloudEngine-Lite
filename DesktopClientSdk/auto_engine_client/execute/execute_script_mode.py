@@ -50,6 +50,10 @@ KEY_RUN_ON_UI_NATIVE_FUNCTION = "invokeUINativeMethod"
 KEY_RUN_AUTO_SCRIPT_FUNCTION = "runAutoScript"
 KEY_RUN_AUTO_CALL_FUNCTION = "callAutoMethod"
 
+# Appium（移动端）协议：与 web/automation 三端区分的 action key
+KEY_RUN_APPIUM_SCRIPT_FUNCTION = "runAppiumScript"
+KEY_RUN_APPIUM_CALL_FUNCTION = "callAppiumMethod"
+
 KEY_RUN_WIN_SCRIPT_FUNCTION = 'runWinScript'
 
 
@@ -187,6 +191,8 @@ class ExecuteScript(object):
                 return self.__handler_automator_script(model, object_dict)
             elif model.action == KEY_RUN_AUTO_SCRIPT_FUNCTION:
                 return self.__handler_auto_automator_script(model, object_dict)
+            elif model.action == KEY_RUN_APPIUM_SCRIPT_FUNCTION:
+                return self.__handler_appium_automator_script(model, object_dict)
             elif model.action == KEY_RUN_WIN_SCRIPT_FUNCTION:
                 return self.__handler_win_script(model, object_dict)
             elif model.action == KEY_RUN_NATIVE_FUNCTION:
@@ -194,6 +200,9 @@ class ExecuteScript(object):
             elif model.action == KEY_RUN_CALL_FUNCTION:
                 return self.__handler_selector_method(model, object_dict)
             elif model.action == KEY_RUN_AUTO_CALL_FUNCTION:
+                return self.__handler_auto_selector_method(model, object_dict)
+            elif model.action == KEY_RUN_APPIUM_CALL_FUNCTION:
+                # Appium 的 selector 调用仍复用 auto selector 的解析/反射逻辑
                 return self.__handler_auto_selector_method(model, object_dict)
             elif model.action == KEY_RUN_ON_UI_NATIVE_FUNCTION:
                 return NormalResponse()
@@ -221,6 +230,25 @@ class ExecuteScript(object):
                 return 'no such method'
         except ImportError:
             raise BaseException('not support class')
+        except BaseException as e:
+            raise e
+
+    def __handler_appium_automator_script(self, model, object_dict):
+        """
+        Appium 版脚本执行：
+        - 直接调用 `auto_engine_client.api.appium.automator` 下的方法
+        - 不像 web 端那样做 dump/find 的 exchange_method_map 映射（Appium 端 dump/snapshot/dump_tree 由其自身 API 完成）
+        """
+        try:
+            p_objs = model.parse_objects(object_dict)
+            args = tuple(p_objs)
+            module = importlib.import_module("auto_engine_client.api.appium.automator")
+            method = getattr(module, model.data.method, None)
+            if method:
+                return method(*args)
+            return "no such method"
+        except ImportError:
+            raise BaseException("not support class")
         except BaseException as e:
             raise e
 
