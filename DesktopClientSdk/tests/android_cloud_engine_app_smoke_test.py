@@ -148,10 +148,25 @@ def smoking_test():
     snapshot("android_app_smoke_snapshot.png")
 
     # Step 10: API 覆盖 - 树结构查询
-    parents = get_parents(input_sel, timeout=2.0)
+    # Appium 端 bridge 的签名：get_parents(selector)（不支持 timeout 关键字）
+    # 由于前面做过应用切换，input_sel 可能在树结构查询时尚未回到可见状态。
+    # 先确保 input_sel 存在，避免得到空父类列表。
+    require_exists(input_sel, timeout=3.0, msg="Cannot find input for parents after app switch")
+    parents = get_parents(input_sel)
     logger.info("parents_count=%s", len(parents) if parents else 0)
-    logger.info("children_count(测试按钮)=%s", get_children_count(By.text("测试按钮"), timeout=2.0))
-    _ = get_child(By.text("测试按钮"), 0, timeout=2.0)
+    if not parents:
+        # 回退验证：如果 input 的 parents 仍为空，尝试对另一个稳定控件（测试按钮）取 parents。
+        # 这样能区分是 selector 不存在，还是树结构 API 本身返回空。
+        try:
+            stable_btn = By.text("测试按钮")
+            require_exists(stable_btn, timeout=2.0, msg="Cannot find stable button for parents fallback")
+            parents = get_parents(stable_btn)
+            logger.info("parents_count_after_fallback(test button)=%s", len(parents) if parents else 0)
+        except Exception as e:
+            logger.warning("parents fallback failed: %s", e)
+    # Appium 端 bridge 的签名：get_children_count(selector)、get_child(selector, index)
+    logger.info("children_count(测试按钮)=%s", get_children_count(By.text("测试按钮")))
+    _ = get_child(By.text("测试按钮"), 0)
     tree_data = dump_tree()
     logger.info("dump_tree_type=%s", type(tree_data).__name__)
 
