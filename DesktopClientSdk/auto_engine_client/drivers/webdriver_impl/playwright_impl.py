@@ -567,8 +567,42 @@ class PlayWrightContext(object):
                         }
 
                         // 获取布局信息
-                        const rect = element.getBoundingClientRect();
-                        let isVisible = rect.width > 0 && rect.height > 0; // 判断是否有实际大小
+                        // 某些 inline / 文本容器在 getBoundingClientRect 下可能返回 0（导致 bounds 变成 [0,0][0,0]）。
+                        // 这里用 getClientRects 做兜底：对多个 client rect 取并集，尽量还原真实可见区域。
+                        let rect = element.getBoundingClientRect();
+                        if ((!rect || rect.width === 0 || rect.height === 0) && element.getClientRects) {
+                            const clientRects = element.getClientRects();
+                            if (clientRects && clientRects.length > 0) {
+                                let minLeft = Infinity, minTop = Infinity, maxRight = -Infinity, maxBottom = -Infinity;
+                                Array.from(clientRects).forEach(r => {
+                                    minLeft = Math.min(minLeft, r.left);
+                                    minTop = Math.min(minTop, r.top);
+                                    maxRight = Math.max(maxRight, r.right);
+                                    maxBottom = Math.max(maxBottom, r.bottom);
+                                });
+                                rect = {
+                                    left: minLeft,
+                                    top: minTop,
+                                    right: maxRight,
+                                    bottom: maxBottom,
+                                    width: maxRight - minLeft,
+                                    height: maxBottom - minTop
+                                };
+                            }
+                        }
+                        // getClientRects 在部分纯 inline/文本容器上可能拿不到有效 rect（出现 [0,0][0,0]）
+                        // 再用 Range 选中节点内容做一次兜底边界计算。
+                        if ((!rect || rect.width === 0 || rect.height === 0) && document && document.createRange) {
+                            try {
+                                const range = document.createRange();
+                                range.selectNodeContents(element);
+                                const r2 = range.getBoundingClientRect();
+                                if (r2 && r2.width > 0 && r2.height > 0) {
+                                    rect = r2;
+                                }
+                            } catch (e) {}
+                        }
+                        let isVisible = rect && rect.width > 0 && rect.height > 0; // 判断是否有实际大小
                         // include_hidden 时：元素自身隐藏或父级隐藏导致 rect 为 0，仍保留（如 .search-suggest 内的按钮）
                         if (!isVisible && includeHidden && (isElementHidden || hasHiddenAncestor(element))) {
                             isVisible = true; // 视为“可包含”，bounds 用占位 [0,0][0,0]
@@ -576,7 +610,9 @@ class PlayWrightContext(object):
                         // 重要：对于 display:contents / 纯布局容器（自身 rect 可能为 0，但是子元素有实际大小），
                         // 不应该直接 return null，否则类似 search-wrap / search-button 这类区域整体会被跳过。
                         if (!isVisible && !includeHidden) {
-                            // 当前容器本身没有可视区域，但可能有可视子元素，继续向下递归。
+                            // 当前容器本身没有可视区域，但可能有可视子元素。
+                            // 原逻辑直接返回 {children} 会把“中间层”折叠掉，导致上层解析缺字段/缺层级。
+                            // 这里保留最小元信息（@tag/@class/@bounds）+ children，避免漏掉中间节点。
                             const children = [];
                             Array.from(element.children).forEach(child => {
                                 const childNode = buildTree(child, iframeOffset, false);
@@ -587,13 +623,33 @@ class PlayWrightContext(object):
                             if (children.length === 0) {
                                 return null; // 真正无内容时再跳过
                             }
-                            return { "children": children }; // 仅保留子节点，当前容器不作为可点击目标
+
+                            const collapsedNode = { "children": children };
+                            const tag = element.tagName ? element.tagName.toLowerCase() : "";
+                            if (tag) collapsedNode["@tag"] = tag;
+
+                            // className 在 SVG 等元素上可能不是 string，避免序列化异常
+                            let className = '';
+                            try {
+                                if (typeof element.className === 'string') {
+                                    className = element.className;
+                                } else if (element.className && typeof element.className.baseVal === 'string') {
+                                    className = element.className.baseVal;
+                                }
+                            } catch (e) {
+                                className = '';
+                            }
+                            if (className) collapsedNode["@class"] = className;
+
+                            if (element.id) collapsedNode["@resource-id"] = element.id;
+                            collapsedNode["@bounds"] = calculateBounds(rect, iframeOffset);
+                            return collapsedNode;
                         }
 
                         // 提取元素信息
                         const node = {};
 
-                        // 预先提取一份完整文本（包含子元素），用于兜底字段 @text_full，避免丢失诸如“搜索”按钮这类重要文案
+                        // 预先提取一份完整文本（包含子元素），用于兜底写入 @text，避免丢失诸如“搜索”按钮这类重要文案
                         let fullText = "";
                         try {
                             fullText = (element.innerText || element.textContent || "").trim();
@@ -662,26 +718,21 @@ class PlayWrightContext(object):
                                     node["@text"] = cleanedText.trim();
                                 }
                             }
-                            // 兜底策略：如果经过清洗后依旧没有文本（例如按钮/标签的文字被误删），
-                            // 则回退使用 element.innerText/textContent，确保不会漏掉可见文案（如“搜索”按钮等）
-                            if ((!node["@text"] || !node["@text"].trim()) && element) {
-                                if (fullText) {
+                            // 兜底策略：如果经过清洗后依旧没有文本，则回退使用 innerText/textContent。
+                            // 但对 div/section 等“纯容器节点”不要做这个回退：否则父节点的 @text 会包含所有子节点拼接内容，
+                            // 导致 dump 里出现大量重复文字（你给的示例就是这种情况）。
+                            if ((!node["@text"] || !node["@text"].trim()) && element && fullText) {
+                                const containerTags = ['div', 'section', 'article', 'nav', 'main', 'header', 'footer', 'form', 'ul', 'ol', 'li'];
+                                const isContainerWithChildren = children.length > 0 && containerTags.includes(tag);
+                                if (!isContainerWithChildren) {
                                     node["@text"] = fullText;
                                 }
                             }
                         }
 
-                        // 降低父级容器文本干扰：
-                        // 对于典型布局容器（div/section/form/ul/li 等），如果自身还有子节点，
-                        // 则优先让子节点承载可点击/语义信息，当前容器只保留 @text_full 作为参考，不暴露 @text 参与精确匹配。
-                        if (children.length > 0 && tag) {
-                            const containerTags = ['div', 'section', 'article', 'nav', 'main', 'header', 'footer', 'form', 'ul', 'ol', 'li'];
-                            if (containerTags.includes(tag)) {
-                                if (node["@text"]) {
-                                    delete node["@text"];  // 避免外层容器的文案干扰 By.text 匹配
-                                }
-                            }
-                        }
+                        // 容器节点不覆盖 @text：
+                        // - 如果父节点本身有直接文本（如“联系商家：xxx”），则会保留该 @text（来自 getDirectTextContent + 清洗）。
+                        // - 如果父节点只是“子节点文本合体”（直接文本为空），则不再回退写入全量 innerText，避免重复文字爆炸。
 
                         // 如果有子节点，则添加到节点中
                         if (children.length > 0) {

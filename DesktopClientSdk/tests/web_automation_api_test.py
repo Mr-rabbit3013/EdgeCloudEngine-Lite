@@ -15,7 +15,7 @@ from auto_engine_client.ext_modules.automator_ext_module import find_dict_by_chi
 
 
 def test():
-    open_url("https://www.taobao.com/")
+    open_url("https://web.m.taobao.com/app/tbpc-trade/tbpc-pay-success/home?biz_order_ids=4502209899029007308")
 
     close("https://www.taobao.com/")
 
