@@ -7,7 +7,7 @@
 # @File: __init__.py
 from typing import Tuple
 
-from engine_core import parse_zip_json
+from engine_core import parse_zip_json, remote_file_to_local
 from engine_bridge.engine_webdriver_bridge.engine_api.selector.by_selector import BySelector as BySelector
 from engine_core.engine_impl.bridge_client_core import remote_func_decorator
 
@@ -309,6 +309,15 @@ def open_url(url: str) -> None:
 
 
 @remote_func_decorator()
+def switch_view(target: str, ext_params: dict = {}) -> bool:
+    """
+    通知前端/引擎切换控制视图（control context）。
+    - Web：切换 tab（由 target/ext_params 决定）
+    """
+    return True
+
+
+@remote_func_decorator()
 def close(target: str = "") -> bool:
     """
     关闭 Web 自动化目标：
@@ -325,6 +334,15 @@ def get_page() -> str:
     - 返回当前 URL
     """
     return ""
+
+
+@remote_func_decorator()
+def get_view_hierarchy() -> list:
+    """
+    获取当前引擎可切换页面层级（targetIds）。
+    Web 端：通常对应当前 Tab/窗口等。
+    """
+    return []
 
 
 @remote_func_decorator()
@@ -348,12 +366,20 @@ def get_snapshot_file_key() -> str:
     return ""
 
 
-@remote_func_decorator()
+@remote_func_decorator(return_func=remote_file_to_local)
 def get_screen_shot() -> str:
     """
     获取当前屏幕的截图（未实现）。
 
     :return: 空字符串。
+    """
+    return ""
+
+
+@remote_func_decorator(return_func=remote_file_to_local)
+def get_remote_file_to_local(file_descriptor: str) -> str:
+    """
+    根据远端返回的文件描述符（ws_file_transfer/oss://）拉取文件并保存到本地，返回本地路径。
     """
     return ""
 

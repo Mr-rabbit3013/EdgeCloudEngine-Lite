@@ -10,7 +10,7 @@ from typing import Tuple
 
 from engine_bridge.engine_android_bridge.engine_api.selector.direction import Direction
 from engine_bridge.engine_android_bridge.engine_api.selector.by_selector import BySelector
-from engine_core import oss_to_file, parse_xml_json
+from engine_core import remote_file_to_local, parse_xml_json
 from engine_core import remote_java_func_decorator
 
 FIND_TIMEOUT = 5.0
@@ -197,6 +197,15 @@ def open_url(url: str) -> None:
     pass
 
 
+@remote_java_func_decorator()
+def switch_view(target: str, ext_params: dict = {}) -> bool:
+    """
+    通知前端/引擎切换控制视图（control context）。
+    - Android：切换 Activity（由 target / ext_params 决定）
+    """
+    return True
+
+
 @remote_java_func_decorator
 def close(target: str = "") -> bool:
     """
@@ -216,6 +225,13 @@ def get_page() -> str:
     return ""
 
 
+@remote_java_func_decorator()
+def get_view_hierarchy() -> list:
+    """
+    获取当前引擎可切换页面层级（targetIds）。
+    """
+    return []
+
 @remote_java_func_decorator
 def snapshot(path: str = "") -> str:
     return ""
@@ -226,8 +242,16 @@ def get_snapshot_file_key() -> str:
     return ""
 
 
-@remote_java_func_decorator(return_func=oss_to_file)
+@remote_java_func_decorator(return_func=remote_file_to_local)
 def get_screen_shot() -> str:
+    return ""
+
+
+@remote_java_func_decorator(return_func=remote_file_to_local)
+def get_remote_file_to_local(file_descriptor: str) -> str:
+    """
+    根据远端返回的文件描述符（ws_file_transfer/oss://）拉取文件并保存到本地，返回本地路径。
+    """
     return ""
 
 

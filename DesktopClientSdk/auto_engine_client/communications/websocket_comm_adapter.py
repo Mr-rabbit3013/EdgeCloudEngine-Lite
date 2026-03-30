@@ -7,9 +7,15 @@
 
 import atexit
 import asyncio
+import base64
 import json
 import logging
+import os
+import socket
+import tempfile
 import threading
+import time
+import uuid
 from types import SimpleNamespace
 from urllib.parse import urlparse
 
@@ -371,16 +377,310 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
         pass
 
     def send_file_to_service(self, file_name, bytes_data):
+        """
+        启动一次性 WS 文件服务，并返回给调用方一个可拉取的描述符(JSON 字符串)。
+        描述符内包含 ws 地址、ticket、token、文件名等信息。
+        """
         if bytes_data is None:
             return ""
-        # TODO: 按需实现文件上传（如通过 OSS 或 WS 二进制帧）
-        pass
+        if not HAS_WEBSOCKETS:
+            logger.error("%s send_file_to_service failed: websockets not installed", self.TAG)
+            return ""
+        file_bytes = self._normalize_file_bytes(bytes_data)
+        if file_bytes is None:
+            return ""
+        transfer_name = (file_name or "").strip() or f"remote_{uuid.uuid4().hex}"
+        ticket = uuid.uuid4().hex
+        token = uuid.uuid4().hex
+        bind_host = self._resolve_file_server_bind_host()
+        port = self._allocate_free_port(bind_host)
+        advertised_host = self._resolve_advertised_host(bind_host)
+        ready_event = threading.Event()
+
+        thread = threading.Thread(
+            target=self._run_one_shot_file_server,
+            args=(bind_host, port, ticket, token, transfer_name, file_bytes, ready_event),
+            daemon=True,
+            name=f"ws-file-server-{ticket[:8]}",
+        )
+        thread.start()
+        ready_event.wait(timeout=3.0)
+        ws_url_candidates = self._build_ws_url_candidates(advertised_host, port)
+        descriptor = {
+            "type": "ws_file_transfer",
+            "ws_url": ws_url_candidates[0],
+            "ws_url_candidates": ws_url_candidates,
+            "ticket": ticket,
+            "token": token,
+            "file_name": transfer_name,
+            "size": len(file_bytes),
+            "encoding": "bytes",
+            "timeout_sec": 30,
+        }
+        return json.dumps(descriptor, ensure_ascii=False)
 
     def rev_file_from_servers(self, file_name):
+        """
+        根据 send_file_to_service 返回的描述符，连接临时 WS 服务拉取文件并落本地。
+        :param file_name: 文件描述符(JSON 字符串) 或 dict
+        :return: 本地文件绝对路径，失败返回 None
+        """
         if not file_name:
             return None
-        # TODO: 按需实现
-        pass
+        descriptor = self._parse_file_descriptor(file_name)
+        if not descriptor:
+            return None
+        ws_url = descriptor.get("ws_url", "")
+        ws_url_candidates = descriptor.get("ws_url_candidates") or []
+        ticket = descriptor.get("ticket", "")
+        token = descriptor.get("token", "")
+        remote_name = descriptor.get("file_name", "remote.bin")
+        if not ws_url and not ws_url_candidates:
+            return None
+        if not ticket:
+            return None
+        urls = []
+        if isinstance(ws_url_candidates, list):
+            urls.extend([u for u in ws_url_candidates if isinstance(u, str) and u.strip()])
+        if ws_url and ws_url not in urls:
+            urls.insert(0, ws_url)
+        file_bytes = None
+        last_error = None
+        for candidate in urls:
+            file_bytes = self._pull_file_by_ws(candidate, ticket, token)
+            if file_bytes is not None:
+                break
+            last_error = candidate
+        if file_bytes is None:
+            logger.error("%s rev_file_from_servers failed, all ws urls unreachable: %s", self.TAG, last_error or urls)
+            return None
+        return self._save_remote_bytes_to_local(remote_name, file_bytes)
+
+    def _normalize_file_bytes(self, bytes_data):
+        """支持 bytes/bytearray/本地文件路径(str)。"""
+        try:
+            if isinstance(bytes_data, bytes):
+                return bytes_data
+            if isinstance(bytes_data, bytearray):
+                return bytes(bytes_data)
+            if isinstance(bytes_data, str):
+                path = os.path.expanduser(bytes_data.strip())
+                if os.path.isfile(path):
+                    with open(path, "rb") as f:
+                        return f.read()
+                # 兼容传入 base64 字符串（可选）
+                try:
+                    return base64.b64decode(bytes_data, validate=True)
+                except Exception:
+                    logger.error("%s file path not found and not base64: %s", self.TAG, bytes_data)
+                    return None
+            logger.error("%s unsupported bytes_data type: %s", self.TAG, type(bytes_data))
+            return None
+        except Exception as e:
+            logger.exception("%s normalize file bytes failed: %s", self.TAG, e)
+            return None
+
+    @staticmethod
+    def _allocate_free_port(host: str) -> int:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.bind((host, 0))
+            return int(s.getsockname()[1])
+
+    def _resolve_file_server_bind_host(self) -> str:
+        """
+        文件服务监听地址：
+        - AUTOENGINE_FILE_TRANSFER_BIND_HOST 优先（如 0.0.0.0 / 指定网卡IP）
+        - 默认 0.0.0.0，便于跨 device 访问
+        """
+        bind_host = (os.environ.get("AUTOENGINE_FILE_TRANSFER_BIND_HOST") or "").strip()
+        return bind_host or "0.0.0.0"
+
+    def _resolve_advertised_host(self, bind_host: str) -> str:
+        """
+        返回给远端的可连接地址：
+        1) AUTOENGINE_FILE_TRANSFER_HOST 显式指定；
+        2) engine_config.server_uri 的 host（非 0.0.0.0/localhost）；
+        3) 自动探测局域网 IP；
+        4) 回退 127.0.0.1。
+        """
+        env_host = (os.environ.get("AUTOENGINE_FILE_TRANSFER_HOST") or "").strip()
+        if env_host:
+            return env_host
+        try:
+            server_uri = getattr(self.config, "server_uri", "") or ""
+            host, _ = self._parse_server_uri(server_uri)
+            if host and host not in ("0.0.0.0", "127.0.0.1", "localhost"):
+                return host
+        except Exception:
+            pass
+        lan_ip = self._detect_lan_ip()
+        if lan_ip:
+            return lan_ip
+        if bind_host and bind_host not in ("0.0.0.0",):
+            return bind_host
+        return "127.0.0.1"
+
+    @staticmethod
+    def _detect_lan_ip():
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                # 不需要真正可达，只是借路由栈拿本机出口IP
+                s.connect(("8.8.8.8", 80))
+                ip = s.getsockname()[0]
+                if ip and ip != "127.0.0.1":
+                    return ip
+            finally:
+                s.close()
+        except Exception:
+            return None
+        return None
+
+    def _build_ws_url_candidates(self, advertised_host: str, port: int):
+        urls = []
+        if advertised_host:
+            urls.append(f"ws://{advertised_host}:{port}")
+        # 兼容同机/容器回环
+        local_candidates = ["127.0.0.1", "localhost"]
+        bind_host = self._resolve_file_server_bind_host()
+        if bind_host and bind_host not in ("0.0.0.0",):
+            local_candidates.insert(0, bind_host)
+        for h in local_candidates:
+            u = f"ws://{h}:{port}"
+            if u not in urls:
+                urls.append(u)
+        return urls
+
+    def _run_one_shot_file_server(self, host, port, ticket, token, file_name, file_bytes, ready_event):
+        """
+        启动一次性 WS 服务：客户端 pull 成功一次后自动关闭；若超时无人拉取也自动关闭。
+        """
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        pulled_event = asyncio.Event()
+
+        async def handler(websocket):
+            try:
+                raw = await asyncio.wait_for(websocket.recv(), timeout=15)
+                if isinstance(raw, bytes):
+                    raw = raw.decode("utf-8", errors="replace")
+                req = json.loads(raw) if isinstance(raw, str) else {}
+                if req.get("action") != "pull":
+                    await websocket.send(json.dumps({"ok": False, "message": "invalid action"}))
+                    return
+                if req.get("ticket") != ticket:
+                    await websocket.send(json.dumps({"ok": False, "message": "ticket mismatch"}))
+                    return
+                if token and req.get("token") != token:
+                    await websocket.send(json.dumps({"ok": False, "message": "token mismatch"}))
+                    return
+                await websocket.send(json.dumps({
+                    "ok": True,
+                    "file_name": file_name,
+                    "size": len(file_bytes),
+                }, ensure_ascii=False))
+                await websocket.send(file_bytes)
+                pulled_event.set()
+            except Exception as e:
+                logger.debug("%s one-shot file handler error: %s", self.TAG, e)
+
+        async def main():
+            server = await serve(handler, host, port, ping_interval=20, ping_timeout=20, close_timeout=5)
+            ready_event.set()
+            try:
+                await asyncio.wait_for(pulled_event.wait(), timeout=30)
+            except asyncio.TimeoutError:
+                logger.warning("%s one-shot file server timeout, ticket=%s", self.TAG, ticket)
+            finally:
+                server.close()
+                await server.wait_closed()
+
+        try:
+            loop.run_until_complete(main())
+        except Exception as e:
+            logger.exception("%s one-shot file server failed: %s", self.TAG, e)
+            ready_event.set()
+        finally:
+            try:
+                loop.close()
+            except Exception:
+                pass
+
+    def _parse_file_descriptor(self, file_name):
+        if isinstance(file_name, dict):
+            return file_name
+        if not isinstance(file_name, str):
+            return None
+        text = file_name.strip()
+        if not text:
+            return None
+        try:
+            desc = json.loads(text)
+            if isinstance(desc, dict):
+                return desc
+        except Exception:
+            return None
+        return None
+
+    def _pull_file_by_ws(self, ws_url: str, ticket: str, token: str):
+        if not HAS_WEBSOCKETS:
+            logger.error("%s pull file failed: websockets not installed", self.TAG)
+            return None
+        async def _pull():
+            async with websockets.connect(
+                ws_url,
+                open_timeout=10,
+                close_timeout=5,
+                max_size=None,
+                ping_interval=20,
+                ping_timeout=20,
+            ) as ws:
+                req = {"action": "pull", "ticket": ticket, "token": token}
+                await ws.send(json.dumps(req, ensure_ascii=False))
+                ack = await ws.recv()
+                if isinstance(ack, bytes):
+                    ack = ack.decode("utf-8", errors="replace")
+                try:
+                    ack_obj = json.loads(ack) if isinstance(ack, str) else {}
+                except Exception:
+                    ack_obj = {}
+                if not ack_obj.get("ok", False):
+                    raise RuntimeError(f"remote ack failed: {ack_obj}")
+                payload = await ws.recv()
+                if isinstance(payload, bytes):
+                    return payload
+                if isinstance(payload, str):
+                    return payload.encode("utf-8")
+                return None
+
+        loop = asyncio.new_event_loop()
+        try:
+            return loop.run_until_complete(_pull())
+        except Exception as e:
+            logger.exception("%s pull file from ws failed: %s, ws_url=%s", self.TAG, e, ws_url)
+            return None
+        finally:
+            try:
+                loop.close()
+            except Exception:
+                pass
+
+    def _save_remote_bytes_to_local(self, remote_name: str, data: bytes):
+        try:
+            suffix = os.path.splitext(remote_name or "")[-1]
+            if not suffix:
+                suffix = ".bin"
+            temp_dir = tempfile.gettempdir()
+            out_dir = os.path.join(temp_dir, "auto_bee_ai", "ws_file_cache")
+            os.makedirs(out_dir, exist_ok=True)
+            out_name = f"{int(time.time() * 1000)}_{uuid.uuid4().hex}{suffix}"
+            out_path = os.path.abspath(os.path.join(out_dir, out_name))
+            with open(out_path, "wb") as f:
+                f.write(data)
+            return out_path
+        except Exception as e:
+            logger.exception("%s save remote file failed: %s", self.TAG, e)
+            return None
 
     def publish_message(self, from_client, to_client, proto_model):
         if proto_model is None:

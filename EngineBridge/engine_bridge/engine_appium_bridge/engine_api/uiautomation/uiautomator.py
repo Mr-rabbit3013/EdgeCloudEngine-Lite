@@ -144,6 +144,15 @@ def open_url(url: str) -> None:
 
 
 @remote_appium_func_decorator()
+def switch_view(target: str, ext_params: dict = {}) -> bool:
+    """
+    通知前端/引擎切换控制视图（control context）。
+    - Appium：通常对应 Android Activity 切换
+    """
+    return True
+
+
+@remote_appium_func_decorator()
 def close(target: str = "") -> bool:
     """
     关闭 Appium 自动化目标：
@@ -160,6 +169,15 @@ def get_page() -> str:
     - 返回当前 Activity（栈顶）
     """
     return ""
+
+
+@remote_appium_func_decorator()
+def get_view_hierarchy() -> list:
+    """
+    获取当前引擎可切换页面层级（targetIds）。
+    Appium：通常对应 Activity/窗口层级。
+    """
+    return []
 
 
 @remote_appium_func_decorator()

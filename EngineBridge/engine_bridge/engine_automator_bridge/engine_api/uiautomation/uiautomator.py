@@ -309,6 +309,16 @@ def open_url(url: str) -> None:
 
 
 @remote_automator_func_decorator()
+def switch_view(target: str, ext_params: dict = {}) -> bool:
+    """
+    通知前端/引擎切换控制视图（control context）。
+    - Win32：切换控制的应用/窗口
+    """
+    return True
+
+
+
+@remote_automator_func_decorator()
 def close(target: str = "") -> bool:
     """
     关闭 Windows/UIAutomator 自动化目标：
@@ -325,6 +335,14 @@ def get_page() -> str:
     - 返回当前前台窗口标题
     """
     return ""
+
+
+@remote_automator_func_decorator()
+def get_view_hierarchy() -> list:
+    """
+    获取当前引擎可切换页面层级（targetIds）。
+    """
+    return []
 
 
 @remote_automator_func_decorator()

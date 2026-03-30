@@ -305,6 +305,27 @@ def open_url(url: str) -> None:
     return __get_selector().open_url(url)
 
 
+def switch_view(target: str, ext_params: Any = None) -> bool:
+    """
+    通知前端/引擎切换控制视图（control context）。
+
+    约定的语义：
+    - Android：切换 Activity
+    - Web：切换 Tab
+    - Win32：切换控制的应用/窗口
+
+    参数：
+    - target: 目标标识（如 activity 名 / tab 的某种标识 / 应用名等）
+    - ext_params: 扩展参数（可选，作为 dict 或任意结构透传给底层实现）
+
+    return:
+    - 是否切换成功
+    """
+    if ext_params is None:
+        ext_params = {}
+    return __get_selector().switch_view(target, ext_params)
+
+
 def close(target: str = "") -> bool:
     """
     关闭当前自动化目标。
@@ -331,6 +352,16 @@ def get_page() -> str:
     """
     return __get_selector().get_page()
 
+
+def get_view_hierarchy() -> list[str]:
+    """
+    获取当前页面层级信息，并返回所有页面的 targetIds。
+
+    说明：
+    - 用于前端展示/切换控制上下文（Android/Web/Win32）。
+    - 返回的是当前引擎侧“已注册/可切换”的页面标识列表（targetIDs）。
+    """
+    return __get_selector().get_view_hierarchy()
 
 def snapshot(path: str = "") -> str:
     """
