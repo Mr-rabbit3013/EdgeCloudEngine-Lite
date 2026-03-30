@@ -6,6 +6,8 @@
 # @Last Modified time: 2024/7/14
 # @File: __init__.py.py
 
+from typing import Any
+
 from auto_engine_client.api.by_selector import BySelector
 from auto_engine_client.api.click_event_type import ClickEvent
 from auto_engine_client.drivers.webdriver_impl.webdriver_impl import engine_webdriver
@@ -32,6 +34,24 @@ def get_page() -> str:
     - 返回当前 TAB 的 URL（字符串）
     """
     return engine_webdriver.get_page()
+
+
+def get_view_hierarchy() -> list[str]:
+    """
+    获取当前 Web 端所有页面/tab 的 targetIDs（优先 URL）。
+    """
+    return engine_webdriver.get_view_hierarchy()
+
+
+def switch_view(target: str, ext_params: Any = None) -> bool:
+    """
+    Web 端切换 TAB（按 URL 精确/包含匹配）。
+    """
+    if ext_params is None:
+        ext_params = {}
+    return engine_webdriver.switch_view(target, ext_params)
+
+
 
 
 def click(x, y, times: int = 1, click_event: (ClickEvent, str) = ClickEvent.CLICK.value) -> bool:

@@ -13,7 +13,7 @@ import threading
 import time
 from collections import OrderedDict
 from re import Pattern
-from typing import List
+from typing import List, Dict, Any
 
 from auto_engine_client.api.by import By
 from auto_engine_client.api.by_selector import BySelector
@@ -272,6 +272,38 @@ class EngineAutomatorClient(object):
             return str(self.automator_driver.get_page() or "")
         except Exception:
             return ""
+
+    def get_view_hierarchy(self) -> list:
+        """
+        获取当前 Win32 可切换视图集合（targetIds）。
+        """
+        self.task_queue.put((self._get_view_hierarchy, (), {}))
+        return self.result_queue.get()
+
+    def _get_view_hierarchy(self) -> list:
+        try:
+            return self.automator_driver.get_view_hierarchy() or []
+        except Exception:
+            return []
+
+    def switch_view(self, target: str, ext_params: Dict[str, Any] | None = None) -> bool:
+        """
+        Win32：把后台窗口激活到前台（可选指定子窗口）。
+
+        - target：应用窗口标题子串（用于匹配顶层窗口）
+        - ext_params:
+            - child_title：子窗口标题子串（用于优先聚焦该子窗口）
+        """
+        if ext_params is None:
+            ext_params = {}
+        self.task_queue.put((self._switch_view, (target, ext_params), {}))
+        return bool(self.result_queue.get())
+
+    def _switch_view(self, target: str, ext_params: Dict[str, Any]) -> bool:
+        try:
+            return bool(self.automator_driver.switch_view(target=target, ext_params=ext_params))
+        except Exception:
+            return False
 
     def touch(self, selector, times, timeout, click_event=ClickEvent.CLICK.value):
         self.task_queue.put((self._touch, (selector, times, timeout, click_event), {}))

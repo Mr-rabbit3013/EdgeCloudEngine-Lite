@@ -1723,6 +1723,38 @@ public class AudioSessionHelper {{
         controls = uiauto.GetRootControl().GetChildren()
         return controls
 
+    def get_view_hierarchy(self) -> list:
+        """
+        获取当前 Win32 可切换视图集合（targetIds）。
+
+        当前最小实现：
+        - 枚举所有可见顶层窗口
+        - 取窗口标题作为 targetId（去重，保持枚举顺序）
+        """
+        try:
+            titles: list[str] = []
+            seen: set[str] = set()
+
+            def enum_windows_callback(hwnd, _):
+                try:
+                    if not win32gui.IsWindowVisible(hwnd):
+                        return True
+                    title = win32gui.GetWindowText(hwnd) or ""
+                    title = title.strip()
+                    if title and title not in seen:
+                        seen.add(title)
+                        titles.append(title)
+                except Exception:
+                    # 单个窗口异常不影响整体
+                    return True
+                return True
+
+            win32gui.EnumWindows(enum_windows_callback, None)
+            return titles
+        except Exception as e:
+            logger.error("get_view_hierarchy(win) failed: %s", e, exc_info=True)
+            return []
+
     def get_focused_control(self):
         return uiauto.GetForegroundControl()
 
@@ -2010,6 +2042,112 @@ public class AudioSessionHelper {{
                     print(f"已关闭窗口: {title}")
 
         win32gui.EnumWindows(enum_windows_callback, None)
+
+    def activate_window_by_title(self, window_title: str, child_title: str | None = None) -> bool:
+        """
+        把后台窗口激活到前台（可选指定子窗口标题）。
+
+        - window_title：顶层窗口标题子串（区分大小写不敏感）
+        - child_title：子窗口标题子串（可选；优先在顶层窗口的子窗口范围内匹配）
+        """
+        try:
+            window_title = (window_title or "").strip()
+            if not window_title:
+                return False
+
+            title_lower = window_title.lower()
+            child_lower = (child_title or "").strip().lower() if child_title else ""
+
+            top_level_hwnds: list[int] = []
+            child_hwnds: list[int] = []
+
+            def enum_windows_callback(hwnd, _):
+                if not win32gui.IsWindowVisible(hwnd):
+                    return True
+                try:
+                    title = win32gui.GetWindowText(hwnd) or ""
+                except Exception:
+                    return True
+                if not title:
+                    return True
+                t = title.lower()
+                if title_lower in t:
+                    top_level_hwnds.append(hwnd)
+                if child_lower and child_lower in t:
+                    child_hwnds.append(hwnd)
+                return True
+
+            win32gui.EnumWindows(enum_windows_callback, None)
+
+            if not top_level_hwnds and not child_hwnds:
+                return False
+
+            hwnd_to_activate: int | None = None
+            if child_lower and child_hwnds:
+                top_set = set(top_level_hwnds) if top_level_hwnds else set()
+                # 优先选择：子窗口标题匹配 且 父窗口属于目标顶层窗口集合
+                filtered = []
+                for ch in child_hwnds:
+                    try:
+                        parent = win32gui.GetParent(ch)
+                    except Exception:
+                        parent = 0
+                    if top_set and parent in top_set:
+                        filtered.append(ch)
+                if filtered:
+                    hwnd_to_activate = filtered[0]
+                else:
+                    # 兜底：只要子窗口标题匹配，就激活第一个
+                    hwnd_to_activate = child_hwnds[0]
+            else:
+                # 兜底：激活第一个匹配的顶层窗口
+                hwnd_to_activate = top_level_hwnds[0] if top_level_hwnds else None
+
+            if hwnd_to_activate is None:
+                return False
+
+            # 尝试恢复并置顶，再设置为前台窗口
+            try:
+                win32gui.ShowWindow(hwnd_to_activate, win32con.SW_RESTORE)
+            except Exception:
+                pass
+            try:
+                win32gui.BringWindowToTop(hwnd_to_activate)
+            except Exception:
+                pass
+            try:
+                win32gui.SetForegroundWindow(hwnd_to_activate)
+            except Exception:
+                # 某些系统/权限下可能失败，但不一定致命，仍返回 False 以便上层重试
+                return False
+
+            return True
+        except Exception as e:
+            logger.error("activate_window_by_title failed: %s", e, exc_info=True)
+            return False
+
+    def switch_view(self, target: str, ext_params: Dict | None = None) -> bool:
+        """
+        Win32：把后台窗口/子窗口激活到前台。
+
+        - target：顶层窗口标题子串
+        - ext_params:
+            - child_title：子窗口标题子串（可选）
+        """
+        if ext_params is None:
+            ext_params = {}
+        if not isinstance(ext_params, dict):
+            ext_params = {"child_title": str(ext_params)}
+
+        child_title = (
+            ext_params.get("child_title")
+            or ext_params.get("childTitle")
+            or ext_params.get("sub_window_title")
+            or ext_params.get("subWindowTitle")
+            or ""
+        )
+        child_title = str(child_title).strip() if child_title else None
+        return bool(self.activate_window_by_title(target, child_title))
 
     def close(self, target: str = "") -> bool:
         """

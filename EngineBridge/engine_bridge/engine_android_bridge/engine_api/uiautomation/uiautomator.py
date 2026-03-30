@@ -232,6 +232,8 @@ def get_view_hierarchy() -> list:
     """
     return []
 
+
+
 @remote_java_func_decorator
 def snapshot(path: str = "") -> str:
     return ""

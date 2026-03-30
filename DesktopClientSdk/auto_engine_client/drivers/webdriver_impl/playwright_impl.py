@@ -8,6 +8,7 @@ import math
 import os
 import os.path
 import platform
+import difflib
 import random
 import re
 import subprocess
@@ -256,6 +257,148 @@ class PlayWrightContext(object):
             return (getattr(p, "url", "") or "").strip()
         except Exception:
             return ""
+
+    def get_view_hierarchy(self) -> list:
+        """
+        获取当前 Web 端“页面层级”集合（用于 front-end 选择切换目标）。
+
+        返回值约定：优先返回每个 tab 的 URL；若 URL 为空则回退到 title。
+        """
+        try:
+            page_entries = self._list_pages_with_context()
+            if not page_entries:
+                return []
+
+            result: list = []
+            seen: set[str] = set()
+            for _, p in page_entries:
+                try:
+                    url = (getattr(p, "url", "") or "").strip()
+                    if url and url not in seen:
+                        result.append(url)
+                        seen.add(url)
+                        continue
+                    # url 为空则尝试 title
+                    title = ""
+                    try:
+                        title = (p.title() or "").strip()
+                    except Exception:
+                        title = (p.evaluate("() => document.title || ''") or "").strip()
+                    if title and title not in seen:
+                        result.append(title)
+                        seen.add(title)
+                except Exception:
+                    continue
+            return result
+        except Exception:
+            return []
+
+    def switch_tab(self, target: str) -> bool:
+        """
+        切换到指定 TAB。
+
+        - target 优先匹配 URL（先精确，其次包含）
+        - 若没有可用的 URL 匹配，再用 page.title 做相似度线性匹配（包含/相似度）
+        - 若 target 是数字字符串，则按 tab 序号（0-based）切换
+        """
+        try:
+            if self.context is None:
+                return False
+
+            target = (target or "").strip()
+            if not target:
+                return False
+
+            page_entries = self._list_pages_with_context()
+            if not page_entries:
+                return False
+
+            # 数字字符串：按索引切换
+            if target.isdigit():
+                idx = int(target)
+                if 0 <= idx < len(page_entries):
+                    ctx, p = page_entries[idx]
+                    self.context = ctx
+                    self.page_index = idx
+                    self.page = p
+                    p.evaluate("() => document.readyState")
+                    return True
+                return False
+
+            target_norm = target.strip()
+            target_lower = target_norm.lower()
+
+            def _score_url(p_url: str) -> float:
+                if not p_url:
+                    return 0.0
+                p_url = p_url.strip()
+                p_url_lower = p_url.lower()
+                if p_url_lower == target_lower:
+                    return 1000.0
+                if target_lower and target_lower in p_url_lower:
+                    # URL 包含匹配：给一个较高分但低于精确匹配
+                    return 700.0
+                return 0.0
+
+            # 1) 优先：URL 匹配
+            best_url = None  # (score, idx, ctx, page)
+            for idx, (ctx, p) in enumerate(page_entries):
+                try:
+                    p_url = (getattr(p, "url", "") or "").strip()
+                    score = _score_url(p_url)
+                    if score > 0 and (best_url is None or score > best_url[0]):
+                        best_url = (score, idx, ctx, p)
+                except Exception:
+                    continue
+
+            if best_url is not None:
+                _, idx, ctx, p = best_url
+                self.context = ctx
+                self.page_index = idx
+                self.page = p
+                p.evaluate("() => document.readyState")
+                return True
+
+            # 2) 次优：title 相似度（线性扫描取最精确）
+            def _score_title(p_title: str) -> float:
+                if not p_title:
+                    return 0.0
+                t = str(p_title).strip()
+                t_lower = t.lower()
+                if t_lower == target_lower:
+                    return 600.0
+                if target_lower and target_lower in t_lower:
+                    return 480.0
+                # 相似度：SequenceMatcher 的比率（0~1）
+                ratio = difflib.SequenceMatcher(None, target_lower, t_lower).ratio()
+                return float(ratio) * 320.0  # 最多 ~320 分
+
+            best_title = None  # (score, idx, ctx, page)
+            for idx, (ctx, p) in enumerate(page_entries):
+                try:
+                    title = ""
+                    try:
+                        title = p.title()
+                    except Exception:
+                        # 兜底：用 evaluate 从 DOM 取 title
+                        title = (p.evaluate("() => document.title || ''") or '').strip()
+                    score = _score_title(title)
+                    if score > 0 and (best_title is None or score > best_title[0]):
+                        best_title = (score, idx, ctx, p)
+                except Exception:
+                    continue
+
+            if best_title is None:
+                return False
+
+            _, idx, ctx, p = best_title
+            self.context = ctx
+            self.page_index = idx
+            self.page = p
+            p.evaluate("() => document.readyState")
+            return True
+        except Exception:
+            return False
 
     def get_viewport_rect(self):
         """

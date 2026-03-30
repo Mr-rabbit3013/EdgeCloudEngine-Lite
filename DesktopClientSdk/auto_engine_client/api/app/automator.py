@@ -10,6 +10,8 @@ from auto_engine_client.api.by_selector import BySelector
 from auto_engine_client.api.click_event_type import ClickEvent
 from auto_engine_client.drivers.automation_impl.automator_client_impl import engine_automator
 
+from typing import Any
+
 FIND_TIMEOUT = 5.0
 
 
@@ -32,6 +34,31 @@ def get_page() -> str:
     - 返回当前前台窗口标题（Win32）
     """
     return engine_automator.get_page()
+
+
+def get_view_hierarchy() -> list[str]:
+    """
+    获取当前 Win32 可切换视图集合（targetIds）。
+    """
+    return engine_automator.get_view_hierarchy()
+
+
+def switch_view(target: str, ext_params: Any = None) -> bool:
+    """
+    Win32 端切换应用：
+    - target：应用名（或你们用于匹配的窗口标题/进程标识的子串）
+    - ext_params 可选：
+        - child_title：子窗口标题子串（可选）
+    """
+    if ext_params is None:
+        ext_params = {}
+    if not isinstance(ext_params, dict):
+        ext_params = {"child_title": str(ext_params)}
+    return bool(engine_automator.switch_view(target=target, ext_params=ext_params))
+
+
+def switchView(target: str, ext_params: Any = None) -> bool:
+    return switch_view(target, ext_params)
 
 
 def click(x, y, times: int = 1, click_event: (ClickEvent, str) = ClickEvent.CLICK) -> bool:

@@ -209,6 +209,33 @@ class EngineAppiumClient(object):
                 pass
             return ""
 
+    def get_view_hierarchy(self) -> list:
+        """
+        获取当前 Appium 会话下可切换页面集合（targetIds）。
+
+        Android 当前实现约定：
+        - 优先返回 session capability 中的 `appPackage`
+        - 若拿不到 appPackage，则退回当前 Activity（get_page()）
+        """
+        with self._lock:
+            if not self.driver:
+                return []
+            try:
+                caps = getattr(self.driver, "capabilities", None) or {}
+                if isinstance(caps, dict):
+                    pkg = (caps.get("appPackage") or caps.get("app") or "").strip()
+                    if pkg:
+                        return [pkg]
+                # fallback
+                act = self.get_page().strip()
+                return [act] if act else []
+            except Exception:
+                try:
+                    act = self.get_page().strip()
+                    return [act] if act else []
+                except Exception:
+                    return []
+
     @staticmethod
     def _build_candidate_remote_urls(remote_url: str) -> list:
         """

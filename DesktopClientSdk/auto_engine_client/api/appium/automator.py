@@ -57,6 +57,40 @@ def get_page() -> str:
     return engine_appium.get_page()
 
 
+def get_view_hierarchy() -> list[str]:
+    """
+    获取当前 Appium 会话下可切换页面集合（targetIds）。
+    """
+    return engine_appium.get_view_hierarchy()
+
+
+def switch_view(target: str, ext_params: Any = None) -> bool:
+    """
+    Android 端切换 App（激活/启动应用）。
+
+    - target：appPackage（或你们约定用于 start_app/activate_app 的应用标识）
+    - ext_params 可选：
+        - activity / app_args / args：作为 activity 传给 start_app
+    """
+    if ext_params is None:
+        ext_params = {}
+    app_args = ""
+    if isinstance(ext_params, dict):
+        app_args = (
+            ext_params.get("app_args")
+            or ext_params.get("args")
+            or ext_params.get("activity")
+            or ""
+        )
+    else:
+        app_args = str(ext_params)
+    return engine_appium.start_app(target, app_args)
+
+
+def switchView(target: str, ext_params: Any = None) -> bool:
+    return switch_view(target, ext_params)
+
+
 def open_url(url: str) -> bool:
     return engine_appium.open_url(url)
 

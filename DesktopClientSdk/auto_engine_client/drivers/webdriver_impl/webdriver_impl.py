@@ -115,6 +115,32 @@ class EngineWebdriverClient(object):
             return ""
         return self.playwright_context.get_page()
 
+    def get_view_hierarchy(self) -> list:
+        """
+        获取当前 Web 端所有 tab 的目标集合（优先 URL）。
+        """
+        self.task_queue.put((self._get_view_hierarchy, (), {}))
+        return self.result_queue.get()
+
+    def _get_view_hierarchy(self) -> list:
+        if not self.playwright_context:
+            return []
+        return self.playwright_context.get_view_hierarchy()
+
+    def switch_view(self, target: str, ext_params: Dict[str, Any] | None = None) -> bool:
+        """
+        切换 Web 端 TAB（通过匹配 target 作为 URL 精确/包含匹配）。
+        """
+        self.task_queue.put((self._switch_view, (target, ext_params), {}))
+        return self.result_queue.get()
+
+    def _switch_view(self, target: str, ext_params: Dict[str, Any] | None = None) -> bool:
+        # ext_params 目前仅预留：如未来需要按 tabIndex / title 等扩展，可在此接入
+        _ = ext_params
+        if not self.playwright_context:
+            return False
+        return self.playwright_context.switch_tab(target)
+
     def click(self, selector, times, timeout, click_event):
         self.task_queue.put((self._click, (selector, times, timeout, click_event), {}))
         return self.result_queue.get()
