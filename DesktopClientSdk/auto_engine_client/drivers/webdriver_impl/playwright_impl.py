@@ -106,6 +106,17 @@ class PlayWrightContext(object):
         if len(page_entries) == 0:
             return None
 
+        # 若已通过 switch_tab / new_tab 显式设置 page_index，则优先使用该 tab。
+        # 否则 _get_current_page 会始终落到「最后一个 tab」，导致 switch_view 后 get_page 仍显示最后打开的 URL。
+        if 0 <= self.page_index < len(page_entries):
+            try:
+                cur_ctx, cur_page = page_entries[self.page_index]
+                cur_page.evaluate("() => document.readyState")
+                self.context = cur_ctx
+                return cur_page
+            except Exception:
+                pass
+
         # 控制页策略：默认始终跟随最后一个打开的页面（最新 tab）。
         # 这样外联新开页后，不会继续停留在旧 tab，保证后续操作作用在最新页面上。
         latest_idx = len(page_entries) - 1
@@ -322,6 +333,10 @@ class PlayWrightContext(object):
                     self.page_index = idx
                     self.page = p
                     p.evaluate("() => document.readyState")
+                    try:
+                        p.bring_to_front()
+                    except Exception:
+                        pass
                     return True
                 return False
 
@@ -357,6 +372,10 @@ class PlayWrightContext(object):
                 self.page_index = idx
                 self.page = p
                 p.evaluate("() => document.readyState")
+                try:
+                    p.bring_to_front()
+                except Exception:
+                    pass
                 return True
 
             # 2) 次优：title 相似度（线性扫描取最精确）
@@ -396,6 +415,10 @@ class PlayWrightContext(object):
             self.page_index = idx
             self.page = p
             p.evaluate("() => document.readyState")
+            try:
+                p.bring_to_front()
+            except Exception:
+                pass
             return True
         except Exception:
             return False
@@ -1566,6 +1589,54 @@ class PlayWrightContext(object):
             self._ensure_cdp_context(initial_url=url)
             _ensure_active_page(max_wait_s=1.5)
             return _navigate_once()
+
+    def new_tab(self, url: str, timeout: int = 30000) -> bool:
+        """
+        新建浏览器标签页并在该 tab 中打开 url。
+
+        与 goto/open_url 不同：open_url 在当前「活动」tab 内导航；new_tab 会调用
+        context.new_page() 再 goto，从而形成多 tab，供 get_view_hierarchy / switch_view 使用。
+        """
+        try:
+            if self.context is None or self._get_current_page() is None:
+                self._ensure_cdp_context(initial_url=url)
+            if self.context is None:
+                return False
+            page = self.context.new_page()
+            before_url = (getattr(page, "url", "") or "").strip()
+            try:
+                page.goto(url=url, wait_until="commit", timeout=timeout)
+            except TimeoutError:
+                after_url = (getattr(page, "url", "") or "").strip()
+                if after_url == before_url:
+                    raise
+                try:
+                    page.wait_for_function("() => document.readyState === 'complete'", timeout=1500)
+                except Exception:
+                    pass
+            try:
+                page.wait_for_load_state("load", timeout=5000)
+            except Exception:
+                pass
+            try:
+                page.bring_to_front()
+            except Exception:
+                pass
+            entries = self._list_pages_with_context()
+            for idx, (ctx, p) in enumerate(entries):
+                if p is page or id(p) == id(page):
+                    self.context = ctx
+                    self.page_index = idx
+                    self.page = page
+                    return True
+            pages = list(getattr(self.context, "pages", []) or [])
+            if pages:
+                self.page = pages[-1]
+                self.page_index = len(pages) - 1
+            return True
+        except Exception as e:
+            logger.error("[Playwright] new_tab failed: %s", e, exc_info=True)
+            return False
 
     def screenshot(self, path: str, full_page=False):
         return self._get_current_page().screenshot(path=path, full_page=full_page)

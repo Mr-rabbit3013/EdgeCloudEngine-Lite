@@ -7,3 +7,4 @@
 /EngineApi/auto_engine_api.egg-info/
 *.pyc
 /EngineCore/engine_core.egg-info/
+/tests/playwright_extension_profile/

@@ -11,7 +11,58 @@ import time
 from auto_engine_client.api.web.automator import *
 from auto_engine_client.api.by import By
 from auto_engine_client.cloud_engine_context import logger
+from auto_engine_client.drivers.webdriver_impl.webdriver_impl import engine_webdriver
 from auto_engine_client.ext_modules.automator_ext_module import find_dict_by_child_has_key, find_dict_by_key
+
+
+def test_switch_view_and_get_view_hierarchy():
+    """
+    Web 端冒烟：验证 get_view_hierarchy、switch_view、new_tab 是否可用。
+
+    说明：与 api/app/automator.py（Win32）里同名方法语义对应，但本文件只跑浏览器自动化。
+    第二个页面必须用 new_tab：open_url 会在当前 tab 内跳转，不会产生多标签，switch_view 无法切换。
+
+    使用 example.com / example.org 两个轻量页面。
+    """
+    engine_webdriver.init_webdriver()
+    try:
+        # case 1：单 tab 时 get_view_hierarchy 应返回非空列表（优先为 URL）
+        open_url("https://example.com/")
+        time.sleep(1)
+        h1 = get_view_hierarchy()
+        logger.info("case1 get_view_hierarchy(single tab): %s", h1)
+        assert isinstance(h1, list)
+        assert len(h1) >= 1
+
+        # case 2：新建标签页打开第二个 URL（不可再用 open_url，否则仍只有一个 tab）
+        assert new_tab("https://example.org/") is True
+        time.sleep(1.5)
+        h2 = get_view_hierarchy()
+        logger.info("case2 get_view_hierarchy(two tabs): %s", h2)
+        assert len(h2) >= 2
+
+        # case 3：按 URL 子串切回 example.com（当前活动 tab 可能仍是最后一个，switch 后 get_page 应对齐）
+        ok = switch_view("example.com", {})
+        page_after = get_page()
+        logger.info("case3 switch_view(example.com): ok=%s get_page=%s", ok, page_after)
+        assert ok is True
+        assert "example.com" in (page_after or "")
+
+        # case 4：切到 example.org
+        ok2 = switch_view("example.org", {})
+        page_after2 = get_page()
+        logger.info("case4 switch_view(example.org): ok=%s get_page=%s", ok2, page_after2)
+        assert ok2 is True
+        assert "example.org" in (page_after2 or "")
+
+        # case 5：按 tab 序号 0 切换（0-based，对应第一个 tab 一般为 example.com）
+        ok3 = switch_view("0", {})
+        page_idx0 = get_page()
+        logger.info("case5 switch_view(index 0): ok=%s get_page=%s", ok3, page_idx0)
+        assert ok3 is True
+        assert "example.com" in (page_idx0 or "")
+    finally:
+        engine_webdriver.stop_webdriver()
 
 
 def test():
@@ -163,6 +214,12 @@ def test():
 
 
 if __name__ == '__main__':
-    engine_webdriver.init_webdriver()
+    import sys
 
-    test()
+    test_switch_view_and_get_view_hierarchy()
+
+    if len(sys.argv) > 1 and sys.argv[1] in ("switch", "switch_view", "view_hierarchy"):
+        test_switch_view_and_get_view_hierarchy()
+    else:
+        engine_webdriver.init_webdriver()
+        test()

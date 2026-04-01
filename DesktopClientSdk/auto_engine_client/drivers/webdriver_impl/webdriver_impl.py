@@ -494,6 +494,20 @@ class EngineWebdriverClient(object):
             logger.info(f"打开 URL 失败: {e}")
             return False
 
+    def new_tab(self, url: str) -> bool:
+        """
+        新建标签页并打开 url（与 open_url 在当前 tab 导航不同）。
+        """
+        self.task_queue.put((self._new_tab, (url,), {}))
+        return self.result_queue.get()
+
+    def _new_tab(self, url: str) -> bool:
+        try:
+            return bool(self.playwright_context.new_tab(url))
+        except Exception as e:
+            logger.info(f"new_tab 失败: {e}")
+            return False
+
     def snapshot(self, path):
         self.task_queue.put((self._snapshot, (path,), {}))
         return self.result_queue.get()

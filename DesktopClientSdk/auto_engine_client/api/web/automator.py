@@ -45,7 +45,10 @@ def get_view_hierarchy() -> list[str]:
 
 def switch_view(target: str, ext_params: Any = None) -> bool:
     """
-    Web 端切换 TAB（按 URL 精确/包含匹配）。
+    Web 端切换 TAB（按 URL 精确/包含匹配；无 URL 匹配时按页面 title 相似度）。
+
+    注意：若需要多个标签页，请先使用 new_tab(url) 新建 tab；连续 open_url 会在当前 tab 内跳转，
+    不会产生多 tab，switch_view 也就无法切换到「另一个」页面。
     """
     if ext_params is None:
         ext_params = {}
@@ -323,6 +326,16 @@ def start_app(name: str, paramters: (list, str)) -> None:
     :return: None
     """
     return engine_webdriver.start_app(name, paramters)
+
+
+def new_tab(url: str) -> bool:
+    """
+    新建浏览器标签页并在新 tab 中打开指定 URL。
+
+    与 open_url 的区别：open_url 在当前活动 tab 内导航；new_tab 会创建新标签页，
+    用于多 tab 场景下的 get_view_hierarchy / switch_view。
+    """
+    return engine_webdriver.new_tab(url)
 
 
 def open_url(url: str) -> None:
