@@ -32,7 +32,9 @@ from auto_engine_client.error.target_not_found_error import TargetNotFoundError
 try:
     from ctypes import cast, POINTER
     from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume  # type: ignore
-    from comtypes import CLSCTX_ALL, CoInitialize, CoUninitialize, CoInitializeEx, COINIT_APARTMENTTHREADED  # type: ignore
+    from comtypes import CLSCTX_ALL, CoInitialize, CoUninitialize, CoInitializeEx, \
+        COINIT_APARTMENTTHREADED  # type: ignore
+
     PYCAW_AVAILABLE = True
 except ImportError:
     PYCAW_AVAILABLE = False
@@ -310,30 +312,87 @@ class UiAutoDumpService(threading.Thread):
         self._install_apps_future = self._executor.submit(get_all_installed_apps)
         self.original_volume = None  # 保存原始音量级别
         self.narrator_original_volume = None  # 保存讲述人进程的原始音量级别
+        # 是否在启动应用时自动启用系统讲述人（屏幕阅读器），默认开启；可通过环境变量关闭
+        # 设置 BEE_DISABLE_NARRATOR=1 或 true 可完全关闭，避免频繁弹出管理员授权/UAC 窗口
+        disable_env = os.environ.get("BEE_DISABLE_NARRATOR", "")
+        self.disable_narrator = str(disable_env).strip().lower() in ("1", "true", "yes")
+
+    @staticmethod
+    def _is_valid_window_control(control) -> bool:
+        if not control:
+            return False
+        rect = getattr(control, "BoundingRectangle", None)
+        if not rect:
+            return False
+        return rect.width() * rect.height() != 0
+
+    @staticmethod
+    def _normalize_window_name(control_name: str, fallback: str = "unknown_window") -> str:
+        if not control_name:
+            return fallback
+        normalized = re.sub(r'[\u200B\u200C\u200D\uFEFF]', '', control_name).strip()
+        return normalized or fallback
+
+    @staticmethod
+    def _resolve_app_id(control) -> str:
+        for attr_name in ("AutomationId", "ProcessId", "NativeWindowHandle"):
+            try:
+                value = getattr(control, attr_name, None)
+                if value not in (None, "", 0):
+                    return str(value)
+            except Exception:
+                continue
+        return "unknown_app_id"
+
+    @staticmethod
+    def _unique_window_key(base_name: str, existing_keys: Dict) -> str:
+        if base_name not in existing_keys:
+            return base_name
+        index = 2
+        while f"{base_name}#{index}" in existing_keys:
+            index += 1
+        return f"{base_name}#{index}"
 
     def find_pane_control(self):
         try:
-            forcesControls = uiauto.GetForegroundControl()
-            if forcesControls.BoundingRectangle.width() * forcesControls.BoundingRectangle.height() != 0:
-                app_name = re.sub(r'[\u200B\u200C\u200D\uFEFF]', '', forcesControls.Name)
-
-                pane_control, dump_pane_control = serialize_window_controls(app_name, forcesControls)
-                result = {forcesControls.Name: pane_control}
-                dump_result = {forcesControls.Name: dump_pane_control}
-                self.is_dump_has_read = True
-                return result, dump_result
-            start = time.time()
-            controls = uiauto.GetRootControl().GetChildren()
-            print('GetChild coast time' + str(time.time() - start))
             result = {}
             dump_result = {}
+            forcesControls = uiauto.GetForegroundControl()
+            controls = []
+
+            if not self._is_valid_window_control(forcesControls):
+                return {}, {}
+
+            foreground_name = self._normalize_window_name(forcesControls.Name)
+            foreground_handle = getattr(forcesControls, "NativeWindowHandle", None)
+            controls.append(forcesControls)
+            self.current_app = foreground_name
+
+            start = time.time()
+            root_controls = uiauto.GetRootControl().GetChildren()
+            print('GetChild coast time' + str(time.time() - start))
+
+            for control in root_controls:
+                if not self._is_valid_window_control(control):
+                    continue
+                if foreground_handle is not None and getattr(control, "NativeWindowHandle", None) == foreground_handle:
+                    continue
+                # 仅采集和前台窗口同应用名的窗口，避免抓取任务栏/后台其他应用
+                control_name = self._normalize_window_name(control.Name)
+                if control_name != foreground_name:
+                    continue
+                controls.append(control)
+
             for control in controls:
-                app_name = re.sub(r'[\u200B\u200C\u200D\uFEFF]', '', control.Name)
-                if control.BoundingRectangle.width() * control.BoundingRectangle.height() != 0:
-                    pane_control, dump_pane_control = serialize_window_controls(app_name, control)
-                    self.is_dump_has_read = True
-                    dump_result.update({control.Name: dump_pane_control})
-                    result.update({control.Name: pane_control})
+                app_name = self._normalize_window_name(control.Name)
+                pane_control, dump_pane_control = serialize_window_controls(app_name, control)
+                window_key = self._unique_window_key(app_name, result)
+                result[window_key] = pane_control
+                dump_result[window_key] = {
+                    "process_id": str(getattr(control, "ProcessId", "") or ""),
+                    "dump": dump_pane_control,
+                }
+                self.is_dump_has_read = True
             return result, dump_result
         except Exception as e:
             print(f"Error in find_pane_control: {e}")
@@ -560,7 +619,7 @@ class UiAutoDumpService(threading.Thread):
         candidates = []
 
         # 32-bit python on 64-bit Windows: prefer Sysnative
-        is_32bit_python = sys.maxsize <= 2**32
+        is_32bit_python = sys.maxsize <= 2 ** 32
         is_64bit_os = bool(os.environ.get("PROCESSOR_ARCHITEW6432") or os.environ.get("ProgramW6432"))
         if is_32bit_python and is_64bit_os:
             candidates.append(sysnative)
@@ -624,7 +683,7 @@ class UiAutoDumpService(threading.Thread):
         if last_exc:
             logger.warning(f"⚠️ 启动讲述人程序失败: {last_exc}")
         return None
-    
+
     def _enable_narrator(self):
         """启用Windows讲述人（盲人辅助核心功能）"""
         try:
@@ -634,7 +693,7 @@ class UiAutoDumpService(threading.Thread):
                 logger.info("✅ 系统已静音，讲述人将不会发出声音")
             else:
                 logger.warning("⚠️ 系统静音失败，讲述人可能会有声音")
-            
+
             # 1. 启用讲述人服务（注册表配置）
             try:
                 key_path = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Accessibility\ATs\Narrator"
@@ -648,14 +707,14 @@ class UiAutoDumpService(threading.Thread):
                     except FileNotFoundError:
                         # 如果注册表项不存在，先创建它
                         reg_key = winreg.CreateKey(winreg.HKEY_LOCAL_MACHINE, key_path)
-                    
+
                     # 设置启用标志（1=启用，0=禁用）
                     winreg.SetValueEx(reg_key, "Default", 0, winreg.REG_SZ, "1")
                     winreg.CloseKey(reg_key)
                     logger.info("✅ 讲述人注册表配置已启用")
             except Exception as e:
                 logger.warning(f"⚠️ 设置讲述人注册表配置失败: {e}（可能需要管理员权限）")
-            
+
             # 2. 启用辅助功能权限（控制面板设置）
             try:
                 subprocess.run(
@@ -672,7 +731,7 @@ class UiAutoDumpService(threading.Thread):
                 logger.info("✅ 盲人辅助权限已开启")
             except Exception as e:
                 logger.warning(f"⚠️ 设置盲人辅助权限失败: {e}")
-            
+
             # 3. 启动讲述人程序
             try:
                 narrator_pid = self._start_narrator()
@@ -687,7 +746,7 @@ class UiAutoDumpService(threading.Thread):
         except Exception as e:
             logger.error(f"❌ 启用讲述人失败: {e}", exc_info=True)
             return False
-    
+
     def _enable_accessibility_services(self):
         """启用通用辅助功能权限"""
         try:
@@ -700,14 +759,14 @@ class UiAutoDumpService(threading.Thread):
                 except FileNotFoundError:
                     # 如果注册表项不存在，先创建它
                     reg_key = winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path)
-                
+
                 # 启用辅助功能全局开关
                 winreg.SetValueEx(reg_key, "Configuration", 0, winreg.REG_SZ, "1")
                 winreg.CloseKey(reg_key)
                 logger.info("✅ 辅助功能全局开关已启用")
             except Exception as e:
                 logger.warning(f"⚠️ 设置辅助功能全局开关失败: {e}（可能需要管理员权限）")
-            
+
             # 设置辅助功能快捷方式（Win+Ctrl+Enter启动讲述人）
             try:
                 subprocess.run(
@@ -724,12 +783,12 @@ class UiAutoDumpService(threading.Thread):
                 logger.info("✅ 辅助功能快捷方式已配置")
             except Exception as e:
                 logger.warning(f"⚠️ 设置辅助功能快捷方式失败: {e}")
-            
+
             return True
         except Exception as e:
             logger.error(f"❌ 启用辅助功能服务失败: {e}", exc_info=True)
             return False
-    
+
     def _is_narrator_running(self):
         """检查讲述人进程（Narrator.exe）是否正在运行"""
         for proc in psutil.process_iter(['name', 'pid']):
@@ -739,7 +798,7 @@ class UiAutoDumpService(threading.Thread):
             except (psutil.NoSuchProcess, psutil.AccessDenied):
                 continue
         return None
-    
+
     def _get_audio_endpoint_volume(self):
         """
         获取音频端点音量接口
@@ -748,7 +807,7 @@ class UiAutoDumpService(threading.Thread):
         """
         if not PYCAW_AVAILABLE:
             return None
-        
+
         com_initialized = False
         try:
             # 尝试初始化 COM（如果尚未初始化）
@@ -763,9 +822,9 @@ class UiAutoDumpService(threading.Thread):
                 except:
                     # COM 可能已经初始化，继续执行
                     pass
-            
+
             devices = AudioUtilities.GetSpeakers()
-            
+
             # 方法1：尝试使用 _ctl 属性（某些版本的 pycaw）
             if hasattr(devices, '_ctl') and devices._ctl is not None:
                 try:
@@ -775,7 +834,7 @@ class UiAutoDumpService(threading.Thread):
                     return cast(interface, POINTER(IAudioEndpointVolume))
                 except Exception as e1:
                     logger.debug(f"方法1失败: {e1}")
-            
+
             # 方法2：尝试访问设备的接口属性（某些版本）
             if hasattr(devices, 'interface') and devices.interface is not None:
                 try:
@@ -785,7 +844,7 @@ class UiAutoDumpService(threading.Thread):
                     return cast(interface, POINTER(IAudioEndpointVolume))
                 except Exception as e2:
                     logger.debug(f"方法2失败: {e2}")
-            
+
             # 方法3：尝试使用设备的 COM 对象
             if hasattr(devices, 'comobj') and devices.comobj is not None:
                 try:
@@ -795,7 +854,7 @@ class UiAutoDumpService(threading.Thread):
                     return cast(interface, POINTER(IAudioEndpointVolume))
                 except Exception as e3:
                     logger.debug(f"方法3失败: {e3}")
-            
+
             # 方法4：尝试直接使用 Activate 方法（如果存在）
             if hasattr(devices, 'Activate'):
                 try:
@@ -805,7 +864,7 @@ class UiAutoDumpService(threading.Thread):
                     return cast(interface, POINTER(IAudioEndpointVolume))
                 except Exception as e4:
                     logger.debug(f"方法4失败: {e4}")
-            
+
             # 方法5：尝试通过设备的属性访问底层对象
             # 检查设备对象的所有属性，寻找可能的 COM 接口
             for attr_name in dir(devices):
@@ -819,10 +878,10 @@ class UiAutoDumpService(threading.Thread):
                             return cast(interface, POINTER(IAudioEndpointVolume))
                     except:
                         continue
-            
+
             logger.warning("⚠️ 所有方法都失败，无法获取音频端点音量接口")
             return None
-            
+
         except Exception as e:
             logger.warning(f"⚠️ 获取音频端点音量接口失败: {e}")
             return None
@@ -830,7 +889,7 @@ class UiAutoDumpService(threading.Thread):
             # 注意：不要在这里取消初始化 COM，因为可能被其他代码使用
             # 只有在确定没有其他代码使用 COM 时才取消初始化
             pass
-    
+
     def _get_system_volume(self):
         """
         获取当前系统音量级别（0-100）
@@ -839,12 +898,12 @@ class UiAutoDumpService(threading.Thread):
         if not PYCAW_AVAILABLE:
             logger.warning("⚠️ pycaw 未安装，无法获取系统音量，使用默认值50")
             return 50
-        
+
         try:
             volume = self._get_audio_endpoint_volume()
             if volume is None:
                 return 50
-            
+
             # 获取音量（0.0-1.0）
             # 注意：POINTER 对象可能需要使用 [0] 或直接调用方法
             try:
@@ -855,14 +914,14 @@ class UiAutoDumpService(threading.Thread):
                 except:
                     # 如果都失败，尝试使用 contents
                     current_volume = volume.contents.GetMasterVolumeLevelScalar()
-            
+
             # 转换为 0-100
             volume_percent = int(round(current_volume * 100))
             return max(0, min(100, volume_percent))
         except Exception as e:
             logger.warning(f"⚠️ 获取系统音量失败: {e}，使用默认值50")
             return 50
-    
+
     def _set_system_volume(self, volume_level):
         """
         设置系统音量级别（0-100）
@@ -872,15 +931,15 @@ class UiAutoDumpService(threading.Thread):
         if not PYCAW_AVAILABLE:
             logger.warning("⚠️ pycaw 未安装，无法设置系统音量")
             return False
-        
+
         try:
             volume_level = max(0, min(100, int(volume_level)))  # 确保在 0-100 范围内
-            
+
             # 获取音频端点音量接口
             volume = self._get_audio_endpoint_volume()
             if volume is None:
                 return False
-            
+
             # 尝试不同的方式访问 volume 对象
             vol_obj = None
             try:
@@ -893,11 +952,11 @@ class UiAutoDumpService(threading.Thread):
                         vol_obj = volume.contents  # 使用 contents
                     except:
                         pass
-            
+
             if vol_obj is None:
                 logger.warning("⚠️ 无法访问音量对象")
                 return False
-            
+
             if volume_level == 0:
                 # 静音
                 vol_obj.SetMute(True, None)
@@ -923,7 +982,7 @@ class UiAutoDumpService(threading.Thread):
         except Exception as e:
             logger.warning(f"⚠️ 设置系统音量失败: {e}")
             return False
-    
+
     def _mute_system(self):
         """
         静音系统声音，并保存当前音量
@@ -933,7 +992,7 @@ class UiAutoDumpService(threading.Thread):
         if not PYCAW_AVAILABLE:
             logger.warning("⚠️ pycaw 未安装，无法静音系统")
             return False
-        
+
         # 重试机制
         max_retries = 3
         for attempt in range(max_retries):
@@ -942,7 +1001,7 @@ class UiAutoDumpService(threading.Thread):
                 if attempt == 0:
                     self.original_volume = self._get_system_volume()
                     logger.info(f"💾 已保存当前音量: {self.original_volume}%")
-                
+
                 # 获取音频端点音量接口并静音
                 volume = self._get_audio_endpoint_volume()
                 if volume is None:
@@ -951,7 +1010,7 @@ class UiAutoDumpService(threading.Thread):
                         time.sleep(0.3)
                         continue
                     return False
-                
+
                 # 尝试不同的方式访问 volume 对象
                 vol_obj = None
                 try:
@@ -964,7 +1023,7 @@ class UiAutoDumpService(threading.Thread):
                             vol_obj = volume.contents  # 使用 contents
                         except:
                             pass
-                
+
                 if vol_obj is None:
                     if attempt < max_retries - 1:
                         logger.debug(f"⚠️ 无法访问音量对象（尝试 {attempt + 1}/{max_retries}），重试中...")
@@ -972,10 +1031,10 @@ class UiAutoDumpService(threading.Thread):
                         continue
                     logger.warning("⚠️ 无法访问音量对象")
                     return False
-                
+
                 # 设置静音
                 vol_obj.SetMute(True, None)
-                
+
                 # 验证静音是否生效
                 is_muted = vol_obj.GetMute()
                 if is_muted:
@@ -996,9 +1055,9 @@ class UiAutoDumpService(threading.Thread):
                 else:
                     logger.error(f"❌ 静音系统失败: {e}", exc_info=True)
                     return False
-        
+
         return False
-    
+
     def _unmute_system(self):
         """
         恢复系统声音到之前保存的音量
@@ -1008,7 +1067,7 @@ class UiAutoDumpService(threading.Thread):
         if not PYCAW_AVAILABLE:
             logger.warning("⚠️ pycaw 未安装，无法恢复系统音量")
             return False
-        
+
         # 重试机制
         max_retries = 3
         for attempt in range(max_retries):
@@ -1021,7 +1080,7 @@ class UiAutoDumpService(threading.Thread):
                         time.sleep(0.3)
                         continue
                     return False
-                
+
                 # 尝试不同的方式访问 volume 对象
                 vol_obj = None
                 try:
@@ -1034,7 +1093,7 @@ class UiAutoDumpService(threading.Thread):
                             vol_obj = volume.contents  # 使用 contents
                         except:
                             pass
-                
+
                 if vol_obj is None:
                     if attempt < max_retries - 1:
                         logger.debug(f"⚠️ 无法访问音量对象（尝试 {attempt + 1}/{max_retries}），重试中...")
@@ -1042,10 +1101,10 @@ class UiAutoDumpService(threading.Thread):
                         continue
                     logger.warning("⚠️ 无法访问音量对象")
                     return False
-                
+
                 # 先取消静音
                 vol_obj.SetMute(False, None)
-                
+
                 if self.original_volume is not None:
                     # 恢复原始音量
                     volume_scalar = self.original_volume / 100.0
@@ -1056,7 +1115,7 @@ class UiAutoDumpService(threading.Thread):
                     # 如果没有保存的音量，恢复到默认值（50%）
                     vol_obj.SetMasterVolumeLevelScalar(0.5, None)
                     logger.info("🔊 系统音量已恢复至默认值 50%")
-                
+
                 # 验证恢复是否成功
                 current_volume = vol_obj.GetMasterVolumeLevelScalar()
                 current_percent = int(round(current_volume * 100))
@@ -1079,9 +1138,9 @@ class UiAutoDumpService(threading.Thread):
                 else:
                     logger.error(f"❌ 恢复系统音量失败: {e}", exc_info=True)
                     return False
-        
+
         return False
-    
+
     def _mute_narrator_process(self, process_id):
         """
         静音指定进程的音频会话（仅静音讲述人进程，不影响系统其他声音）
@@ -1092,7 +1151,7 @@ class UiAutoDumpService(threading.Thread):
         # 重试机制：音频会话可能需要一些时间才能创建
         max_retries = 5
         retry_delay = 0.5  # 秒
-        
+
         for attempt in range(max_retries):
             try:
                 # 使用PowerShell脚本通过COM对象控制音频会话
@@ -1109,7 +1168,7 @@ try {{
     }} catch {{
         $typeLoaded = $false
     }}
-    
+
     if (-not $typeLoaded) {{
         Add-Type -TypeDefinition @"
 using System;
@@ -1181,14 +1240,14 @@ public class AudioSessionHelper {{
             Type deviceEnumeratorType = Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"));
             object deviceEnumeratorObj = Activator.CreateInstance(deviceEnumeratorType);
             IMMDeviceEnumerator deviceEnumerator = (IMMDeviceEnumerator)deviceEnumeratorObj;
-            
+
             // 获取默认音频设备
             IMMDevice device;
             int hr = deviceEnumerator.GetDefaultAudioEndpoint(0, 0, out device);
             if (hr != 0 || device == null) {{
                 return false;
             }}
-            
+
             // 获取音频会话管理器
             Guid IID_IAudioSessionManager2 = new Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F");
             object sessionManagerObj;
@@ -1197,21 +1256,21 @@ public class AudioSessionHelper {{
                 return false;
             }}
             IAudioSessionManager2 sessionManager = (IAudioSessionManager2)sessionManagerObj;
-            
+
             // 获取会话枚举器
             IAudioSessionEnumerator sessionEnumerator;
             hr = sessionManager.GetSessionEnumerator(out sessionEnumerator);
             if (hr != 0 || sessionEnumerator == null) {{
                 return false;
             }}
-            
+
             // 获取会话数量
             int sessionCount;
             hr = sessionEnumerator.GetCount(out sessionCount);
             if (hr != 0) {{
                 return false;
             }}
-            
+
             // 遍历所有会话
             for (int i = 0; i < sessionCount; i++) {{
                 IAudioSessionControl2 session;
@@ -1219,7 +1278,7 @@ public class AudioSessionHelper {{
                 if (hr != 0 || session == null) {{
                     continue;
                 }}
-                
+
                 // 获取进程ID
                 int pid;
                 hr = session.GetProcessId(out pid);
@@ -1234,10 +1293,10 @@ public class AudioSessionHelper {{
                             try {{
                                 object volumeObj = Marshal.GetObjectForIUnknown(volumePtr);
                                 ISimpleAudioVolume simpleVolume = (ISimpleAudioVolume)volumeObj;
-                                
+
                                 // 保存当前音量
                                 simpleVolume.GetMasterVolume(out originalVolume);
-                                
+
                                 // 静音
                                 Guid guidEmpty = Guid.Empty;
                                 hr = simpleVolume.SetMasterVolume(0.0f, guidEmpty);
@@ -1260,7 +1319,7 @@ public class AudioSessionHelper {{
                     }}
                 }}
             }}
-            
+
             return false;
         }} catch (Exception) {{
             return false;
@@ -1269,11 +1328,11 @@ public class AudioSessionHelper {{
 }}
 "@
     }}
-    
+
     # 调用C#辅助方法
     $originalVol = 0.0
     $success = [AudioSessionHelper]::MuteProcess({process_id}, [ref]$originalVol)
-    
+
     if ($success) {{
         Write-Output "OriginalVolume:$originalVol"
         Write-Output "Muted"
@@ -1288,7 +1347,7 @@ public class AudioSessionHelper {{
     Write-Output "StackTrace:$($_.Exception.StackTrace)"
 }}
 """
-                
+
                 result = subprocess.run(
                     [
                         "powershell",
@@ -1302,14 +1361,14 @@ public class AudioSessionHelper {{
                     text=True,
                     timeout=15
                 )
-                
+
                 # 合并stdout和stderr以便更好地诊断问题
                 all_output = ""
                 if result.stdout:
                     all_output += result.stdout.strip()
                 if result.stderr:
                     all_output += "\n" + result.stderr.strip()
-                
+
                 if result.returncode == 0 and all_output:
                     # 检查是否保存了原始音量
                     if "OriginalVolume:" in all_output:
@@ -1319,17 +1378,19 @@ public class AudioSessionHelper {{
                             logger.info(f"💾 已保存讲述人进程原始音量: {self.narrator_original_volume * 100:.1f}%")
                         except:
                             pass
-                    
+
                     if "Muted" in all_output:
                         logger.info(f"🔇 讲述人进程音频已静音（进程ID：{process_id}，尝试次数：{attempt + 1}）")
                         return True
                     elif "ProcessNotFound" in all_output:
                         if attempt < max_retries - 1:
-                            logger.debug(f"⏳ 未找到讲述人进程的音频会话（进程ID：{process_id}），等待重试... ({attempt + 1}/{max_retries})")
+                            logger.debug(
+                                f"⏳ 未找到讲述人进程的音频会话（进程ID：{process_id}），等待重试... ({attempt + 1}/{max_retries})")
                             time.sleep(retry_delay)
                             continue
                         else:
-                            logger.warning(f"⚠️ 未找到讲述人进程的音频会话（进程ID：{process_id}），已重试 {max_retries} 次")
+                            logger.warning(
+                                f"⚠️ 未找到讲述人进程的音频会话（进程ID：{process_id}），已重试 {max_retries} 次")
                             # 输出调试信息
                             if "Debug:" in all_output:
                                 logger.debug(f"调试信息: {all_output}")
@@ -1363,9 +1424,9 @@ public class AudioSessionHelper {{
                     continue
                 else:
                     return False
-        
+
         return False
-    
+
     def _unmute_narrator_process(self, process_id):
         """
         恢复指定进程的音频会话音量
@@ -1375,13 +1436,13 @@ public class AudioSessionHelper {{
         # 重试机制：音频会话可能需要一些时间才能创建
         max_retries = 3
         retry_delay = 0.3  # 秒
-        
+
         # 如果没有保存的原始音量，使用默认值（0.5 = 50%）
         restore_volume = self.narrator_original_volume if self.narrator_original_volume is not None else 0.5
-        
+
         for attempt in range(max_retries):
             try:
-                    # 使用相同的C#包装类来恢复音频
+                # 使用相同的C#包装类来恢复音频
                 ps_script = f"""
 $ErrorActionPreference = "Stop"
 $Error.Clear()
@@ -1394,7 +1455,7 @@ try {{
     }} catch {{
         $typeLoaded = $false
     }}
-    
+
     if (-not $typeLoaded) {{
         Add-Type -TypeDefinition @"
 using System;
@@ -1466,14 +1527,14 @@ public class AudioSessionHelper {{
             Type deviceEnumeratorType = Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"));
             object deviceEnumeratorObj = Activator.CreateInstance(deviceEnumeratorType);
             IMMDeviceEnumerator deviceEnumerator = (IMMDeviceEnumerator)deviceEnumeratorObj;
-            
+
             // 获取默认音频设备
             IMMDevice device;
             int hr = deviceEnumerator.GetDefaultAudioEndpoint(0, 0, out device);
             if (hr != 0 || device == null) {{
                 return false;
             }}
-            
+
             // 获取音频会话管理器
             Guid IID_IAudioSessionManager2 = new Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F");
             object sessionManagerObj;
@@ -1482,21 +1543,21 @@ public class AudioSessionHelper {{
                 return false;
             }}
             IAudioSessionManager2 sessionManager = (IAudioSessionManager2)sessionManagerObj;
-            
+
             // 获取会话枚举器
             IAudioSessionEnumerator sessionEnumerator;
             hr = sessionManager.GetSessionEnumerator(out sessionEnumerator);
             if (hr != 0 || sessionEnumerator == null) {{
                 return false;
             }}
-            
+
             // 获取会话数量
             int sessionCount;
             hr = sessionEnumerator.GetCount(out sessionCount);
             if (hr != 0) {{
                 return false;
             }}
-            
+
             // 遍历所有会话
             for (int i = 0; i < sessionCount; i++) {{
                 IAudioSessionControl2 session;
@@ -1504,7 +1565,7 @@ public class AudioSessionHelper {{
                 if (hr != 0 || session == null) {{
                     continue;
                 }}
-                
+
                 // 获取进程ID
                 int pid;
                 hr = session.GetProcessId(out pid);
@@ -1519,7 +1580,7 @@ public class AudioSessionHelper {{
                             try {{
                                 object volumeObj = Marshal.GetObjectForIUnknown(volumePtr);
                                 ISimpleAudioVolume simpleVolume = (ISimpleAudioVolume)volumeObj;
-                                
+
                                 // 恢复音量
                                 Guid guidEmpty = Guid.Empty;
                                 hr = simpleVolume.SetMasterVolume(restoreVolume, guidEmpty);
@@ -1543,7 +1604,7 @@ public class AudioSessionHelper {{
                     }}
                 }}
             }}
-            
+
             return false;
         }} catch (Exception) {{
             return false;
@@ -1552,11 +1613,11 @@ public class AudioSessionHelper {{
 }}
 "@
     }}
-    
+
     # 调用C#辅助方法
     $currentVol = 0.0
     $success = [AudioSessionHelper]::UnmuteProcess({process_id}, {restore_volume}, [ref]$currentVol)
-    
+
     if ($success) {{
         Write-Output "RestoredVolume:$currentVol"
         Write-Output "Unmuted"
@@ -1570,28 +1631,28 @@ public class AudioSessionHelper {{
     }}
 }}
 """
-                
+
                 result = subprocess.run(
-                        [
-                            "powershell",
-                            "-NoProfile",
-                            "-ExecutionPolicy", "Bypass",
-                            "-Command",
-                            ps_script
-                        ],
-                        check=False,
-                        capture_output=True,
-                        text=True,
-                        timeout=15
-                    )
-                    
+                    [
+                        "powershell",
+                        "-NoProfile",
+                        "-ExecutionPolicy", "Bypass",
+                        "-Command",
+                        ps_script
+                    ],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=15
+                )
+
                 # 合并stdout和stderr以便更好地诊断问题
                 all_output = ""
                 if result.stdout:
                     all_output += result.stdout.strip()
                 if result.stderr:
                     all_output += "\n" + result.stderr.strip()
-                
+
                 if result.returncode == 0 and all_output:
                     if "Unmuted" in all_output:
                         restored_vol = restore_volume
@@ -1606,11 +1667,13 @@ public class AudioSessionHelper {{
                             return True
                         elif "ProcessNotFound" in all_output:
                             if attempt < max_retries - 1:
-                                logger.debug(f"⏳ 未找到讲述人进程的音频会话（进程ID：{process_id}），等待重试... ({attempt + 1}/{max_retries})")
+                                logger.debug(
+                                    f"⏳ 未找到讲述人进程的音频会话（进程ID：{process_id}），等待重试... ({attempt + 1}/{max_retries})")
                                 time.sleep(retry_delay)
                                 continue
                             else:
-                                logger.warning(f"⚠️ 未找到讲述人进程的音频会话（进程ID：{process_id}），已重试 {max_retries} 次")
+                                logger.warning(
+                                    f"⚠️ 未找到讲述人进程的音频会话（进程ID：{process_id}），已重试 {max_retries} 次")
                                 return False
                         elif "Error:" in all_output:
                             logger.warning(f"⚠️ 恢复讲述人进程音频失败（尝试 {attempt + 1}/{max_retries}）: {all_output}")
@@ -1640,9 +1703,9 @@ public class AudioSessionHelper {{
                     continue
                 else:
                     return False
-        
+
         return False
-    
+
     def _disable_narrator(self):
         """禁用Windows讲述人"""
         try:
@@ -1662,18 +1725,18 @@ public class AudioSessionHelper {{
                             logger.info("✅ 讲述人已强制关闭")
                 except Exception as e:
                     logger.warning(f"⚠️ 关闭讲述人进程失败: {e}")
-            
+
             # 2. 等待一下，确保讲述人进程完全关闭
             time.sleep(0.5)
-            
+
             # 3. 恢复系统音量（在关闭讲述人之后）
             if self.original_volume is not None:
                 logger.info("🔊 正在恢复系统音量...")
                 self._unmute_system()
-            
+
             # 可选：禁用注册表配置（如果需要）
             # 这里不强制禁用，因为可能影响系统设置
-            
+
             return True
         except Exception as e:
             logger.error(f"❌ 禁用讲述人失败: {e}", exc_info=True)
@@ -1691,14 +1754,14 @@ public class AudioSessionHelper {{
             logger.info("=" * 60)
             logger.info("正在开启Windows盲人模式（讲述人）...")
             logger.info("=" * 60)
-            
+
             # 启用辅助功能服务
             self._enable_accessibility_services()
-            
+
             logger.info("=" * 60)
             logger.info("✅ Windows盲人模式已开启")
             logger.info("=" * 60)
-            
+
             # 启动自动化服务线程
             if not automator_context_service.is_alive():
                 automator_context_service.start()
@@ -1723,52 +1786,8 @@ public class AudioSessionHelper {{
         controls = uiauto.GetRootControl().GetChildren()
         return controls
 
-    def get_view_hierarchy(self) -> list:
-        """
-        获取当前 Win32 可切换视图集合（targetIds）。
-
-        当前最小实现：
-        - 枚举所有可见顶层窗口
-        - 取窗口标题作为 targetId（去重，保持枚举顺序）
-        """
-        try:
-            titles: list[str] = []
-            seen: set[str] = set()
-
-            def enum_windows_callback(hwnd, _):
-                try:
-                    if not win32gui.IsWindowVisible(hwnd):
-                        return True
-                    title = win32gui.GetWindowText(hwnd) or ""
-                    title = title.strip()
-                    if title and title not in seen:
-                        seen.add(title)
-                        titles.append(title)
-                except Exception:
-                    # 单个窗口异常不影响整体
-                    return True
-                return True
-
-            win32gui.EnumWindows(enum_windows_callback, None)
-            return titles
-        except Exception as e:
-            logger.error("get_view_hierarchy(win) failed: %s", e, exc_info=True)
-            return []
-
     def get_focused_control(self):
         return uiauto.GetForegroundControl()
-
-    def get_page(self) -> str:
-        """
-        获取当前前台窗口信息（Windows/UIAutomator）：
-        - 返回 Win32 前台窗口标题（ForegroundControl.Name）
-        """
-        try:
-            fg = uiauto.GetForegroundControl()
-            title = getattr(fg, "Name", "") if fg else ""
-            return (title or "").strip()
-        except Exception:
-            return ""
 
     def refresh_page(self):
         """刷新当前页面引用"""
@@ -1848,7 +1867,11 @@ public class AudioSessionHelper {{
             time.sleep(0.1)
 
     def dump(self) -> Dict:
-        """生成页面所有 iframe 的 DOM 树结构"""
+        """返回前台应用名下所有窗口的全量 dump tree，并包含进程信息"""
+        if len(self.dump_page_dict) == 0:
+            dumps, dump_page = self.__dumps()
+            self.dump_dict = dumps
+            self.dump_page_dict = dump_page
         return self.dump_page_dict
 
     def dump_with_context(self, frame, parent_offset: Dict = None) -> Dict:
@@ -2043,138 +2066,6 @@ public class AudioSessionHelper {{
 
         win32gui.EnumWindows(enum_windows_callback, None)
 
-    def activate_window_by_title(self, window_title: str, child_title: str | None = None) -> bool:
-        """
-        把后台窗口激活到前台（可选指定子窗口标题）。
-
-        - window_title：顶层窗口标题子串（区分大小写不敏感）
-        - child_title：子窗口标题子串（可选；优先在顶层窗口的子窗口范围内匹配）
-        """
-        try:
-            window_title = (window_title or "").strip()
-            if not window_title:
-                return False
-
-            title_lower = window_title.lower()
-            child_lower = (child_title or "").strip().lower() if child_title else ""
-
-            top_level_hwnds: list[int] = []
-            child_hwnds: list[int] = []
-
-            def enum_windows_callback(hwnd, _):
-                if not win32gui.IsWindowVisible(hwnd):
-                    return True
-                try:
-                    title = win32gui.GetWindowText(hwnd) or ""
-                except Exception:
-                    return True
-                if not title:
-                    return True
-                t = title.lower()
-                if title_lower in t:
-                    top_level_hwnds.append(hwnd)
-                if child_lower and child_lower in t:
-                    child_hwnds.append(hwnd)
-                return True
-
-            win32gui.EnumWindows(enum_windows_callback, None)
-
-            if not top_level_hwnds and not child_hwnds:
-                return False
-
-            hwnd_to_activate: int | None = None
-            if child_lower and child_hwnds:
-                top_set = set(top_level_hwnds) if top_level_hwnds else set()
-                # 优先选择：子窗口标题匹配 且 父窗口属于目标顶层窗口集合
-                filtered = []
-                for ch in child_hwnds:
-                    try:
-                        parent = win32gui.GetParent(ch)
-                    except Exception:
-                        parent = 0
-                    if top_set and parent in top_set:
-                        filtered.append(ch)
-                if filtered:
-                    hwnd_to_activate = filtered[0]
-                else:
-                    # 兜底：只要子窗口标题匹配，就激活第一个
-                    hwnd_to_activate = child_hwnds[0]
-            else:
-                # 兜底：激活第一个匹配的顶层窗口
-                hwnd_to_activate = top_level_hwnds[0] if top_level_hwnds else None
-
-            if hwnd_to_activate is None:
-                return False
-
-            # 尝试恢复并置顶，再设置为前台窗口
-            try:
-                win32gui.ShowWindow(hwnd_to_activate, win32con.SW_RESTORE)
-            except Exception:
-                pass
-            try:
-                win32gui.BringWindowToTop(hwnd_to_activate)
-            except Exception:
-                pass
-            try:
-                win32gui.SetForegroundWindow(hwnd_to_activate)
-            except Exception:
-                # 某些系统/权限下可能失败，但不一定致命，仍返回 False 以便上层重试
-                return False
-
-            return True
-        except Exception as e:
-            logger.error("activate_window_by_title failed: %s", e, exc_info=True)
-            return False
-
-    def switch_view(self, target: str, ext_params: Dict | None = None) -> bool:
-        """
-        Win32：把后台窗口/子窗口激活到前台。
-
-        - target：顶层窗口标题子串
-        - ext_params:
-            - child_title：子窗口标题子串（可选）
-        """
-        if ext_params is None:
-            ext_params = {}
-        if not isinstance(ext_params, dict):
-            ext_params = {"child_title": str(ext_params)}
-
-        child_title = (
-            ext_params.get("child_title")
-            or ext_params.get("childTitle")
-            or ext_params.get("sub_window_title")
-            or ext_params.get("subWindowTitle")
-            or ""
-        )
-        child_title = str(child_title).strip() if child_title else None
-        return bool(self.activate_window_by_title(target, child_title))
-
-    def close(self, target: str = "") -> bool:
-        """
-        关闭 Windows 应用/窗口：
-        - target 为空：尝试关闭当前前台窗口
-        - target 非空：按窗口标题包含匹配关闭窗口；若像进程名（xxx.exe）则兜底 kill
-        """
-        try:
-            if not target:
-                try:
-                    fg = uiauto.GetForegroundControl()
-                    title = getattr(fg, "Name", "") if fg else ""
-                    if title:
-                        self.close_window_by_title(title)
-                        return True
-                except Exception:
-                    pass
-                return False
-
-            self.close_window_by_title(target)
-            if isinstance(target, str) and target.lower().endswith(".exe"):
-                self.kill_process_by_name(target)
-            return True
-        except Exception as e:
-            logger.error("close(win) failed: %s", e, exc_info=True)
-            return False
-
     def __start_app(self, apps, packageName, args):
         for app in apps:
             try:
@@ -2187,8 +2078,9 @@ public class AudioSessionHelper {{
                 if packageName in app_name or packageName in exe_path:
                     self.current_app = app_name
                     start_command = app["StartCommand"]
-                    # 启用讲述人
-                    self._enable_narrator()
+                    # 启用讲述人（如未关闭此功能）
+                    if not getattr(self, "disable_narrator", False):
+                        self._enable_narrator()
                     # 检查应用是否已启动
                     if self.is_process_running(start_command):
                         print(f"检测到应用已启动: {start_command}")
@@ -2210,7 +2102,8 @@ public class AudioSessionHelper {{
                     try:
                         print(f"执行命令: {start_cmd}")
                         os.system(start_cmd)
-                        self._disable_narrator()
+                        if not getattr(self, "disable_narrator", False):
+                            self._disable_narrator()
                         return True
                     except Exception as e:
                         print(f"启动失败: {e}")
