@@ -786,7 +786,7 @@ def remote_automator_func_decorator(f=None, tuple_fields=None, return_func=None,
             py_cmd = None
             result = f(*args, **kwargs)
             func_info.set_return_info(python_to_remote_type(type(result)))
-            action_id, data = generate_script_params(DEF_ACTION_RUN_APPIUM_SCRIPT, cloud_rpa_context.traceId, func_info)
+            action_id, data = generate_script_params(DEF_ACTION_RUN_AUTO_SCRIPT, cloud_rpa_context.traceId, func_info)
             logger_app = cloud_rpa_context.logger
             logger_app.info("[generate_script_params],action_id={},data={}", action_id, data)
             py_cmd = cloud_rpa_context.current_robot_driver_adapter.call_remote(action_id, data,
@@ -877,7 +877,7 @@ def remote_automator_call_selector_decorator(f=None, tuple_fields=None):
         func_info.setObj(this.remote_obj_point)
         result = f(*args, **kwargs)
         func_info.set_return_info(python_to_remote_type(type(result)))
-        action_id, data = generate_script_params(DEF_ACTION_CALL_APPIUM_METHOD, cloud_rpa_context.traceId,
+        action_id, data = generate_script_params(DEF_ACTION_CALL_AUTO_METHOD, cloud_rpa_context.traceId,
                                                  func_info)
         driver_adapter = cloud_rpa_context.current_robot_driver_adapter
         logger_app = cloud_rpa_context.logger

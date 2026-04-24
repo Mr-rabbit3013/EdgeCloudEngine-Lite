@@ -6,6 +6,7 @@
 
 from typing import Tuple
 
+from engine_core import remote_file_to_local, remote_java_func_decorator
 from engine_core.engine_impl.bridge_client_core import remote_appium_func_decorator
 from engine_bridge.engine_appium_bridge.engine_api.selector.by_selector import BySelector as BySelector
 
@@ -181,7 +182,23 @@ def get_view_hierarchy() -> list:
 
 
 @remote_appium_func_decorator()
+def getViewHierarchy() -> list:
+    """legacy camelCase alias"""
+    return get_view_hierarchy()
+
+
+@remote_appium_func_decorator()
 def snapshot(path: str = "") -> str:
+    return ""
+
+
+@remote_appium_func_decorator()
+def get_snapshot_file_key() -> str:
+    return ""
+
+
+@remote_appium_func_decorator(return_func=remote_file_to_local)
+def get_screen_shot() -> str:
     return ""
 
 

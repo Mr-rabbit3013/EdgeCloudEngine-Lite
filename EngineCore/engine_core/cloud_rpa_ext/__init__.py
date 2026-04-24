@@ -11,6 +11,7 @@ from engine_core.cloud_rpa_ext.cloud_rpa_utils import *
 
 import base64
 import io
+import os
 import json
 import tempfile
 import oss2
@@ -65,8 +66,9 @@ def remote_file_to_local(pyCmd: Response) -> str:
     """
     统一远端文件落地：
     1) 若返回值是 ws_file_transfer 描述符(JSON)，则通过 WebSocket 拉取并保存本地；
-    2) 若返回值是 oss://，则回退使用 oss_to_file；
-    3) 其他字符串原样返回（兼容历史行为）。
+    2) 若返回值是 file_transfer 描述符(JSON)，且 encoding 为 base64，则解 base64 并保存为本地文件；
+    3) 若返回值是 oss://，则回退使用 oss_to_file；
+    4) 其他字符串原样返回（兼容历史行为）。
     """
     data = getattr(getattr(pyCmd, "data", None), "value", None)
     if data is None:
@@ -85,6 +87,27 @@ def remote_file_to_local(pyCmd: Response) -> str:
                 local_path = WebSocketCommunicationAdapter.get_instance().rev_file_from_servers(descriptor)
                 if local_path:
                     return local_path
+            except Exception:
+                # 失败后继续走兼容逻辑
+                pass
+        # base64 直传落地（无需 websocket/oss）
+        if isinstance(descriptor, dict) and descriptor.get("type") == "file_transfer":
+            try:
+                encoding = str(descriptor.get("encoding", "")).lower()
+                file_b64 = descriptor.get("data", "") or ""
+                file_name = os.path.basename(descriptor.get("file_name") or "") or "file.bin"
+
+                if encoding == "base64":
+                    raw = base64.b64decode(file_b64)
+                else:
+                    # 兼容：未知编码时直接把 data 当作字节内容写入
+                    raw = file_b64.encode("utf-8")
+
+                dir_path = tempfile.mkdtemp()
+                local_path = os.path.join(dir_path, file_name)
+                with open(local_path, "wb") as f:
+                    f.write(raw)
+                return local_path
             except Exception:
                 # 失败后继续走兼容逻辑
                 pass

@@ -312,10 +312,6 @@ class UiAutoDumpService(threading.Thread):
         self._install_apps_future = self._executor.submit(get_all_installed_apps)
         self.original_volume = None  # 保存原始音量级别
         self.narrator_original_volume = None  # 保存讲述人进程的原始音量级别
-        # 是否在启动应用时自动启用系统讲述人（屏幕阅读器），默认开启；可通过环境变量关闭
-        # 设置 BEE_DISABLE_NARRATOR=1 或 true 可完全关闭，避免频繁弹出管理员授权/UAC 窗口
-        disable_env = os.environ.get("BEE_DISABLE_NARRATOR", "")
-        self.disable_narrator = str(disable_env).strip().lower() in ("1", "true", "yes")
 
     @staticmethod
     def _is_valid_window_control(control) -> bool:
@@ -334,15 +330,35 @@ class UiAutoDumpService(threading.Thread):
         return normalized or fallback
 
     @staticmethod
-    def _resolve_app_id(control) -> str:
-        for attr_name in ("AutomationId", "ProcessId", "NativeWindowHandle"):
-            try:
-                value = getattr(control, attr_name, None)
-                if value not in (None, "", 0):
-                    return str(value)
-            except Exception:
-                continue
-        return "unknown_app_id"
+    def _resolve_process_id(control) -> str:
+        try:
+            pid = getattr(control, "ProcessId", None)
+            return str(pid) if pid not in (None, "", 0) else "unknown_process_id"
+        except Exception:
+            return "unknown_process_id"
+
+    @staticmethod
+    def _collect_process_tree_pids(pid: str) -> set:
+        """
+        基于前台进程 PID 收集其子进程 PID（递归），用于多进程应用抓全窗口。
+        """
+        pids = set()
+        if not pid or pid in ("unknown_process_id", "0"):
+            return pids
+        try:
+            root_pid = int(pid)
+        except Exception:
+            return pids
+
+        pids.add(str(root_pid))
+        try:
+            parent = psutil.Process(root_pid)
+            for child in parent.children(recursive=True):
+                pids.add(str(child.pid))
+        except Exception:
+            # 权限/进程退出等情况：至少返回根进程 pid
+            pass
+        return pids
 
     @staticmethod
     def _unique_window_key(base_name: str, existing_keys: Dict) -> str:
@@ -355,18 +371,18 @@ class UiAutoDumpService(threading.Thread):
 
     def find_pane_control(self):
         try:
-            result = {}
-            dump_result = {}
             forcesControls = uiauto.GetForegroundControl()
-            controls = []
-
             if not self._is_valid_window_control(forcesControls):
                 return {}, {}
 
             foreground_name = self._normalize_window_name(forcesControls.Name)
             foreground_handle = getattr(forcesControls, "NativeWindowHandle", None)
+            process_id = self._resolve_process_id(forcesControls)
+            process_pid_set = self._collect_process_tree_pids(process_id)
+
+            controls = []
+            # 先加入前台窗口本体
             controls.append(forcesControls)
-            self.current_app = foreground_name
 
             start = time.time()
             root_controls = uiauto.GetRootControl().GetChildren()
@@ -375,24 +391,39 @@ class UiAutoDumpService(threading.Thread):
             for control in root_controls:
                 if not self._is_valid_window_control(control):
                     continue
+                # 同句柄重复则跳过
                 if foreground_handle is not None and getattr(control, "NativeWindowHandle", None) == foreground_handle:
                     continue
-                # 仅采集和前台窗口同应用名的窗口，避免抓取任务栏/后台其他应用
-                control_name = self._normalize_window_name(control.Name)
-                if control_name != foreground_name:
-                    continue
+                # 只取前台应用进程树对应的窗口（优先按进程 PID 过滤，避免任务栏/后台窗口）
+                control_pid = self._resolve_process_id(control)
+                if process_pid_set:
+                    if control_pid not in process_pid_set:
+                        continue
+                else:
+                    # 兜底：如果 PID 解析/进程树失败，则退回“同名窗口”策略
+                    control_name = self._normalize_window_name(control.Name)
+                    if control_name != foreground_name:
+                        continue
                 controls.append(control)
 
+            result: Dict = {}
+            dump_result: Dict = {}
             for control in controls:
-                app_name = self._normalize_window_name(control.Name)
+                app_name = foreground_name
+                window_name = self._normalize_window_name(control.Name)
+                process_id = self._resolve_process_id(control)
+
                 pane_control, dump_pane_control = serialize_window_controls(app_name, control)
-                window_key = self._unique_window_key(app_name, result)
+                if isinstance(pane_control, dict):
+                    pane_control["@process_id"] = process_id
+                if isinstance(dump_pane_control, dict):
+                    dump_pane_control["@process_id"] = process_id
+
+                window_key = self._unique_window_key(window_name, result)
                 result[window_key] = pane_control
-                dump_result[window_key] = {
-                    "process_id": str(getattr(control, "ProcessId", "") or ""),
-                    "dump": dump_pane_control,
-                }
+                dump_result[window_key] = dump_pane_control
                 self.is_dump_has_read = True
+
             return result, dump_result
         except Exception as e:
             print(f"Error in find_pane_control: {e}")
@@ -1789,6 +1820,18 @@ public class AudioSessionHelper {{
     def get_focused_control(self):
         return uiauto.GetForegroundControl()
 
+    def get_page(self) -> str:
+        """
+        获取当前前台窗口信息（Windows/UIAutomator）：
+        - 返回 Win32 前台窗口标题（ForegroundControl.Name）
+        """
+        try:
+            fg = uiauto.GetForegroundControl()
+            title = getattr(fg, "Name", "") if fg else ""
+            return (title or "").strip()
+        except Exception:
+            return ""
+
     def refresh_page(self):
         """刷新当前页面引用"""
         uiauto.SendKey(Keys.VK_F5)
@@ -1867,11 +1910,7 @@ public class AudioSessionHelper {{
             time.sleep(0.1)
 
     def dump(self) -> Dict:
-        """返回前台应用名下所有窗口的全量 dump tree，并包含进程信息"""
-        if len(self.dump_page_dict) == 0:
-            dumps, dump_page = self.__dumps()
-            self.dump_dict = dumps
-            self.dump_page_dict = dump_page
+        """生成页面所有 iframe 的 DOM 树结构"""
         return self.dump_page_dict
 
     def dump_with_context(self, frame, parent_offset: Dict = None) -> Dict:
@@ -2066,6 +2105,32 @@ public class AudioSessionHelper {{
 
         win32gui.EnumWindows(enum_windows_callback, None)
 
+    def close(self, target: str = "") -> bool:
+        """
+        关闭 Windows 应用/窗口：
+        - target 为空：尝试关闭当前前台窗口
+        - target 非空：按窗口标题包含匹配关闭窗口；若像进程名（xxx.exe）则兜底 kill
+        """
+        try:
+            if not target:
+                try:
+                    fg = uiauto.GetForegroundControl()
+                    title = getattr(fg, "Name", "") if fg else ""
+                    if title:
+                        self.close_window_by_title(title)
+                        return True
+                except Exception:
+                    pass
+                return False
+
+            self.close_window_by_title(target)
+            if isinstance(target, str) and target.lower().endswith(".exe"):
+                self.kill_process_by_name(target)
+            return True
+        except Exception as e:
+            logger.error("close(win) failed: %s", e, exc_info=True)
+            return False
+
     def __start_app(self, apps, packageName, args):
         for app in apps:
             try:
@@ -2078,9 +2143,8 @@ public class AudioSessionHelper {{
                 if packageName in app_name or packageName in exe_path:
                     self.current_app = app_name
                     start_command = app["StartCommand"]
-                    # 启用讲述人（如未关闭此功能）
-                    if not getattr(self, "disable_narrator", False):
-                        self._enable_narrator()
+                    # 启用讲述人
+                    self._enable_narrator()
                     # 检查应用是否已启动
                     if self.is_process_running(start_command):
                         print(f"检测到应用已启动: {start_command}")
@@ -2102,8 +2166,7 @@ public class AudioSessionHelper {{
                     try:
                         print(f"执行命令: {start_cmd}")
                         os.system(start_cmd)
-                        if not getattr(self, "disable_narrator", False):
-                            self._disable_narrator()
+                        self._disable_narrator()
                         return True
                     except Exception as e:
                         print(f"启动失败: {e}")

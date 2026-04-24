@@ -7,7 +7,7 @@
 # @File: __init__.py
 from typing import Tuple
 
-from engine_core import parse_zip_json
+from engine_core import parse_zip_json, remote_file_to_local
 from engine_bridge.engine_automator_bridge.engine_api.selector.by_selector import BySelector as BySelector
 from engine_core.engine_impl.bridge_client_core import remote_automator_func_decorator
 
@@ -366,7 +366,7 @@ def get_snapshot_file_key() -> str:
     return ""
 
 
-@remote_automator_func_decorator()
+@remote_automator_func_decorator(return_func=remote_file_to_local)
 def get_screen_shot() -> str:
     """
     获取当前屏幕的截图（未实现）。

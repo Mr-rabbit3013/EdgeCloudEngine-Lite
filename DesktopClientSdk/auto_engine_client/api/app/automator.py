@@ -57,9 +57,6 @@ def switch_view(target: str, ext_params: Any = None) -> bool:
     return bool(engine_automator.switch_view(target=target, ext_params=ext_params))
 
 
-def switchView(target: str, ext_params: Any = None) -> bool:
-    return switch_view(target, ext_params)
-
 
 def click(x, y, times: int = 1, click_event: (ClickEvent, str) = ClickEvent.CLICK) -> bool:
     """

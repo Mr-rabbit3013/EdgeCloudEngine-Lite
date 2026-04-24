@@ -27,8 +27,8 @@ from engine_core.client_devices_manager import client_device_manager
 from engine_core.logger import logger
 
 # WebSocket 配置（与 wy_robot_websocket.py 的 WyRobotWebSocketConfig 保持一致）
-WS_URL = "ws://192.168.58.90:8765"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
-# WS_URL = "ws://127.0.0.1:8765"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
+# WS_URL = "ws://192.168.58.90:8765"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
+WS_URL = "ws://127.0.0.1:8765"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
 TARGET_ID = "robot_target_id"  # 机器人目标 ID
 
 
