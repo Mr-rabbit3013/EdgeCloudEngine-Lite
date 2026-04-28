@@ -13,7 +13,7 @@ import threading
 import time
 from collections import OrderedDict
 from re import Pattern
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 from auto_engine_client.api.by import By
 from auto_engine_client.api.by_selector import BySelector
@@ -286,7 +286,7 @@ class EngineAutomatorClient(object):
         except Exception:
             return []
 
-    def switch_view(self, target: str, ext_params: Dict[str, Any] | None = None) -> bool:
+    def switch_view(self, target: str, ext_params: Optional[Dict[str, Any]] = None) -> bool:
         """
         Win32：把后台窗口激活到前台（可选指定子窗口）。
 

@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import threading
 import time
-from typing import Dict, Literal, Any
+from typing import Dict, Literal, Any, Optional
 
 from playwright.sync_api import Locator
 
@@ -127,14 +127,14 @@ class EngineWebdriverClient(object):
             return []
         return self.playwright_context.get_view_hierarchy()
 
-    def switch_view(self, target: str, ext_params: Dict[str, Any] | None = None) -> bool:
+    def switch_view(self, target: str, ext_params: Optional[Dict[str, Any]] = None) -> bool:
         """
         切换 Web 端 TAB（通过匹配 target 作为 URL 精确/包含匹配）。
         """
         self.task_queue.put((self._switch_view, (target, ext_params), {}))
         return self.result_queue.get()
 
-    def _switch_view(self, target: str, ext_params: Dict[str, Any] | None = None) -> bool:
+    def _switch_view(self, target: str, ext_params: Optional[Dict[str, Any]] = None) -> bool:
         # ext_params 目前仅预留：如未来需要按 tabIndex / title 等扩展，可在此接入
         _ = ext_params
         if not self.playwright_context:
