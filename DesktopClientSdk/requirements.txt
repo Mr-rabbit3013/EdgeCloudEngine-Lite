@@ -2,6 +2,7 @@ aliyun-python-sdk-core==2.16.0
 aliyun-python-sdk-kms==2.16.5
 annotated-types==0.7.0
 anyio==4.11.0
+appium-python-client==5.3.1
 async-timeout==4.0.3
 blinker==1.9.0
 certifi==2025.10.5
