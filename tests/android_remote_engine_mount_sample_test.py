@@ -67,8 +67,8 @@ def _load_sdk_env() -> None:
 def main() -> None:
     _load_sdk_env()
     host = os.environ.get("APPIUM_HOST", "127.0.0.1")
-    port = int(os.environ.get("APPIUM_PORT", "4725"))
-    device = os.environ.get("ANDROID_DEVICE_ID", "R28M701VJTJ")
+    port = int(os.environ.get("APPIUM_PORT", "4723"))
+    device = os.environ.get("ANDROID_DEVICE_ID", "e4acfeba")
 
     ensure_appium_environment(
         host=host,
@@ -80,7 +80,7 @@ def main() -> None:
     )
     caps = {
         "platformName": "Android",
-        "platformVersion": "12",
+        "platformVersion": "15",
         "deviceName": device,
         "automationName": "UiAutomator2",
         "appPackage": APP_PKG,
