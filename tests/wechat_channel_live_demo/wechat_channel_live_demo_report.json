@@ -1,0 +1,22 @@
+{
+  "rpa": true,
+  "execute_plan": false,
+  "artifacts": {
+    "display_width": 1200,
+    "display_height": 2652,
+    "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_demo\\wechat_channel_live_demo_page.xml",
+    "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_demo\\wechat_channel_live_demo_screen.png",
+    "device_id": "",
+    "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+  },
+  "behavior_a": {
+    "action": "like",
+    "text": null,
+    "reason": "meta_like_secondary",
+    "delay": 1.2864398446200103
+  },
+  "navigation_ok": false,
+  "metrics_note": "PLACEHOLDER: collector_channel_metrics.fetch_live_metrics_placeholder 未接视频号助手数据大屏；接入后替换为真实 LiveMetricsSnapshot。",
+  "demand_score": 100.0,
+  "behavior_a_exec": "SKIPPED: 默认不执行点击/发评（避免误操作）。需要时请加参数 --execute-plan 并配置 WeChatLiveUIConfig。"
+}

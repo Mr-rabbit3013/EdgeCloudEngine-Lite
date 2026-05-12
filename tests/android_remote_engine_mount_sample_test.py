@@ -38,8 +38,8 @@ from auto_engine_client.api.appium.automator import (
 from auto_engine_client.cloud_engine_context import logger
 from auto_engine_client.drivers.appium_impl import ensure_appium_environment
 
-APP_PKG = "com.autobee.engine.app"
-APP_ACTIVITY = "com.cloud.engine.app.MainActivity"
+APP_PKG = "com.tencent.mm"
+APP_ACTIVITY = "com.tencent.mm.ui.LauncherUI"
 _TESTS_DIR = Path(__file__).resolve().parent
 
 
@@ -68,7 +68,7 @@ def main() -> None:
     _load_sdk_env()
     host = os.environ.get("APPIUM_HOST", "127.0.0.1")
     port = int(os.environ.get("APPIUM_PORT", "4723"))
-    device = os.environ.get("ANDROID_DEVICE_ID", "e4acfeba")
+    device = os.environ.get("ANDROID_DEVICE_ID", "ADDK6R4B25004242")
 
     ensure_appium_environment(
         host=host,
@@ -80,16 +80,17 @@ def main() -> None:
     )
     caps = {
         "platformName": "Android",
-        "platformVersion": "15",
+        "platformVersion": "14",
         "deviceName": device,
         "automationName": "UiAutomator2",
         "appPackage": APP_PKG,
         "appActivity": APP_ACTIVITY,
+        "optionalIntentArguments": "--user 999",
         "noReset": True,
         "newCommandTimeout": 300,
     }
     init_appium(remote_url=f"http://{host}:{port}/wd/hub", desired_caps=caps)
-    time.sleep(1.0)
+    time.sleep(8.0)
     start_app(APP_PKG, APP_ACTIVITY)
     time.sleep(1.0)
 

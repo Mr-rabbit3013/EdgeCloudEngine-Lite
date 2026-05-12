@@ -1,0 +1,142 @@
+# -*- coding: utf-8 -*-
+"""
+与 ``tests/android_remote_engine_mount_sample_test.py`` 对齐的 Appium 启动流程：
+
+- 将 ``DesktopClientSdk`` 加入 ``sys.path``
+- 读取 ``auto_engine_appium_config.json`` 写入 ``ANDROID_SDK_ROOT`` / ``ANDROID_HOME``
+- ``ensure_appium_environment`` → ``init_appium`` → ``sleep`` → ``start_app``（微信）
+
+业务脚本应先调用 ``bootstrap_appium_for_wechat()``，再使用 ``WeChatChannelsNav`` / ``AppiumBehaviorAExecutor``。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_SDK_ROOT = _REPO_ROOT / "DesktopClientSdk"
+_TESTS_DIR = _REPO_ROOT / "tests"
+
+
+def repo_root() -> Path:
+    return _REPO_ROOT
+
+
+def sdk_root() -> Path:
+    return _SDK_ROOT
+
+
+def ensure_desktop_sdk_on_path() -> Path:
+    """与样例一致：保证可 ``import auto_engine_client``。"""
+    if _SDK_ROOT.is_dir() and str(_SDK_ROOT) not in sys.path:
+        sys.path.insert(0, str(_SDK_ROOT))
+    return _REPO_ROOT
+
+
+def load_sdk_env() -> None:
+    """与样例 ``_load_sdk_env`` 相同查找顺序。"""
+    ensure_desktop_sdk_on_path()
+    for base in (_TESTS_DIR, _SDK_ROOT / "tests", _REPO_ROOT):
+        p = base / "auto_engine_appium_config.json"
+        if not p.exists():
+            continue
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(data, dict):
+            continue
+        root = data.get("android_sdk_root") or data.get("ANDROID_SDK_ROOT") or data.get("ANDROID_HOME")
+        if isinstance(root, str):
+            root = os.path.expanduser(root.strip())
+            if root and os.path.isdir(root):
+                os.environ["ANDROID_SDK_ROOT"] = root
+                os.environ["ANDROID_HOME"] = root
+        return
+
+
+def build_wechat_desired_caps(
+    device: str,
+    ui: WeChatLiveUIConfig,
+) -> Dict[str, Any]:
+    caps: Dict[str, Any] = {
+        "platformName": "Android",
+        "platformVersion": ui.platform_version,
+        "deviceName": device,
+        "automationName": "UiAutomator2",
+        "appPackage": ui.wechat_package,
+        "appActivity": ui.main_launcher_activity,
+        "optionalIntentArguments": ui.optional_intent_arguments,
+        "noReset": True,
+        "newCommandTimeout": 300,
+    }
+    caps.update(ui.default_desired_caps_extra)
+    return caps
+
+
+def bootstrap_appium_for_wechat(
+    ui: Optional[WeChatLiveUIConfig] = None,
+    *,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    device: Optional[str] = None,
+    base_path: str = "/",
+    auto_start_server: bool = True,
+    check_plugin: bool = False,
+    wait_seconds: int = 8,
+) -> None:
+    """
+    等价于样例 ``main()`` 中 ``_load_sdk_env`` + ``ensure_appium_environment`` + ``init_appium`` + ``start_app`` 段。
+    """
+    ui = ui or WeChatLiveUIConfig()
+    load_sdk_env()
+
+    from auto_engine_client.api.appium.automator import init_appium, start_app
+    from auto_engine_client.drivers.appium_impl import ensure_appium_environment
+
+    host = os.environ.get("APPIUM_HOST", "127.0.0.1") if host is None else host
+    port = int(os.environ.get("APPIUM_PORT", "4723")) if port is None else int(port)
+    device = os.environ.get("ANDROID_DEVICE_ID", "ADDK6R4B25004242") if device is None else device
+
+    ensure_appium_environment(
+        host=host,
+        port=port,
+        base_path=base_path,
+        auto_start_server=auto_start_server,
+        check_plugin=check_plugin,
+        wait_seconds=wait_seconds,
+    )
+    caps = build_wechat_desired_caps(device, ui)
+    init_appium(remote_url=f"http://{host}:{port}/wd/hub", desired_caps=caps)
+    time.sleep(float(ui.appium_stabilize_sleep_sec))
+    start_app(ui.wechat_package, ui.main_launcher_activity)
+    time.sleep(float(ui.appium_after_start_app_sleep_sec))
+
+
+def shutdown_appium_session() -> None:
+    """与样例末尾 ``stop_webdriver`` 一致。"""
+    ensure_desktop_sdk_on_path()
+    from auto_engine_client.api.appium.automator import stop_webdriver
+
+    stop_webdriver()
+
+
+def dump_and_snapshot(out_dir: Optional[Path] = None, prefix: str = "wechat_rpa") -> Dict[str, str]:
+    """可选调试：与样例相同调用 ``dump`` / ``snapshot``。"""
+    ensure_desktop_sdk_on_path()
+    from auto_engine_client.api.appium.automator import dump, snapshot
+
+    out = out_dir or _TESTS_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    xml_path = out / f"{prefix}_dump.xml"
+    png_path = out / f"{prefix}_snapshot.png"
+    dump(str(xml_path))
+    snapshot(str(png_path))
+    return {"dump": str(xml_path), "snapshot": str(png_path)}

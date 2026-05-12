@@ -1,0 +1,22 @@
+微信视频号水军助手（模块二）— 实现边界说明
+================================================
+
+【已实现 · 真机 RPA 可跑】
+- wechat_channel_live/rpa/appium_bootstrap.py
+  对齐 tests/android_remote_engine_mount_sample_test.py：sys.path、auto_engine_appium_config.json、
+  ensure_appium_environment、init_appium、start_app(微信)。
+- wechat_channel_live/rpa/wechat_channels_nav.py
+  发现→视频号→（可选）直播卡片；控件文案依赖 WeChatLiveUIConfig，需 dump 后校准。
+- wechat_channel_live/rpa/appium_behavior_executor.py
+  点赞/关注/发评/分享：依赖 WeChatLiveUIConfig 中各 hint，未配置则对应动作返回 False。
+- wechat_channel_live/example_usage.py
+  默认串联：bootstrap → 导航 → dump/snapshot → 写 report；行为 A 执行需 --execute-plan。
+
+【PLACEHOLDER · 需业务接入】
+- 视频号「直播间」内控件 XPath / resource-id / text：依赖微信版本，请用 dump 出的 XML 填写 WeChatLiveUIConfig。
+- collector_channel_metrics.py：PC 端视频号助手「数据大屏」指标采集（P0/P1），当前仅占位。
+- scheduling_placeholder.py：调度引擎 Step1–5、多直播间、冷却与钉钉告警，当前仅占位数据结构。
+- behavior_b.py / behavior_c.py：主播话题响应、自然弹幕响应 + LLM，当前 NotImplementedError。
+
+【合规】
+自动化须遵守微信平台规则与法律法规；本仓库仅提供技术框架。
