@@ -10,10 +10,10 @@
     "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
   },
   "behavior_a": {
-    "action": "like",
-    "text": null,
-    "reason": "meta_like_secondary",
-    "delay": 1.2864398446200103
+    "action": "text_comment",
+    "text": "声音挺清楚的",
+    "reason": "second_category_text:anchor",
+    "delay": 23.259605458623472
   },
   "navigation_ok": false,
   "metrics_note": "PLACEHOLDER: collector_channel_metrics.fetch_live_metrics_placeholder 未接视频号助手数据大屏；接入后替换为真实 LiveMetricsSnapshot。",
