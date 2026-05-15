@@ -1,115 +1,83 @@
-"""调度执行器：将调度结果转换为实际的 RPA 操作。
+"""调度执行层：Step4 进场 / Step5 退场与账号状态（配合 ``scheduling_engine`` 决策结果）。"""
 
-调度系统返回分配结果后，此模块负责：
-1. 账号进场（进入直播间）
-2. 账号退场（离开直播间）
-3. 账号状态更新
-"""
+from __future__ import annotations
 
 import random
 import time
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
-from models import Account, LiveRoom, SchedulerAssignment
-from interfaces import IAccountPool, IScheduler
-from rpa.wechat_channels_nav import WeChatChannelsNav
-from rpa.wechat_live_ui_config import WeChatLiveUIConfig
-from behavior_a import BehaviorAEngine, BehaviorAConfig
+from wechat_channel_live.behavior_a import BehaviorAActionKind, BehaviorAEngine
+from wechat_channel_live.config import AccountPolicyConfig
+from wechat_channel_live.interfaces import IAccountPool
+from wechat_channel_live.models import SchedulerAssignment
+from wechat_channel_live.rpa.wechat_channels_nav import WeChatChannelsNav
+from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
 
-
-# ==================== 调度执行配置 ====================
 
 @dataclass
 class SchedulerExecutorConfig:
-    """调度执行器配置。"""
+    """Step4/5 执行层参数（默认值与 ``AccountPolicyConfig`` 建议对齐）。"""
 
-    # 进场延迟（秒）
     entry_delay_min: float = 0.0
     entry_delay_max: float = 120.0
-
-    # 进场后首次发言延迟（秒）
     first_post_delay_min: float = 0.0
     first_post_delay_max: float = 60.0
-
-    # 在场时长上限（分钟）
     max_session_duration_min: int = 30
-
-    # 单场发言数上限
     max_posts_per_session: int = 5
-
-    # 退出冷却时间（分钟）
     exit_cooldown_min: int = 10
-
-    # 直播间同时活跃账号数上限
     max_accounts_per_room: int = 2
+    exit_delay_min: float = 0.0
+    exit_delay_max: float = 60.0
+    """当前直播间需求评分较分配时刻下降超过该差值时，回收账号（Step5）。"""
+    demand_score_recycle_delta: float = 15.0
 
+    @classmethod
+    def from_account_policy(cls, p: AccountPolicyConfig) -> SchedulerExecutorConfig:
+        """用账号策略一键填充执行层时长/场次/冷却等字段。"""
+        return cls(
+            max_session_duration_min=p.max_presence_minutes,
+            max_posts_per_session=p.max_messages_per_session,
+            exit_cooldown_min=p.cooldown_after_exit_minutes,
+        )
 
-# ==================== 调度执行器 ====================
 
 class SchedulerExecutor:
-    """调度执行器。
-
-    将调度系统的分配结果转换为实际的 RPA 操作。
-    """
+    """将调度分配结果落实为进场/退场节奏与账号池状态更新。"""
 
     def __init__(
         self,
         account_pool: IAccountPool,
         ui_config: WeChatLiveUIConfig,
-        config: Optional[SchedulerExecutorConfig] = None
+        config: Optional[SchedulerExecutorConfig] = None,
+        account_policy: Optional[AccountPolicyConfig] = None,
     ) -> None:
-        """初始化调度执行器。
-
-        Args:
-            account_pool: 账号池接口
-            ui_config: UI 配置对象
-            config: 执行器配置
-        """
         self.account_pool = account_pool
         self.ui_config = ui_config
         self.config = config or SchedulerExecutorConfig()
-
-        # 运行中的会话追踪
-        self._active_sessions: Dict[str, dict] = {}  # account_id -> session_info
-
-    # ==================== 进场执行 ====================
+        self.account_policy = account_policy
+        self._active_sessions: Dict[str, dict] = {}
 
     def execute_entry(
         self,
         assignment: SchedulerAssignment,
-        nav: WeChatChannelsNav,
-        behavior_a: BehaviorAEngine
+        _nav: WeChatChannelsNav,
+        behavior_a: BehaviorAEngine,
     ) -> bool:
-        """执行账号进场。
-
-        Args:
-            assignment: 调度分配结果
-            nav: 导航器（已打开直播间）
-            behavior_a: 行为A 引擎
-
-        Returns:
-            True 表示进场成功，False 表示失败
-        """
         account = assignment.account
         room = assignment.room
 
-        # 更新账号状态
         self.account_pool.update_account_status(
             account.id,
             status="在场中",
-            current_room=room.name
+            current_room=room.id,
         )
+        self.account_pool.reset_messages_this_session(account.id)
 
-        # 随机进场延迟（错峰进入）
-        entry_delay = random.uniform(
-            self.config.entry_delay_min,
-            self.config.entry_delay_max
-        )
+        entry_delay = random.uniform(self.config.entry_delay_min, self.config.entry_delay_max)
         print(f"[Executor] 账号 {account.nickname} 进场延迟 {entry_delay:.1f}s...")
         time.sleep(entry_delay)
 
-        # 记录会话
         session_id = f"{account.id}_{room.id}_{time.time()}"
         self._active_sessions[account.id] = {
             "session_id": session_id,
@@ -118,23 +86,18 @@ class SchedulerExecutor:
             "entry_time": time.time(),
             "post_count": 0,
             "behavior_a": behavior_a,
+            "demand_score_at_entry": assignment.room_demand_score,
+            "participation_prob": assignment.participation_prob,
         }
+
+        observe = random.uniform(self.config.first_post_delay_min, self.config.first_post_delay_max)
+        print(f"[Executor] 账号 {account.nickname} 进场后观察等待 {observe:.1f}s...")
+        time.sleep(observe)
 
         print(f"[Executor] ✅ 账号 {account.nickname} 进入直播间 {room.name}")
         return True
 
-    # ==================== 退场执行 ====================
-
     def execute_exit(self, account_id: str, reason: str = "正常退出") -> bool:
-        """执行账号退场。
-
-        Args:
-            account_id: 账号 ID
-            reason: 退场原因
-
-        Returns:
-            True 表示退场成功，False 表示失败
-        """
         if account_id not in self._active_sessions:
             print(f"[Executor] ⚠️ 账号 {account_id} 无活跃会话")
             return False
@@ -143,46 +106,52 @@ class SchedulerExecutor:
         account = session["account"]
         room = session["room"]
 
-        # 随机退场延迟（错峰退出）
-        exit_delay = random.uniform(0, 60)
+        exit_delay = random.uniform(self.config.exit_delay_min, self.config.exit_delay_max)
         print(f"[Executor] 账号 {account.nickname} 退场延迟 {exit_delay:.1f}s...")
         time.sleep(exit_delay)
 
-        # 更新账号状态
         self.account_pool.update_account_status(
             account.id,
             status="冷却中",
             current_room=None,
-            cooldown_until=time.time() + self.config.exit_cooldown_min * 60
+            cooldown_until=time.time() + self.config.exit_cooldown_min * 60,
         )
 
-        # 清除会话
         del self._active_sessions[account_id]
 
         print(f"[Executor] ✅ 账号 {account.nickname} 退出直播间 {room.name} ({reason})")
         return True
 
-    # ==================== 会话管理 ====================
-
-    def check_sessions(self) -> List[Tuple[str, str]]:
-        """检查所有活跃会话，返回需要退场的账号。
-
-        Returns:
-            需要退场的账号列表 [(account_id, reason), ...]
-        """
+    def check_sessions(
+        self,
+        room_demand_scores: Optional[Dict[str, float]] = None,
+    ) -> List[Tuple[str, str]]:
+        """Step5：在场时长、单场发言上限、需求评分显著回落 → 建议退场。"""
         to_exit: List[Tuple[str, str]] = []
-
         for account_id, session in list(self._active_sessions.items()):
-            # 检查在场时长
             duration = time.time() - session["entry_time"]
             max_duration = self.config.max_session_duration_min * 60
             if duration > max_duration:
                 to_exit.append((account_id, f"在场时长超过上限: {duration/60:.1f}min"))
                 continue
 
-            # 检查发言数
             if session["post_count"] >= self.config.max_posts_per_session:
                 to_exit.append((account_id, f"发言数达到上限: {session['post_count']}"))
+                continue
+
+            room = session["room"]
+            if room_demand_scores is not None:
+                latest = room_demand_scores.get(room.id)
+                if latest is not None:
+                    at_entry = float(session.get("demand_score_at_entry", 0.0))
+                    if at_entry > 0 and latest < at_entry - self.config.demand_score_recycle_delta:
+                        to_exit.append(
+                            (
+                                account_id,
+                                f"直播间需求评分回落回收: {latest:.1f} < {at_entry:.1f} - {self.config.demand_score_recycle_delta}",
+                            )
+                        )
+                        continue
 
         return to_exit
 
@@ -190,18 +159,8 @@ class SchedulerExecutor:
         self,
         account_id: str,
         demand_score: float,
-        participation_prob: float
+        participation_prob: Optional[float] = None,
     ) -> bool:
-        """为指定会话执行行为A。
-
-        Args:
-            account_id: 账号 ID
-            demand_score: 需求评分
-            participation_prob: 参与概率
-
-        Returns:
-            True 表示执行成功，False 表示失败
-        """
         if account_id not in self._active_sessions:
             return False
 
@@ -209,24 +168,30 @@ class SchedulerExecutor:
         behavior_a = session["behavior_a"]
         account = session["account"]
         room = session["room"]
+        p = participation_prob if participation_prob is not None else float(session.get("participation_prob", 0.35))
 
-        # 执行行为A
+        if self.account_policy is not None:
+            snap = self.account_pool.get_runtime_snapshot(account_id)
+            if snap is not None and snap.last_own_message_monotonic > 0:
+                min_gap_sec = self.account_policy.min_gap_between_messages_minutes * 60.0
+                if min_gap_sec > 0 and (time.monotonic() - snap.last_own_message_monotonic) < min_gap_sec:
+                    return False
+
         result = behavior_a.execute(
             account=account,
             room=room,
             demand_score=demand_score,
-            participation_prob=participation_prob
+            participation_prob=p,
         )
 
-        if result.success and result.action_type != BehaviorAType.NONE:
+        if result.success and result.action_type != BehaviorAActionKind.NONE:
             session["post_count"] += 1
+            if result.action_type == BehaviorAActionKind.TEXT_COMMENT:
+                self.account_pool.record_message_sent(account_id)
 
         return result.success
 
-    # ==================== 清理 ====================
-
     def shutdown_all(self) -> None:
-        """关闭所有活跃会话。"""
         for account_id in list(self._active_sessions.keys()):
             self.execute_exit(account_id, reason="系统关闭")
 

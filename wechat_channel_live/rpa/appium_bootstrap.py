@@ -17,8 +17,10 @@ import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, Optional
+import random
 
 from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
+import subprocess
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _SDK_ROOT = _REPO_ROOT / "DesktopClientSdk"
@@ -73,11 +75,11 @@ def build_wechat_desired_caps(
         "automationName": "UiAutomator2",
         "appPackage": ui.wechat_package,
         "appActivity": ui.main_launcher_activity,
-        "optionalIntentArguments": ui.optional_intent_arguments,
+        # "optionalIntentArguments": ui.optional_intent_arguments,
         "noReset": True,
         "newCommandTimeout": 300,
     }
-    caps.update(ui.default_desired_caps_extra)
+    # caps.update(ui.default_desired_caps_extra)
     return caps
 
 
@@ -98,7 +100,7 @@ def bootstrap_appium_for_wechat(
     ui = ui or WeChatLiveUIConfig()
     load_sdk_env()
 
-    from auto_engine_client.api.appium.automator import init_appium, start_app
+    from auto_engine_client.api.appium.automator import init_appium, start_app,click
     from auto_engine_client.drivers.appium_impl import ensure_appium_environment
 
     host = os.environ.get("APPIUM_HOST", "127.0.0.1") if host is None else host
@@ -117,7 +119,34 @@ def bootstrap_appium_for_wechat(
     init_appium(remote_url=f"http://{host}:{port}/wd/hub", desired_caps=caps)
     time.sleep(float(ui.appium_stabilize_sleep_sec))
     start_app(ui.wechat_package, ui.main_launcher_activity)
-    time.sleep(float(ui.appium_after_start_app_sleep_sec))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.discover_coordinate[0], ui.discover_coordinate[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_tab_coordinate[0], ui.live_tab_coordinate[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_tab_search[0], ui.live_tab_search[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_tab_search_button[0], ui.live_tab_search_button[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    subprocess.call(
+        f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {ui.live_room}",
+        shell=True)
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_tab_search_text[0], ui.live_tab_search_text[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_room_card_coordinate[0], ui.live_room_card_coordinate[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_cancel_ads[0], ui.live_cancel_ads[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_chat_button[0], ui.live_chat_button[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    subprocess.call(
+        f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {ui.live_message}",
+        shell=True)
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_message_send[0], ui.live_message_send[1]))
+
+
 
 
 def shutdown_appium_session() -> None:

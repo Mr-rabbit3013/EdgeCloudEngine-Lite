@@ -28,7 +28,9 @@ def main() -> None:
     ui = WeChatLiveUIConfig()
     bootstrap_appium_for_wechat(ui)
     try:
-        nav = WeChatChannelsNav(ui)
+        from auto_engine_client.api.appium.automator import engine_appium
+
+        nav = WeChatChannelsNav(ui, engine_appium.driver)
         nav.goto_channels_live_default_path()
         repo = Path(__file__).resolve().parents[2]
         out_dir = repo / "tests" / "wechat_channel_live_smoke"

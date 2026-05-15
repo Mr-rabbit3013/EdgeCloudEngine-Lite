@@ -10,7 +10,13 @@ from typing import Optional
 
 from wechat_channel_live.config import BehaviorAConfig
 from wechat_channel_live.dedup import PhraseCooldownBook
-from wechat_channel_live.models import BehaviorAContext
+from wechat_channel_live.models import (
+    Account,
+    AccountRuntimeSnapshot,
+    BehaviorAContext,
+    LiveRoom,
+    LiveRoomRuntimeSnapshot,
+)
 from wechat_channel_live.phrase_inventory import ANCHOR_GENERAL, GAME_ENTRY_QUESTIONS, GAME_GENERAL_TOPICS
 from wechat_channel_live.triggers import preconditions_proactive_a, roll_participate
 
@@ -29,6 +35,15 @@ class BehaviorAPlan:
     text: Optional[str] = None
     delay_before_execute_sec: float = 0.0
     reason_trace: str = ""
+
+
+@dataclass
+class BehaviorAExecuteResult:
+    """``BehaviorAEngine.execute`` 的返回值（仅决策层，不含 RPA）。"""
+
+    success: bool
+    action_type: BehaviorAActionKind
+    plan: BehaviorAPlan
 
 
 class BehaviorAEngine:
@@ -119,6 +134,29 @@ class BehaviorAEngine:
             delay_before_execute_sec=delay,
             reason_trace=f"second_category_text:{tag}",
         )
+
+    def execute(
+        self,
+        *,
+        account: Account,
+        room: LiveRoom,
+        demand_score: float,
+        participation_prob: float,
+        rng: random.Random | None = None,
+    ) -> BehaviorAExecuteResult:
+        """根据账号/直播间与参与概率生成行为计划（不执行 Appium）。"""
+        r = rng or random.Random()
+        p = max(0.0, min(1.0, participation_prob))
+        if p < 1.0 and r.random() > p:
+            plan = BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace="participation_prob_gate")
+            return BehaviorAExecuteResult(success=True, action_type=BehaviorAActionKind.NONE, plan=plan)
+
+        ctx = BehaviorAContext(
+            room=LiveRoomRuntimeSnapshot(room_id=room.id, demand_score=demand_score),
+            account=AccountRuntimeSnapshot(account_id=account.id),
+        )
+        plan = self.maybe_plan(ctx, rng=r)
+        return BehaviorAExecuteResult(success=True, action_type=plan.action, plan=plan)
 
     def confirm_text_used(self, room_id: str, text: str) -> None:
         self.phrase_book.mark_used(room_id, text)

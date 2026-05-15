@@ -16,6 +16,8 @@ class AccountHealth(str, Enum):
 @dataclass
 class AccountRuntimeSnapshot:
     account_id: str
+    # 展示名；空字符串时调度层可用 account_id 作为昵称
+    display_nickname: str = ""
     health: AccountHealth = AccountHealth.NORMAL
     enabled: bool = True
     messages_today: int = 0
@@ -27,6 +29,37 @@ class AccountRuntimeSnapshot:
     seconds_since_own_last_message: float = 1e9
     seconds_since_last_message_global: float = 1e9
     active_room_id: str | None = None
+    # 最近一次本账号成功发出内容后的 time.monotonic()（0 表示尚未记录）
+    last_own_message_monotonic: float = 0.0
+    # 调度执行器（scheduler_executor）写入的辅助字段
+    executor_status: str | None = None
+    executor_cooldown_until: float | None = None
+
+
+@dataclass
+class Account:
+    """调度层使用的账号摘要（与 ``AccountRuntimeSnapshot`` 区分）。"""
+
+    id: str
+    nickname: str
+
+
+@dataclass
+class LiveRoom:
+    """调度层使用的直播间摘要。"""
+
+    id: str
+    name: str
+
+
+@dataclass
+class SchedulerAssignment:
+    """一次调度分配：账号 → 直播间（含分配时需求分与互动参与概率）。"""
+
+    account: Account
+    room: LiveRoom
+    room_demand_score: float = 0.0
+    participation_prob: float = 0.35
 
 
 @dataclass

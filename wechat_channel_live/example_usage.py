@@ -29,7 +29,6 @@ import json
 import os
 import sys
 from pathlib import Path
-
 # ---------------------------------------------------------------------------
 # 与 android_remote_engine_mount_sample_test.py 相同：优先插入 DesktopClientSdk
 # ---------------------------------------------------------------------------
@@ -122,14 +121,17 @@ def _run_rpa_and_logic(out_dir: Path, execute_plan: bool) -> dict:
     report: dict = {"rpa": True, "execute_plan": execute_plan, "artifacts": None, "behavior_a": None}
 
     bootstrap_appium_for_wechat(ui)
+    exit(0)
     try:
+        from auto_engine_client.api.appium.automator import engine_appium
+
         try:
             w, h = get_display_width(), get_display_height()
             logger.info("wechat_channel_live demo display=%sx%s (同 android_remote_engine_mount_sample_test)", w, h)
         except Exception as e:
             logger.warning("get_display_* failed: %s", e)
 
-        nav = WeChatChannelsNav(ui)
+        nav = WeChatChannelsNav(ui, engine_appium.driver)
         nav_ok = nav.goto_channels_live_default_path()
         report["navigation_ok"] = nav_ok
 

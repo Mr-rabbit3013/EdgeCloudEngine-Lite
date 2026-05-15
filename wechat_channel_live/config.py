@@ -53,7 +53,9 @@ class BehaviorAConfig:
 class DemandScoreConfig:
     """
     Step1 需求评分：需求评分 = 评论率得分*w_c + 点赞率得分*w_l + 在线得分*w_u。
-    业务方填入行业平均参考值；得分函数为「当前相对参考越低迷、得分越高」的平滑曲线（飞书分段表可后续替换）。
+
+    参考值与业务文档一致时使用小数形式（例如近 5min 评论率均值 0.30% → ``C_avg=0.003``）。
+    得分函数为「当前相对参考越低迷、得分越高」的平滑曲线（飞书分段表可后续替换 ``demand_scoring``）。
     """
 
     weight_comment: float = 0.5
@@ -67,19 +69,29 @@ class DemandScoreConfig:
 
 @dataclass
 class SchedulerLoopConfig:
-    """调度引擎轮询（独立服务时可使用）。"""
+    """调度引擎轮询（独立后台服务时可使用）。"""
 
+    # 调度判断周期，默认 5min
     interval_sec: float = 300.0
+    # 单次调度等待可用账号的最长时间，默认 1min；超时仍无账号则本轮失败
     decision_timeout_sec: float = 60.0
+    # 单直播间同时活跃水军上限 M，默认 2
     max_accounts_per_room: int = 2
+    # 异常账号占比 ≥ 该阈值时 ``SchedulingCycleResult.abnormal_ratio_alert`` 为 True（可接钉钉等告警）
+    abnormal_account_ratio_alert_threshold: float = 0.25
 
 
 @dataclass
 class AccountPolicyConfig:
-    """账号单场 / 当日 / 冷却等默认策略。"""
+    """账号单场 / 当日 / 冷却等默认策略（与执行层、账号池字段对齐）。"""
 
-    max_presence_minutes: int = 45
-    max_messages_per_session: int = 20
+    # 单次在场时长上限（分钟）
+    max_presence_minutes: int = 30
+    # 单场发言条数上限
+    max_messages_per_session: int = 5
+    # 日发言总量上限（所有直播间合计）
     max_messages_per_day: int = 80
-    cooldown_after_exit_minutes: int = 20
+    # 退出后冷却（分钟）
+    cooldown_after_exit_minutes: int = 10
+    # 同一账号两次发言最小间隔（分钟）
     min_gap_between_messages_minutes: float = 1.5

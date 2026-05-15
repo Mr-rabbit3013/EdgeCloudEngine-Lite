@@ -5,16 +5,19 @@
 2. 点击"视频号"入口 → 进入视频号主页
 3. 点击"直播"Tab → 进入直播间列表
 
-所有坐标点击均带随机偏移（±5 像素），模拟真实用户行为。
+所有坐标点击均带可配置的随机偏移（见 ``WeChatLiveUIConfig.coordinate_jitter_*_px``）。
 """
 
 import random
 import time
-from typing import Optional, Tuple
+from typing import Any, Optional, Tuple
 
-from appium.webdriver.webdriver import WebDriver
+try:
+    from appium.webdriver.webdriver import WebDriver
+except ImportError:  # pragma: no cover
+    WebDriver = Any  # type: ignore[misc,assignment]
 
-from wechat_live_ui_config import WeChatLiveUIConfig
+from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
 
 class WeChatChannelsNav:
     """微信视频号导航器。
@@ -50,13 +53,7 @@ class WeChatChannelsNav:
             return False
 
         try:
-            # 添加随机偏移（±5 像素），模拟真实点击
-            offset_x = random.randint(-5, 5)
-            offset_y = random.randint(-5, 5)
-
-            actual_x = x + offset_x
-            actual_y = y + offset_y
-
+            actual_x, actual_y = self.ui.apply_coordinate_jitter(x, y)
             print(f"[Nav] 点击 {label}: ({x}, {y}) → 实际 ({actual_x}, {actual_y})")
             self.driver.tap(actual_x, actual_y)
 
@@ -214,8 +211,13 @@ class WeChatChannelsNav:
                 self.ui.main_launcher_activity
             )
 
-            # 等待应用启动
-            time.sleep(self.ui.appium_after_start_app_sleep_sec)
+            # 等待应用启动（与 bootstrap 一致：区间内随机）
+            time.sleep(
+                random.uniform(
+                    self.ui.appium_after_start_app_sleep_first_sec,
+                    self.ui.appium_after_start_app_sleep_end_sec,
+                )
+            )
             print("[Nav] ✅ 微信启动成功")
             return True
         except Exception as e:
