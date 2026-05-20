@@ -42,6 +42,15 @@ def ensure_desktop_sdk_on_path() -> Path:
     return _REPO_ROOT
 
 
+def _load_ui_from_scheduling_config() -> WeChatLiveUIConfig:
+    """未传入 ui 时，从 scheduling_config.json 的 wechat_ui 段加载。"""
+    from wechat_channel_live.scheduling_config import load_scheduling_config
+    from wechat_channel_live.scheduler_runner import apply_wechat_ui_overrides
+
+    cfg = load_scheduling_config()
+    return apply_wechat_ui_overrides(WeChatLiveUIConfig(), cfg.wechat_ui)
+
+
 def load_sdk_env() -> None:
     """与样例 ``_load_sdk_env`` 相同查找顺序。"""
     ensure_desktop_sdk_on_path()
@@ -97,7 +106,7 @@ def bootstrap_appium_for_wechat(
     """
     等价于样例 ``main()`` 中 ``_load_sdk_env`` + ``ensure_appium_environment`` + ``init_appium`` + ``start_app`` 段。
     """
-    ui = ui or WeChatLiveUIConfig()
+    ui = ui or _load_ui_from_scheduling_config()
     load_sdk_env()
 
     from auto_engine_client.api.appium.automator import init_appium, start_app,click

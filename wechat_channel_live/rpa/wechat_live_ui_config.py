@@ -27,7 +27,9 @@ class WeChatLiveUIConfig:
     # ==================== 微信基础配置 ====================
     wechat_package: str = "com.tencent.mm"
     main_launcher_activity: str = "com.tencent.mm.ui.LauncherUI"
-    live_room = "师徒四人棋牌"
+    # 搜索进房关键词、首条弹幕（由 scheduling_config.json → wechat_ui 覆盖）
+    live_room: str = ""
+    live_message: str = ""
 
     # ==================== 导航坐标（底部 Tab） ====================
     # "发现"Tab 坐标（底部导航栏）
@@ -62,7 +64,6 @@ class WeChatLiveUIConfig:
     live_chat_button: Optional[Tuple[int, int]] = (153, 2515)
 
     live_message_send: Optional[Tuple[int, int]] = (1084, 2469)
-    live_message = "哈喽，第一次看"
 
     # ==================== 控件定位（XPath/文案 hint，供 AppiumBehaviorAExecutor）====================
     live_like_text_or_desc: Optional[str] = None
