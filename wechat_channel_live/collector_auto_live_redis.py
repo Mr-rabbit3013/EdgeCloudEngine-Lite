@@ -1,0 +1,391 @@
+# -*- coding: utf-8 -*-
+"""
+从 auto_live Redis 读取直播间静态信息与指标队列，转换为调度打分用的 ``LiveMetricsSnapshot``。
+
+Key 约定（与 master_engine / perception 对齐）::
+
+    HGETALL auto_live:live_rooms          # 所有在线直播间
+    LRANGE auto_live:live_metrics -N -1   # 指标事件（部分环境为 ZSET，score=时间戳）
+    LRANGE auto_live:bus:events:{live_id} # 单直播间事件流（可选）
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import time
+from dataclasses import dataclass, field, replace
+from typing import Any, Dict, List, Optional, Tuple
+
+from wechat_channel_live.config import AutoLiveRedisConfig
+from wechat_channel_live.interfaces import LiveMetricsSnapshot
+
+logger = logging.getLogger(__name__)
+
+# 上一轮 cumulative 快照，用于计算 5min 增量
+CumulativeSnapshot = Dict[str, int]
+
+
+@dataclass
+class AutoLiveRoomRecord:
+    """``auto_live:live_rooms`` hash 中单条直播间记录。"""
+
+    live_id: str
+    room_id: str
+    game_name: str
+    game_id: str
+    live_description: str
+    anchor_nickname: str
+    started_at: float
+    raw: Dict[str, Any] = field(default_factory=dict)
+
+
+def auto_live_config_from_env(base: Optional[AutoLiveRedisConfig] = None) -> AutoLiveRedisConfig:
+    """环境变量覆盖 JSON/默认配置。"""
+    cfg = base or AutoLiveRedisConfig()
+    kwargs: Dict[str, Any] = {}
+    host = os.environ.get("REDIS_HOST", "").strip()
+    port = os.environ.get("REDIS_PORT", "").strip()
+    password = os.environ.get("REDIS_PASSWORD", "").strip()
+    db = os.environ.get("REDIS_DB", "").strip()
+    if host:
+        kwargs["host"] = host
+    if port:
+        kwargs["port"] = int(port)
+    if password:
+        kwargs["password"] = password
+    if db:
+        kwargs["db"] = int(db)
+    rooms_key = os.environ.get("REDIS_LIVE_ROOMS_KEY", "").strip()
+    metrics_key = os.environ.get("REDIS_LIVE_METRICS_KEY", "").strip()
+    if rooms_key:
+        kwargs["live_rooms_key"] = rooms_key
+    if metrics_key:
+        kwargs["live_metrics_key"] = metrics_key
+    if not kwargs:
+        return cfg
+    return replace(cfg, **kwargs)
+
+
+def _parse_auto_live_config(raw: Dict[str, Any]) -> AutoLiveRedisConfig:
+    base = AutoLiveRedisConfig()
+    if not raw:
+        return base
+    kwargs: Dict[str, Any] = {}
+    if "enabled" in raw:
+        kwargs["enabled"] = bool(raw["enabled"])
+    if raw.get("host"):
+        kwargs["host"] = str(raw["host"])
+    if raw.get("port") is not None:
+        kwargs["port"] = int(raw["port"])
+    if raw.get("password") is not None:
+        kwargs["password"] = str(raw["password"])
+    if raw.get("db") is not None:
+        kwargs["db"] = int(raw["db"])
+    if raw.get("live_rooms_key"):
+        kwargs["live_rooms_key"] = str(raw["live_rooms_key"])
+    if raw.get("live_metrics_key"):
+        kwargs["live_metrics_key"] = str(raw["live_metrics_key"])
+    if raw.get("event_bus_key_template"):
+        kwargs["event_bus_key_template"] = str(raw["event_bus_key_template"])
+    if raw.get("socket_timeout_sec") is not None:
+        kwargs["socket_timeout_sec"] = float(raw["socket_timeout_sec"])
+    if raw.get("metrics_queue_scan_count") is not None:
+        kwargs["metrics_queue_scan_count"] = int(raw["metrics_queue_scan_count"])
+    return replace(base, **kwargs)
+
+
+def parse_auto_live_redis_config(raw: Optional[Dict[str, Any]]) -> AutoLiveRedisConfig:
+    """从 JSON 的 ``auto_live`` 或 ``redis`` 段解析配置。"""
+    if not raw:
+        return AutoLiveRedisConfig()
+    return auto_live_config_from_env(_parse_auto_live_config(raw))
+
+
+def _redis_client(cfg: AutoLiveRedisConfig):
+    try:
+        import redis  # type: ignore
+    except ImportError as e:
+        raise ImportError("读取 auto_live Redis 需要安装 redis 包: pip install redis") from e
+    return redis.Redis(
+        host=cfg.host,
+        port=cfg.port,
+        password=cfg.password or None,
+        db=cfg.db,
+        decode_responses=True,
+        socket_connect_timeout=cfg.socket_timeout_sec,
+        socket_timeout=cfg.socket_timeout_sec,
+    )
+
+
+def _decode_json(value: Any) -> Optional[Dict[str, Any]]:
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, str):
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            logger.warning("[auto_live] JSON 解析失败: %s", value[:120])
+            return None
+        return parsed if isinstance(parsed, dict) else None
+    return None
+
+
+def _int(data: Dict[str, Any], key: str, default: int = 0) -> int:
+    v = data.get(key, default)
+    try:
+        return int(float(v))
+    except (TypeError, ValueError):
+        return default
+
+
+def _float(data: Dict[str, Any], key: str, default: float = 0.0) -> float:
+    v = data.get(key, default)
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return default
+
+
+def parse_live_room_record(hash_field: str, raw_value: Any) -> Optional[AutoLiveRoomRecord]:
+    """解析 ``auto_live:live_rooms`` 单条 hash 值。"""
+    obj = _decode_json(raw_value)
+    if not obj:
+        return None
+    live_room = obj.get("live_room") or {}
+    anchor = obj.get("anchor") or {}
+    live_id = str(live_room.get("live_id") or hash_field or "").strip()
+    if not live_id:
+        return None
+    return AutoLiveRoomRecord(
+        live_id=live_id,
+        room_id=str(obj.get("room_id") or live_id),
+        game_name=str(obj.get("game_name") or ""),
+        game_id=str(obj.get("game_id") or ""),
+        live_description=str(live_room.get("live_description") or obj.get("game_name") or live_id),
+        anchor_nickname=str(anchor.get("txvideo_nickname") or anchor.get("wx_nickname") or ""),
+        started_at=_float(obj, "started_at"),
+        raw=obj,
+    )
+
+
+def fetch_live_rooms_from_redis(cfg: Optional[AutoLiveRedisConfig] = None) -> List[AutoLiveRoomRecord]:
+    """读取 ``auto_live:live_rooms`` 中所有在线直播间。"""
+    cfg = auto_live_config_from_env(cfg)
+    if not cfg.enabled:
+        return []
+    client = _redis_client(cfg)
+    raw_hash = client.hgetall(cfg.live_rooms_key)
+    if not raw_hash:
+        logger.info("[auto_live] 无在线直播间: %s", cfg.live_rooms_key)
+        return []
+    rooms: List[AutoLiveRoomRecord] = []
+    for hash_field, value in raw_hash.items():
+        rec = parse_live_room_record(str(hash_field), value)
+        if rec is not None:
+            rooms.append(rec)
+    logger.info("[auto_live] 发现 %d 个在线直播间", len(rooms))
+    return rooms
+
+
+def _extract_metrics_payload(event: Dict[str, Any]) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """从 live_metrics 队列事件中提取 live_id 与 payload。"""
+    if event.get("event_type") != "live_metrics":
+        return None
+    payload = event.get("payload")
+    if not isinstance(payload, dict):
+        return None
+    live_room = payload.get("live_room") or {}
+    live_id = str(live_room.get("live_id") or "").strip()
+    if not live_id:
+        return None
+    return live_id, payload
+
+
+def fetch_latest_metrics_by_live_id(
+    cfg: Optional[AutoLiveRedisConfig] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """
+    扫描 ``auto_live:live_metrics`` 有序集合尾部，返回各 live_id 最新一条 payload。
+
+    生产环境该 key 为 ZSET（score=时间戳，member=JSON 事件），只读不消费。
+    """
+    cfg = auto_live_config_from_env(cfg)
+    if not cfg.enabled:
+        return {}
+    client = _redis_client(cfg)
+    n = max(1, cfg.metrics_queue_scan_count)
+    key = cfg.live_metrics_key
+    key_type = client.type(key)
+    if key_type == "none":
+        logger.info("[auto_live] 指标 key 不存在: %s", key)
+        return {}
+
+    items: List[Any] = []
+    if key_type == "zset":
+        items = client.zrevrange(key, 0, n - 1)
+    elif key_type == "list":
+        items = client.lrange(key, -n, -1)
+    else:
+        logger.warning("[auto_live] 不支持的指标 key 类型 %s: %s", key_type, key)
+        return {}
+
+    latest: Dict[str, Dict[str, Any]] = {}
+    for raw in items:
+        event = _decode_json(raw)
+        if not event:
+            continue
+        parsed = _extract_metrics_payload(event)
+        if parsed is None:
+            continue
+        live_id, payload = parsed
+        if live_id not in latest:
+            latest[live_id] = payload
+    return latest
+
+
+def metrics_payload_to_snapshot(
+    live_id: str,
+    payload: Dict[str, Any],
+    *,
+    prev_cumulative: Optional[CumulativeSnapshot] = None,
+    interval_sec: float = 300.0,
+) -> Tuple[LiveMetricsSnapshot, CumulativeSnapshot]:
+    """
+    将 auto_live 指标 payload 转为 ``LiveMetricsSnapshot``。
+
+    若提供 ``prev_cumulative``，则按 cumulative 字段差分得到近一个调度周期的增量。
+    """
+    data = payload.get("data") or {}
+    if not isinstance(data, dict):
+        data = {}
+
+    avg_online = _float(data, "averageOnlineWatchUvPerMinute")
+    if avg_online <= 0:
+        avg_online = _float(data, "onlineWatchUv")
+    if avg_online <= 0:
+        avg_online = _float(data, "peakOnlineWatchUv")
+
+    cum_comments = _int(data, "cumulativeCommentPv")
+    cum_likes = _int(data, "cumulativeLikePv")
+    cum_follows = _int(data, "cumulativeNewFollowUv")
+
+    if prev_cumulative:
+        comments_5m = max(0, cum_comments - prev_cumulative.get("cumulativeCommentPv", 0))
+        likes_5m = max(0, cum_likes - prev_cumulative.get("cumulativeLikePv", 0))
+        new_follows_5m = max(0, cum_follows - prev_cumulative.get("cumulativeNewFollowUv", 0))
+    else:
+        comments_5m = 0
+        likes_5m = 0
+        new_follows_5m = 0
+
+    window_min = max(interval_sec / 60.0, 1.0)
+    denom = max(avg_online, 1.0)
+    comment_rate = comments_5m / denom / window_min
+    like_rate = likes_5m / denom / window_min
+
+    snap = LiveMetricsSnapshot(
+        room_id=live_id,
+        avg_online_users=avg_online,
+        comments_5m=comments_5m,
+        likes_5m=likes_5m,
+        comment_rate=comment_rate,
+        like_rate=like_rate,
+        heat_total=_float(data, "cumulativeHotQuota"),
+        exposure_users=_int(data, "impressionUv"),
+        new_follows_5m=new_follows_5m,
+    )
+    cumulative: CumulativeSnapshot = {
+        "cumulativeCommentPv": cum_comments,
+        "cumulativeLikePv": cum_likes,
+        "cumulativeNewFollowUv": cum_follows,
+    }
+    return snap, cumulative
+
+
+def fetch_room_metrics_snapshots(
+    live_ids: List[str],
+    cfg: Optional[AutoLiveRedisConfig] = None,
+    *,
+    prev_cumulative_by_live: Optional[Dict[str, CumulativeSnapshot]] = None,
+    interval_sec: float = 300.0,
+) -> Tuple[Dict[str, LiveMetricsSnapshot], Dict[str, CumulativeSnapshot]]:
+    """批量拉取各 live_id 最新指标并转为 ``LiveMetricsSnapshot``。"""
+    cfg = auto_live_config_from_env(cfg)
+    latest_payloads = fetch_latest_metrics_by_live_id(cfg)
+    prev_cumulative_by_live = prev_cumulative_by_live or {}
+    snapshots: Dict[str, LiveMetricsSnapshot] = {}
+    new_cumulative: Dict[str, CumulativeSnapshot] = dict(prev_cumulative_by_live)
+
+    for live_id in live_ids:
+        payload = latest_payloads.get(live_id)
+        if payload is None:
+            logger.warning("[auto_live] live_id=%s 无指标数据，使用零值占位", live_id)
+            snapshots[live_id] = LiveMetricsSnapshot(room_id=live_id)
+            continue
+        snap, cumulative = metrics_payload_to_snapshot(
+            live_id,
+            payload,
+            prev_cumulative=prev_cumulative_by_live.get(live_id),
+            interval_sec=interval_sec,
+        )
+        snapshots[live_id] = snap
+        new_cumulative[live_id] = cumulative
+
+    return snapshots, new_cumulative
+
+
+def fetch_recent_events(
+    live_id: str,
+    cfg: Optional[AutoLiveRedisConfig] = None,
+    *,
+    count: int = 50,
+) -> List[Dict[str, Any]]:
+    """读取 ``auto_live:bus:events:{live_id}`` 尾部事件（ZSET/LIST，只读）。"""
+    cfg = auto_live_config_from_env(cfg)
+    if not cfg.enabled:
+        return []
+    client = _redis_client(cfg)
+    key = cfg.event_bus_key_template.format(live_id=live_id)
+    key_type = client.type(key)
+    if key_type == "none":
+        return []
+
+    n = max(1, count)
+    if key_type == "zset":
+        items = client.zrevrange(key, 0, n - 1)
+    elif key_type == "list":
+        items = client.lrange(key, -n, -1)
+    else:
+        logger.warning("[auto_live] 不支持的事件 key 类型 %s: %s", key_type, key)
+        return []
+
+    events: List[Dict[str, Any]] = []
+    for raw in items:
+        event = _decode_json(raw)
+        if event:
+            events.append(event)
+    return events
+
+
+def count_recent_events_by_type(
+    live_id: str,
+    cfg: Optional[AutoLiveRedisConfig] = None,
+    *,
+    since_ts: Optional[float] = None,
+    count: int = 100,
+) -> Dict[str, int]:
+    """统计近期各事件类型数量（enter_room / comment / like / gift 等）。"""
+    events = fetch_recent_events(live_id, cfg, count=count)
+    since_ts = since_ts if since_ts is not None else time.time() - 300.0
+    tallies: Dict[str, int] = {}
+    for event in events:
+        ts = _float(event, "ts")
+        if ts < since_ts:
+            continue
+        et = str(event.get("event_type") or "")
+        tallies[et] = tallies.get(et, 0) + 1
+    return tallies

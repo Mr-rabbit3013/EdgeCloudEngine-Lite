@@ -2,21 +2,29 @@
 """
 微信视频号直播 — 水军助手逻辑包（模块二）。
 
-- **入口**：``example_usage`` — 默认串联真机 RPA（打开微信→视频号→UI dump）；``--dry-run`` 仅算法。
-- 需求评分：``demand_scoring.compute_demand_score``；采集占位：``collector_channel_metrics``。
-- 行为 A：``BehaviorAEngine``；行为 B/C 占位：``behavior_b`` / ``behavior_c``。
-- 调度决策（2.2）：``scheduling_engine.run_scheduling_cycle``；执行层：``scheduler_executor.SchedulerExecutor``；占位兼容：``scheduling_placeholder``。
-- RPA：``wechat_channel_live.rpa``（``bootstrap_appium_for_wechat`` 对齐 ``tests/android_remote_engine_mount_sample_test.py``）。
-- 待办清单：``TODO_PLACEHOLDERS.txt``。
+- **入口**：``main`` / ``python -m wechat_channel_live`` — Redis 监测 + 调度 + 可选真机 RPA。
+- 配置：唯一文件 ``scheduling_config.json``；``scheduling_config.load_scheduling_config``。
+- 需求评分：``demand_scoring.compute_demand_score``；采集：``collector_auto_live_redis``。
+- 行为 A：``BehaviorAEngine``；调度决策：``scheduling_engine.run_scheduling_cycle``。
+- RPA：``wechat_channel_live.rpa``。
 """
 
 from wechat_channel_live.account_pool import AccountPool, AccountPoolEntry
 from wechat_channel_live.behavior_a import BehaviorAActionKind, BehaviorAEngine, BehaviorAExecuteResult, BehaviorAPlan, sample_speak_interval_sec
+from wechat_channel_live.collector_auto_live_redis import (
+    AutoLiveRoomRecord,
+    fetch_live_rooms_from_redis,
+    fetch_room_metrics_snapshots,
+)
+from wechat_channel_live.collector_channel_metrics import fetch_live_metrics, fetch_live_metrics_placeholder
+from wechat_channel_live.collector_redis_metrics import fetch_live_metrics_from_redis
 from wechat_channel_live.config import (
     AccountPolicyConfig,
+    AutoLiveRedisConfig,
     BehaviorAConfig,
     BehaviorARandomizationConfig,
     DemandScoreConfig,
+    RedisMetricsConfig,
     SchedulerLoopConfig,
 )
 from wechat_channel_live.demand_scoring import compute_demand_score
@@ -37,6 +45,21 @@ from wechat_channel_live.scheduling_engine import (
     run_scheduling_cycle,
     wait_for_assignable_accounts,
 )
+from wechat_channel_live.scheduling_config import (
+    AccountConfig,
+    CONFIG_FILE_PATH,
+    DeviceConfig,
+    RoomConfig,
+    SchedulingConfig,
+    device_for_account,
+    load_scheduling_config,
+    require_devices,
+    resolve_device_serial,
+)
+from wechat_channel_live.scheduler_runner import (
+    run_scheduler_loop,
+    run_scheduling_core,
+)
 from wechat_channel_live.scheduler_executor import SchedulerExecutor, SchedulerExecutorConfig
 from wechat_channel_live.rpa import (
     AppiumBehaviorAExecutor,
@@ -50,8 +73,20 @@ from wechat_channel_live.rpa import (
 
 __all__ = [
     "Account",
-    "AccountHealth",
+    "AccountConfig",
     "AccountPolicyConfig",
+    "DeviceConfig",
+    "RoomConfig",
+    "SchedulingConfig",
+    "CONFIG_FILE_PATH",
+    "device_for_account",
+    "require_devices",
+    "resolve_device_serial",
+    "run_scheduler_loop",
+    "run_scheduling_core",
+    "AccountHealth",
+    "AutoLiveRedisConfig",
+    "AutoLiveRoomRecord",
     "AccountPool",
     "AccountPoolEntry",
     "AccountRuntimeSnapshot",
@@ -64,6 +99,12 @@ __all__ = [
     "BehaviorAPlan",
     "BehaviorARandomizationConfig",
     "DemandScoreConfig",
+    "RedisMetricsConfig",
+    "fetch_live_metrics",
+    "fetch_live_metrics_placeholder",
+    "fetch_live_metrics_from_redis",
+    "fetch_live_rooms_from_redis",
+    "fetch_room_metrics_snapshots",
     "IAccountPool",
     "LiveRoomSchedulingInput",
     "LiveMetricsSnapshot",

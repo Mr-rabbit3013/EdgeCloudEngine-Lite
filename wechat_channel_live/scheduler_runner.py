@@ -1,0 +1,472 @@
+# -*- coding: utf-8 -*-
+"""调度核心：Redis 直播间发现、打分、分配与循环。"""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from dataclasses import fields, replace
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from wechat_channel_live.scheduling_config import RoomConfig, SchedulingConfig
+
+logger = logging.getLogger(__name__)
+
+
+def _parse_redis_metrics_config(raw: Dict[str, Any]) -> Any:
+    from wechat_channel_live.config import RedisMetricsConfig
+
+    base = RedisMetricsConfig()
+    if not raw:
+        return base
+    kwargs: Dict[str, Any] = {}
+    if "enabled" in raw:
+        kwargs["enabled"] = bool(raw["enabled"])
+    if raw.get("host"):
+        kwargs["host"] = str(raw["host"])
+    if raw.get("port") is not None:
+        kwargs["port"] = int(raw["port"])
+    if raw.get("password") is not None:
+        kwargs["password"] = str(raw["password"])
+    if raw.get("db") is not None:
+        kwargs["db"] = int(raw["db"])
+    if raw.get("key_template"):
+        kwargs["key_template"] = str(raw["key_template"])
+    if raw.get("storage") in ("hash", "json"):
+        kwargs["storage"] = str(raw["storage"])
+    if raw.get("socket_timeout_sec") is not None:
+        kwargs["socket_timeout_sec"] = float(raw["socket_timeout_sec"])
+    return replace(base, **kwargs)
+
+
+def apply_wechat_ui_overrides(ui: Any, overrides: Dict[str, Any]) -> Any:
+    if not overrides:
+        return ui
+    allowed = {f.name for f in fields(ui)}
+    kwargs: Dict[str, Any] = {}
+    for key, value in overrides.items():
+        if key not in allowed:
+            continue
+        if key.endswith("_coordinate") and isinstance(value, list) and len(value) == 2:
+            kwargs[key] = (int(value[0]), int(value[1]))
+        else:
+            kwargs[key] = value
+    return replace(ui, **kwargs)
+
+
+def build_account_pool(cfg: SchedulingConfig) -> Any:
+    from wechat_channel_live.account_pool import AccountPool
+    from wechat_channel_live.models import AccountHealth, AccountRuntimeSnapshot
+
+    pool = AccountPool()
+    for a in cfg.accounts:
+        pool.upsert(
+            AccountRuntimeSnapshot(
+                account_id=a.account_id,
+                display_nickname=a.display_nickname,
+                health=AccountHealth.NORMAL,
+                room_enter_count=a.room_enter_count,
+                already_following_anchor=a.already_following_anchor,
+                seconds_since_last_message_global=a.seconds_since_last_message_global,
+            )
+        )
+    return pool
+
+
+def resolve_metrics_source(cfg: SchedulingConfig) -> str:
+    if cfg.metrics_source == "auto_live":
+        return "auto_live"
+    if cfg.metrics_source == "redis":
+        return "redis"
+    if cfg.metrics_source == "inline":
+        return "inline"
+    if cfg.auto_live and cfg.auto_live.get("enabled", True):
+        return "auto_live"
+    if cfg.redis and cfg.redis.get("enabled", True):
+        return "redis"
+    return "inline"
+
+
+def _build_auto_live_redis_config(cfg: SchedulingConfig) -> Any:
+    from wechat_channel_live.collector_auto_live_redis import parse_auto_live_redis_config
+
+    merged = dict(cfg.auto_live)
+    if not merged and cfg.redis:
+        merged = {
+            "enabled": cfg.redis.get("enabled", True),
+            "host": cfg.redis.get("host"),
+            "port": cfg.redis.get("port"),
+            "password": cfg.redis.get("password"),
+            "db": cfg.redis.get("db"),
+        }
+    return parse_auto_live_redis_config(merged)
+
+
+def _room_overrides_by_id(cfg: SchedulingConfig) -> Dict[str, RoomConfig]:
+    return {r.id: r for r in cfg.rooms}
+
+
+def discover_and_build_scheduling_inputs(
+    cfg: SchedulingConfig,
+    *,
+    active_counts: Optional[Dict[str, int]] = None,
+    prev_cumulative_by_live: Optional[Dict[str, Dict[str, int]]] = None,
+    interval_sec: float = 300.0,
+) -> Tuple[List[Any], Dict[str, Dict[str, int]], List[Any]]:
+    from wechat_channel_live.collector_auto_live_redis import (
+        AutoLiveRoomRecord,
+        fetch_live_rooms_from_redis,
+        fetch_room_metrics_snapshots,
+    )
+    from wechat_channel_live.interfaces import LiveMetricsSnapshot
+    from wechat_channel_live.models import LiveRoom
+    from wechat_channel_live.scheduling_engine import LiveRoomSchedulingInput
+
+    active_counts = active_counts or {}
+    auto_cfg = _build_auto_live_redis_config(cfg)
+    live_records: List[AutoLiveRoomRecord] = fetch_live_rooms_from_redis(auto_cfg)
+    overrides = _room_overrides_by_id(cfg)
+    default_target = cfg.default_target_active_accounts
+
+    live_ids = [r.live_id for r in live_records]
+    snapshots, new_cumulative = fetch_room_metrics_snapshots(
+        live_ids,
+        auto_cfg,
+        prev_cumulative_by_live=prev_cumulative_by_live,
+        interval_sec=interval_sec,
+    )
+
+    out: List[LiveRoomSchedulingInput] = []
+    for rec in live_records:
+        override = overrides.get(rec.live_id) or overrides.get(rec.room_id)
+        name = rec.live_description or rec.game_name or rec.anchor_nickname or rec.live_id
+        target = override.target_active_accounts if override else default_target
+        current = override.current_active_accounts if override else active_counts.get(rec.live_id, 0)
+        metrics = snapshots.get(rec.live_id) or LiveMetricsSnapshot(room_id=rec.live_id)
+        out.append(
+            LiveRoomSchedulingInput(
+                room=LiveRoom(id=rec.live_id, name=name),
+                metrics=metrics,
+                current_active_accounts=current,
+                target_active_accounts=target,
+            )
+        )
+    return out, new_cumulative, live_records
+
+
+def build_live_metrics_snapshot(
+    room_id: str,
+    metrics: Dict[str, Any],
+    *,
+    cfg: SchedulingConfig,
+) -> Any:
+    from wechat_channel_live.collector_channel_metrics import (
+        fetch_live_metrics,
+        fetch_live_metrics_placeholder,
+    )
+    from wechat_channel_live.collector_redis_metrics import redis_config_from_env
+    from wechat_channel_live.interfaces import LiveMetricsSnapshot
+
+    source = resolve_metrics_source(cfg)
+    redis_cfg = redis_config_from_env(_parse_redis_metrics_config(cfg.redis))
+
+    if source == "redis":
+        base = fetch_live_metrics(room_id, redis_cfg=redis_cfg, use_redis=True)
+    else:
+        base = fetch_live_metrics_placeholder(room_id)
+
+    if not metrics:
+        return base
+
+    return LiveMetricsSnapshot(
+        room_id=room_id,
+        avg_online_users=float(metrics.get("avg_online_users", base.avg_online_users)),
+        comments_5m=int(metrics.get("comments_5m", base.comments_5m)),
+        likes_5m=int(metrics.get("likes_5m", base.likes_5m)),
+        comment_rate=float(metrics.get("comment_rate", base.comment_rate)),
+        like_rate=float(metrics.get("like_rate", base.like_rate)),
+        heat_total=float(metrics.get("heat_total", base.heat_total)),
+        exposure_users=int(metrics.get("exposure_users", base.exposure_users)),
+        new_follows_5m=int(metrics.get("new_follows_5m", base.new_follows_5m)),
+    )
+
+
+def build_scheduling_inputs(cfg: SchedulingConfig) -> List[Any]:
+    from wechat_channel_live.models import LiveRoom
+    from wechat_channel_live.scheduling_engine import LiveRoomSchedulingInput
+
+    if resolve_metrics_source(cfg) == "auto_live":
+        inputs, _, _ = discover_and_build_scheduling_inputs(cfg)
+        return inputs
+
+    out: List[LiveRoomSchedulingInput] = []
+    for r in cfg.rooms:
+        metrics = build_live_metrics_snapshot(r.id, r.metrics, cfg=cfg)
+        out.append(
+            LiveRoomSchedulingInput(
+                room=LiveRoom(id=r.id, name=r.name),
+                metrics=metrics,
+                current_active_accounts=r.current_active_accounts,
+                target_active_accounts=r.target_active_accounts,
+            )
+        )
+    return out
+
+
+def _format_cycle_report(
+    core: Dict[str, Any],
+    *,
+    live_records: Optional[List[Any]] = None,
+    cycle_index: int = 0,
+) -> Dict[str, Any]:
+    report: Dict[str, Any] = {
+        "cycle_index": cycle_index,
+        "ts": time.time(),
+        "metrics_source": core["metrics_source"],
+        "room_demand_scores": core["room_demand_scores"],
+        "scheduling": core["scheduling"],
+    }
+    if live_records:
+        report["live_rooms"] = [
+            {
+                "live_id": r.live_id,
+                "room_id": r.room_id,
+                "game_name": r.game_name,
+                "anchor_nickname": r.anchor_nickname,
+                "live_description": r.live_description,
+            }
+            for r in live_records
+        ]
+    return report
+
+
+def print_cycle_summary(report: Dict[str, Any]) -> None:
+    idx = report.get("cycle_index", 0)
+    rooms = report.get("live_rooms") or []
+    scores = report.get("room_demand_scores") or {}
+    scheduling = report.get("scheduling") or {}
+    print(f"\n========== 调度周期 #{idx} ==========")
+    print(f"在线直播间: {len(rooms)}")
+    for r in rooms:
+        lid = r["live_id"]
+        score = scores.get(lid, 0.0)
+        print(f"  - {lid} | {r.get('live_description') or r.get('game_name')} | 需求分={score:.2f}")
+    print(f"分配结果: success={scheduling.get('success')} assignments={len(scheduling.get('assignments') or [])}")
+    if scheduling.get("failure_reason"):
+        print(f"  原因: {scheduling['failure_reason']}")
+    for a in scheduling.get("assignments") or []:
+        print(
+            f"  → 账号 {a['account_id']} ({a['nickname']}) → 直播间 {a['room_id']} "
+            f"score={a['room_demand_score']:.2f} p={a['participation_prob']:.2f}"
+        )
+
+
+def run_auto_live_scheduler_cycle(
+    cfg: SchedulingConfig,
+    *,
+    pool: Any,
+    active_counts: Dict[str, int],
+    prev_cumulative_by_live: Dict[str, Dict[str, int]],
+    cycle_index: int = 0,
+    interval_sec: float = 300.0,
+) -> Tuple[Dict[str, Any], Dict[str, int], Dict[str, Dict[str, int]]]:
+    from wechat_channel_live.behavior_a import BehaviorAEngine
+    from wechat_channel_live.config import BehaviorAConfig, DemandScoreConfig, SchedulerLoopConfig
+    from wechat_channel_live.demand_scoring import compute_demand_score
+    from wechat_channel_live.scheduling_engine import run_scheduling_cycle
+
+    source = resolve_metrics_source(cfg)
+    live_records: List[Any] = []
+    if source == "auto_live":
+        inputs, new_cumulative, live_records = discover_and_build_scheduling_inputs(
+            cfg,
+            active_counts=active_counts,
+            prev_cumulative_by_live=prev_cumulative_by_live,
+            interval_sec=interval_sec,
+        )
+    else:
+        inputs = build_scheduling_inputs(cfg)
+        new_cumulative = prev_cumulative_by_live
+
+    demand_cfg = DemandScoreConfig()
+    loop_cfg = SchedulerLoopConfig(interval_sec=interval_sec)
+    behavior_cfg = BehaviorAConfig(min_demand_score_to_act=0.0, danmu_density_threshold=0.0)
+
+    room_scores = {inp.room.id: compute_demand_score(inp.metrics, demand_cfg) for inp in inputs}
+    cycle = run_scheduling_cycle(inputs, pool, demand_cfg=demand_cfg, loop_cfg=loop_cfg, behavior_cfg=behavior_cfg)
+
+    for a in cycle.assignments:
+        active_counts[a.room.id] = active_counts.get(a.room.id, 0) + 1
+
+    core = {
+        "metrics_source": source,
+        "room_demand_scores": {k: round(v, 4) for k, v in room_scores.items()},
+        "scheduling": {
+            "success": cycle.success,
+            "failure_reason": cycle.failure_reason,
+            "abnormal_account_ratio": round(cycle.abnormal_account_ratio, 4),
+            "abnormal_ratio_alert": cycle.abnormal_ratio_alert,
+            "assignments": [
+                {
+                    "account_id": a.account.id,
+                    "nickname": a.account.nickname,
+                    "room_id": a.room.id,
+                    "room_name": a.room.name,
+                    "room_demand_score": round(a.room_demand_score, 4),
+                    "participation_prob": round(a.participation_prob, 4),
+                }
+                for a in cycle.assignments
+            ],
+        },
+        "pool": pool,
+        "engine": BehaviorAEngine(behavior_cfg),
+        "demand_cfg": demand_cfg,
+        "behavior_cfg": behavior_cfg,
+        "room_scores": room_scores,
+        "cycle": cycle,
+    }
+    report = _format_cycle_report(core, live_records=live_records, cycle_index=cycle_index)
+    return report, active_counts, new_cumulative, core
+
+
+def run_scheduler_loop(
+    cfg: SchedulingConfig,
+    *,
+    interval_sec: float = 300.0,
+    max_cycles: Optional[int] = None,
+    report_dir: Optional[Path] = None,
+    on_cycle_complete: Optional[Any] = None,
+) -> None:
+    pool = build_account_pool(cfg)
+    active_counts: Dict[str, int] = {}
+    prev_cumulative: Dict[str, Dict[str, int]] = {}
+    cycle_index = 0
+
+    if report_dir:
+        report_dir.mkdir(parents=True, exist_ok=True)
+
+    logger.info("启动 auto_live 调度循环，间隔 %.0fs", interval_sec)
+    print(f"auto_live 调度循环已启动，每 {interval_sec:.0f}s 监测 Redis 并调度（Ctrl+C 退出）")
+
+    try:
+        while True:
+            cycle_index += 1
+            try:
+                report, active_counts, prev_cumulative, core = run_auto_live_scheduler_cycle(
+                    cfg,
+                    pool=pool,
+                    active_counts=active_counts,
+                    prev_cumulative_by_live=prev_cumulative,
+                    cycle_index=cycle_index,
+                    interval_sec=interval_sec,
+                )
+                print_cycle_summary(report)
+                if report_dir:
+                    path = report_dir / f"scheduler_cycle_{cycle_index:04d}.json"
+                    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+                if on_cycle_complete is not None:
+                    on_cycle_complete(cfg, report, core, cycle_index)
+            except Exception:
+                logger.exception("调度周期 #%d 失败", cycle_index)
+
+            if max_cycles is not None and cycle_index >= max_cycles:
+                break
+            time.sleep(interval_sec)
+    except KeyboardInterrupt:
+        print("\n调度循环已停止")
+
+
+def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
+    from wechat_channel_live.behavior_a import BehaviorAEngine
+    from wechat_channel_live.config import BehaviorAConfig, DemandScoreConfig, SchedulerLoopConfig
+    from wechat_channel_live.demand_scoring import compute_demand_score
+    from wechat_channel_live.scheduling_engine import run_scheduling_cycle
+
+    pool = build_account_pool(cfg)
+    inputs = build_scheduling_inputs(cfg)
+    demand_cfg = DemandScoreConfig()
+    loop_cfg = SchedulerLoopConfig()
+    behavior_cfg = BehaviorAConfig(min_demand_score_to_act=0.0, danmu_density_threshold=0.0)
+
+    room_scores = {inp.room.id: compute_demand_score(inp.metrics, demand_cfg) for inp in inputs}
+    cycle = run_scheduling_cycle(inputs, pool, demand_cfg=demand_cfg, loop_cfg=loop_cfg, behavior_cfg=behavior_cfg)
+
+    return {
+        "metrics_source": resolve_metrics_source(cfg),
+        "room_demand_scores": {k: round(v, 4) for k, v in room_scores.items()},
+        "scheduling": {
+            "success": cycle.success,
+            "failure_reason": cycle.failure_reason,
+            "abnormal_account_ratio": round(cycle.abnormal_account_ratio, 4),
+            "abnormal_ratio_alert": cycle.abnormal_ratio_alert,
+            "assignments": [
+                {
+                    "account_id": a.account.id,
+                    "nickname": a.account.nickname,
+                    "room_id": a.room.id,
+                    "room_name": a.room.name,
+                    "room_demand_score": round(a.room_demand_score, 4),
+                    "participation_prob": round(a.participation_prob, 4),
+                }
+                for a in cycle.assignments
+            ],
+        },
+        "pool": pool,
+        "engine": BehaviorAEngine(behavior_cfg),
+        "demand_cfg": demand_cfg,
+        "behavior_cfg": behavior_cfg,
+        "room_scores": room_scores,
+        "cycle": cycle,
+    }
+
+
+def run_logic_only(cfg: SchedulingConfig) -> dict:
+    from wechat_channel_live.behavior_a import BehaviorAActionKind, sample_speak_interval_sec
+    from wechat_channel_live.models import BehaviorAContext, LiveRoomRuntimeSnapshot
+
+    core = run_scheduling_core(cfg)
+    pool = core["pool"]
+    engine = core["engine"]
+    behavior_cfg = core["behavior_cfg"]
+    cycle = core["cycle"]
+
+    plans_out: List[dict] = []
+    if cycle.assignments:
+        first = cycle.assignments[0]
+        score = float(core["room_scores"].get(first.room.id, first.room_demand_score))
+        snap = pool.get_runtime_snapshot(first.account.id)
+        if snap is None:
+            snap = pool.entries[0].snapshot
+        ctx = BehaviorAContext(
+            room=LiveRoomRuntimeSnapshot(
+                room_id=first.room.id,
+                demand_score=score,
+                danmu_density_metric=0.0,
+                like_rate_5m=0.0,
+            ),
+            account=snap,
+        )
+        for i in range(5):
+            plan = engine.maybe_plan(ctx, higher_priority_pending=False)
+            plans_out.append(
+                {
+                    "i": i,
+                    "action": plan.action.value,
+                    "text": plan.text,
+                    "reason": plan.reason_trace,
+                    "delay": plan.delay_before_execute_sec,
+                }
+            )
+            print("plan", i, plan.action, plan.text, plan.reason_trace, round(plan.delay_before_execute_sec, 2))
+            if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
+                engine.confirm_text_used(ctx.room.room_id, plan.text)
+
+    print("next_interval_sec", round(sample_speak_interval_sec(behavior_cfg), 1))
+    return {
+        "dry_run": True,
+        "scheduling": core["scheduling"],
+        "room_demand_scores": core["room_demand_scores"],
+        "plans": plans_out,
+    }

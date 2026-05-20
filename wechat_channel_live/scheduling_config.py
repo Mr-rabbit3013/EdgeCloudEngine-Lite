@@ -1,0 +1,369 @@
+# -*- coding: utf-8 -*-
+"""调度服务 JSON 配置加载与数据结构。"""
+
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+_MODULE_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _MODULE_DIR.parent
+
+# 项目唯一运行时配置文件（devices / accounts / redis / wechat_ui 均在此）
+CONFIG_FILE_PATH = _MODULE_DIR / "scheduling_config.json"
+
+
+@dataclass
+class RoomConfig:
+    """单个直播间的调度覆盖配置（可选，默认从 Redis 发现）。"""
+
+    id: str
+    name: str
+    target_active_accounts: int = 2
+    current_active_accounts: int = 0
+    metrics: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class AccountConfig:
+    """账号池中的单个账号初始状态。"""
+
+    account_id: str
+    display_nickname: str = ""
+    room_enter_count: int = 0
+    already_following_anchor: bool = False
+    seconds_since_last_message_global: float = 30.0
+    device_id: str = ""
+
+
+@dataclass
+class DeviceConfig:
+    """Android 真机设备及其绑定的账号。"""
+
+    device_id: str
+    account_ids: List[str] = field(default_factory=list)
+    wechat_ui: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class SchedulingConfig:
+    """调度服务完整配置。"""
+
+    devices: List[DeviceConfig] = field(default_factory=list)
+    wechat_ui: Dict[str, Any] = field(default_factory=dict)
+    rooms: List[RoomConfig] = field(default_factory=list)
+    accounts: List[AccountConfig] = field(default_factory=list)
+    metrics_source: str = "auto_live"
+    redis: Dict[str, Any] = field(default_factory=dict)
+    auto_live: Dict[str, Any] = field(default_factory=dict)
+    default_target_active_accounts: int = 2
+
+
+def _default_config_raw() -> Dict[str, Any]:
+    return {
+        "metrics_source": "auto_live",
+        "default_target_active_accounts": 2,
+        "auto_live": {
+            "enabled": True,
+            "host": "192.168.105.222",
+            "port": 6379,
+            "password": "autolive",
+            "live_rooms_key": "auto_live:live_rooms",
+            "live_metrics_key": "auto_live:live_metrics",
+            "event_bus_key_template": "auto_live:bus:events:{live_id}",
+        },
+        "devices": [],
+        "wechat_ui": {"live_room": "师徒四人棋牌", "live_message": "哈喽，第一次看"},
+        "rooms": [],
+        "accounts": [
+            {
+                "account_id": "acc_1",
+                "display_nickname": "水军1",
+                "room_enter_count": 6,
+                "already_following_anchor": False,
+                "seconds_since_last_message_global": 30.0,
+            }
+        ],
+    }
+
+
+def _parse_devices(raw: Dict[str, Any]) -> List[DeviceConfig]:
+    """仅从 ``devices[]`` 解析设备列表（不再支持命令行 / 环境变量 / 根级 device_id）。"""
+    devices_in = raw.get("devices")
+    if devices_in is None:
+        return []
+    if not isinstance(devices_in, list):
+        raise ValueError("'devices' must be a list")
+
+    devices: List[DeviceConfig] = []
+    for i, d in enumerate(devices_in):
+        if not isinstance(d, dict):
+            raise ValueError(f"devices[{i}] must be an object")
+        did = d.get("device_id")
+        if not did or not isinstance(did, str):
+            raise ValueError(f"devices[{i}].device_id is required (string)")
+        ids = d.get("account_ids") or []
+        if ids is not None and not isinstance(ids, list):
+            raise ValueError(f"devices[{i}].account_ids must be a list")
+        ui = d.get("wechat_ui")
+        if ui is not None and not isinstance(ui, dict):
+            raise ValueError(f"devices[{i}].wechat_ui must be an object")
+        devices.append(
+            DeviceConfig(
+                device_id=did.strip(),
+                account_ids=[str(x) for x in ids],
+                wechat_ui=dict(ui or {}),
+            )
+        )
+    return devices
+
+
+def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
+    if not isinstance(raw, dict):
+        raise ValueError("config root must be a JSON object")
+
+    metrics_source = str(raw.get("metrics_source") or "auto_live").strip().lower()
+    if metrics_source not in ("auto_live", "redis", "inline", "auto"):
+        raise ValueError("metrics_source must be one of: auto_live, redis, inline, auto")
+
+    rooms_in = raw.get("rooms") or []
+    if not isinstance(rooms_in, list):
+        raise ValueError("'rooms' must be a list")
+    if metrics_source not in ("auto_live", "auto") and not rooms_in:
+        raise ValueError("'rooms' must be non-empty unless metrics_source=auto_live")
+
+    rooms: List[RoomConfig] = []
+    for i, r in enumerate(rooms_in):
+        if not isinstance(r, dict):
+            raise ValueError(f"rooms[{i}] must be an object")
+        rid = r.get("id")
+        if not rid or not isinstance(rid, str):
+            raise ValueError(f"rooms[{i}].id is required (string)")
+        rooms.append(
+            RoomConfig(
+                id=rid,
+                name=str(r.get("name") or rid),
+                target_active_accounts=int(r.get("target_active_accounts", 2)),
+                current_active_accounts=int(r.get("current_active_accounts", 0)),
+                metrics=dict(r.get("metrics") or {}) if isinstance(r.get("metrics"), dict) else {},
+            )
+        )
+
+    acc_in = raw.get("accounts") or []
+    if not isinstance(acc_in, list) or not acc_in:
+        raise ValueError("'accounts' must be a non-empty list")
+    accounts: List[AccountConfig] = []
+    for i, a in enumerate(acc_in):
+        if not isinstance(a, dict):
+            raise ValueError(f"accounts[{i}] must be an object")
+        aid = a.get("account_id")
+        if not aid or not isinstance(aid, str):
+            raise ValueError(f"accounts[{i}].account_id is required (string)")
+        accounts.append(
+            AccountConfig(
+                account_id=aid,
+                display_nickname=str(a.get("display_nickname") or ""),
+                room_enter_count=int(a.get("room_enter_count", 0)),
+                already_following_anchor=bool(a.get("already_following_anchor", False)),
+                seconds_since_last_message_global=float(
+                    a.get("seconds_since_last_message_global", 30.0)
+                ),
+                device_id=str(a.get("device_id") or "").strip(),
+            )
+        )
+
+    devices = _normalize_device_account_bindings(_parse_devices(raw), accounts)
+
+    ui = raw.get("wechat_ui")
+    if ui is not None and not isinstance(ui, dict):
+        raise ValueError("wechat_ui must be an object when present")
+    redis_raw = raw.get("redis")
+    if redis_raw is not None and not isinstance(redis_raw, dict):
+        raise ValueError("redis must be an object when present")
+    auto_live_raw = raw.get("auto_live")
+    if auto_live_raw is not None and not isinstance(auto_live_raw, dict):
+        raise ValueError("auto_live must be an object when present")
+
+    return SchedulingConfig(
+        devices=devices,
+        wechat_ui=dict(ui or {}),
+        rooms=rooms,
+        accounts=accounts,
+        metrics_source=metrics_source,
+        redis=dict(redis_raw or {}),
+        auto_live=dict(auto_live_raw or {}),
+        default_target_active_accounts=int(raw.get("default_target_active_accounts", 2)),
+    )
+
+
+def _normalize_device_account_bindings(
+    devices: List[DeviceConfig],
+    accounts: List[AccountConfig],
+) -> List[DeviceConfig]:
+    """补全设备与账号绑定：devices[].account_ids > 账号级 device_id > 单设备绑定全部账号。"""
+    if not devices:
+        return devices
+
+    assigned: set[str] = set()
+    normalized: List[DeviceConfig] = []
+    for dev in devices:
+        ids = list(dev.account_ids)
+        if not ids:
+            ids = [a.account_id for a in accounts if a.device_id == dev.device_id]
+        if not ids and len(devices) == 1:
+            ids = [a.account_id for a in accounts if not a.device_id]
+        if not ids and len(devices) == 1:
+            ids = [a.account_id for a in accounts]
+        normalized.append(replace(dev, account_ids=ids))
+        assigned.update(ids)
+
+    for acc in accounts:
+        if acc.device_id and acc.account_id not in assigned:
+            matched = next((d for d in normalized if d.device_id == acc.device_id), None)
+            if matched is None:
+                normalized.append(
+                    DeviceConfig(device_id=acc.device_id, account_ids=[acc.account_id])
+                )
+            elif acc.account_id not in matched.account_ids:
+                normalized = [
+                    replace(d, account_ids=d.account_ids + [acc.account_id])
+                    if d.device_id == acc.device_id
+                    else d
+                    for d in normalized
+                ]
+            assigned.add(acc.account_id)
+
+    return normalized
+
+
+def device_for_account(cfg: SchedulingConfig, account_id: str) -> Optional[str]:
+    for dev in cfg.devices:
+        if account_id in dev.account_ids:
+            return dev.device_id
+    acc = next((a for a in cfg.accounts if a.account_id == account_id), None)
+    if acc and acc.device_id:
+        return acc.device_id
+    if len(cfg.devices) == 1:
+        return cfg.devices[0].device_id
+    return None
+
+
+def require_devices(cfg: SchedulingConfig) -> List[DeviceConfig]:
+    """真机 RPA 前校验：devices 必须在 scheduling_config.json 中配置。"""
+    if not cfg.devices:
+        raise ValueError(
+            f"未配置 Android 设备。请编辑 {CONFIG_FILE_PATH} 中的 devices[]，"
+            "为每台手机填写 device_id 与 account_ids。"
+        )
+    return cfg.devices
+
+
+def resolve_device_serial(device: Optional[str], cfg: Optional[SchedulingConfig] = None) -> str:
+    """
+    解析 Appium 使用的设备序列号。
+
+    优先使用显式传入的 ``device``；否则从 ``scheduling_config.json`` 读取（仅一台时）。
+    """
+    if device and str(device).strip():
+        return str(device).strip()
+
+    loaded = cfg or load_scheduling_config()
+    devs = require_devices(loaded)
+    if len(devs) == 1:
+        return devs[0].device_id
+    raise ValueError(
+        f"未指定 device，且 {CONFIG_FILE_PATH} 中配置了 {len(devs)} 台设备。"
+        "真机流程请通过 devices[] 逐台调用，或仅保留一台设备。"
+    )
+
+
+_LEGACY_CONFIG_FILENAMES = frozenset(
+    {
+        "scheduling_config.template.json",
+        "demo_scheduling_config.example.json",
+        "wechat_channel_live_config.json",
+        "wechat_channel_live_demo_config.json",
+    }
+)
+
+
+def _resolve_config_path(explicit_path: Optional[str] = None) -> Path:
+    """解析配置文件路径，兼容旧文件名与相对路径。"""
+    if not explicit_path or not explicit_path.strip():
+        if CONFIG_FILE_PATH.is_file():
+            return CONFIG_FILE_PATH
+        raise FileNotFoundError(
+            f"未找到调度配置文件: {CONFIG_FILE_PATH}。"
+            "请创建该文件或在环境变量 WECHAT_SCHEDULING_CONFIG 中指定路径。"
+        )
+
+    raw = explicit_path.strip()
+    p = Path(raw).expanduser()
+
+    if p.name in _LEGACY_CONFIG_FILENAMES or p.name.endswith(".template.json"):
+        canonical = CONFIG_FILE_PATH if p.name != CONFIG_FILE_PATH.name else p.parent / CONFIG_FILE_PATH.name
+        if not canonical.is_file() and p.parent / "scheduling_config.json" == canonical:
+            canonical = p.parent / "scheduling_config.json"
+        if canonical.is_file():
+            import logging
+
+            logging.getLogger(__name__).warning(
+                "配置文件 %s 已废弃，已自动改用 %s",
+                p.name,
+                canonical,
+            )
+            return canonical.resolve()
+
+    candidates: List[Path] = [p]
+    if not p.is_absolute():
+        candidates.extend(
+            [
+                _REPO_ROOT / p,
+                _MODULE_DIR / p.name,
+                _MODULE_DIR / "scheduling_config.json",
+                CONFIG_FILE_PATH,
+            ]
+        )
+    else:
+        candidates.append(CONFIG_FILE_PATH)
+
+    seen: set[str] = set()
+    for candidate in candidates:
+        key = str(candidate.resolve()) if candidate.exists() else str(candidate)
+        if key in seen:
+            continue
+        seen.add(key)
+        if candidate.is_file():
+            return candidate.resolve()
+
+    hint = CONFIG_FILE_PATH.resolve()
+    raise FileNotFoundError(
+        f"scheduling config not found: {p}\n"
+        f"当前项目唯一配置文件为: {hint}\n"
+        f"请使用: python -m wechat_channel_live.main --config {hint} ..."
+        f"或直接省略 --config（默认读取该文件）。"
+    )
+
+
+def load_scheduling_config(explicit_path: Optional[str] = None) -> SchedulingConfig:
+    """
+    加载顺序：显式 ``--config`` → ``WECHAT_SCHEDULING_CONFIG`` →
+    ``wechat_channel_live/scheduling_config.json``。
+    """
+    if explicit_path and explicit_path.strip():
+        p = _resolve_config_path(explicit_path)
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        return parse_scheduling_config(raw)
+
+    env_p = os.environ.get("WECHAT_SCHEDULING_CONFIG", "").strip()
+    if env_p:
+        p = _resolve_config_path(env_p)
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        return parse_scheduling_config(raw)
+
+    p = _resolve_config_path(None)
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    return parse_scheduling_config(raw)

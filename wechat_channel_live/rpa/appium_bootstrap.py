@@ -105,7 +105,10 @@ def bootstrap_appium_for_wechat(
 
     host = os.environ.get("APPIUM_HOST", "127.0.0.1") if host is None else host
     port = int(os.environ.get("APPIUM_PORT", "4723")) if port is None else int(port)
-    device = os.environ.get("ANDROID_DEVICE_ID", "ADDK6R4B25004242") if device is None else device
+
+    from wechat_channel_live.scheduling_config import resolve_device_serial
+
+    device = resolve_device_serial(device)
 
     ensure_appium_environment(
         host=host,

@@ -11,9 +11,9 @@
   },
   "behavior_a": {
     "action": "text_comment",
-    "text": "声音挺清楚的",
+    "text": "晚上好",
     "reason": "second_category_text:anchor",
-    "delay": 23.259605458623472
+    "delay": 19.732774883872466
   },
   "navigation_ok": false,
   "metrics_note": "PLACEHOLDER: collector_channel_metrics.fetch_live_metrics_placeholder 未接视频号助手数据大屏；接入后替换为真实 LiveMetricsSnapshot。",

@@ -1,0 +1,42 @@
+{
+  "metrics_source": "auto_live",
+  "default_target_active_accounts": 2,
+  "auto_live": {
+    "enabled": true,
+    "host": "192.168.105.222",
+    "port": 6379,
+    "password": "autolive",
+    "db": 0,
+    "live_rooms_key": "auto_live:live_rooms",
+    "live_metrics_key": "auto_live:live_metrics",
+    "event_bus_key_template": "auto_live:bus:events:{live_id}",
+    "metrics_queue_scan_count": 200
+  },
+  "devices": [
+    {
+      "device_id": "ADDK6R4B25004242",
+      "account_ids": ["acc_1"]
+    }
+  ],
+  "wechat_ui": {
+    "live_room": "师徒四人棋牌",
+    "live_message": "这是直播嘛，还是录播"
+  },
+  "rooms": [],
+  "accounts": [
+    {
+      "account_id": "acc_1",
+      "display_nickname": "水军1",
+      "room_enter_count": 6,
+      "already_following_anchor": false,
+      "seconds_since_last_message_global": 30.0
+    },
+    {
+      "account_id": "acc_2",
+      "display_nickname": "水军2",
+      "room_enter_count": 3,
+      "already_following_anchor": false,
+      "seconds_since_last_message_global": 45.0
+    }
+  ]
+}

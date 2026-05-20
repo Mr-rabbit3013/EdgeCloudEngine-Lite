@@ -82,6 +82,39 @@ class SchedulerLoopConfig:
 
 
 @dataclass
+class RedisMetricsConfig:
+    """调度打分用 Redis 连接与 key 约定（可被环境变量 / JSON 配置覆盖）。"""
+
+    enabled: bool = True
+    host: str = "192.168.105.222"
+    port: int = 6379
+    password: str = "autolive"
+    db: int = 0
+    # 伪代码 key：wechat:live:metrics:{room_id}
+    key_template: str = "wechat:live:metrics:{room_id}"
+    # hash | json
+    storage: str = "hash"
+    socket_timeout_sec: float = 5.0
+
+
+@dataclass
+class AutoLiveRedisConfig:
+    """auto_live 业务 Redis：直播间 hash、指标队列、事件流 key 约定。"""
+
+    enabled: bool = True
+    host: str = "192.168.105.222"
+    port: int = 6379
+    password: str = "autolive"
+    db: int = 0
+    live_rooms_key: str = "auto_live:live_rooms"
+    live_metrics_key: str = "auto_live:live_metrics"
+    event_bus_key_template: str = "auto_live:bus:events:{live_id}"
+    socket_timeout_sec: float = 5.0
+    # 从指标队列尾部扫描条数，取各 live_id 最新一条
+    metrics_queue_scan_count: int = 200
+
+
+@dataclass
 class AccountPolicyConfig:
     """账号单场 / 当日 / 冷却等默认策略（与执行层、账号池字段对齐）。"""
 

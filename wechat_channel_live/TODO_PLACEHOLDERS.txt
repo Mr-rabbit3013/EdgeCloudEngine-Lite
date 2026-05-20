@@ -9,7 +9,7 @@
   发现→视频号→（可选）直播卡片；控件文案依赖 WeChatLiveUIConfig，需 dump 后校准。
 - wechat_channel_live/rpa/appium_behavior_executor.py
   点赞/关注/发评/分享：依赖 WeChatLiveUIConfig 中各 hint，未配置则对应动作返回 False。
-- wechat_channel_live/example_usage.py
+- wechat_channel_live/main.py
   默认串联：bootstrap → 导航 → dump/snapshot → 写 report；行为 A 执行需 --execute-plan。
 
 【PLACEHOLDER · 需业务接入】

@@ -55,9 +55,14 @@ class WeChatChannelsNav:
         try:
             actual_x, actual_y = self.ui.apply_coordinate_jitter(x, y)
             print(f"[Nav] 点击 {label}: ({x}, {y}) → 实际 ({actual_x}, {actual_y})")
-            self.driver.tap(actual_x, actual_y)
+            try:
+                from auto_engine_client.api.appium.automator import click
 
-            # 点击后等待页面响应
+                click(actual_x, actual_y)
+            except ImportError:
+                # Appium tap 需传入坐标列表，而非两个独立 int
+                self.driver.tap([(actual_x, actual_y)])
+
             time.sleep(0.5)
             return True
         except Exception as e:
@@ -140,9 +145,9 @@ class WeChatChannelsNav:
             True 表示成功进入视频号，False 表示失败
         """
         # 步骤 1: 点击"发现"Tab
-        if not self._tap_discover_tab():
-            print("[Nav] ❌ 点击发现Tab 失败")
-            return False
+        # if not self._tap_discover_tab():
+        #     print("[Nav] ❌ 点击发现Tab 失败")
+        #     return False
 
         # 等待页面稳定
         self._wait_for_stabilize()
@@ -182,9 +187,9 @@ class WeChatChannelsNav:
             True 表示成功进入直播间列表，False 表示失败
         """
         # 步骤 1: 进入视频号
-        if not self.open_video_channel_from_discover():
-            print("[Nav] ❌ 进入视频号失败")
-            return False
+        # if not self.open_video_channel_from_discover():
+        #     print("[Nav] ❌ 进入视频号失败")
+        #     return False
 
         # 步骤 2: 进入直播 Tab
         if not self.enter_live_tab():
