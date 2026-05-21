@@ -38,12 +38,12 @@ def _ensure_mobile_appium_env_for_self_check(device_id: str) -> None:
     """
     if os.environ.get("ROBOT_WORKER_ROLE", "").strip().lower() != "mobile":
         return
-    os.environ.setdefault("AUTOENGINE_APPIUM_SERVER_URL", "http://127.0.0.1:4725/wd/hub")
+    os.environ.setdefault("AUTOENGINE_APPIUM_SERVER_URL", "http://127.0.0.1:4723/wd/hub")
     if not (os.environ.get("AUTOENGINE_APPIUM_CAPS_JSON") or "").strip():
         os.environ["AUTOENGINE_APPIUM_CAPS_JSON"] = json.dumps(
             {
                 "platformName": "Android",
-                "platformVersion": "12",
+                "platformVersion": "16",
                 "deviceName": device_id,
                 "automationName": "UiAutomator2",
                 "noReset": True,

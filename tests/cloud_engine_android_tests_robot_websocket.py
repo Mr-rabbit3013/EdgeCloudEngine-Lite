@@ -27,9 +27,12 @@ from engine_core.client_devices_manager import client_device_manager
 from engine_core.logger import logger
 
 # WebSocket 配置（与 wy_robot_websocket.py 的 WyRobotWebSocketConfig 保持一致）
-WS_URL = "ws://0.0.0.0:8765"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
-# WS_URL = "ws://127.0.0.1:8765"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
-TARGET_ID = "R28M701VJTJ"  # 机器人目标 ID
+# WS_URL = "ws://0.0.0.0:8765"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
+WS_URL = "ws://127.0.0.1:8765"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
+# WS_URL = "ws://127.0.0.1:8766"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
+# TARGET_ID = "R28M701VJTJ"  # 机器人目标 ID
+# TARGET_ID = "robot_target_id"  # 机器人目标 ID
+TARGET_ID = "RFCX60B0LBN"  # 机器人目标 ID
 
 APP_PKG = "com.autobee.engine.app"
 APP_ACTIVITY = "com.cloud.engine.app.MainActivity"
@@ -94,8 +97,8 @@ def smoking_test():
         (int(w * 0.8), int(h * 0.35)),
         (int(w * 0.8), int(h * 0.7)),
     ]
-    drag_by_points(points, 50)
-    swipe_by_points(points, 50)
+    drag_by_points(points, 50.0)
+    swipe_by_points(points, 50.0)
     logger.info("ocr_result=%s", find_selector_by_ocr(""))
 
     # Step 2: 上下滑动
@@ -142,12 +145,13 @@ def smoking_test():
 
     # Step 8: 应用切换
     start_app("com.taobao.taobao", "")
+    start_app("com.uc108.mobile.hagd.samsung", "")
     time.sleep(1.0)
     start_app(APP_PKG, APP_ACTIVITY)
 
     # Step 9: 回溯产物
     dump("android_app_smoke_dump.xml")
-    snapshot("android_app_smoke_snapshot.png")
+    snapshot("C:/zyc_work/android_app_smoke_snapshot.png")
 
     # Step 10: API 覆盖 - 树结构查询
     parents = get_parents(input_sel, timeout=2.0)

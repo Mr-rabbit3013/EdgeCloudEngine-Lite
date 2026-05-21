@@ -28,6 +28,7 @@ App 端（手机）自动化驱动入口。
 """
 
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -54,12 +55,15 @@ def _run_appium_cmd(args: list, timeout: float = 15.0) -> Tuple[int, str]:
     运行 appium 子命令，返回 (exit_code, stdout+stderr)。
     """
     try:
+        env = os.environ.copy()
+        env["MSYS_NO_PATHCONV"] = "1"
         result = subprocess.run(
             ["appium", *args],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
             timeout=timeout,
+            env=env,
         )
         return result.returncode, (result.stdout or "")
     except Exception as e:  # pragma: no cover - 环境相关错误
@@ -129,6 +133,7 @@ def _start_appium_server(
     备注：
     - 为避免阻塞当前进程，使用 Popen 启动，不做强制守护；
     - 仅做简单的启动命令：appium --address host --port port --base-path base_path
+    - 重要：会将当前进程的环境变量传递给子进程，确保 ANDROID_HOME 等变量生效
     """
     cmd = [
         "appium",
@@ -140,12 +145,29 @@ def _start_appium_server(
         base_path,
     ]
     logger.info(f"尝试启动本地 Appium Server: {' '.join(cmd)}")
+    
+    # 获取当前环境变量并传递给子进程
+    env = os.environ.copy()
+
+    # Git Bash (MSYS2) 会将以 / 开头的参数自动转为 Windows 路径
+    # 例如 "/" → "C:/Program Files/Git/"，导致 Appium --base-path 解析失败
+    # 设置此环境变量禁止 MSYS 路径转换
+    env["MSYS_NO_PATHCONV"] = "1"
+
+    # 确保 Android SDK 环境变量已设置
+    sdk_root = load_android_sdk_env_from_project_config()
+    if sdk_root:
+        env["ANDROID_HOME"] = sdk_root
+        env["ANDROID_SDK_ROOT"] = sdk_root
+        logger.info(f"[Appium] 启动时将使用 Android SDK: {sdk_root}")
+    
     try:
-        # 不阻塞当前进程
+        # 不阻塞当前进程，传递环境变量
         subprocess.Popen(
             cmd,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            env=env,  # 关键：传递包含 ANDROID_HOME 的环境变量
         )
     except Exception as e:  # pragma: no cover - 环境相关错误
         logger.error(f"启动 Appium Server 失败: {e}")

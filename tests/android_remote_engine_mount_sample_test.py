@@ -68,7 +68,7 @@ def main() -> None:
     _load_sdk_env()
     host = os.environ.get("APPIUM_HOST", "127.0.0.1")
     port = int(os.environ.get("APPIUM_PORT", "4725"))
-    device = os.environ.get("ANDROID_DEVICE_ID", "R28M701VJTJ")
+    device = os.environ.get("ANDROID_DEVICE_ID", "RFCX60B0LBN")
 
     ensure_appium_environment(
         host=host,
