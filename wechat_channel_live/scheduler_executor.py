@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import random
 import time
 from dataclasses import dataclass
@@ -13,6 +14,8 @@ from wechat_channel_live.interfaces import IAccountPool
 from wechat_channel_live.models import SchedulerAssignment
 from wechat_channel_live.rpa.wechat_channels_nav import WeChatChannelsNav
 from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -75,7 +78,7 @@ class SchedulerExecutor:
         self.account_pool.reset_messages_this_session(account.id)
 
         entry_delay = random.uniform(self.config.entry_delay_min, self.config.entry_delay_max)
-        print(f"[Executor] 账号 {account.nickname} 进场延迟 {entry_delay:.1f}s...")
+        logger.info("[Executor] 账号 %s 进场延迟 %.1fs", account.nickname, entry_delay)
         time.sleep(entry_delay)
 
         session_id = f"{account.id}_{room.id}_{time.time()}"
@@ -91,15 +94,15 @@ class SchedulerExecutor:
         }
 
         observe = random.uniform(self.config.first_post_delay_min, self.config.first_post_delay_max)
-        print(f"[Executor] 账号 {account.nickname} 进场后观察等待 {observe:.1f}s...")
+        logger.info("[Executor] 账号 %s 进场后观察等待 %.1fs", account.nickname, observe)
         time.sleep(observe)
 
-        print(f"[Executor] ✅ 账号 {account.nickname} 进入直播间 {room.name}")
+        logger.info("[Executor] 账号 %s 进入直播间 %s", account.nickname, room.name)
         return True
 
     def execute_exit(self, account_id: str, reason: str = "正常退出") -> bool:
         if account_id not in self._active_sessions:
-            print(f"[Executor] ⚠️ 账号 {account_id} 无活跃会话")
+            logger.warning("[Executor] 账号 %s 无活跃会话", account_id)
             return False
 
         session = self._active_sessions[account_id]
@@ -107,7 +110,7 @@ class SchedulerExecutor:
         room = session["room"]
 
         exit_delay = random.uniform(self.config.exit_delay_min, self.config.exit_delay_max)
-        print(f"[Executor] 账号 {account.nickname} 退场延迟 {exit_delay:.1f}s...")
+        logger.info("[Executor] 账号 %s 退场延迟 %.1fs", account.nickname, exit_delay)
         time.sleep(exit_delay)
 
         self.account_pool.update_account_status(
@@ -119,7 +122,7 @@ class SchedulerExecutor:
 
         del self._active_sessions[account_id]
 
-        print(f"[Executor] ✅ 账号 {account.nickname} 退出直播间 {room.name} ({reason})")
+        logger.info("[Executor] 账号 %s 退出直播间 %s (%s)", account.nickname, room.name, reason)
         return True
 
     def check_sessions(
@@ -195,4 +198,4 @@ class SchedulerExecutor:
         for account_id in list(self._active_sessions.keys()):
             self.execute_exit(account_id, reason="系统关闭")
 
-        print("[Executor] 所有会话已关闭")
+        logger.info("[Executor] 所有会话已关闭")

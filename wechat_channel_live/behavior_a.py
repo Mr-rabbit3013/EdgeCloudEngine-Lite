@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 
-from wechat_channel_live.config import BehaviorAConfig
+from wechat_channel_live.config import BehaviorAConfig, SchedulingStrategyConfig
 from wechat_channel_live.dedup import PhraseCooldownBook
 from wechat_channel_live.models import (
     Account,
@@ -47,8 +47,17 @@ class BehaviorAExecuteResult:
 
 
 class BehaviorAEngine:
-    def __init__(self, cfg: BehaviorAConfig, phrase_book: Optional[PhraseCooldownBook] = None):
+    def __init__(
+        self,
+        cfg: BehaviorAConfig,
+        phrase_book: Optional[PhraseCooldownBook] = None,
+        participation_cfg: Optional[SchedulingStrategyConfig] = None,
+        *,
+        max_accounts_per_room: int = 2,
+    ):
         self.cfg = cfg
+        self.participation_cfg = participation_cfg or SchedulingStrategyConfig()
+        self.max_accounts_per_room = max_accounts_per_room
         self.phrase_book = phrase_book or PhraseCooldownBook(
             same_phrase_room_cooldown_sec=cfg.same_phrase_room_cooldown_sec,
             cross_account_block_sec=cfg.cross_account_same_text_block_sec,
@@ -59,6 +68,8 @@ class BehaviorAEngine:
         ctx: BehaviorAContext,
         *,
         higher_priority_pending: bool = False,
+        skip_participation_roll: bool = False,
+        participation_prob: Optional[float] = None,
         rng: random.Random | None = None,
     ) -> BehaviorAPlan:
         """
@@ -71,8 +82,15 @@ class BehaviorAEngine:
         chk = preconditions_proactive_a(ctx, self.cfg)
         if not chk.ok:
             return BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace=chk.reason)
-        if not roll_participate(self.cfg, ctx.room.demand_score, rng=r):
-            return BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace="participation_roll_miss")
+        if not skip_participation_roll:
+            if not roll_participate(
+                ctx.room.demand_score,
+                participation_cfg=self.participation_cfg,
+                participation_prob=participation_prob,
+                max_accounts_per_room=self.max_accounts_per_room,
+                rng=r,
+            ):
+                return BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace="participation_roll_miss")
 
         if self.cfg.like_enabled:
             if ctx.room.anchor_asked_like or (
@@ -147,7 +165,7 @@ class BehaviorAEngine:
         """根据账号/直播间与参与概率生成行为计划（不执行 Appium）。"""
         r = rng or random.Random()
         p = max(0.0, min(1.0, participation_prob))
-        if p < 1.0 and r.random() > p:
+        if p < 1.0 and r.random() >= p:
             plan = BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace="participation_prob_gate")
             return BehaviorAExecuteResult(success=True, action_type=BehaviorAActionKind.NONE, plan=plan)
 
@@ -155,7 +173,12 @@ class BehaviorAEngine:
             room=LiveRoomRuntimeSnapshot(room_id=room.id, demand_score=demand_score),
             account=AccountRuntimeSnapshot(account_id=account.id),
         )
-        plan = self.maybe_plan(ctx, rng=r)
+        plan = self.maybe_plan(
+            ctx,
+            rng=r,
+            skip_participation_roll=True,
+            participation_prob=p,
+        )
         return BehaviorAExecuteResult(success=True, action_type=plan.action, plan=plan)
 
     def confirm_text_used(self, room_id: str, text: str) -> None:

@@ -10,9 +10,16 @@ from dataclasses import fields, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from wechat_channel_live.scheduling_config import RoomConfig, SchedulingConfig
+from wechat_channel_live.scheduling_config import RoomConfig, SchedulingConfig, build_scheduler_loop_config
 
 logger = logging.getLogger(__name__)
+
+
+def _load_strategy_config(cfg: SchedulingConfig) -> Any:
+    from wechat_channel_live.config import parse_scheduling_strategy_config
+
+    raw = cfg.scheduling_strategy or cfg.participation_probability or None
+    return parse_scheduling_strategy_config(raw)
 
 
 def _parse_redis_metrics_config(raw: Dict[str, Any]) -> Any:
@@ -128,7 +135,7 @@ def discover_and_build_scheduling_inputs(
     auto_cfg = _build_auto_live_redis_config(cfg)
     live_records: List[AutoLiveRoomRecord] = fetch_live_rooms_from_redis(auto_cfg)
     overrides = _room_overrides_by_id(cfg)
-    default_target = cfg.default_target_active_accounts
+    default_target = cfg.max_accounts_per_room
 
     live_ids = [r.live_id for r in live_records]
     snapshots, new_cumulative = fetch_room_metrics_snapshots(
@@ -141,7 +148,7 @@ def discover_and_build_scheduling_inputs(
     out: List[LiveRoomSchedulingInput] = []
     for rec in live_records:
         override = overrides.get(rec.live_id) or overrides.get(rec.room_id)
-        name = rec.live_description or rec.game_name or rec.anchor_nickname or rec.live_id
+        name = rec.live_room_name
         target = override.target_active_accounts if override else default_target
         current = override.current_active_accounts if override else active_counts.get(rec.live_id, 0)
         metrics = snapshots.get(rec.live_id) or LiveMetricsSnapshot(room_id=rec.live_id)
@@ -234,51 +241,83 @@ def _format_cycle_report(
                 "live_id": r.live_id,
                 "room_id": r.room_id,
                 "game_name": r.game_name,
+                "txvideo_nickname": r.txvideo_nickname,
                 "anchor_nickname": r.anchor_nickname,
                 "live_description": r.live_description,
+                "live_room_name": r.live_room_name,
             }
             for r in live_records
         ]
+    if core.get("room_metrics_detail"):
+        report["room_metrics_detail"] = core["room_metrics_detail"]
     return report
 
 
-def print_cycle_summary(report: Dict[str, Any]) -> None:
+def log_cycle_summary(report: Dict[str, Any]) -> None:
     idx = report.get("cycle_index", 0)
     rooms = report.get("live_rooms") or []
     scores = report.get("room_demand_scores") or {}
+    metrics_detail = report.get("room_metrics_detail") or {}
     scheduling = report.get("scheduling") or {}
-    print(f"\n========== 调度周期 #{idx} ==========")
-    print(f"在线直播间: {len(rooms)}")
+    logger.info("[调度决策] ========== 调度周期 #%d ==========", idx)
+    logger.info("[调度决策] 在线直播间: %d", len(rooms))
     for r in rooms:
         lid = r["live_id"]
         score = scores.get(lid, 0.0)
-        print(f"  - {lid} | {r.get('live_description') or r.get('game_name')} | 需求分={score:.2f}")
-    print(f"分配结果: success={scheduling.get('success')} assignments={len(scheduling.get('assignments') or [])}")
-    if scheduling.get("failure_reason"):
-        print(f"  原因: {scheduling['failure_reason']}")
-    for a in scheduling.get("assignments") or []:
-        print(
-            f"  → 账号 {a['account_id']} ({a['nickname']}) → 直播间 {a['room_id']} "
-            f"score={a['room_demand_score']:.2f} p={a['participation_prob']:.2f}"
+        md = metrics_detail.get(lid) or {}
+        logger.info(
+            "[调度决策]   - %s | %s | 需求分=%.2f | 在线=%.0f 评论5m=%.0f 点赞5m=%.0f "
+            "评论率=%.6f 点赞率=%.6f",
+            lid,
+            r.get("live_room_name") or r.get("txvideo_nickname"),
+            score,
+            md.get("avg_online_users", 0),
+            md.get("comments_5m", 0),
+            md.get("likes_5m", 0),
+            md.get("comment_rate", 0),
+            md.get("like_rate", 0),
         )
+    logger.info(
+        "[调度决策] 分配结果: success=%s assignments=%d",
+        scheduling.get("success"),
+        len(scheduling.get("assignments") or []),
+    )
+    if scheduling.get("failure_reason"):
+        logger.info("[调度决策]   原因: %s", scheduling["failure_reason"])
+    for a in scheduling.get("assignments") or []:
+        logger.info(
+            "[调度决策]   → 账号 %s (%s) → 直播间 %s score=%.2f P=%.2f",
+            a["account_id"],
+            a["nickname"],
+            a["room_id"],
+            a["room_demand_score"],
+            a["participation_prob"],
+        )
+
+
+# 兼容旧名
+print_cycle_summary = log_cycle_summary
 
 
 def run_auto_live_scheduler_cycle(
     cfg: SchedulingConfig,
     *,
     pool: Any,
-    active_counts: Dict[str, int],
     prev_cumulative_by_live: Dict[str, Dict[str, int]],
     cycle_index: int = 0,
     interval_sec: float = 300.0,
-) -> Tuple[Dict[str, Any], Dict[str, int], Dict[str, Dict[str, int]]]:
+) -> Tuple[Dict[str, Any], Dict[str, Dict[str, int]], Dict[str, Any]]:
     from wechat_channel_live.behavior_a import BehaviorAEngine
-    from wechat_channel_live.config import BehaviorAConfig, DemandScoreConfig, SchedulerLoopConfig
-    from wechat_channel_live.demand_scoring import compute_demand_score
+    from wechat_channel_live.config import (
+        BehaviorAConfig,
+        parse_demand_score_config,
+    )
+    from wechat_channel_live.demand_scoring import compute_demand_score, demand_score_breakdown, log_demand_score_breakdown
     from wechat_channel_live.scheduling_engine import run_scheduling_cycle
 
     source = resolve_metrics_source(cfg)
     live_records: List[Any] = []
+    active_counts = pool.count_active_accounts_per_room()
     if source == "auto_live":
         inputs, new_cumulative, live_records = discover_and_build_scheduling_inputs(
             cfg,
@@ -290,19 +329,39 @@ def run_auto_live_scheduler_cycle(
         inputs = build_scheduling_inputs(cfg)
         new_cumulative = prev_cumulative_by_live
 
-    demand_cfg = DemandScoreConfig()
-    loop_cfg = SchedulerLoopConfig(interval_sec=interval_sec)
+    demand_cfg = parse_demand_score_config(cfg.demand_score or None)
+    strategy_cfg = _load_strategy_config(cfg)
+    loop_cfg = build_scheduler_loop_config(cfg, interval_sec=interval_sec)
     behavior_cfg = BehaviorAConfig(min_demand_score_to_act=0.0, danmu_density_threshold=0.0)
 
-    room_scores = {inp.room.id: compute_demand_score(inp.metrics, demand_cfg) for inp in inputs}
-    cycle = run_scheduling_cycle(inputs, pool, demand_cfg=demand_cfg, loop_cfg=loop_cfg, behavior_cfg=behavior_cfg)
+    room_scores: Dict[str, float] = {}
+    room_metrics_detail: Dict[str, Dict[str, float]] = {}
+    for inp in inputs:
+        breakdown = demand_score_breakdown(inp.metrics, demand_cfg)
+        room_scores[inp.room.id] = breakdown["demand_score"]
+        room_metrics_detail[inp.room.id] = breakdown
+        log_demand_score_breakdown(
+            live_id=inp.room.id,
+            room_name=inp.room.name,
+            breakdown=breakdown,
+            cfg=demand_cfg,
+        )
+
+    cycle = run_scheduling_cycle(
+        inputs,
+        pool,
+        demand_cfg=demand_cfg,
+        loop_cfg=loop_cfg,
+        strategy_cfg=strategy_cfg,
+    )
 
     for a in cycle.assignments:
-        active_counts[a.room.id] = active_counts.get(a.room.id, 0) + 1
+        pool.mark_assigned(a.account.id, a.room.id)
 
     core = {
         "metrics_source": source,
         "room_demand_scores": {k: round(v, 4) for k, v in room_scores.items()},
+        "room_metrics_detail": room_metrics_detail,
         "scheduling": {
             "success": cycle.success,
             "failure_reason": cycle.failure_reason,
@@ -321,14 +380,47 @@ def run_auto_live_scheduler_cycle(
             ],
         },
         "pool": pool,
-        "engine": BehaviorAEngine(behavior_cfg),
+        "engine": BehaviorAEngine(
+            behavior_cfg,
+            participation_cfg=strategy_cfg,
+            max_accounts_per_room=cfg.max_accounts_per_room,
+        ),
+        "max_accounts_per_room": cfg.max_accounts_per_room,
         "demand_cfg": demand_cfg,
+        "strategy_cfg": strategy_cfg,
+        "participation_cfg": strategy_cfg,
         "behavior_cfg": behavior_cfg,
         "room_scores": room_scores,
         "cycle": cycle,
     }
     report = _format_cycle_report(core, live_records=live_records, cycle_index=cycle_index)
-    return report, active_counts, new_cumulative, core
+    return report, new_cumulative, core
+
+
+def log_participation_gates_for_assignments(
+    assignments: List[Any],
+    *,
+    cycle_index: Optional[int] = None,
+) -> List[dict]:
+    """对调度分配结果做 P 掷骰并输出日志（dry-run 用，不启动 RPA）。"""
+    from wechat_channel_live.triggers import log_rpa_participation_gate_summary, roll_rpa_execution
+
+    if not assignments:
+        return []
+
+    gates: List[dict] = []
+    for assignment in assignments:
+        gate_result = roll_rpa_execution(
+            account_id=assignment.account.id,
+            room_id=assignment.room.id,
+            participation_prob=float(assignment.participation_prob),
+            nickname=getattr(assignment.account, "nickname", "") or assignment.account.id,
+            room_name=getattr(assignment.room, "name", "") or assignment.room.id,
+        )
+        gates.append(gate_result.to_dict())
+
+    log_rpa_participation_gate_summary(gates, cycle_index=cycle_index)
+    return gates
 
 
 def run_scheduler_loop(
@@ -340,29 +432,33 @@ def run_scheduler_loop(
     on_cycle_complete: Optional[Any] = None,
 ) -> None:
     pool = build_account_pool(cfg)
-    active_counts: Dict[str, int] = {}
     prev_cumulative: Dict[str, Dict[str, int]] = {}
     cycle_index = 0
 
     if report_dir:
         report_dir.mkdir(parents=True, exist_ok=True)
 
-    logger.info("启动 auto_live 调度循环，间隔 %.0fs", interval_sec)
-    print(f"auto_live 调度循环已启动，每 {interval_sec:.0f}s 监测 Redis 并调度（Ctrl+C 退出）")
+    logger.info("启动 auto_live 调度循环，间隔 %.0fs（Ctrl+C 退出）", interval_sec)
 
     try:
         while True:
             cycle_index += 1
             try:
-                report, active_counts, prev_cumulative, core = run_auto_live_scheduler_cycle(
+                report, prev_cumulative, core = run_auto_live_scheduler_cycle(
                     cfg,
                     pool=pool,
-                    active_counts=active_counts,
                     prev_cumulative_by_live=prev_cumulative,
                     cycle_index=cycle_index,
                     interval_sec=interval_sec,
                 )
-                print_cycle_summary(report)
+                log_cycle_summary(report)
+                if on_cycle_complete is None and core.get("cycle") is not None:
+                    cycle = core["cycle"]
+                    gates = log_participation_gates_for_assignments(
+                        cycle.assignments,
+                        cycle_index=cycle_index,
+                    )
+                    report["participation_gates"] = gates
                 if report_dir:
                     path = report_dir / f"scheduler_cycle_{cycle_index:04d}.json"
                     path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -375,23 +471,33 @@ def run_scheduler_loop(
                 break
             time.sleep(interval_sec)
     except KeyboardInterrupt:
-        print("\n调度循环已停止")
+        logger.info("调度循环已停止")
 
 
 def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
     from wechat_channel_live.behavior_a import BehaviorAEngine
-    from wechat_channel_live.config import BehaviorAConfig, DemandScoreConfig, SchedulerLoopConfig
+    from wechat_channel_live.config import (
+        BehaviorAConfig,
+        parse_demand_score_config,
+    )
     from wechat_channel_live.demand_scoring import compute_demand_score
     from wechat_channel_live.scheduling_engine import run_scheduling_cycle
 
     pool = build_account_pool(cfg)
     inputs = build_scheduling_inputs(cfg)
-    demand_cfg = DemandScoreConfig()
-    loop_cfg = SchedulerLoopConfig()
+    demand_cfg = parse_demand_score_config(cfg.demand_score or None)
+    strategy_cfg = _load_strategy_config(cfg)
+    loop_cfg = build_scheduler_loop_config(cfg)
     behavior_cfg = BehaviorAConfig(min_demand_score_to_act=0.0, danmu_density_threshold=0.0)
 
     room_scores = {inp.room.id: compute_demand_score(inp.metrics, demand_cfg) for inp in inputs}
-    cycle = run_scheduling_cycle(inputs, pool, demand_cfg=demand_cfg, loop_cfg=loop_cfg, behavior_cfg=behavior_cfg)
+    cycle = run_scheduling_cycle(
+        inputs,
+        pool,
+        demand_cfg=demand_cfg,
+        loop_cfg=loop_cfg,
+        strategy_cfg=strategy_cfg,
+    )
 
     return {
         "metrics_source": resolve_metrics_source(cfg),
@@ -414,8 +520,15 @@ def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
             ],
         },
         "pool": pool,
-        "engine": BehaviorAEngine(behavior_cfg),
+        "engine": BehaviorAEngine(
+            behavior_cfg,
+            participation_cfg=strategy_cfg,
+            max_accounts_per_room=cfg.max_accounts_per_room,
+        ),
+        "max_accounts_per_room": cfg.max_accounts_per_room,
         "demand_cfg": demand_cfg,
+        "strategy_cfg": strategy_cfg,
+        "participation_cfg": strategy_cfg,
         "behavior_cfg": behavior_cfg,
         "room_scores": room_scores,
         "cycle": cycle,
@@ -425,6 +538,7 @@ def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
 def run_logic_only(cfg: SchedulingConfig) -> dict:
     from wechat_channel_live.behavior_a import BehaviorAActionKind, sample_speak_interval_sec
     from wechat_channel_live.models import BehaviorAContext, LiveRoomRuntimeSnapshot
+    from wechat_channel_live.triggers import log_rpa_participation_gate_summary, roll_rpa_execution
 
     core = run_scheduling_core(cfg)
     pool = core["pool"]
@@ -433,40 +547,69 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
     cycle = core["cycle"]
 
     plans_out: List[dict] = []
-    if cycle.assignments:
-        first = cycle.assignments[0]
-        score = float(core["room_scores"].get(first.room.id, first.room_demand_score))
-        snap = pool.get_runtime_snapshot(first.account.id)
+    participation_gates: List[dict] = []
+    for assignment in cycle.assignments:
+        gate_result = roll_rpa_execution(
+            account_id=assignment.account.id,
+            room_id=assignment.room.id,
+            participation_prob=float(assignment.participation_prob),
+            nickname=getattr(assignment.account, "nickname", "") or assignment.account.id,
+            room_name=getattr(assignment.room, "name", "") or assignment.room.id,
+        )
+        participation_gates.append(gate_result.to_dict())
+        if not gate_result.execute_rpa:
+            continue
+
+        score = float(core["room_scores"].get(assignment.room.id, assignment.room_demand_score))
+        snap = pool.get_runtime_snapshot(assignment.account.id)
         if snap is None:
-            snap = pool.entries[0].snapshot
+            continue
         ctx = BehaviorAContext(
             room=LiveRoomRuntimeSnapshot(
-                room_id=first.room.id,
+                room_id=assignment.room.id,
                 demand_score=score,
                 danmu_density_metric=0.0,
                 like_rate_5m=0.0,
             ),
             account=snap,
         )
-        for i in range(5):
-            plan = engine.maybe_plan(ctx, higher_priority_pending=False)
-            plans_out.append(
-                {
-                    "i": i,
-                    "action": plan.action.value,
-                    "text": plan.text,
-                    "reason": plan.reason_trace,
-                    "delay": plan.delay_before_execute_sec,
-                }
-            )
-            print("plan", i, plan.action, plan.text, plan.reason_trace, round(plan.delay_before_execute_sec, 2))
-            if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
-                engine.confirm_text_used(ctx.room.room_id, plan.text)
+        plan = engine.maybe_plan(
+            ctx,
+            higher_priority_pending=False,
+            skip_participation_roll=True,
+        )
+        logger.info(
+            "[调度决策][RPA][行为计划] 账号=%s 直播间=%s action=%s reason=%s",
+            assignment.account.id,
+            assignment.room.id,
+            plan.action.value,
+            plan.reason_trace,
+        )
+        plans_out.append(
+            {
+                "account_id": assignment.account.id,
+                "room_id": assignment.room.id,
+                "participation_prob": round(gate_result.participation_prob, 4),
+                "roll": round(gate_result.roll, 4),
+                "execute_rpa": True,
+                "action": plan.action.value,
+                "text": plan.text,
+                "reason": plan.reason_trace,
+                "delay": plan.delay_before_execute_sec,
+            }
+        )
+        if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
+            engine.confirm_text_used(ctx.room.room_id, plan.text)
 
-    print("next_interval_sec", round(sample_speak_interval_sec(behavior_cfg), 1))
+    log_rpa_participation_gate_summary(participation_gates)
+    logger.info(
+        "[调度决策] 下次发言间隔采样: %.1fs",
+        round(sample_speak_interval_sec(behavior_cfg), 1),
+    )
     return {
         "dry_run": True,
         "scheduling": core["scheduling"],
         "room_demand_scores": core["room_demand_scores"],
+        "participation_gates": participation_gates,
         "plans": plans_out,
     }

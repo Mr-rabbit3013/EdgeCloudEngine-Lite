@@ -8,6 +8,7 @@
 所有坐标点击均带可配置的随机偏移（见 ``WeChatLiveUIConfig.coordinate_jitter_*_px``）。
 """
 
+import logging
 import random
 import time
 from typing import Any, Optional, Tuple
@@ -18,6 +19,9 @@ except ImportError:  # pragma: no cover
     WebDriver = Any  # type: ignore[misc,assignment]
 
 from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
+
+logger = logging.getLogger(__name__)
+
 
 class WeChatChannelsNav:
     """微信视频号导航器。
@@ -49,12 +53,12 @@ class WeChatChannelsNav:
             True 表示点击成功，False 表示失败
         """
         if not self.driver:
-            print(f"[Nav] ❌ 无 WebDriver，无法点击 {label} ({x}, {y})")
+            logger.warning("[Nav] 无 WebDriver，无法点击 %s (%s, %s)", label, x, y)
             return False
 
         try:
             actual_x, actual_y = self.ui.apply_coordinate_jitter(x, y)
-            print(f"[Nav] 点击 {label}: ({x}, {y}) → 实际 ({actual_x}, {actual_y})")
+            logger.debug("[Nav] 点击 %s: (%s, %s) → 实际 (%s, %s)", label, x, y, actual_x, actual_y)
             try:
                 from auto_engine_client.api.appium.automator import click
 
@@ -66,7 +70,7 @@ class WeChatChannelsNav:
             time.sleep(0.5)
             return True
         except Exception as e:
-            print(f"[Nav] ❌ 点击 {label} 失败: {e}")
+            logger.warning("[Nav] 点击 %s 失败: %s", label, e)
             return False
 
     def _wait_for_stabilize(self) -> None:
@@ -85,7 +89,7 @@ class WeChatChannelsNav:
         """
         coord = self.ui.get_discover_coordinate()
         if not coord:
-            print("[Nav] ❌ discover_coordinate 未配置")
+            logger.warning("[Nav] discover_coordinate 未配置")
             return False
 
         return self._tap_by_coordinate(
@@ -104,7 +108,7 @@ class WeChatChannelsNav:
         """
         coord = self.ui.get_video_channel_coordinate()
         if not coord:
-            print("[Nav] ❌ video_channel_coordinate 未配置")
+            logger.warning("[Nav] video_channel_coordinate 未配置")
             return False
 
         return self._tap_by_coordinate(
@@ -123,7 +127,7 @@ class WeChatChannelsNav:
         """
         coord = self.ui.get_live_tab_coordinate()
         if not coord:
-            print("[Nav] ❌ live_tab_coordinate 未配置")
+            logger.warning("[Nav] live_tab_coordinate 未配置")
             return False
 
         return self._tap_by_coordinate(
@@ -154,7 +158,7 @@ class WeChatChannelsNav:
 
         # 步骤 2: 点击"视频号"入口
         if not self._tap_video_channel_entry():
-            print("[Nav] ❌ 点击视频号入口失败")
+            logger.warning("[Nav] 点击视频号入口失败")
             return False
 
         # 等待页面稳定
@@ -168,7 +172,7 @@ class WeChatChannelsNav:
             True 表示成功进入直播页面，False 表示失败
         """
         if not self._tap_live_tab():
-            print("[Nav] ❌ 点击直播Tab 失败")
+            logger.warning("[Nav] 点击直播Tab 失败")
             return False
 
         # 等待页面稳定
@@ -193,10 +197,10 @@ class WeChatChannelsNav:
 
         # 步骤 2: 进入直播 Tab
         if not self.enter_live_tab():
-            print("[Nav] ❌ 进入直播 Tab 失败")
+            logger.warning("[Nav] 进入直播 Tab 失败")
             return False
 
-        print("[Nav] ✅ 成功进入视频号直播间列表")
+        logger.info("[Nav] 成功进入视频号直播间列表")
         return True
 
     def launch_wechat_main(self) -> bool:
@@ -206,7 +210,7 @@ class WeChatChannelsNav:
             True 表示成功启动微信，False 表示失败
         """
         if not self.driver:
-            print("[Nav] ❌ 无 WebDriver")
+            logger.warning("[Nav] 无 WebDriver")
             return False
 
         try:
@@ -223,10 +227,10 @@ class WeChatChannelsNav:
                     self.ui.appium_after_start_app_sleep_end_sec,
                 )
             )
-            print("[Nav] ✅ 微信启动成功")
+            logger.info("[Nav] 微信启动成功")
             return True
         except Exception as e:
-            print(f"[Nav] ❌ 启动微信失败: {e}")
+            logger.warning("[Nav] 启动微信失败: %s", e)
             return False
 
     def try_open_channels_via_deep_link(self) -> bool:
@@ -236,7 +240,7 @@ class WeChatChannelsNav:
             True 表示成功打开，False 表示失败（不支持深链）
         """
         # 当前不支持深链，返回 False 使用兜底路径
-        print("[Nav] ℹ️ 深链功能未启用，使用手动导航")
+        logger.info("[Nav] 深链功能未启用，使用手动导航")
         return False
 
     def enter_live_list_and_open_card(self) -> bool:
@@ -253,7 +257,7 @@ class WeChatChannelsNav:
                 label="直播间卡片"
             )
 
-        print("[Nav] ❌ live_room_card_coordinate 未配置，无法点击直播间卡片")
+        logger.warning("[Nav] live_room_card_coordinate 未配置，无法点击直播间卡片")
         return False
 
     def _tap_search_and_enter_room(self, room_id: str) -> bool:
@@ -266,5 +270,5 @@ class WeChatChannelsNav:
             True 表示成功进入直播间，False 表示失败
         """
         # 阶段 2：需要配置 search_input_coordinate
-        print(f"[Nav] [TODO] 搜索直播间: {room_id}")
+        logger.info("[Nav] [TODO] 搜索直播间: %s", room_id)
         return False

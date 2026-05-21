@@ -41,6 +41,19 @@ class AccountPool:
                 has_abnormal_history=e.has_abnormal_history,
             )
 
+    def count_active_accounts_per_room(self) -> dict[str, int]:
+        """统计各直播间当前活跃账号数（Step3：current_active_accounts）。"""
+        counts: dict[str, int] = {}
+        for e in self.entries:
+            rid = e.snapshot.active_room_id
+            if rid:
+                counts[rid] = counts.get(rid, 0) + 1
+        return counts
+
+    def mark_assigned(self, account_id: str, room_id: str) -> None:
+        """Step3 分配完成后标记账号进入直播间（避免下轮重复分配）。"""
+        self.update_account_status(account_id, status="在场中", current_room=room_id)
+
     def available_for_assign(self) -> List[AccountPoolEntry]:
         """Step2：正常、未达日上限、当前未在播、且不在冷却期内的账号。"""
         self.refresh_expired_cooldowns()

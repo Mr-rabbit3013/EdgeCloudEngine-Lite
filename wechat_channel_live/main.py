@@ -43,13 +43,17 @@ if str(_REPO_ROOT) not in sys.path:
 
 _ARTIFACT_SUBDIR = "wechat_channel_live_artifacts"
 
+from wechat_channel_live.log_setup import setup_logging
 from wechat_channel_live.scheduling_config import (  # noqa: E402
     CONFIG_FILE_PATH,
     DeviceConfig,
     SchedulingConfig,
+    build_scheduler_loop_config,
     load_scheduling_config,
     require_devices,
 )
+from dataclasses import replace
+
 from wechat_channel_live.scheduler_runner import (  # noqa: E402
     apply_wechat_ui_overrides,
     run_logic_only,
@@ -64,6 +68,48 @@ def _assignments_for_device(
 ) -> List[Any]:
     allowed = set(device.account_ids)
     return [a for a in assignments if a.account.id in allowed]
+
+
+def _resolve_live_room_search_name(
+    assignments: List[Any],
+    cfg: SchedulingConfig,
+) -> str:
+    """RPA 搜索进房关键词：优先 Redis 分配房间的 txvideo_nickname（存于 assignment.room.name）。"""
+    if assignments:
+        best = max(assignments, key=lambda a: float(getattr(a, "room_demand_score", 0.0)))
+        name = (best.room.name or "").strip()
+        if name:
+            return name
+    return str(cfg.wechat_ui.get("live_room") or "").strip()
+
+
+def _apply_live_room_search_to_ui(ui: Any, live_room_name: str) -> Any:
+    if live_room_name:
+        return replace(ui, live_room=live_room_name)
+    return ui
+
+
+def _gate_assignments_by_participation_prob(
+    assignments: List[Any],
+) -> tuple[List[Any], List[dict]]:
+    """对每条调度分配按 Step3 的 P 掷骰，决定是否执行 RPA。"""
+    from wechat_channel_live.triggers import roll_rpa_execution
+
+    passed: List[Any] = []
+    gates: List[dict] = []
+    for assignment in assignments:
+        gate_result = roll_rpa_execution(
+            account_id=assignment.account.id,
+            room_id=assignment.room.id,
+            participation_prob=float(assignment.participation_prob),
+            nickname=getattr(assignment.account, "nickname", "") or assignment.account.id,
+            room_name=getattr(assignment.room, "name", "") or assignment.room.id,
+        )
+        gates.append(gate_result.to_dict())
+        if gate_result.execute_rpa:
+            passed.append(assignment)
+
+    return passed, gates
 
 
 def _run_rpa_on_device(
@@ -103,6 +149,7 @@ def _run_rpa_on_device(
         "account_ids": device.account_ids,
         "artifacts": None,
         "navigation_ok": None,
+        "participation_gates": [],
         "behavior_a": [],
         "behavior_a_exec": [],
     }
@@ -111,6 +158,37 @@ def _run_rpa_on_device(
     engine = core["engine"]
     pool = core["pool"]
     device_assignments = _assignments_for_device(cycle.assignments, device)
+
+    if not device_assignments:
+        device_report["behavior_a"] = [{"note": "本设备无分配任务"}]
+        return device_report
+
+    rpa_assignments, participation_gates = _gate_assignments_by_participation_prob(device_assignments)
+    device_report["participation_gates"] = participation_gates
+
+    if not rpa_assignments:
+        logger.info(
+            "[调度决策][RPA][参与概率P] device=%s 本轮全部未命中，跳过 RPA（不启动 Appium）",
+            device.device_id,
+        )
+        device_report["rpa_skipped"] = "participation_prob_gate_all_miss"
+        return device_report
+
+    logger.info(
+        "[调度决策][RPA][参与概率P] device=%s 命中 %d/%d 条，启动 Appium 并进入直播间",
+        device.device_id,
+        len(rpa_assignments),
+        len(device_assignments),
+    )
+
+    live_room_search = _resolve_live_room_search_name(rpa_assignments, cfg)
+    ui = _apply_live_room_search_to_ui(ui, live_room_search)
+    if live_room_search:
+        logger.info(
+            "[调度决策][RPA] device=%s 进房搜索词(Redis txvideo_nickname): %s",
+            device.device_id,
+            live_room_search,
+        )
 
     bootstrap_appium_for_wechat(ui, device=device.device_id)
     try:
@@ -133,11 +211,7 @@ def _run_rpa_on_device(
         )
         device_report["artifacts"] = meta
 
-        if not device_assignments:
-            device_report["behavior_a"] = [{"note": "本设备无分配任务"}]
-            return device_report
-
-        for assignment in device_assignments:
+        for assignment in rpa_assignments:
             score = float(core["room_scores"].get(assignment.room.id, assignment.room_demand_score))
             snap = pool.get_runtime_snapshot(assignment.account.id)
             if snap is None:
@@ -151,7 +225,18 @@ def _run_rpa_on_device(
                 ),
                 account=snap,
             )
-            plan = engine.maybe_plan(ctx, higher_priority_pending=False)
+            plan = engine.maybe_plan(
+                ctx,
+                higher_priority_pending=False,
+                skip_participation_roll=True,
+            )
+            logger.info(
+                "[调度决策][RPA][行为计划] 账号=%s 直播间=%s action=%s reason=%s",
+                assignment.account.id,
+                assignment.room.id,
+                plan.action.value,
+                plan.reason_trace,
+            )
             entry = {
                 "assignment": {
                     "account_id": assignment.account.id,
@@ -183,6 +268,13 @@ def _run_rpa_on_device(
                         account_id=assignment.account.id,
                         delay=True,
                     )
+                    logger.info(
+                        "[调度决策][RPA][行为执行] 账号=%s 直播间=%s action=%s ok=%s",
+                        assignment.account.id,
+                        assignment.room.id,
+                        plan.action.value,
+                        ok,
+                    )
                     device_report["behavior_a_exec"].append(
                         {"account_id": assignment.account.id, "ok": ok, "plan_action": plan.action.value}
                     )
@@ -207,17 +299,25 @@ def run_rpa_for_cycle(
     cycle_index: int = 0,
 ) -> dict:
     """对单轮调度结果在各设备上执行真机 RPA。"""
+    from wechat_channel_live.triggers import log_rpa_participation_gate_summary
+
     require_devices(cfg)
 
     cycle_out = out_dir / f"cycle_{cycle_index:04d}"
     cycle_out.mkdir(parents=True, exist_ok=True)
-    report: dict = {"cycle_index": cycle_index, "devices": []}
+    report: dict = {"cycle_index": cycle_index, "devices": [], "participation_gates": []}
+    all_gates: List[dict] = []
+    logger.info("[调度决策][RPA] 周期 #%d 开始 P 掷骰并执行 RPA", cycle_index)
     for device in cfg.devices:
-        logger.info("RPA 设备 %s，绑定账号 %s", device.device_id, device.account_ids)
+        logger.info("[调度决策][RPA] 设备 %s，绑定账号 %s", device.device_id, device.account_ids)
         device_report = _run_rpa_on_device(
             device, cfg, core, cycle_out, execute_plan=execute_plan
         )
         report["devices"].append(device_report)
+        all_gates.extend(device_report.get("participation_gates") or [])
+
+    report["participation_gates"] = all_gates
+    log_rpa_participation_gate_summary(all_gates, cycle_index=cycle_index)
 
     report_path = cycle_out / "rpa_report.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -242,14 +342,20 @@ def run_rpa_and_scheduling(
     }
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    all_gates: List[dict] = []
     for device in cfg.devices:
-        logger.info("RPA 设备 %s，绑定账号 %s", device.device_id, device.account_ids)
+        logger.info("[调度决策][RPA] 设备 %s，绑定账号 %s", device.device_id, device.account_ids)
         device_report = _run_rpa_on_device(device, cfg, core, out_dir, execute_plan=execute_plan)
         report["devices"].append(device_report)
+        all_gates.extend(device_report.get("participation_gates") or [])
+
+    from wechat_channel_live.triggers import log_rpa_participation_gate_summary
+
+    log_rpa_participation_gate_summary(all_gates)
 
     report_path = out_dir / "scheduling_report.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("report written:", report_path)
+    logger.info("报告已写入: %s", report_path)
     return report
 
 
@@ -303,15 +409,15 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    setup_logging()
+
     if args.print_config_path:
-        print(CONFIG_FILE_PATH.resolve())
+        logger.info("配置文件路径: %s", CONFIG_FILE_PATH.resolve())
         return
 
     cfg = load_scheduling_config(args.config or None)
 
-    from wechat_channel_live.config import SchedulerLoopConfig
-
-    loop_cfg = SchedulerLoopConfig()
+    loop_cfg = build_scheduler_loop_config(cfg)
     interval_sec = args.interval_sec if args.interval_sec > 0 else loop_cfg.interval_sec
     max_cycles = args.max_cycles if args.max_cycles > 0 else None
     report_dir = Path(args.report_dir).expanduser() if args.report_dir else None

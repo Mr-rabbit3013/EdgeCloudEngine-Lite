@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Tuple
 
 
 @dataclass
@@ -28,10 +29,6 @@ class BehaviorAConfig:
     danmu_density_threshold: float = 0.0
     recent_shuijun_speech_window_sec: float = 12.0
 
-    participation_probability_base: float = 0.35
-    participation_probability_max: float = 0.85
-    demand_score_for_max_p: float = 100.0
-
     like_enabled: bool = True
     like_on_zero_like_rate_probability: float = 0.15
     follow_min_room_enter_count: int = 5
@@ -49,13 +46,34 @@ class BehaviorAConfig:
     randomization: BehaviorARandomizationConfig = field(default_factory=BehaviorARandomizationConfig)
 
 
+@dataclass(frozen=True)
+class ScoreBand:
+    """以参考值为基准的分段：当前值/参考值 ≤ max_ratio 时取对应 score。"""
+
+    max_ratio: float
+    score: float
+
+
+# 文档默认分段：≤50%→100，50%~80%→80，80%~100%→60，100%~120%→40，>120%→20
+DEFAULT_DEMAND_SCORE_BANDS: Tuple[ScoreBand, ...] = (
+    ScoreBand(max_ratio=0.5, score=100.0),
+    ScoreBand(max_ratio=0.8, score=80.0),
+    ScoreBand(max_ratio=1.0, score=60.0),
+    ScoreBand(max_ratio=1.2, score=40.0),
+    ScoreBand(max_ratio=float("inf"), score=20.0),
+)
+
+
 @dataclass
 class DemandScoreConfig:
     """
-    Step1 需求评分：需求评分 = 评论率得分*w_c + 点赞率得分*w_l + 在线得分*w_u。
+    Step1 需求评分（与业务文档一致）：
 
-    参考值与业务文档一致时使用小数形式（例如近 5min 评论率均值 0.30% → ``C_avg=0.003``）。
-    得分函数为「当前相对参考越低迷、得分越高」的平滑曲线（飞书分段表可后续替换 ``demand_scoring``）。
+    - 评论率得分 / 点赞率得分 / 在线人数得分：均以各自参考值 C_avg/L_avg/U_avg 为基准，
+      按 ``score_bands`` 分段映射（当前值相对参考值越低 → 得分越高）。
+    - 需求评分 = 评论率得分×weight_comment + 点赞率得分×weight_like + 在线人数得分×weight_online
+
+    参考值示例：近 5min 评论率 0.30% → ``C_avg=0.003``；点赞率 0.50% → ``L_avg=0.005``；在线 45 人 → ``U_avg=45``。
     """
 
     weight_comment: float = 0.5
@@ -64,7 +82,170 @@ class DemandScoreConfig:
     C_avg: float = 0.003
     L_avg: float = 0.005
     U_avg: float = 45.0
-    score_gamma: float = 1.15
+    score_bands: Tuple[ScoreBand, ...] = DEFAULT_DEMAND_SCORE_BANDS
+
+
+def parse_demand_score_config(raw: Optional[Dict[str, Any]]) -> DemandScoreConfig:
+    """从 ``scheduling_config.json`` 的 ``demand_score`` 段解析评分参数。"""
+    base = DemandScoreConfig()
+    if not raw:
+        return base
+
+    kwargs: Dict[str, Any] = {}
+    if raw.get("weight_comment") is not None:
+        kwargs["weight_comment"] = float(raw["weight_comment"])
+    if raw.get("weight_like") is not None:
+        kwargs["weight_like"] = float(raw["weight_like"])
+    if raw.get("weight_online") is not None:
+        kwargs["weight_online"] = float(raw["weight_online"])
+    if raw.get("C_avg") is not None:
+        kwargs["C_avg"] = float(raw["C_avg"])
+    if raw.get("L_avg") is not None:
+        kwargs["L_avg"] = float(raw["L_avg"])
+    if raw.get("U_avg") is not None:
+        kwargs["U_avg"] = float(raw["U_avg"])
+
+    bands_in = raw.get("score_bands")
+    if bands_in is not None:
+        if not isinstance(bands_in, list) or not bands_in:
+            raise ValueError("demand_score.score_bands must be a non-empty list")
+        parsed_bands: List[ScoreBand] = []
+        for i, band in enumerate(bands_in):
+            if not isinstance(band, dict):
+                raise ValueError(f"demand_score.score_bands[{i}] must be an object")
+            max_ratio_raw = band.get("max_ratio")
+            if max_ratio_raw is None:
+                max_ratio = float("inf")
+            else:
+                max_ratio = float(max_ratio_raw)
+            if "score" not in band:
+                raise ValueError(f"demand_score.score_bands[{i}].score is required")
+            parsed_bands.append(ScoreBand(max_ratio=max_ratio, score=float(band["score"])))
+        parsed_bands.sort(key=lambda b: b.max_ratio)
+        kwargs["score_bands"] = tuple(parsed_bands)
+
+    return DemandScoreConfig(**kwargs)
+
+
+@dataclass(frozen=True)
+class SchedulingStrategyTier:
+    """
+    调度策略分段（文档 Step3 调度策略表）：
+
+    - ``min_demand_score``：需求评分下限（含）
+    - ``target_accounts``：``M`` | ``min_M_1`` | ``zero``
+    - ``probability``：参与互动概率 P
+    """
+
+    min_demand_score: float
+    target_accounts: str
+    probability: float
+
+
+# 文档默认：≥80→M/80%，60–79→M/65%，40–59→min(M,1)/50%，20–39→min(M,1)/25%，<20→0/0%
+DEFAULT_SCHEDULING_STRATEGY_TIERS: Tuple[SchedulingStrategyTier, ...] = (
+    SchedulingStrategyTier(min_demand_score=80.0, target_accounts="M", probability=0.80),
+    SchedulingStrategyTier(min_demand_score=60.0, target_accounts="M", probability=0.65),
+    SchedulingStrategyTier(min_demand_score=40.0, target_accounts="min_M_1", probability=0.50),
+    SchedulingStrategyTier(min_demand_score=20.0, target_accounts="min_M_1", probability=0.25),
+    SchedulingStrategyTier(min_demand_score=0.0, target_accounts="zero", probability=0.00),
+)
+
+
+@dataclass
+class SchedulingStrategyConfig:
+    """Step3 调度策略：按需求评分决定目标活跃账号数与参与概率 P。"""
+
+    tiers: Tuple[SchedulingStrategyTier, ...] = DEFAULT_SCHEDULING_STRATEGY_TIERS
+
+
+# 兼容旧命名
+ParticipationProbabilityConfig = SchedulingStrategyConfig
+ParticipationBand = SchedulingStrategyTier
+DEFAULT_PARTICIPATION_BANDS = DEFAULT_SCHEDULING_STRATEGY_TIERS
+
+
+def _target_accounts_from_mode(mode: str, max_accounts_per_room: int) -> int:
+    m = max(0, int(max_accounts_per_room))
+    if mode == "zero":
+        return 0
+    if mode == "min_M_1":
+        return min(m, 1)
+    if mode == "M":
+        return m
+    raise ValueError(f"unknown target_accounts mode: {mode!r}")
+
+
+def resolve_scheduling_strategy(
+    demand_score: float,
+    max_accounts_per_room: int,
+    cfg: SchedulingStrategyConfig | None = None,
+) -> Tuple[int, float, str]:
+    """按需求评分匹配调度策略，返回 (目标活跃数, P, 分段标签)。"""
+    cfg = cfg or SchedulingStrategyConfig()
+    score = max(0.0, float(demand_score))
+    ordered = sorted(cfg.tiers, key=lambda t: t.min_demand_score, reverse=True)
+    if not ordered:
+        return 0, 0.0, "empty_tiers"
+
+    for i, tier in enumerate(ordered):
+        if score >= tier.min_demand_score:
+            target = _target_accounts_from_mode(tier.target_accounts, max_accounts_per_room)
+            p = max(0.0, min(1.0, tier.probability))
+            if i == 0:
+                label = f"≥{tier.min_demand_score:.0f}"
+            elif tier.min_demand_score <= 0:
+                prev = ordered[i - 1].min_demand_score
+                label = f"<{prev:.0f}"
+            else:
+                hi = ordered[i - 1].min_demand_score - 1
+                label = f"{tier.min_demand_score:.0f}–{hi:.0f}"
+            return target, p, label
+
+    fallback = ordered[-1]
+    return (
+        _target_accounts_from_mode(fallback.target_accounts, max_accounts_per_room),
+        max(0.0, min(1.0, fallback.probability)),
+        "fallback",
+    )
+
+
+def parse_scheduling_strategy_config(raw: Optional[Dict[str, Any]]) -> SchedulingStrategyConfig:
+    """从 ``scheduling_strategy`` 或 ``participation_probability`` 段解析。"""
+    base = SchedulingStrategyConfig()
+    if not raw:
+        return base
+
+    tiers_in = raw.get("tiers")
+    if tiers_in is None:
+        return base
+    if not isinstance(tiers_in, list) or not tiers_in:
+        raise ValueError("scheduling_strategy.tiers must be a non-empty list")
+
+    parsed: List[SchedulingStrategyTier] = []
+    for i, tier in enumerate(tiers_in):
+        if not isinstance(tier, dict):
+            raise ValueError(f"scheduling_strategy.tiers[{i}] must be an object")
+        if tier.get("min_demand_score") is None:
+            raise ValueError(f"scheduling_strategy.tiers[{i}].min_demand_score is required")
+        if tier.get("target_accounts") is None:
+            raise ValueError(f"scheduling_strategy.tiers[{i}].target_accounts is required")
+        if "probability" not in tier:
+            raise ValueError(f"scheduling_strategy.tiers[{i}].probability is required")
+        parsed.append(
+            SchedulingStrategyTier(
+                min_demand_score=float(tier["min_demand_score"]),
+                target_accounts=str(tier["target_accounts"]),
+                probability=float(tier["probability"]),
+            )
+        )
+    parsed.sort(key=lambda t: t.min_demand_score, reverse=True)
+    return SchedulingStrategyConfig(tiers=tuple(parsed))
+
+
+def parse_participation_probability_config(raw: Optional[Dict[str, Any]]) -> SchedulingStrategyConfig:
+    """兼容旧配置键 ``participation_probability``。"""
+    return parse_scheduling_strategy_config(raw)
 
 
 @dataclass

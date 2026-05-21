@@ -1,13 +1,45 @@
 # -*- coding: utf-8 -*-
-"""行为 A 触发前置条件、参与概率 P。"""
+"""行为 A 触发前置条件、参与概率 P 掷骰。"""
 
 from __future__ import annotations
 
+import logging
 import random
 from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Union
 
-from wechat_channel_live.config import BehaviorAConfig
+from wechat_channel_live.config import (
+    BehaviorAConfig,
+    SchedulingStrategyConfig,
+    resolve_scheduling_strategy,
+)
 from wechat_channel_live.models import AccountHealth, BehaviorAContext
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class RpaParticipationGateResult:
+    """Step3 参与概率 P 掷骰结果（决定是否执行 RPA）。"""
+
+    account_id: str
+    room_id: str
+    participation_prob: float
+    roll: float
+    execute_rpa: bool
+    nickname: str = ""
+    room_name: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "account_id": self.account_id,
+            "nickname": self.nickname,
+            "room_id": self.room_id,
+            "room_name": self.room_name,
+            "participation_prob": round(self.participation_prob, 4),
+            "roll": round(self.roll, 4),
+            "execute_rpa": self.execute_rpa,
+        }
 
 
 @dataclass
@@ -16,12 +48,15 @@ class TriggerCheck:
     reason: str = ""
 
 
-def participation_probability(cfg: BehaviorAConfig, demand_score: float) -> float:
-    cap = max(cfg.demand_score_for_max_p, 1e-6)
-    r = min(1.0, max(0.0, demand_score / cap))
-    return cfg.participation_probability_base + (
-        cfg.participation_probability_max - cfg.participation_probability_base
-    ) * r
+def participation_probability(
+    demand_score: float,
+    cfg: SchedulingStrategyConfig | None = None,
+    *,
+    max_accounts_per_room: int = 2,
+) -> float:
+    """由需求评分查调度策略表得到参与概率 P。"""
+    _, p, _ = resolve_scheduling_strategy(demand_score, max_accounts_per_room, cfg)
+    return p
 
 
 def preconditions_proactive_a(ctx: BehaviorAContext, cfg: BehaviorAConfig) -> TriggerCheck:
@@ -42,7 +77,109 @@ def preconditions_proactive_a(ctx: BehaviorAContext, cfg: BehaviorAConfig) -> Tr
     return TriggerCheck(True, "")
 
 
-def roll_participate(cfg: BehaviorAConfig, demand_score: float, rng: random.Random | None = None) -> bool:
+def roll_participate(
+    demand_score: float,
+    *,
+    participation_cfg: SchedulingStrategyConfig | None = None,
+    participation_prob: float | None = None,
+    max_accounts_per_room: int = 2,
+    rng: random.Random | None = None,
+) -> bool:
+    """
+    独立伯努利掷骰：是否参与互动。
+
+    若已传入 Step3 配置的 ``participation_prob`` 则直接使用；否则按需求评分查分段表。
+    """
+    p = resolve_participation_prob(
+        demand_score,
+        participation_cfg=participation_cfg,
+        participation_prob=participation_prob,
+        max_accounts_per_room=max_accounts_per_room,
+    )
     r = rng or random
-    p = participation_probability(cfg, demand_score)
     return r.random() < p
+
+
+def resolve_participation_prob(
+    demand_score: float,
+    *,
+    participation_cfg: SchedulingStrategyConfig | None = None,
+    participation_prob: float | None = None,
+    max_accounts_per_room: int = 2,
+) -> float:
+    """解析参与概率 P（0~1）。"""
+    if participation_prob is not None:
+        return max(0.0, min(1.0, participation_prob))
+    return participation_probability(
+        demand_score,
+        participation_cfg,
+        max_accounts_per_room=max_accounts_per_room,
+    )
+
+
+def roll_rpa_execution(
+    *,
+    account_id: str,
+    room_id: str,
+    participation_prob: float,
+    nickname: str = "",
+    room_name: str = "",
+    rng: random.Random | None = None,
+) -> RpaParticipationGateResult:
+    """按 Step3 参与概率 P 掷骰，决定是否执行本轮 RPA。"""
+    p = max(0.0, min(1.0, float(participation_prob)))
+    r = rng or random
+    roll = r.random()
+    execute = roll < p
+    nick_label = nickname or account_id
+    room_label = room_name or room_id
+    verdict = "命中，执行 RPA" if execute else "未命中，跳过 RPA"
+    logger.info(
+        "[调度决策][RPA][参与概率P] 账号=%s 直播间=%s(%s) P=%.2f roll=%.4f → %s",
+        nick_label,
+        room_label,
+        room_id,
+        p,
+        roll,
+        verdict,
+    )
+    return RpaParticipationGateResult(
+        account_id=account_id,
+        room_id=room_id,
+        participation_prob=p,
+        roll=roll,
+        execute_rpa=execute,
+        nickname=nickname,
+        room_name=room_name,
+    )
+
+
+def log_rpa_participation_gate_summary(
+    gates: List[Union[RpaParticipationGateResult, Dict[str, Any]]],
+    *,
+    cycle_index: Optional[int] = None,
+    device_id: Optional[str] = None,
+) -> None:
+    """输出 P 掷骰汇总（仅合计行，明细见 ``roll_rpa_execution``）。"""
+    if not gates:
+        return
+
+    passed = sum(
+        1
+        for gate in gates
+        if (gate.execute_rpa if isinstance(gate, RpaParticipationGateResult) else gate.get("execute_rpa"))
+    )
+    skipped = len(gates) - passed
+    scope_parts: List[str] = []
+    if cycle_index is not None:
+        scope_parts.append(f"周期 #{cycle_index}")
+    if device_id:
+        scope_parts.append(f"设备 {device_id}")
+    scope = " ".join(scope_parts) if scope_parts else "本轮"
+    logger.info(
+        "[调度决策][RPA][参与概率P] %s 汇总: %d 条分配，命中 %d 条，跳过 %d 条",
+        scope,
+        len(gates),
+        passed,
+        skipped,
+    )

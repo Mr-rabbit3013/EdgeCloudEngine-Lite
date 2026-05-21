@@ -36,9 +36,15 @@ class AutoLiveRoomRecord:
     game_name: str
     game_id: str
     live_description: str
+    txvideo_nickname: str
     anchor_nickname: str
     started_at: float
     raw: Dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def live_room_name(self) -> str:
+        """调度/RPA 进房搜索使用的直播间名称（视频号昵称优先）。"""
+        return self.txvideo_nickname or self.anchor_nickname or self.live_description or self.game_name or self.live_id
 
 
 def auto_live_config_from_env(base: Optional[AutoLiveRedisConfig] = None) -> AutoLiveRedisConfig:
@@ -160,13 +166,16 @@ def parse_live_room_record(hash_field: str, raw_value: Any) -> Optional[AutoLive
     live_id = str(live_room.get("live_id") or hash_field or "").strip()
     if not live_id:
         return None
+    txvideo_nickname = str(anchor.get("txvideo_nickname") or "").strip()
+    wx_nickname = str(anchor.get("wx_nickname") or "").strip()
     return AutoLiveRoomRecord(
         live_id=live_id,
         room_id=str(obj.get("room_id") or live_id),
         game_name=str(obj.get("game_name") or ""),
         game_id=str(obj.get("game_id") or ""),
         live_description=str(live_room.get("live_description") or obj.get("game_name") or live_id),
-        anchor_nickname=str(anchor.get("txvideo_nickname") or anchor.get("wx_nickname") or ""),
+        txvideo_nickname=txvideo_nickname,
+        anchor_nickname=txvideo_nickname or wx_nickname,
         started_at=_float(obj, "started_at"),
         raw=obj,
     )
@@ -282,10 +291,10 @@ def metrics_payload_to_snapshot(
         likes_5m = 0
         new_follows_5m = 0
 
-    window_min = max(interval_sec / 60.0, 1.0)
+    # 近 5min 评论率/点赞率：与文档口径一致，为近 5min 增量 / 平均在线人数（0.30% → 0.003）
     denom = max(avg_online, 1.0)
-    comment_rate = comments_5m / denom / window_min
-    like_rate = likes_5m / denom / window_min
+    comment_rate = comments_5m / denom
+    like_rate = likes_5m / denom
 
     snap = LiveMetricsSnapshot(
         room_id=live_id,
@@ -303,7 +312,88 @@ def metrics_payload_to_snapshot(
         "cumulativeLikePv": cum_likes,
         "cumulativeNewFollowUv": cum_follows,
     }
+    _log_metrics_snapshot(
+        live_id=live_id,
+        data=data,
+        snap=snap,
+        prev_cumulative=prev_cumulative,
+        interval_sec=interval_sec,
+        avg_online_source=_online_field_used(data, avg_online),
+    )
     return snap, cumulative
+
+
+def _online_field_used(data: Dict[str, Any], avg_online: float) -> str:
+    if avg_online <= 0:
+        return "none"
+    if _float(data, "averageOnlineWatchUvPerMinute") == avg_online:
+        return "averageOnlineWatchUvPerMinute"
+    if _float(data, "onlineWatchUv") == avg_online:
+        return "onlineWatchUv"
+    if _float(data, "peakOnlineWatchUv") == avg_online:
+        return "peakOnlineWatchUv"
+    return "unknown"
+
+
+def _log_metrics_snapshot(
+    *,
+    live_id: str,
+    data: Dict[str, Any],
+    snap: LiveMetricsSnapshot,
+    prev_cumulative: Optional[CumulativeSnapshot],
+    interval_sec: float,
+    avg_online_source: str,
+) -> None:
+    """记录 Redis 原始字段 → 调度指标的映射（实验观测用）。"""
+    first_cycle = prev_cumulative is None
+    logger.info(
+        "[调度指标][Redis→Snapshot] live_id=%s interval=%.0fs first_cycle=%s",
+        live_id,
+        interval_sec,
+        first_cycle,
+    )
+    logger.info(
+        "  在线人数: field=%s raw(averageOnlineWatchUvPerMinute=%s onlineWatchUv=%s peakOnlineWatchUv=%s) "
+        "→ avg_online_users=%.2f",
+        avg_online_source,
+        data.get("averageOnlineWatchUvPerMinute"),
+        data.get("onlineWatchUv"),
+        data.get("peakOnlineWatchUv"),
+        snap.avg_online_users,
+    )
+    logger.info(
+        "  评论: raw(cumulativeCommentPv=%s cumulativeCommentUv=%s) prev=%s → comments_5m=%d comment_rate=%.6f",
+        data.get("cumulativeCommentPv"),
+        data.get("cumulativeCommentUv"),
+        (prev_cumulative or {}).get("cumulativeCommentPv"),
+        snap.comments_5m,
+        snap.comment_rate,
+    )
+    logger.info(
+        "  点赞: raw(cumulativeLikePv=%s likeUv=%s) prev=%s → likes_5m=%d like_rate=%.6f",
+        data.get("cumulativeLikePv"),
+        data.get("likeUv"),
+        (prev_cumulative or {}).get("cumulativeLikePv"),
+        snap.likes_5m,
+        snap.like_rate,
+    )
+    logger.info(
+        "  P1: heat(cumulativeHotQuota)=%s exposure(impressionUv)=%s new_follows(cumulativeNewFollowUv)=%s "
+        "→ heat_total=%.1f exposure_users=%d new_follows_5m=%d",
+        data.get("cumulativeHotQuota"),
+        data.get("impressionUv"),
+        data.get("cumulativeNewFollowUv"),
+        snap.heat_total,
+        snap.exposure_users,
+        snap.new_follows_5m,
+    )
+    if first_cycle:
+        logger.warning(
+            "[调度指标] live_id=%s 首轮调度无差分基线，comments_5m/likes_5m 为 0；"
+            "下一轮（间隔 %.0fs）起才会产生近5min增量",
+            live_id,
+            interval_sec,
+        )
 
 
 def fetch_room_metrics_snapshots(

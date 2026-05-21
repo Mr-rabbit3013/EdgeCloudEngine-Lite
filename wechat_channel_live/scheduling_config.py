@@ -59,13 +59,86 @@ class SchedulingConfig:
     metrics_source: str = "auto_live"
     redis: Dict[str, Any] = field(default_factory=dict)
     auto_live: Dict[str, Any] = field(default_factory=dict)
-    default_target_active_accounts: int = 2
+    # 单直播间同时活跃水军上限 M（文档中的 M）
+    max_accounts_per_room: int = 2
+    scheduler: Dict[str, Any] = field(default_factory=dict)
+    demand_score: Dict[str, Any] = field(default_factory=dict)
+    scheduling_strategy: Dict[str, Any] = field(default_factory=dict)
+    participation_probability: Dict[str, Any] = field(default_factory=dict)
+
+
+def _resolve_max_accounts_per_room(raw: Dict[str, Any], scheduler_raw: Dict[str, Any]) -> int:
+    """解析 M：单直播间同时活跃水军上限。支持 ``max_accounts_per_room`` / ``M`` / 旧字段 ``default_target_active_accounts``。"""
+    for source in (raw, scheduler_raw):
+        for key in ("max_accounts_per_room", "M"):
+            if source.get(key) is not None:
+                return max(0, int(source[key]))
+    legacy = raw.get("default_target_active_accounts")
+    if legacy is not None:
+        return max(0, int(legacy))
+    return 2
+
+
+def build_scheduler_executor_config(cfg: SchedulingConfig) -> Any:
+    """从 ``SchedulingConfig`` 构建 ``SchedulerExecutorConfig``（含 M）。"""
+    from wechat_channel_live.scheduler_executor import SchedulerExecutorConfig
+
+    return SchedulerExecutorConfig(max_accounts_per_room=cfg.max_accounts_per_room)
+
+
+def build_scheduler_loop_config(
+    cfg: SchedulingConfig,
+    *,
+    interval_sec: Optional[float] = None,
+) -> Any:
+    """从 ``SchedulingConfig`` 构建 ``SchedulerLoopConfig``（含 M）。"""
+    from wechat_channel_live.config import SchedulerLoopConfig
+
+    sch = cfg.scheduler or {}
+    resolved_interval = interval_sec if interval_sec is not None else float(sch.get("interval_sec", 300.0))
+    return SchedulerLoopConfig(
+        interval_sec=resolved_interval,
+        decision_timeout_sec=float(sch.get("decision_timeout_sec", 60.0)),
+        max_accounts_per_room=cfg.max_accounts_per_room,
+        abnormal_account_ratio_alert_threshold=float(
+            sch.get("abnormal_account_ratio_alert_threshold", 0.25)
+        ),
+    )
 
 
 def _default_config_raw() -> Dict[str, Any]:
     return {
         "metrics_source": "auto_live",
-        "default_target_active_accounts": 2,
+        "scheduler": {
+            "max_accounts_per_room": 2,
+            "interval_sec": 300,
+            "decision_timeout_sec": 60,
+            "abnormal_account_ratio_alert_threshold": 0.25,
+        },
+        "demand_score": {
+            "weight_comment": 0.5,
+            "weight_like": 0.3,
+            "weight_online": 0.2,
+            "C_avg": 0.003,
+            "L_avg": 0.005,
+            "U_avg": 45,
+            "score_bands": [
+                {"max_ratio": 0.5, "score": 100},
+                {"max_ratio": 0.8, "score": 80},
+                {"max_ratio": 1.0, "score": 60},
+                {"max_ratio": 1.2, "score": 40},
+                {"max_ratio": None, "score": 20},
+            ],
+        },
+        "scheduling_strategy": {
+            "tiers": [
+                {"min_demand_score": 80, "target_accounts": "M", "probability": 0.80},
+                {"min_demand_score": 60, "target_accounts": "M", "probability": 0.65},
+                {"min_demand_score": 40, "target_accounts": "min_M_1", "probability": 0.50},
+                {"min_demand_score": 20, "target_accounts": "min_M_1", "probability": 0.25},
+                {"min_demand_score": 0, "target_accounts": "zero", "probability": 0.00},
+            ]
+        },
         "auto_live": {
             "enabled": True,
             "host": "192.168.105.222",
@@ -76,7 +149,7 @@ def _default_config_raw() -> Dict[str, Any]:
             "event_bus_key_template": "auto_live:bus:events:{live_id}",
         },
         "devices": [],
-        "wechat_ui": {"live_room": "师徒四人棋牌", "live_message": "哈喽，第一次看"},
+        "wechat_ui": {"live_message": "哈喽，第一次看"},
         "rooms": [],
         "accounts": [
             {
@@ -129,6 +202,11 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
     if metrics_source not in ("auto_live", "redis", "inline", "auto"):
         raise ValueError("metrics_source must be one of: auto_live, redis, inline, auto")
 
+    scheduler_raw = raw.get("scheduler")
+    if scheduler_raw is not None and not isinstance(scheduler_raw, dict):
+        raise ValueError("scheduler must be an object when present")
+    max_m = _resolve_max_accounts_per_room(raw, scheduler_raw or {})
+
     rooms_in = raw.get("rooms") or []
     if not isinstance(rooms_in, list):
         raise ValueError("'rooms' must be a list")
@@ -146,7 +224,7 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
             RoomConfig(
                 id=rid,
                 name=str(r.get("name") or rid),
-                target_active_accounts=int(r.get("target_active_accounts", 2)),
+                target_active_accounts=int(r.get("target_active_accounts", max_m)),
                 current_active_accounts=int(r.get("current_active_accounts", 0)),
                 metrics=dict(r.get("metrics") or {}) if isinstance(r.get("metrics"), dict) else {},
             )
@@ -186,6 +264,15 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
     auto_live_raw = raw.get("auto_live")
     if auto_live_raw is not None and not isinstance(auto_live_raw, dict):
         raise ValueError("auto_live must be an object when present")
+    demand_score_raw = raw.get("demand_score")
+    if demand_score_raw is not None and not isinstance(demand_score_raw, dict):
+        raise ValueError("demand_score must be an object when present")
+    participation_raw = raw.get("participation_probability")
+    if participation_raw is not None and not isinstance(participation_raw, dict):
+        raise ValueError("participation_probability must be an object when present")
+    strategy_raw = raw.get("scheduling_strategy")
+    if strategy_raw is not None and not isinstance(strategy_raw, dict):
+        raise ValueError("scheduling_strategy must be an object when present")
 
     return SchedulingConfig(
         devices=devices,
@@ -195,7 +282,11 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
         metrics_source=metrics_source,
         redis=dict(redis_raw or {}),
         auto_live=dict(auto_live_raw or {}),
-        default_target_active_accounts=int(raw.get("default_target_active_accounts", 2)),
+        max_accounts_per_room=max_m,
+        scheduler=dict(scheduler_raw or {}),
+        demand_score=dict(demand_score_raw or {}),
+        scheduling_strategy=dict(strategy_raw or {}),
+        participation_probability=dict(participation_raw or {}),
     )
 
 

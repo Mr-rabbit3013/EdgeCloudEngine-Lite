@@ -15,6 +15,8 @@ import json
 import logging
 from pathlib import Path
 
+from wechat_channel_live.log_setup import setup_logging
+
 from wechat_channel_live.rpa.appium_bootstrap import (
     bootstrap_appium_for_wechat,
     shutdown_appium_session,
@@ -69,7 +71,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    setup_logging()
     try:
         main()
     except Exception as e:

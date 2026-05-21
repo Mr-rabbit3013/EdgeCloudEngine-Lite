@@ -1,10 +1,16 @@
 # -*- coding: utf-8 -*-
 """本地 Appium 调试脚本；设备 ID 从 scheduling_config.json 读取。"""
 
+import logging
+
 from appium import webdriver
 from appium.options.android import UiAutomator2Options
 
+from wechat_channel_live.log_setup import setup_logging
 from wechat_channel_live.scheduling_config import load_scheduling_config, require_devices
+
+setup_logging()
+logger = logging.getLogger(__name__)
 
 cfg = load_scheduling_config()
 device_id = require_devices(cfg)[0].device_id
@@ -22,7 +28,7 @@ driver = webdriver.Remote(
     options=options,
 )
 
-print(f"Session 创建成功，设备={device_id}，ID: {driver.session_id}")
+logger.info("Session 创建成功，设备=%s，ID: %s", device_id, driver.session_id)
 
 input("按 Enter 键退出并关闭 Session...")
 driver.quit()

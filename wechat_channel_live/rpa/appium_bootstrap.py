@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sys
 import time
@@ -21,6 +22,8 @@ import random
 
 from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
 import subprocess
+
+logger = logging.getLogger(__name__)
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _SDK_ROOT = _REPO_ROOT / "DesktopClientSdk"
@@ -143,6 +146,7 @@ def bootstrap_appium_for_wechat(
     subprocess.call(
         f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {ui.live_room}",
         shell=True)
+    logger.info("[bootstrap] 搜索直播间: %s", ui.live_room or "(未配置)")
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     click(*ui.apply_coordinate_jitter(ui.live_tab_search_text[0], ui.live_tab_search_text[1]))
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
