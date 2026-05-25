@@ -52,7 +52,65 @@ class AccountPool:
 
     def mark_assigned(self, account_id: str, room_id: str) -> None:
         """Step3 分配完成后标记账号进入直播间（避免下轮重复分配）。"""
-        self.update_account_status(account_id, status="在场中", current_room=room_id)
+        self.mark_enter_room(account_id, room_id)
+
+    def mark_enter_room(
+        self,
+        account_id: str,
+        room_id: str,
+        *,
+        demand_score_at_entry: float = 0.0,
+    ) -> None:
+        """账号进入直播间：清零单场发言计数并记录进场时间。"""
+        now = time.time()
+        self.reset_messages_this_session(account_id)
+        for i, e in enumerate(self.entries):
+            if e.snapshot.account_id != account_id:
+                continue
+            s = e.snapshot
+            new_s = replace(
+                s,
+                executor_status="在场中",
+                active_room_id=room_id,
+                session_entered_at=now,
+                session_demand_score_at_entry=demand_score_at_entry,
+                health=AccountHealth.NORMAL,
+                executor_cooldown_until=None,
+            )
+            self.entries[i] = AccountPoolEntry(
+                snapshot=new_s,
+                total_messages_lifetime=e.total_messages_lifetime,
+                has_abnormal_history=e.has_abnormal_history,
+            )
+            return
+
+    def release_with_cooldown(
+        self,
+        account_id: str,
+        cooldown_minutes: int,
+        *,
+        reason: str = "",
+    ) -> None:
+        """退出直播间并进入冷却期。"""
+        cooldown_until = time.time() + max(0, cooldown_minutes) * 60.0
+        for i, e in enumerate(self.entries):
+            if e.snapshot.account_id != account_id:
+                continue
+            s = e.snapshot
+            new_s = replace(
+                s,
+                executor_status="冷却中",
+                active_room_id=None,
+                session_entered_at=None,
+                executor_cooldown_until=cooldown_until,
+                health=AccountHealth.COOLING,
+            )
+            self.entries[i] = AccountPoolEntry(
+                snapshot=new_s,
+                total_messages_lifetime=e.total_messages_lifetime,
+                has_abnormal_history=e.has_abnormal_history,
+            )
+            return
 
     def available_for_assign(self) -> List[AccountPoolEntry]:
         """Step2：正常、未达日上限、当前未在播、且不在冷却期内的账号。"""

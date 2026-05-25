@@ -6,6 +6,20 @@
     "decision_timeout_sec": 60,
     "abnormal_account_ratio_alert_threshold": 0.25
   },
+  "account_policy": {
+    "max_presence_minutes": 30,
+    "max_messages_per_session": 5,
+    "max_messages_per_day": 80,
+    "cooldown_after_exit_minutes": 10,
+    "min_gap_between_messages_minutes": 1.5
+  },
+  "rpa": {
+    "concurrent_devices": false,
+    "max_concurrent_devices": 0,
+    "multi_room_per_device": true,
+    "max_rooms_per_device_per_cycle": 0,
+    "device_startup_stagger_sec": 2.0
+  },
   "demand_score": {
     "weight_comment": 0.5,
     "weight_like": 0.3,
@@ -44,7 +58,15 @@
   "devices": [
     {
       "device_id": "ADDK6R4B25004242",
-      "account_ids": ["acc_1"]
+      "account_ids": ["acc_1"],
+      "enabled": true
+    },
+    {
+      "device_id": "",
+      "account_ids": ["acc_2"],
+      "enabled": false,
+      "appium_host": "",
+      "appium_port": null
     }
   ],
   "wechat_ui": {
@@ -64,7 +86,8 @@
       "display_nickname": "水军2",
       "room_enter_count": 3,
       "already_following_anchor": false,
-      "seconds_since_last_message_global": 45.0
+      "seconds_since_last_message_global": 45.0,
+      "device_id": ""
     }
   ]
 }

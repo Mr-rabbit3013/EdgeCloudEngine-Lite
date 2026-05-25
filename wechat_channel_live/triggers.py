@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import logging
 import random
+import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Union
 
@@ -68,6 +69,11 @@ def preconditions_proactive_a(ctx: BehaviorAContext, cfg: BehaviorAConfig) -> Tr
         return TriggerCheck(False, "daily_cap")
     if acc.messages_this_session >= acc.session_message_cap:
         return TriggerCheck(False, "session_cap")
+    min_gap_sec = cfg.min_interval_between_messages_sec
+    if min_gap_sec > 0 and acc.last_own_message_monotonic > 0:
+        elapsed = time.monotonic() - acc.last_own_message_monotonic
+        if elapsed < min_gap_sec:
+            return TriggerCheck(False, "min_message_gap")
     if room.demand_score < cfg.min_demand_score_to_act:
         return TriggerCheck(False, "demand_score_low")
     if cfg.danmu_density_threshold > 0 and room.danmu_density_metric > cfg.danmu_density_threshold:

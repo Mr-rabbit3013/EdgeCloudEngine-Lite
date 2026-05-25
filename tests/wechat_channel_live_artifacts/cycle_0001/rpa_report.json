@@ -8,31 +8,15 @@
       ],
       "artifacts": null,
       "navigation_ok": null,
-      "participation_gates": [
+      "participation_gates": [],
+      "behavior_a": [
         {
-          "account_id": "acc_1",
-          "nickname": "水军1",
-          "room_id": "2042915268218900624",
-          "room_name": "棋牌尊者",
-          "participation_prob": 0.8,
-          "roll": 0.9789,
-          "execute_rpa": false
+          "note": "本设备无分配任务"
         }
       ],
-      "behavior_a": [],
       "behavior_a_exec": [],
-      "rpa_skipped": "participation_prob_gate_all_miss"
+      "account_policy_events": []
     }
   ],
-  "participation_gates": [
-    {
-      "account_id": "acc_1",
-      "nickname": "水军1",
-      "room_id": "2042915268218900624",
-      "room_name": "棋牌尊者",
-      "participation_prob": 0.8,
-      "roll": 0.9789,
-      "execute_rpa": false
-    }
-  ]
+  "participation_gates": []
 }

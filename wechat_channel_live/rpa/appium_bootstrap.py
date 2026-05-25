@@ -95,8 +95,8 @@ def build_wechat_desired_caps(
     return caps
 
 
-def bootstrap_appium_for_wechat(
-    ui: Optional[WeChatLiveUIConfig] = None,
+def bootstrap_appium_to_live_search(
+    ui: WeChatLiveUIConfig,
     *,
     host: Optional[str] = None,
     port: Optional[int] = None,
@@ -105,21 +105,20 @@ def bootstrap_appium_for_wechat(
     auto_start_server: bool = True,
     check_plugin: bool = False,
     wait_seconds: int = 8,
-) -> None:
+) -> str:
     """
-    等价于样例 ``main()`` 中 ``_load_sdk_env`` + ``ensure_appium_environment`` + ``init_appium`` + ``start_app`` 段。
+    启动 Appium、打开微信并导航到直播搜索输入态（尚未输入直播间关键词）。
+    返回解析后的 ADB 设备序列号。
     """
-    ui = ui or _load_ui_from_scheduling_config()
     load_sdk_env()
 
-    from auto_engine_client.api.appium.automator import init_appium, start_app,click
+    from auto_engine_client.api.appium.automator import click, init_appium, start_app
     from auto_engine_client.drivers.appium_impl import ensure_appium_environment
-
-    host = os.environ.get("APPIUM_HOST", "127.0.0.1") if host is None else host
-    port = int(os.environ.get("APPIUM_PORT", "4723")) if port is None else int(port)
 
     from wechat_channel_live.scheduling_config import resolve_device_serial
 
+    host = os.environ.get("APPIUM_HOST", "127.0.0.1") if host is None else host
+    port = int(os.environ.get("APPIUM_PORT", "4723")) if port is None else int(port)
     device = resolve_device_serial(device)
 
     ensure_appium_environment(
@@ -143,10 +142,33 @@ def bootstrap_appium_for_wechat(
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     click(*ui.apply_coordinate_jitter(ui.live_tab_search_button[0], ui.live_tab_search_button[1]))
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    return device
+
+
+def enter_live_room_from_search(
+    ui: WeChatLiveUIConfig,
+    device: str,
+    live_room_name: str,
+    *,
+    send_initial_message: bool = False,
+) -> None:
+    """在直播搜索输入态下，按关键词搜索并进入直播间。"""
+    from auto_engine_client.api.appium.automator import click
+
+    room = (live_room_name or ui.live_room or "").strip()
+    if not room:
+        logger.warning("[bootstrap] 未配置直播间搜索词，跳过进房")
+        return
+
+    click(*ui.apply_coordinate_jitter(ui.live_tab_search[0], ui.live_tab_search[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_tab_search_button[0], ui.live_tab_search_button[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     subprocess.call(
-        f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {ui.live_room}",
-        shell=True)
-    logger.info("[bootstrap] 搜索直播间: %s", ui.live_room or "(未配置)")
+        f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {room}",
+        shell=True,
+    )
+    logger.info("[bootstrap] 搜索直播间: %s", room)
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     click(*ui.apply_coordinate_jitter(ui.live_tab_search_text[0], ui.live_tab_search_text[1]))
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
@@ -156,11 +178,48 @@ def bootstrap_appium_for_wechat(
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     click(*ui.apply_coordinate_jitter(ui.live_chat_button[0], ui.live_chat_button[1]))
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-    subprocess.call(
-        f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {ui.live_message}",
-        shell=True)
-    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-    click(*ui.apply_coordinate_jitter(ui.live_message_send[0], ui.live_message_send[1]))
+    if send_initial_message and ui.live_message:
+        subprocess.call(
+            f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {ui.live_message}",
+            shell=True,
+        )
+        time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+        click(*ui.apply_coordinate_jitter(ui.live_message_send[0], ui.live_message_send[1]))
+
+
+def bootstrap_appium_for_wechat(
+    ui: Optional[WeChatLiveUIConfig] = None,
+    *,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    device: Optional[str] = None,
+    base_path: str = "/",
+    auto_start_server: bool = True,
+    check_plugin: bool = False,
+    wait_seconds: int = 8,
+    live_room_name: Optional[str] = None,
+    send_initial_message: bool = True,
+) -> None:
+    """
+    等价于样例 ``main()`` 中 ``_load_sdk_env`` + ``ensure_appium_environment`` + ``init_appium`` + ``start_app`` 段。
+    """
+    ui = ui or _load_ui_from_scheduling_config()
+    resolved_device = bootstrap_appium_to_live_search(
+        ui,
+        host=host,
+        port=port,
+        device=device,
+        base_path=base_path,
+        auto_start_server=auto_start_server,
+        check_plugin=check_plugin,
+        wait_seconds=wait_seconds,
+    )
+    enter_live_room_from_search(
+        ui,
+        resolved_device,
+        live_room_name or ui.live_room,
+        send_initial_message=send_initial_message,
+    )
 
 
 

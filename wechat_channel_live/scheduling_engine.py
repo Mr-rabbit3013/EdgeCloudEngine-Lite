@@ -99,6 +99,12 @@ def run_scheduling_cycle(
 
     abnormal_ratio = compute_abnormal_account_ratio(pool)
     alert = abnormal_ratio >= loop_cfg.abnormal_account_ratio_alert_threshold
+    if alert:
+        logger.warning(
+            "[调度决策][告警] 异常账号占比 %.1f%% 超过阈值 %.1f%%",
+            abnormal_ratio * 100.0,
+            loop_cfg.abnormal_account_ratio_alert_threshold * 100.0,
+        )
 
     available_now = pool.available_for_assign()
     logger.info(

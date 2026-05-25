@@ -23,12 +23,15 @@ class AccountRuntimeSnapshot:
     messages_today: int = 0
     daily_message_cap: int = 80
     messages_this_session: int = 0
-    session_message_cap: int = 20
+    session_message_cap: int = 5
+    max_presence_minutes: int = 30
     room_enter_count: int = 0
     already_following_anchor: bool = False
     seconds_since_own_last_message: float = 1e9
     seconds_since_last_message_global: float = 1e9
     active_room_id: str | None = None
+    session_entered_at: float | None = None
+    session_demand_score_at_entry: float = 0.0
     # 最近一次本账号成功发出内容后的 time.monotonic()（0 表示尚未记录）
     last_own_message_monotonic: float = 0.0
     # 调度执行器（scheduler_executor）写入的辅助字段

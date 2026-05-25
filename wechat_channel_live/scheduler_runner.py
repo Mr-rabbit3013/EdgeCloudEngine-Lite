@@ -66,7 +66,9 @@ def apply_wechat_ui_overrides(ui: Any, overrides: Dict[str, Any]) -> Any:
 def build_account_pool(cfg: SchedulingConfig) -> Any:
     from wechat_channel_live.account_pool import AccountPool
     from wechat_channel_live.models import AccountHealth, AccountRuntimeSnapshot
+    from wechat_channel_live.scheduling_config import build_account_policy_config
 
+    policy = build_account_policy_config(cfg)
     pool = AccountPool()
     for a in cfg.accounts:
         pool.upsert(
@@ -77,6 +79,9 @@ def build_account_pool(cfg: SchedulingConfig) -> Any:
                 room_enter_count=a.room_enter_count,
                 already_following_anchor=a.already_following_anchor,
                 seconds_since_last_message_global=a.seconds_since_last_message_global,
+                daily_message_cap=a.max_messages_per_day or policy.max_messages_per_day,
+                session_message_cap=a.max_messages_per_session or policy.max_messages_per_session,
+                max_presence_minutes=a.max_presence_minutes or policy.max_presence_minutes,
             )
         )
     return pool
@@ -306,14 +311,31 @@ def run_auto_live_scheduler_cycle(
     prev_cumulative_by_live: Dict[str, Dict[str, int]],
     cycle_index: int = 0,
     interval_sec: float = 300.0,
+    prev_room_scores: Optional[Dict[str, float]] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Dict[str, int]], Dict[str, Any]]:
-    from wechat_channel_live.behavior_a import BehaviorAEngine
-    from wechat_channel_live.config import (
-        BehaviorAConfig,
-        parse_demand_score_config,
+    from wechat_channel_live.account_policy_enforcement import (
+        log_abnormal_account_alert,
+        run_pre_cycle_session_releases,
     )
+    from wechat_channel_live.behavior_a import BehaviorAEngine
+    from wechat_channel_live.config import parse_demand_score_config
     from wechat_channel_live.demand_scoring import compute_demand_score, demand_score_breakdown, log_demand_score_breakdown
+    from wechat_channel_live.scheduling_config import (
+        build_account_policy_config,
+        build_behavior_a_config,
+        build_scheduler_executor_config,
+        build_scheduler_loop_config,
+    )
     from wechat_channel_live.scheduling_engine import run_scheduling_cycle
+
+    policy = build_account_policy_config(cfg)
+    executor_cfg = build_scheduler_executor_config(cfg)
+    pre_releases = run_pre_cycle_session_releases(
+        pool,
+        policy,
+        room_demand_scores=prev_room_scores,
+        demand_score_recycle_delta=executor_cfg.demand_score_recycle_delta,
+    )
 
     source = resolve_metrics_source(cfg)
     live_records: List[Any] = []
@@ -332,7 +354,7 @@ def run_auto_live_scheduler_cycle(
     demand_cfg = parse_demand_score_config(cfg.demand_score or None)
     strategy_cfg = _load_strategy_config(cfg)
     loop_cfg = build_scheduler_loop_config(cfg, interval_sec=interval_sec)
-    behavior_cfg = BehaviorAConfig(min_demand_score_to_act=0.0, danmu_density_threshold=0.0)
+    behavior_cfg = build_behavior_a_config(cfg)
 
     room_scores: Dict[str, float] = {}
     room_metrics_detail: Dict[str, Dict[str, float]] = {}
@@ -355,8 +377,11 @@ def run_auto_live_scheduler_cycle(
         strategy_cfg=strategy_cfg,
     )
 
-    for a in cycle.assignments:
-        pool.mark_assigned(a.account.id, a.room.id)
+    log_abnormal_account_alert(
+        cycle.abnormal_account_ratio,
+        loop_cfg.abnormal_account_ratio_alert_threshold,
+        triggered=cycle.abnormal_ratio_alert,
+    )
 
     core = {
         "metrics_source": source,
@@ -390,6 +415,9 @@ def run_auto_live_scheduler_cycle(
         "strategy_cfg": strategy_cfg,
         "participation_cfg": strategy_cfg,
         "behavior_cfg": behavior_cfg,
+        "account_policy": policy,
+        "executor_cfg": executor_cfg,
+        "pre_cycle_releases": pre_releases,
         "room_scores": room_scores,
         "cycle": cycle,
     }
@@ -433,6 +461,7 @@ def run_scheduler_loop(
 ) -> None:
     pool = build_account_pool(cfg)
     prev_cumulative: Dict[str, Dict[str, int]] = {}
+    prev_room_scores: Dict[str, float] = {}
     cycle_index = 0
 
     if report_dir:
@@ -450,7 +479,9 @@ def run_scheduler_loop(
                     prev_cumulative_by_live=prev_cumulative,
                     cycle_index=cycle_index,
                     interval_sec=interval_sec,
+                    prev_room_scores=prev_room_scores,
                 )
+                prev_room_scores = dict(core.get("room_scores") or {})
                 log_cycle_summary(report)
                 if on_cycle_complete is None and core.get("cycle") is not None:
                     cycle = core["cycle"]
@@ -475,20 +506,34 @@ def run_scheduler_loop(
 
 
 def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
-    from wechat_channel_live.behavior_a import BehaviorAEngine
-    from wechat_channel_live.config import (
-        BehaviorAConfig,
-        parse_demand_score_config,
+    from wechat_channel_live.account_policy_enforcement import (
+        log_abnormal_account_alert,
+        run_pre_cycle_session_releases,
     )
+    from wechat_channel_live.behavior_a import BehaviorAEngine
+    from wechat_channel_live.config import parse_demand_score_config
     from wechat_channel_live.demand_scoring import compute_demand_score
+    from wechat_channel_live.scheduling_config import (
+        build_account_policy_config,
+        build_behavior_a_config,
+        build_scheduler_executor_config,
+        build_scheduler_loop_config,
+    )
     from wechat_channel_live.scheduling_engine import run_scheduling_cycle
 
+    policy = build_account_policy_config(cfg)
+    executor_cfg = build_scheduler_executor_config(cfg)
     pool = build_account_pool(cfg)
+    pre_releases = run_pre_cycle_session_releases(
+        pool,
+        policy,
+        demand_score_recycle_delta=executor_cfg.demand_score_recycle_delta,
+    )
     inputs = build_scheduling_inputs(cfg)
     demand_cfg = parse_demand_score_config(cfg.demand_score or None)
     strategy_cfg = _load_strategy_config(cfg)
     loop_cfg = build_scheduler_loop_config(cfg)
-    behavior_cfg = BehaviorAConfig(min_demand_score_to_act=0.0, danmu_density_threshold=0.0)
+    behavior_cfg = build_behavior_a_config(cfg)
 
     room_scores = {inp.room.id: compute_demand_score(inp.metrics, demand_cfg) for inp in inputs}
     cycle = run_scheduling_cycle(
@@ -497,6 +542,12 @@ def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
         demand_cfg=demand_cfg,
         loop_cfg=loop_cfg,
         strategy_cfg=strategy_cfg,
+    )
+
+    log_abnormal_account_alert(
+        cycle.abnormal_account_ratio,
+        loop_cfg.abnormal_account_ratio_alert_threshold,
+        triggered=cycle.abnormal_ratio_alert,
     )
 
     return {
@@ -530,12 +581,19 @@ def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
         "strategy_cfg": strategy_cfg,
         "participation_cfg": strategy_cfg,
         "behavior_cfg": behavior_cfg,
+        "account_policy": policy,
+        "executor_cfg": executor_cfg,
+        "pre_cycle_releases": pre_releases,
         "room_scores": room_scores,
         "cycle": cycle,
     }
 
 
 def run_logic_only(cfg: SchedulingConfig) -> dict:
+    from wechat_channel_live.account_policy_enforcement import (
+        mark_account_enter_room,
+        record_successful_message,
+    )
     from wechat_channel_live.behavior_a import BehaviorAActionKind, sample_speak_interval_sec
     from wechat_channel_live.models import BehaviorAContext, LiveRoomRuntimeSnapshot
     from wechat_channel_live.triggers import log_rpa_participation_gate_summary, roll_rpa_execution
@@ -544,10 +602,12 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
     pool = core["pool"]
     engine = core["engine"]
     behavior_cfg = core["behavior_cfg"]
+    policy = core["account_policy"]
     cycle = core["cycle"]
 
     plans_out: List[dict] = []
     participation_gates: List[dict] = []
+    policy_events: List[dict] = []
     for assignment in cycle.assignments:
         gate_result = roll_rpa_execution(
             account_id=assignment.account.id,
@@ -564,6 +624,9 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
         snap = pool.get_runtime_snapshot(assignment.account.id)
         if snap is None:
             continue
+        if snap.active_room_id != assignment.room.id:
+            mark_account_enter_room(pool, assignment.account.id, assignment.room.id, demand_score=score)
+        snap = pool.get_runtime_snapshot(assignment.account.id) or snap
         ctx = BehaviorAContext(
             room=LiveRoomRuntimeSnapshot(
                 room_id=assignment.room.id,
@@ -585,6 +648,10 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
             plan.action.value,
             plan.reason_trace,
         )
+        release = None
+        if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
+            engine.confirm_text_used(ctx.room.room_id, plan.text)
+            release = record_successful_message(pool, assignment.account.id, policy)
         plans_out.append(
             {
                 "account_id": assignment.account.id,
@@ -596,10 +663,11 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
                 "text": plan.text,
                 "reason": plan.reason_trace,
                 "delay": plan.delay_before_execute_sec,
+                "policy_release": release,
             }
         )
-        if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
-            engine.confirm_text_used(ctx.room.room_id, plan.text)
+        if release:
+            policy_events.append(release)
 
     log_rpa_participation_gate_summary(participation_gates)
     logger.info(
@@ -611,5 +679,7 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
         "scheduling": core["scheduling"],
         "room_demand_scores": core["room_demand_scores"],
         "participation_gates": participation_gates,
+        "pre_cycle_releases": core.get("pre_cycle_releases") or [],
+        "policy_events": policy_events,
         "plans": plans_out,
     }

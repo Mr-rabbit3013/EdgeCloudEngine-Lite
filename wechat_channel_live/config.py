@@ -309,3 +309,24 @@ class AccountPolicyConfig:
     cooldown_after_exit_minutes: int = 10
     # 同一账号两次发言最小间隔（分钟）
     min_gap_between_messages_minutes: float = 1.5
+
+
+def parse_account_policy_config(raw: Optional[Dict[str, Any]]) -> AccountPolicyConfig:
+    """从 ``scheduling_config.json`` 的 ``account_policy`` 段解析账号策略。"""
+    base = AccountPolicyConfig()
+    if not raw:
+        return base
+    kwargs: Dict[str, Any] = {}
+    if raw.get("max_presence_minutes") is not None:
+        kwargs["max_presence_minutes"] = max(1, int(raw["max_presence_minutes"]))
+    if raw.get("max_messages_per_session") is not None:
+        kwargs["max_messages_per_session"] = max(1, int(raw["max_messages_per_session"]))
+    if raw.get("max_messages_per_day") is not None:
+        kwargs["max_messages_per_day"] = max(1, int(raw["max_messages_per_day"]))
+    if raw.get("cooldown_after_exit_minutes") is not None:
+        kwargs["cooldown_after_exit_minutes"] = max(0, int(raw["cooldown_after_exit_minutes"]))
+    if raw.get("min_gap_between_messages_minutes") is not None:
+        kwargs["min_gap_between_messages_minutes"] = max(
+            0.0, float(raw["min_gap_between_messages_minutes"])
+        )
+    return AccountPolicyConfig(**kwargs)

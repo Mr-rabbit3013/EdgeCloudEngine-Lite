@@ -37,6 +37,9 @@ class AccountConfig:
     already_following_anchor: bool = False
     seconds_since_last_message_global: float = 30.0
     device_id: str = ""
+    max_messages_per_day: Optional[int] = None
+    max_messages_per_session: Optional[int] = None
+    max_presence_minutes: Optional[int] = None
 
 
 @dataclass
@@ -46,6 +49,20 @@ class DeviceConfig:
     device_id: str
     account_ids: List[str] = field(default_factory=list)
     wechat_ui: Dict[str, Any] = field(default_factory=dict)
+    enabled: bool = True
+    appium_host: str = ""
+    appium_port: Optional[int] = None
+
+
+@dataclass
+class RpaConcurrencyConfig:
+    """真机 RPA 并发与多直播间进房策略（``scheduling_config.json`` → ``rpa`` 段）。"""
+
+    concurrent_devices: bool = False
+    max_concurrent_devices: int = 0
+    multi_room_per_device: bool = True
+    max_rooms_per_device_per_cycle: int = 0
+    device_startup_stagger_sec: float = 2.0
 
 
 @dataclass
@@ -65,6 +82,8 @@ class SchedulingConfig:
     demand_score: Dict[str, Any] = field(default_factory=dict)
     scheduling_strategy: Dict[str, Any] = field(default_factory=dict)
     participation_probability: Dict[str, Any] = field(default_factory=dict)
+    rpa: Dict[str, Any] = field(default_factory=dict)
+    account_policy: Dict[str, Any] = field(default_factory=dict)
 
 
 def _resolve_max_accounts_per_room(raw: Dict[str, Any], scheduler_raw: Dict[str, Any]) -> int:
@@ -80,10 +99,57 @@ def _resolve_max_accounts_per_room(raw: Dict[str, Any], scheduler_raw: Dict[str,
 
 
 def build_scheduler_executor_config(cfg: SchedulingConfig) -> Any:
-    """从 ``SchedulingConfig`` 构建 ``SchedulerExecutorConfig``（含 M）。"""
+    """从 ``SchedulingConfig`` 构建 ``SchedulerExecutorConfig``（含 M 与账号策略）。"""
+    from dataclasses import replace
+
     from wechat_channel_live.scheduler_executor import SchedulerExecutorConfig
 
-    return SchedulerExecutorConfig(max_accounts_per_room=cfg.max_accounts_per_room)
+    policy = build_account_policy_config(cfg)
+    base = SchedulerExecutorConfig.from_account_policy(policy)
+    return replace(base, max_accounts_per_room=cfg.max_accounts_per_room)
+
+
+def build_account_policy_config(cfg: SchedulingConfig) -> Any:
+    """从 ``SchedulingConfig.account_policy`` 解析账号策略。"""
+    from wechat_channel_live.config import parse_account_policy_config
+
+    return parse_account_policy_config(cfg.account_policy or None)
+
+
+def build_behavior_a_config(cfg: SchedulingConfig) -> Any:
+    """构建行为 A 配置，发言最小间隔与账号策略对齐。"""
+    from wechat_channel_live.config import BehaviorAConfig
+
+    policy = build_account_policy_config(cfg)
+    return BehaviorAConfig(
+        min_demand_score_to_act=0.0,
+        danmu_density_threshold=0.0,
+        min_interval_between_messages_sec=policy.min_gap_between_messages_minutes * 60.0,
+    )
+
+
+def build_rpa_concurrency_config(cfg: SchedulingConfig) -> RpaConcurrencyConfig:
+    """从 ``SchedulingConfig.rpa`` 解析 RPA 并发策略。"""
+    raw = cfg.rpa or {}
+    return RpaConcurrencyConfig(
+        concurrent_devices=bool(raw.get("concurrent_devices", False)),
+        max_concurrent_devices=max(0, int(raw.get("max_concurrent_devices", 0))),
+        multi_room_per_device=bool(raw.get("multi_room_per_device", True)),
+        max_rooms_per_device_per_cycle=max(0, int(raw.get("max_rooms_per_device_per_cycle", 0))),
+        device_startup_stagger_sec=max(0.0, float(raw.get("device_startup_stagger_sec", 2.0))),
+    )
+
+
+def active_devices(cfg: SchedulingConfig) -> List[DeviceConfig]:
+    """返回 ``enabled=true`` 且 ``device_id`` 非空的设备列表。"""
+    out: List[DeviceConfig] = []
+    for dev in cfg.devices:
+        if not dev.enabled:
+            continue
+        if not (dev.device_id or "").strip():
+            continue
+        out.append(dev)
+    return out
 
 
 def build_scheduler_loop_config(
@@ -148,6 +214,20 @@ def _default_config_raw() -> Dict[str, Any]:
             "live_metrics_key": "auto_live:live_metrics",
             "event_bus_key_template": "auto_live:bus:events:{live_id}",
         },
+        "account_policy": {
+            "max_presence_minutes": 30,
+            "max_messages_per_session": 5,
+            "max_messages_per_day": 80,
+            "cooldown_after_exit_minutes": 10,
+            "min_gap_between_messages_minutes": 1.5,
+        },
+        "rpa": {
+            "concurrent_devices": False,
+            "max_concurrent_devices": 0,
+            "multi_room_per_device": True,
+            "max_rooms_per_device_per_cycle": 0,
+            "device_startup_stagger_sec": 2.0,
+        },
         "devices": [],
         "wechat_ui": {"live_message": "哈喽，第一次看"},
         "rooms": [],
@@ -176,19 +256,30 @@ def _parse_devices(raw: Dict[str, Any]) -> List[DeviceConfig]:
         if not isinstance(d, dict):
             raise ValueError(f"devices[{i}] must be an object")
         did = d.get("device_id")
-        if not did or not isinstance(did, str):
-            raise ValueError(f"devices[{i}].device_id is required (string)")
+        if did is not None and not isinstance(did, str):
+            raise ValueError(f"devices[{i}].device_id must be a string when present")
+        did_str = str(did or "").strip()
+        enabled = d.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise ValueError(f"devices[{i}].enabled must be a boolean when present")
         ids = d.get("account_ids") or []
         if ids is not None and not isinstance(ids, list):
             raise ValueError(f"devices[{i}].account_ids must be a list")
         ui = d.get("wechat_ui")
         if ui is not None and not isinstance(ui, dict):
             raise ValueError(f"devices[{i}].wechat_ui must be an object")
+        appium_port = d.get("appium_port")
+        if appium_port is not None:
+            appium_port = int(appium_port)
+        appium_host = d.get("appium_host")
         devices.append(
             DeviceConfig(
-                device_id=did.strip(),
+                device_id=did_str,
                 account_ids=[str(x) for x in ids],
                 wechat_ui=dict(ui or {}),
+                enabled=enabled,
+                appium_host=str(appium_host or "").strip(),
+                appium_port=appium_port,
             )
         )
     return devices
@@ -250,6 +341,17 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
                     a.get("seconds_since_last_message_global", 30.0)
                 ),
                 device_id=str(a.get("device_id") or "").strip(),
+                max_messages_per_day=(
+                    int(a["max_messages_per_day"]) if a.get("max_messages_per_day") is not None else None
+                ),
+                max_messages_per_session=(
+                    int(a["max_messages_per_session"])
+                    if a.get("max_messages_per_session") is not None
+                    else None
+                ),
+                max_presence_minutes=(
+                    int(a["max_presence_minutes"]) if a.get("max_presence_minutes") is not None else None
+                ),
             )
         )
 
@@ -273,6 +375,12 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
     strategy_raw = raw.get("scheduling_strategy")
     if strategy_raw is not None and not isinstance(strategy_raw, dict):
         raise ValueError("scheduling_strategy must be an object when present")
+    rpa_raw = raw.get("rpa")
+    if rpa_raw is not None and not isinstance(rpa_raw, dict):
+        raise ValueError("rpa must be an object when present")
+    account_policy_raw = raw.get("account_policy")
+    if account_policy_raw is not None and not isinstance(account_policy_raw, dict):
+        raise ValueError("account_policy must be an object when present")
 
     return SchedulingConfig(
         devices=devices,
@@ -287,6 +395,8 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
         demand_score=dict(demand_score_raw or {}),
         scheduling_strategy=dict(strategy_raw or {}),
         participation_probability=dict(participation_raw or {}),
+        rpa=dict(rpa_raw or {}),
+        account_policy=dict(account_policy_raw or {}),
     )
 
 
@@ -343,13 +453,19 @@ def device_for_account(cfg: SchedulingConfig, account_id: str) -> Optional[str]:
 
 
 def require_devices(cfg: SchedulingConfig) -> List[DeviceConfig]:
-    """真机 RPA 前校验：devices 必须在 scheduling_config.json 中配置。"""
-    if not cfg.devices:
+    """真机 RPA 前校验：devices 必须在 scheduling_config.json 中配置且已启用。"""
+    devs = active_devices(cfg)
+    if not devs:
+        if cfg.devices:
+            raise ValueError(
+                f"devices[] 已声明但无可用设备（需 enabled=true 且 device_id 非空）。"
+                f"请编辑 {CONFIG_FILE_PATH}。"
+            )
         raise ValueError(
             f"未配置 Android 设备。请编辑 {CONFIG_FILE_PATH} 中的 devices[]，"
             "为每台手机填写 device_id 与 account_ids。"
         )
-    return cfg.devices
+    return devs
 
 
 def resolve_device_serial(device: Optional[str], cfg: Optional[SchedulingConfig] = None) -> str:
