@@ -120,6 +120,24 @@ from wechat_channel_live.scheduler_runner import (  # noqa: E402
 
 
 
+def _resolve_participation_gates(
+    core: Dict[str, Any],
+    *,
+    cycle_index: Optional[int] = None,
+) -> List[dict]:
+    """主进程内统一 P 掷骰并输出汇总（在启动 Appium 之前）。"""
+    from wechat_channel_live.scheduler_runner import log_participation_gates_for_assignments
+
+    cycle = core.get("cycle")
+    if cycle is None or not getattr(cycle, "assignments", None):
+        return []
+    return log_participation_gates_for_assignments(
+        cycle.assignments,
+        cycle_index=cycle_index,
+    )
+
+
+
 def _execute_rpa_on_devices(
 
     cfg: SchedulingConfig,
@@ -133,6 +151,8 @@ def _execute_rpa_on_devices(
     execute_plan: bool,
 
     config_path: str = "",
+
+    participation_gates: Optional[List[dict]] = None,
 
 ) -> List[dict]:
 
@@ -168,6 +188,8 @@ def _execute_rpa_on_devices(
             execute_plan=execute_plan,
 
             config_path=config_path,
+
+            participation_gates=participation_gates,
 
         )
 
@@ -215,6 +237,8 @@ def _execute_rpa_on_devices(
 
                 startup_delay_sec=float(index) * rpa_cfg.device_startup_stagger_sec,
 
+                participation_gates=participation_gates,
+
             )
 
         )
@@ -245,17 +269,11 @@ def run_rpa_for_cycle(
 
     """对单轮调度结果在各设备上执行真机 RPA。"""
 
-    from wechat_channel_live.triggers import log_rpa_participation_gate_summary
-
-
-
     cycle_out = out_dir / f"cycle_{cycle_index:04d}"
 
     cycle_out.mkdir(parents=True, exist_ok=True)
 
     report: dict = {"cycle_index": cycle_index, "devices": [], "participation_gates": []}
-
-    all_gates: List[dict] = []
 
 
 
@@ -271,6 +289,8 @@ def run_rpa_for_cycle(
 
     )
 
+    participation_gates = _resolve_participation_gates(core, cycle_index=cycle_index)
+
 
 
     device_reports = _execute_rpa_on_devices(
@@ -285,19 +305,13 @@ def run_rpa_for_cycle(
 
         config_path=config_path,
 
+        participation_gates=participation_gates or None,
+
     )
 
     report["devices"] = device_reports
 
-    for device_report in device_reports:
-
-        all_gates.extend(device_report.get("participation_gates") or [])
-
-
-
-    report["participation_gates"] = all_gates
-
-    log_rpa_participation_gate_summary(all_gates, cycle_index=cycle_index)
+    report["participation_gates"] = participation_gates
 
 
 
@@ -349,6 +363,8 @@ def run_rpa_and_scheduling(
 
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    participation_gates = _resolve_participation_gates(core)
+
     device_reports = _execute_rpa_on_devices(
 
         cfg,
@@ -361,25 +377,13 @@ def run_rpa_and_scheduling(
 
         config_path=config_path,
 
+        participation_gates=participation_gates or None,
+
     )
 
     report["devices"] = device_reports
 
-
-
-    all_gates: List[dict] = []
-
-    for device_report in device_reports:
-
-        all_gates.extend(device_report.get("participation_gates") or [])
-
-
-
-    from wechat_channel_live.triggers import log_rpa_participation_gate_summary
-
-
-
-    log_rpa_participation_gate_summary(all_gates)
+    report["participation_gates"] = participation_gates
 
 
 

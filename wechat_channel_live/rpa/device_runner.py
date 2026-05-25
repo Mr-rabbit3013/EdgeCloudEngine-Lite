@@ -47,6 +47,7 @@ class DeviceRpaJob:
     appium_auto_start_server: bool = True
     multi_room_per_device: bool = True
     max_rooms_per_device_per_cycle: int = 0
+    participation_gates: Optional[List[Dict[str, Any]]] = None
 
 
 def _empty_device_report(job: DeviceRpaJob) -> dict:
@@ -90,6 +91,27 @@ def _apply_live_room_search_to_ui(ui: Any, live_room_name: str) -> Any:
     if live_room_name:
         return replace(ui, live_room=live_room_name)
     return ui
+
+
+def split_assignments_by_participation_gates(
+    assignments: List[Dict[str, Any]],
+    participation_gates: Optional[List[Dict[str, Any]]] = None,
+) -> tuple[List[Dict[str, Any]], List[dict]]:
+    """按 P 门控结果拆分；若已预掷骰则复用，避免子进程再次随机。"""
+    if participation_gates is None:
+        return _gate_assignments_by_participation_prob(assignments)
+
+    gate_by_key = {(g["account_id"], g["room_id"]): g for g in participation_gates}
+    gates: List[dict] = []
+    passed: List[Dict[str, Any]] = []
+    for assignment in assignments:
+        gate = gate_by_key.get((assignment["account_id"], assignment["room_id"]))
+        if gate is None:
+            continue
+        gates.append(gate)
+        if gate.get("execute_rpa"):
+            passed.append(assignment)
+    return passed, gates
 
 
 def _gate_assignments_by_participation_prob(
@@ -157,6 +179,7 @@ def build_device_rpa_jobs(
     *,
     execute_plan: bool,
     config_path: str = "",
+    participation_gates: Optional[List[Dict[str, Any]]] = None,
 ) -> List[DeviceRpaJob]:
     rpa_cfg = build_rpa_concurrency_config(cfg)
     cycle = core["cycle"]
@@ -193,6 +216,7 @@ def build_device_rpa_jobs(
                 appium_auto_start_server=(index == 0) if concurrent else True,
                 multi_room_per_device=rpa_cfg.multi_room_per_device,
                 max_rooms_per_device_per_cycle=rpa_cfg.max_rooms_per_device_per_cycle,
+                participation_gates=participation_gates,
             )
         )
     return jobs
@@ -228,6 +252,7 @@ def run_device_rpa_job(job: DeviceRpaJob) -> dict:
         appium_port=job.appium_port,
         system_port=job.system_port,
         appium_auto_start_server=job.appium_auto_start_server,
+        participation_gates=job.participation_gates,
     )
 
 
@@ -240,6 +265,7 @@ def run_rpa_on_device(
     execute_plan: bool,
     rpa_cfg: Optional[RpaConcurrencyConfig] = None,
     startup_delay_sec: float = 0.0,
+    participation_gates: Optional[List[Dict[str, Any]]] = None,
 ) -> dict:
     """主进程内单设备 RPA（串行模式）。"""
     if startup_delay_sec > 0:
@@ -277,6 +303,7 @@ def run_rpa_on_device(
         appium_port=device.appium_port,
         system_port=device.system_port if device.system_port is not None else 8200,
         appium_auto_start_server=True,
+        participation_gates=participation_gates,
     )
 
 
@@ -295,6 +322,7 @@ def _run_rpa_on_device_impl(
     appium_port: Optional[int] = None,
     system_port: Optional[int] = None,
     appium_auto_start_server: bool = True,
+    participation_gates: Optional[List[Dict[str, Any]]] = None,
 ) -> dict:
     from auto_engine_client.api.appium.automator import (
         engine_appium,
@@ -341,8 +369,11 @@ def _run_rpa_on_device_impl(
         device_report["behavior_a"] = [{"note": "本设备无分配任务"}]
         return device_report
 
-    rpa_assignments, participation_gates = _gate_assignments_by_participation_prob(device_assignments)
-    device_report["participation_gates"] = participation_gates
+    rpa_assignments, device_participation_gates = split_assignments_by_participation_gates(
+        device_assignments,
+        participation_gates,
+    )
+    device_report["participation_gates"] = device_participation_gates
 
     if not rpa_assignments:
         logger.info(

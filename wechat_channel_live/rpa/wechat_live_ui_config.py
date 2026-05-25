@@ -57,7 +57,10 @@ class WeChatLiveUIConfig:
 
     live_tab_search_text: Optional[Tuple[int, int]] = (1064, 214)
 
-    live_room_card_coordinate: Optional[Tuple[int, int]] = (621, 1385)
+    # live_room_card_coordinate: Optional[Tuple[int, int]] = (621, 1385)
+
+    live_room_card_coordinate: Optional[Tuple[int, int]] = (605, 838)
+
 
     live_cancel_ads: Optional[Tuple[int, int]] = (952, 2266)
 
@@ -88,7 +91,7 @@ class WeChatLiveUIConfig:
     # 点击后的稳定等待时间（秒）
     appium_stabilize_sleep_sec: float = 3.0
     # 启动应用后的等待时间（秒）
-    appium_after_start_app_sleep_first_sec: float = 2.0
+    appium_after_start_app_sleep_first_sec: float = 3.0
     appium_after_start_app_sleep_end_sec: float = 5.0
 
     # ==================== 运行时状态 ====================

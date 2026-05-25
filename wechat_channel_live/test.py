@@ -49,8 +49,8 @@ DEFAULT_PAYLOAD: Dict[str, Any] = {
         "event_id": "flat_001",
         "event_type": "comment",
         "user_id": "u001",
-        "user_name": "",
-        "content": "",
+        "user_name": "新来的牌友",
+        "content": "这是什么游戏",
         "raw_data": {},
     },
 }
@@ -81,8 +81,8 @@ def call_water_reply_api(
 def build_payload_from_redis(
     *,
     live_id: Optional[str] = None,
-    event_content: str = "",
-    event_user_name: str = "",
+    event_content: str = "这是什么游戏",
+    event_user_name: str = "新来的牌友",
     max_count: int = 1,
     use_model: bool = True,
     deadline_ms: int = 1500,
@@ -174,7 +174,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.from_config:
         payload = build_payload_from_redis(
             live_id=args.live_id.strip() or None,
-            event_content=args.event_content or "宜兴麻将",
+            event_content=args.event_content or "这是什么游戏",
         )
     else:
         payload = json.loads(json.dumps(DEFAULT_PAYLOAD))

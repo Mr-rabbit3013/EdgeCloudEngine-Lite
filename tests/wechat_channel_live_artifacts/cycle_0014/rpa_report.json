@@ -1,0 +1,85 @@
+{
+  "cycle_index": 14,
+  "devices": [
+    {
+      "device_id": "ADDK6R4B25004242",
+      "account_ids": [
+        "acc_1"
+      ],
+      "artifacts": null,
+      "navigation_ok": null,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "note": "本设备无分配任务"
+        }
+      ],
+      "behavior_a_exec": [],
+      "account_policy_events": []
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "acc_2"
+      ],
+      "artifacts": {
+        "display_width": 1080,
+        "display_height": 2392,
+        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0014\\e4acfeba\\wechat_live_e4acfeba_page.xml",
+        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0014\\e4acfeba\\wechat_live_e4acfeba_screen.png",
+        "device_id": "e4acfeba",
+        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+      },
+      "navigation_ok": true,
+      "participation_gates": [
+        {
+          "account_id": "acc_2",
+          "nickname": "acc_2",
+          "room_id": "2042916577990979733",
+          "room_name": "棋牌尊者",
+          "participation_prob": 0.8,
+          "roll": 0.6341,
+          "execute_rpa": true
+        }
+      ],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "acc_2",
+            "room_id": "2042916577990979733",
+            "participation_prob": 0.8
+          },
+          "action": "text_comment",
+          "text": "一局大概打多久？",
+          "reason": "second_category_text:entry",
+          "delay": 32.327649304411075
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "acc_2",
+          "skipped": "未配置 live_comment_edit_hint / live_like_text_or_desc"
+        }
+      ],
+      "account_policy_events": [
+        {
+          "type": "enter",
+          "account_id": "acc_2",
+          "room_id": "2042916577990979733",
+          "demand_score": 100.0
+        }
+      ]
+    }
+  ],
+  "participation_gates": [
+    {
+      "account_id": "acc_2",
+      "nickname": "acc_2",
+      "room_id": "2042916577990979733",
+      "room_name": "棋牌尊者",
+      "participation_prob": 0.8,
+      "roll": 0.6341,
+      "execute_rpa": true
+    }
+  ]
+}

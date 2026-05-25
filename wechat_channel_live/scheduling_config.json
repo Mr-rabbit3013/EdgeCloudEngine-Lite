@@ -18,8 +18,8 @@
     "max_concurrent_devices": 0,
     "multi_room_per_device": true,
     "max_rooms_per_device_per_cycle": 0,
-    "device_startup_stagger_sec": 2.0,
-    "concurrent_min_stagger_sec": 15.0
+    "device_startup_stagger_sec": 0,
+    "concurrent_min_stagger_sec": 1
   },
   "demand_score": {
     "weight_comment": 0.5,
@@ -66,7 +66,7 @@
     {
       "device_id": "e4acfeba",
       "account_ids": ["acc_2"],
-      "enabled": true,
+      "enabled": false,
       "system_port": 8201,
       "appium_host": "",
       "appium_port": null

@@ -18,11 +18,11 @@
       "participation_gates": [
         {
           "account_id": "acc_1",
-          "nickname": "acc_1",
-          "room_id": "2042916687280930947",
-          "room_name": "AI点播",
+          "nickname": "水军1",
+          "room_id": "2042916577990979733",
+          "room_name": "棋牌尊者",
           "participation_prob": 0.8,
-          "roll": 0.6996,
+          "roll": 0.054,
           "execute_rpa": true
         }
       ],
@@ -30,13 +30,13 @@
         {
           "assignment": {
             "account_id": "acc_1",
-            "room_id": "2042916687280930947",
+            "room_id": "2042916577990979733",
             "participation_prob": 0.8
           },
           "action": "text_comment",
-          "text": "主播哪里人呀",
+          "text": "支持一下",
           "reason": "second_category_text:anchor",
-          "delay": 43.18260832513261
+          "delay": 47.53847549343164
         }
       ],
       "behavior_a_exec": [
@@ -49,27 +49,20 @@
         {
           "type": "enter",
           "account_id": "acc_1",
-          "room_id": "2042916687280930947",
+          "room_id": "2042916577990979733",
           "demand_score": 100.0
         }
       ]
-    },
-    {
-      "device_id": "e4acfeba",
-      "account_ids": [
-        "acc_2"
-      ],
-      "error": "device_rpa_job_failed"
     }
   ],
   "participation_gates": [
     {
       "account_id": "acc_1",
-      "nickname": "acc_1",
-      "room_id": "2042916687280930947",
-      "room_name": "AI点播",
+      "nickname": "水军1",
+      "room_id": "2042916577990979733",
+      "room_name": "棋牌尊者",
       "participation_prob": 0.8,
-      "roll": 0.6996,
+      "roll": 0.054,
       "execute_rpa": true
     }
   ]
