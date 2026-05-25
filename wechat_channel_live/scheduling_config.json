@@ -14,11 +14,12 @@
     "min_gap_between_messages_minutes": 1.5
   },
   "rpa": {
-    "concurrent_devices": false,
+    "concurrent_devices": true,
     "max_concurrent_devices": 0,
     "multi_room_per_device": true,
     "max_rooms_per_device_per_cycle": 0,
-    "device_startup_stagger_sec": 2.0
+    "device_startup_stagger_sec": 2.0,
+    "concurrent_min_stagger_sec": 15.0
   },
   "demand_score": {
     "weight_comment": 0.5,
@@ -59,12 +60,14 @@
     {
       "device_id": "ADDK6R4B25004242",
       "account_ids": ["acc_1"],
-      "enabled": true
+      "enabled": true,
+      "system_port": 8200
     },
     {
-      "device_id": "",
+      "device_id": "e4acfeba",
       "account_ids": ["acc_2"],
-      "enabled": false,
+      "enabled": true,
+      "system_port": 8201,
       "appium_host": "",
       "appium_port": null
     }
@@ -87,7 +90,7 @@
       "room_enter_count": 3,
       "already_following_anchor": false,
       "seconds_since_last_message_global": 45.0,
-      "device_id": ""
+      "device_id": "e4acfeba"
     }
   ]
 }

@@ -6,7 +6,7 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
+from typing import Callable, List, Optional, Tuple
 
 from wechat_channel_live.account_pool import AccountPool, AccountPoolEntry
 from wechat_channel_live.config import (
@@ -84,6 +84,7 @@ def run_scheduling_cycle(
     demand_cfg: Optional[DemandScoreConfig] = None,
     loop_cfg: Optional[SchedulerLoopConfig] = None,
     strategy_cfg: Optional[SchedulingStrategyConfig] = None,
+    resolve_device: Optional[Callable[[str], Optional[str]]] = None,
 ) -> SchedulingCycleResult:
     """
     执行一次完整调度判断：Step2 筛选 + 超时等待 + Step3 按需求评分优先分配。
@@ -144,7 +145,10 @@ def run_scheduling_cycle(
 
     total_need = sum(_room_slots_needed(r, m_cap) for _, r, _, _, _ in scored)
     if total_need <= 0:
-        logger.info("[调度决策][Step3] 所有直播间无需补充账号（策略目标已满或为 0），跳过分配")
+        if not rooms:
+            logger.info("[调度决策][Step3] 无在线直播间，跳过分配")
+        else:
+            logger.info("[调度决策][Step3] 所有直播间无需补充账号（策略目标已满或为 0），跳过分配")
         return SchedulingCycleResult(
             success=True,
             assignments=[],
@@ -166,7 +170,7 @@ def run_scheduling_cycle(
 
     scored.sort(key=lambda x: x[0], reverse=True)
 
-    available: List[AccountPoolEntry] = list(pool.available_for_assign())
+    available: List[AccountPoolEntry] = list(pool.available_for_assign_rotated())
     assignments: List[SchedulerAssignment] = []
     ai = 0
 
@@ -182,6 +186,7 @@ def run_scheduling_cycle(
                 strategy_cfg,
                 max_accounts_per_room=m_cap,
             )
+            device_label = resolve_device(snap.account_id) if resolve_device else None
             assignments.append(
                 SchedulerAssignment(
                     account=Account(id=snap.account_id, nickname=nick),
@@ -191,9 +196,10 @@ def run_scheduling_cycle(
                 )
             )
             logger.info(
-                "[调度决策][Step3] 分配 account=%s → room=%s P=%.2f",
+                "[调度决策][Step3] 分配 account=%s → room=%s device=%s P=%.2f",
                 snap.account_id,
                 r.room.id,
+                device_label or "-",
                 prob,
             )
             need -= 1

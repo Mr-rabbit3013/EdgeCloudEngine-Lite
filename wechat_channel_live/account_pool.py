@@ -20,6 +20,20 @@ class AccountPoolEntry:
 @dataclass
 class AccountPool:
     entries: List[AccountPoolEntry] = field(default_factory=list)
+    _assign_rotation: int = field(default=0, repr=False)
+
+    def available_for_assign_rotated(self) -> List[AccountPoolEntry]:
+        """
+        Step3 用：在 ``available_for_assign`` 基础上轮转起始账号，避免每轮总分配到 acc_1。
+
+        单直播间且 M=1 时，连续多轮会在各可用账号间轮流分配。
+        """
+        items = self.available_for_assign()
+        if len(items) <= 1:
+            return items
+        offset = self._assign_rotation % len(items)
+        self._assign_rotation += 1
+        return items[offset:] + items[:offset]
 
     def refresh_expired_cooldowns(self, now: Optional[float] = None) -> None:
         """冷却结束的账号恢复为可调度（健康状态 NORMAL，清除执行器冷却时间戳）。"""

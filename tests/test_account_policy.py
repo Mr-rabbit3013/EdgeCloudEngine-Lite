@@ -97,5 +97,15 @@ class AccountPolicyTests(unittest.TestCase):
         self.assertIn("单场发言数", reason or "")
 
 
+    def test_assign_rotation_alternates_first_pick(self) -> None:
+        pool = AccountPool()
+        pool.upsert(AccountRuntimeSnapshot(account_id="acc_1"))
+        pool.upsert(AccountRuntimeSnapshot(account_id="acc_2"))
+        first_ids = [e.snapshot.account_id for e in pool.available_for_assign_rotated()]
+        second_ids = [e.snapshot.account_id for e in pool.available_for_assign_rotated()]
+        self.assertEqual(first_ids, ["acc_1", "acc_2"])
+        self.assertEqual(second_ids, ["acc_2", "acc_1"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,6 +16,7 @@ from wechat_channel_live.scheduling_config import (
     DeviceConfig,
     RpaConcurrencyConfig,
     SchedulingConfig,
+    active_devices,
     build_account_policy_config,
     build_behavior_a_config,
     build_rpa_concurrency_config,
@@ -41,8 +42,24 @@ class DeviceRpaJob:
     startup_delay_sec: float = 0.0
     appium_host: str = ""
     appium_port: Optional[int] = None
+    system_port: Optional[int] = None
+    device_index: int = 0
+    appium_auto_start_server: bool = True
     multi_room_per_device: bool = True
     max_rooms_per_device_per_cycle: int = 0
+
+
+def _empty_device_report(job: DeviceRpaJob) -> dict:
+    return {
+        "device_id": job.device_id,
+        "account_ids": job.account_ids,
+        "artifacts": None,
+        "navigation_ok": None,
+        "participation_gates": [],
+        "behavior_a": [{"note": "本设备无分配任务"}],
+        "behavior_a_exec": [],
+        "account_policy_events": [],
+    }
 
 
 def serialize_assignment(assignment: Any) -> Dict[str, Any]:
@@ -145,12 +162,19 @@ def build_device_rpa_jobs(
     cycle = core["cycle"]
     room_scores = {k: float(v) for k, v in core["room_scores"].items()}
     jobs: List[DeviceRpaJob] = []
+    devs = active_devices(cfg)
+    concurrent = rpa_cfg.concurrent_devices and len(devs) > 1
+    stagger_step = (
+        max(rpa_cfg.device_startup_stagger_sec, rpa_cfg.concurrent_min_stagger_sec)
+        if concurrent
+        else rpa_cfg.device_startup_stagger_sec
+    )
 
-    for index, device in enumerate(cfg.devices):
-        if not device.enabled or not (device.device_id or "").strip():
-            continue
+    for index, device in enumerate(devs):
         device_assignments = _assignments_for_device(cycle.assignments, device)
         serialized = [serialize_assignment(a) for a in device_assignments]
+        system_port = device.system_port if device.system_port is not None else 8200 + index
+        appium_port = device.appium_port if device.appium_port is not None else 4723
         jobs.append(
             DeviceRpaJob(
                 device_id=device.device_id,
@@ -161,9 +185,12 @@ def build_device_rpa_jobs(
                 out_dir=str(out_dir),
                 execute_plan=execute_plan,
                 config_path=config_path,
-                startup_delay_sec=float(index) * rpa_cfg.device_startup_stagger_sec,
+                startup_delay_sec=float(index) * stagger_step,
                 appium_host=device.appium_host,
-                appium_port=device.appium_port,
+                appium_port=appium_port,
+                system_port=system_port,
+                device_index=index,
+                appium_auto_start_server=(index == 0) if concurrent else True,
                 multi_room_per_device=rpa_cfg.multi_room_per_device,
                 max_rooms_per_device_per_cycle=rpa_cfg.max_rooms_per_device_per_cycle,
             )
@@ -173,6 +200,10 @@ def build_device_rpa_jobs(
 
 def run_device_rpa_job(job: DeviceRpaJob) -> dict:
     """设备 RPA 入口（可在子进程中调用，拥有独立 Appium session）。"""
+    if not job.assignments:
+        logger.info("[调度决策][RPA] device=%s 无分配任务，跳过", job.device_id)
+        return _empty_device_report(job)
+
     if job.startup_delay_sec > 0:
         time.sleep(job.startup_delay_sec)
 
@@ -195,6 +226,8 @@ def run_device_rpa_job(job: DeviceRpaJob) -> dict:
         rpa_cfg=rpa_cfg,
         appium_host=job.appium_host,
         appium_port=job.appium_port,
+        system_port=job.system_port,
+        appium_auto_start_server=job.appium_auto_start_server,
     )
 
 
@@ -240,6 +273,10 @@ def run_rpa_on_device(
         rpa_cfg=rpa_cfg,
         engine=engine,
         pool=core.get("pool"),
+        appium_host=device.appium_host,
+        appium_port=device.appium_port,
+        system_port=device.system_port if device.system_port is not None else 8200,
+        appium_auto_start_server=True,
     )
 
 
@@ -256,6 +293,8 @@ def _run_rpa_on_device_impl(
     pool: Any = None,
     appium_host: str = "",
     appium_port: Optional[int] = None,
+    system_port: Optional[int] = None,
+    appium_auto_start_server: bool = True,
 ) -> dict:
     from auto_engine_client.api.appium.automator import (
         engine_appium,
@@ -340,7 +379,15 @@ def _run_rpa_on_device_impl(
     host = appium_host or os.environ.get("APPIUM_HOST", "127.0.0.1")
     port = appium_port if appium_port is not None else int(os.environ.get("APPIUM_PORT", "4723"))
 
-    bootstrap_kwargs = {"host": host, "port": port, "device": device.device_id}
+    bootstrap_kwargs = {
+        "host": host,
+        "port": port,
+        "device": device.device_id,
+        "system_port": system_port,
+        "extra_caps": dict(device.appium_caps or {}),
+        "auto_start_server": appium_auto_start_server,
+        "check_plugin": False,
+    }
     resolved_device = bootstrap_appium_to_live_search(ui, **bootstrap_kwargs)
     try:
         try:

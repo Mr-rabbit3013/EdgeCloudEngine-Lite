@@ -52,6 +52,8 @@ class DeviceConfig:
     enabled: bool = True
     appium_host: str = ""
     appium_port: Optional[int] = None
+    system_port: Optional[int] = None
+    appium_caps: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -63,6 +65,8 @@ class RpaConcurrencyConfig:
     multi_room_per_device: bool = True
     max_rooms_per_device_per_cycle: int = 0
     device_startup_stagger_sec: float = 2.0
+    concurrent_min_stagger_sec: float = 15.0
+    concurrent_min_stagger_sec: float = 15.0
 
 
 @dataclass
@@ -137,6 +141,7 @@ def build_rpa_concurrency_config(cfg: SchedulingConfig) -> RpaConcurrencyConfig:
         multi_room_per_device=bool(raw.get("multi_room_per_device", True)),
         max_rooms_per_device_per_cycle=max(0, int(raw.get("max_rooms_per_device_per_cycle", 0))),
         device_startup_stagger_sec=max(0.0, float(raw.get("device_startup_stagger_sec", 2.0))),
+        concurrent_min_stagger_sec=max(0.0, float(raw.get("concurrent_min_stagger_sec", 15.0))),
     )
 
 
@@ -271,7 +276,13 @@ def _parse_devices(raw: Dict[str, Any]) -> List[DeviceConfig]:
         appium_port = d.get("appium_port")
         if appium_port is not None:
             appium_port = int(appium_port)
+        system_port = d.get("system_port")
+        if system_port is not None:
+            system_port = int(system_port)
         appium_host = d.get("appium_host")
+        appium_caps = d.get("appium_caps") or {}
+        if appium_caps is not None and not isinstance(appium_caps, dict):
+            raise ValueError(f"devices[{i}].appium_caps must be an object")
         devices.append(
             DeviceConfig(
                 device_id=did_str,
@@ -280,6 +291,8 @@ def _parse_devices(raw: Dict[str, Any]) -> List[DeviceConfig]:
                 enabled=enabled,
                 appium_host=str(appium_host or "").strip(),
                 appium_port=appium_port,
+                system_port=system_port,
+                appium_caps=dict(appium_caps or {}),
             )
         )
     return devices

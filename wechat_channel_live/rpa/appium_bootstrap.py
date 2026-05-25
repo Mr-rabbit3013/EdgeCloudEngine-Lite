@@ -79,19 +79,27 @@ def load_sdk_env() -> None:
 def build_wechat_desired_caps(
     device: str,
     ui: WeChatLiveUIConfig,
+    *,
+    system_port: Optional[int] = None,
+    extra_caps: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     caps: Dict[str, Any] = {
         "platformName": "Android",
         "platformVersion": ui.platform_version,
         "deviceName": device,
+        "udid": device,
         "automationName": "UiAutomator2",
         "appPackage": ui.wechat_package,
         "appActivity": ui.main_launcher_activity,
-        # "optionalIntentArguments": ui.optional_intent_arguments,
         "noReset": True,
         "newCommandTimeout": 300,
+        # 部分 OEM/未 root 设备无 WRITE_SECURE_SETTINGS，跳过 hidden_api_policy 检查
+        "skipHiddenApiPolicyChecks": True,
     }
-    # caps.update(ui.default_desired_caps_extra)
+    if system_port is not None:
+        caps["systemPort"] = int(system_port)
+    if extra_caps:
+        caps.update(extra_caps)
     return caps
 
 
@@ -101,6 +109,8 @@ def bootstrap_appium_to_live_search(
     host: Optional[str] = None,
     port: Optional[int] = None,
     device: Optional[str] = None,
+    system_port: Optional[int] = None,
+    extra_caps: Optional[Dict[str, Any]] = None,
     base_path: str = "/",
     auto_start_server: bool = True,
     check_plugin: bool = False,
@@ -121,6 +131,15 @@ def bootstrap_appium_to_live_search(
     port = int(os.environ.get("APPIUM_PORT", "4723")) if port is None else int(port)
     device = resolve_device_serial(device)
 
+    logger.info(
+        "[bootstrap] device=%s appium=%s:%s systemPort=%s auto_start=%s",
+        device,
+        host,
+        port,
+        system_port,
+        auto_start_server,
+    )
+
     ensure_appium_environment(
         host=host,
         port=port,
@@ -129,7 +148,14 @@ def bootstrap_appium_to_live_search(
         check_plugin=check_plugin,
         wait_seconds=wait_seconds,
     )
-    caps = build_wechat_desired_caps(device, ui)
+    caps = build_wechat_desired_caps(
+        device, ui, system_port=system_port, extra_caps=extra_caps
+    )
+    logger.info(
+        "[bootstrap] desired_caps skipHiddenApiPolicyChecks=%s systemPort=%s",
+        caps.get("skipHiddenApiPolicyChecks"),
+        caps.get("systemPort"),
+    )
     init_appium(remote_url=f"http://{host}:{port}/wd/hub", desired_caps=caps)
     time.sleep(float(ui.appium_stabilize_sleep_sec))
     start_app(ui.wechat_package, ui.main_launcher_activity)

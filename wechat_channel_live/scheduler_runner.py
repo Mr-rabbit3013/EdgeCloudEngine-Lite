@@ -10,7 +10,7 @@ from dataclasses import fields, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from wechat_channel_live.scheduling_config import RoomConfig, SchedulingConfig, build_scheduler_loop_config
+from wechat_channel_live.scheduling_config import RoomConfig, SchedulingConfig, build_scheduler_loop_config, device_for_account
 
 logger = logging.getLogger(__name__)
 
@@ -290,11 +290,13 @@ def log_cycle_summary(report: Dict[str, Any]) -> None:
     if scheduling.get("failure_reason"):
         logger.info("[调度决策]   原因: %s", scheduling["failure_reason"])
     for a in scheduling.get("assignments") or []:
+        device_id = a.get("device_id") or "-"
         logger.info(
-            "[调度决策]   → 账号 %s (%s) → 直播间 %s score=%.2f P=%.2f",
+            "[调度决策]   → 账号 %s (%s) → 直播间 %s 设备 %s score=%.2f P=%.2f",
             a["account_id"],
             a["nickname"],
             a["room_id"],
+            device_id,
             a["room_demand_score"],
             a["participation_prob"],
         )
@@ -375,6 +377,7 @@ def run_auto_live_scheduler_cycle(
         demand_cfg=demand_cfg,
         loop_cfg=loop_cfg,
         strategy_cfg=strategy_cfg,
+        resolve_device=lambda aid: device_for_account(cfg, aid),
     )
 
     log_abnormal_account_alert(
@@ -400,6 +403,7 @@ def run_auto_live_scheduler_cycle(
                     "room_name": a.room.name,
                     "room_demand_score": round(a.room_demand_score, 4),
                     "participation_prob": round(a.participation_prob, 4),
+                    "device_id": device_for_account(cfg, a.account.id),
                 }
                 for a in cycle.assignments
             ],
@@ -542,6 +546,7 @@ def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
         demand_cfg=demand_cfg,
         loop_cfg=loop_cfg,
         strategy_cfg=strategy_cfg,
+        resolve_device=lambda aid: device_for_account(cfg, aid),
     )
 
     log_abnormal_account_alert(
@@ -566,6 +571,7 @@ def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
                     "room_name": a.room.name,
                     "room_demand_score": round(a.room_demand_score, 4),
                     "participation_prob": round(a.participation_prob, 4),
+                    "device_id": device_for_account(cfg, a.account.id),
                 }
                 for a in cycle.assignments
             ],
