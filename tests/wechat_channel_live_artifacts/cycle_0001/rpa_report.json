@@ -22,7 +22,7 @@
           "room_id": "2042916577990979733",
           "room_name": "棋牌尊者",
           "participation_prob": 0.8,
-          "roll": 0.054,
+          "roll": 0.3509,
           "execute_rpa": true
         }
       ],
@@ -34,9 +34,9 @@
             "participation_prob": 0.8
           },
           "action": "text_comment",
-          "text": "支持一下",
+          "text": "声音挺清楚的",
           "reason": "second_category_text:anchor",
-          "delay": 47.53847549343164
+          "delay": 27.699071438239503
         }
       ],
       "behavior_a_exec": [
@@ -62,7 +62,7 @@
       "room_id": "2042916577990979733",
       "room_name": "棋牌尊者",
       "participation_prob": 0.8,
-      "roll": 0.054,
+      "roll": 0.3509,
       "execute_rpa": true
     }
   ]

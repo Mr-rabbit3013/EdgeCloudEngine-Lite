@@ -8,29 +8,6 @@
       ],
       "artifacts": null,
       "navigation_ok": null,
-      "participation_gates": [
-        {
-          "account_id": "acc_1",
-          "nickname": "acc_1",
-          "room_id": "2042916577990979733",
-          "room_name": "棋牌尊者",
-          "participation_prob": 0.8,
-          "roll": 0.864,
-          "execute_rpa": false
-        }
-      ],
-      "behavior_a": [],
-      "behavior_a_exec": [],
-      "account_policy_events": [],
-      "rpa_skipped": "participation_prob_gate_all_miss"
-    },
-    {
-      "device_id": "e4acfeba",
-      "account_ids": [
-        "acc_2"
-      ],
-      "artifacts": null,
-      "navigation_ok": null,
       "participation_gates": [],
       "behavior_a": [
         {
@@ -43,13 +20,13 @@
   ],
   "participation_gates": [
     {
-      "account_id": "acc_1",
-      "nickname": "acc_1",
+      "account_id": "acc_2",
+      "nickname": "水军2",
       "room_id": "2042916577990979733",
       "room_name": "棋牌尊者",
       "participation_prob": 0.8,
-      "roll": 0.864,
-      "execute_rpa": false
+      "roll": 0.4384,
+      "execute_rpa": true
     }
   ]
 }

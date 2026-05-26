@@ -16,22 +16,6 @@
       ],
       "behavior_a_exec": [],
       "account_policy_events": []
-    },
-    {
-      "device_id": "e4acfeba",
-      "account_ids": [
-        "acc_2"
-      ],
-      "artifacts": null,
-      "navigation_ok": null,
-      "participation_gates": [],
-      "behavior_a": [
-        {
-          "note": "本设备无分配任务"
-        }
-      ],
-      "behavior_a_exec": [],
-      "account_policy_events": []
     }
   ],
   "participation_gates": []
