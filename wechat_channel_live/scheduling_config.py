@@ -58,7 +58,7 @@ class DeviceConfig:
 
 @dataclass
 class RpaConcurrencyConfig:
-    """真机 RPA 并发与多直播间进房策略（``scheduling_config.json`` → ``rpa`` 段）。"""
+    """真机 RPA 运行时策略（``scheduling_config.json`` → ``rpa`` 段）。"""
 
     concurrent_devices: bool = False
     max_concurrent_devices: int = 0
@@ -66,7 +66,8 @@ class RpaConcurrencyConfig:
     max_rooms_per_device_per_cycle: int = 0
     device_startup_stagger_sec: float = 2.0
     concurrent_min_stagger_sec: float = 15.0
-    concurrent_min_stagger_sec: float = 15.0
+    # 进房后是否发言（文案由 live_comment.resolve_live_comment 生成，不在此配置）
+    send_initial_message_on_enter: bool = False
 
 
 @dataclass
@@ -110,7 +111,13 @@ def build_scheduler_executor_config(cfg: SchedulingConfig) -> Any:
 
     policy = build_account_policy_config(cfg)
     base = SchedulerExecutorConfig.from_account_policy(policy)
-    return replace(base, max_accounts_per_room=cfg.max_accounts_per_room)
+    return replace(
+        base,
+        max_accounts_per_room=cfg.max_accounts_per_room,
+        exit_delay_min=float(policy.exit_delay_sec_min),
+        exit_delay_max=float(policy.exit_delay_sec_max),
+        demand_score_recycle_delta=policy.demand_score_recycle_delta,
+    )
 
 
 def build_account_policy_config(cfg: SchedulingConfig) -> Any:
@@ -133,8 +140,12 @@ def build_behavior_a_config(cfg: SchedulingConfig) -> Any:
 
 
 def build_rpa_concurrency_config(cfg: SchedulingConfig) -> RpaConcurrencyConfig:
-    """从 ``SchedulingConfig.rpa`` 解析 RPA 并发策略。"""
+    """从 ``SchedulingConfig.rpa`` 解析 RPA 运行时策略。"""
     raw = cfg.rpa or {}
+    send_initial = raw.get("send_initial_message_on_enter")
+    if send_initial is None:
+        legacy = (cfg.wechat_ui or {}).get("send_initial_message_on_enter")
+        send_initial = bool(legacy) if legacy is not None else False
     return RpaConcurrencyConfig(
         concurrent_devices=bool(raw.get("concurrent_devices", False)),
         max_concurrent_devices=max(0, int(raw.get("max_concurrent_devices", 0))),
@@ -142,7 +153,181 @@ def build_rpa_concurrency_config(cfg: SchedulingConfig) -> RpaConcurrencyConfig:
         max_rooms_per_device_per_cycle=max(0, int(raw.get("max_rooms_per_device_per_cycle", 0))),
         device_startup_stagger_sec=max(0.0, float(raw.get("device_startup_stagger_sec", 2.0))),
         concurrent_min_stagger_sec=max(0.0, float(raw.get("concurrent_min_stagger_sec", 15.0))),
+        send_initial_message_on_enter=bool(send_initial),
     )
+
+
+# ---------------------------------------------------------------------------
+# wechat_ui / RPA UI：统一从 scheduling_config.json 装配（勿在业务模块散落 merge）
+# ---------------------------------------------------------------------------
+
+_WECHAT_UI_META_KEYS = frozenset()
+
+
+def merge_wechat_ui_raw(
+    cfg: SchedulingConfig,
+    device: Optional[DeviceConfig] = None,
+) -> Dict[str, Any]:
+    """合并全局 ``wechat_ui`` 与设备级 ``devices[].wechat_ui``（设备覆盖全局）。"""
+    merged = dict(cfg.wechat_ui or {})
+    if device is not None and device.wechat_ui:
+        merged.update(device.wechat_ui)
+    return merged
+
+
+def wechat_ui_dataclass_overrides(raw: Dict[str, Any]) -> Dict[str, Any]:
+    """从合并后的 dict 中取出可映射到 ``WeChatLiveUIConfig`` 的字段（剔除元数据键）。"""
+    from dataclasses import fields
+
+    from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
+
+    allowed = {f.name for f in fields(WeChatLiveUIConfig)}
+    return {
+        k: v
+        for k, v in raw.items()
+        if k in allowed and k not in _WECHAT_UI_META_KEYS
+    }
+
+
+def apply_wechat_ui_overrides(ui: Any, overrides: Dict[str, Any]) -> Any:
+    """将 JSON ``wechat_ui`` 字段覆盖到 ``WeChatLiveUIConfig`` 实例。"""
+    from dataclasses import fields, replace
+
+    field_overrides = wechat_ui_dataclass_overrides(overrides)
+    if not field_overrides:
+        return ui
+    allowed = {f.name for f in fields(ui)}
+    kwargs: Dict[str, Any] = {}
+    for key, value in field_overrides.items():
+        if key not in allowed:
+            continue
+        if key.endswith("_coordinate") and isinstance(value, list) and len(value) == 2:
+            kwargs[key] = (int(value[0]), int(value[1]))
+        else:
+            kwargs[key] = value
+    return replace(ui, **kwargs)
+
+
+def build_wechat_live_ui(
+    cfg: SchedulingConfig,
+    device: Optional[DeviceConfig] = None,
+    *,
+    live_room_name: Optional[str] = None,
+) -> Any:
+    """
+    从 ``SchedulingConfig`` 构建 ``WeChatLiveUIConfig``（坐标等 UI 字段；弹幕文案不走此配置）。
+
+    所有 RPA / 冒烟 / 测试脚本应调用此函数，勿自行 ``{**cfg.wechat_ui, **device.wechat_ui}``。
+    """
+    from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
+
+    ui = apply_wechat_ui_overrides(WeChatLiveUIConfig(), merge_wechat_ui_raw(cfg, device))
+    if live_room_name and str(live_room_name).strip():
+        return replace(ui, live_room=str(live_room_name).strip())
+    return ui
+
+
+def with_live_room_search(ui: Any, live_room_name: str) -> Any:
+    """为单次进房覆盖搜索关键词。"""
+    from dataclasses import replace
+
+    name = (live_room_name or "").strip()
+    if name:
+        return replace(ui, live_room=name)
+    return ui
+
+
+def default_live_room_search(cfg: SchedulingConfig) -> str:
+    """``wechat_ui.live_room`` 全局默认搜索词（无分配任务时的兜底）。"""
+    return str((cfg.wechat_ui or {}).get("live_room") or "").strip()
+
+
+def resolve_live_room_search_name(
+    assignments: List[Dict[str, Any]],
+    cfg: SchedulingConfig,
+) -> str:
+    """从分配任务中取最高分直播间的 ``room_name``，否则回退 ``wechat_ui.live_room``。"""
+    if assignments:
+        best = max(assignments, key=lambda a: float(a.get("room_demand_score", 0.0)))
+        name = (best.get("room_name") or "").strip()
+        if name:
+            return name
+    return default_live_room_search(cfg)
+
+
+def resolve_send_initial_message(
+    cfg: SchedulingConfig,
+    *,
+    rpa_cfg: Optional[RpaConcurrencyConfig] = None,
+    override: Optional[bool] = None,
+) -> bool:
+    """
+    是否进房后发送弹幕（文案由 ``live_comment.resolve_live_comment`` 生成）。
+
+    优先级：显式 ``override``（如 CLI ``--send-message``）> ``rpa.send_initial_message_on_enter``。
+    """
+    if override is not None:
+        return bool(override)
+    resolved = rpa_cfg or build_rpa_concurrency_config(cfg)
+    return bool(resolved.send_initial_message_on_enter)
+
+
+def resolve_appium_connect_kwargs(
+    device: DeviceConfig,
+    *,
+    index: int = 0,
+    auto_start_server: bool = True,
+    check_plugin: bool = False,
+) -> Dict[str, Any]:
+    """从设备配置 + 环境变量组装 Appium 连接参数（统一入口）。"""
+    host = (device.appium_host or "").strip() or os.environ.get("APPIUM_HOST", "127.0.0.1")
+    if device.appium_port is not None:
+        port = int(device.appium_port)
+    else:
+        port = int(os.environ.get("APPIUM_PORT", "4723"))
+    system_port = device.system_port if device.system_port is not None else 8200 + index
+    return {
+        "host": host,
+        "port": port,
+        "device": device.device_id,
+        "system_port": system_port,
+        "extra_caps": dict(device.appium_caps or {}),
+        "auto_start_server": auto_start_server,
+        "check_plugin": check_plugin,
+    }
+
+
+def find_device(cfg: SchedulingConfig, device_id: str) -> Optional[DeviceConfig]:
+    """按 ``device_id`` 查找设备配置。"""
+    return next((d for d in cfg.devices if d.device_id == device_id), None)
+
+
+def build_redis_metrics_config(cfg: SchedulingConfig) -> Any:
+    """从 ``SchedulingConfig.redis`` 解析 ``RedisMetricsConfig``。"""
+    from wechat_channel_live.config import RedisMetricsConfig
+
+    raw = cfg.redis or {}
+    base = RedisMetricsConfig()
+    if not raw:
+        return base
+    kwargs: Dict[str, Any] = {}
+    if "enabled" in raw:
+        kwargs["enabled"] = bool(raw["enabled"])
+    if raw.get("host"):
+        kwargs["host"] = str(raw["host"])
+    if raw.get("port") is not None:
+        kwargs["port"] = int(raw["port"])
+    if raw.get("password") is not None:
+        kwargs["password"] = str(raw["password"])
+    if raw.get("db") is not None:
+        kwargs["db"] = int(raw["db"])
+    if raw.get("key_template"):
+        kwargs["key_template"] = str(raw["key_template"])
+    if raw.get("storage") in ("hash", "json"):
+        kwargs["storage"] = str(raw["storage"])
+    if raw.get("socket_timeout_sec") is not None:
+        kwargs["socket_timeout_sec"] = float(raw["socket_timeout_sec"])
+    return replace(base, **kwargs)
 
 
 def active_devices(cfg: SchedulingConfig) -> List[DeviceConfig]:
@@ -218,13 +403,19 @@ def _default_config_raw() -> Dict[str, Any]:
             "live_rooms_key": "auto_live:live_rooms",
             "live_metrics_key": "auto_live:live_metrics",
             "event_bus_key_template": "auto_live:bus:events:{live_id}",
+            "event_bus_topic_key_template": "auto_live:bus:events:{live_id}:topic",
+            "water_reply_url": "http://192.168.58.23:8790/api/v1/water/reply",
+            "water_reply_timeout_sec": 15,
         },
         "account_policy": {
-            "max_presence_minutes": 30,
-            "max_messages_per_session": 5,
+            "max_presence_minutes": 120,
+            "max_messages_per_session": 24,
             "max_messages_per_day": 80,
             "cooldown_after_exit_minutes": 10,
             "min_gap_between_messages_minutes": 1.5,
+            "exit_delay_sec_min": 0,
+            "exit_delay_sec_max": 60,
+            "demand_score_recycle_delta": 15,
         },
         "rpa": {
             "concurrent_devices": False,
@@ -232,9 +423,12 @@ def _default_config_raw() -> Dict[str, Any]:
             "multi_room_per_device": True,
             "max_rooms_per_device_per_cycle": 0,
             "device_startup_stagger_sec": 2.0,
+            "send_initial_message_on_enter": False,
         },
         "devices": [],
-        "wechat_ui": {"live_message": "哈喽，第一次看"},
+        "wechat_ui": {
+            "live_room": "",
+        },
         "rooms": [],
         "accounts": [
             {

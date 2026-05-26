@@ -15,8 +15,19 @@
         }
       ],
       "behavior_a_exec": [],
-      "account_policy_events": []
+      "account_policy_events": [],
+      "exit_live_room": null
     }
   ],
-  "participation_gates": []
+  "participation_gates": [
+    {
+      "account_id": "acc_2",
+      "nickname": "水军2",
+      "room_id": "2042916941289169120",
+      "room_name": "棋牌尊者",
+      "participation_prob": 0.8,
+      "roll": 0.3341,
+      "execute_rpa": true
+    }
+  ]
 }

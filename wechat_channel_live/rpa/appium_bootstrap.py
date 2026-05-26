@@ -46,12 +46,10 @@ def ensure_desktop_sdk_on_path() -> Path:
 
 
 def _load_ui_from_scheduling_config() -> WeChatLiveUIConfig:
-    """未传入 ui 时，从 scheduling_config.json 的 wechat_ui 段加载。"""
-    from wechat_channel_live.scheduling_config import load_scheduling_config
-    from wechat_channel_live.scheduler_runner import apply_wechat_ui_overrides
+    """未传入 ui 时，从 scheduling_config.json 统一装配。"""
+    from wechat_channel_live.scheduling_config import build_wechat_live_ui, load_scheduling_config
 
-    cfg = load_scheduling_config()
-    return apply_wechat_ui_overrides(WeChatLiveUIConfig(), cfg.wechat_ui)
+    return build_wechat_live_ui(load_scheduling_config())
 
 
 def load_sdk_env() -> None:
@@ -91,6 +89,7 @@ def build_wechat_desired_caps(
         "automationName": "UiAutomator2",
         "appPackage": ui.wechat_package,
         "appActivity": ui.main_launcher_activity,
+        "forceAppLaunch":True,
         "noReset": True,
         "newCommandTimeout": 300,
         # 部分 OEM/未 root 设备无 WRITE_SECURE_SETTINGS，跳过 hidden_api_policy 检查
@@ -115,9 +114,12 @@ def bootstrap_appium_to_live_search(
     auto_start_server: bool = True,
     check_plugin: bool = False,
     wait_seconds: int = 8,
+    navigate_to_live_search: bool = True,
 ) -> str:
     """
-    启动 Appium、打开微信并导航到直播搜索输入态（尚未输入直播间关键词）。
+    启动 Appium、打开微信；默认再导航到直播搜索输入态。
+
+    ``navigate_to_live_search=False`` 时仅拉起微信（账号已在直播间、无需重新进房时使用）。
     返回解析后的 ADB 设备序列号。
     """
     load_sdk_env()
@@ -160,15 +162,75 @@ def bootstrap_appium_to_live_search(
     time.sleep(float(ui.appium_stabilize_sleep_sec))
     start_app(ui.wechat_package, ui.main_launcher_activity)
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-    click(*ui.apply_coordinate_jitter(ui.discover_coordinate[0], ui.discover_coordinate[1]))
-    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-    click(*ui.apply_coordinate_jitter(ui.live_tab_coordinate[0], ui.live_tab_coordinate[1]))
-    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-    click(*ui.apply_coordinate_jitter(ui.live_tab_search[0], ui.live_tab_search[1]))
-    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-    click(*ui.apply_coordinate_jitter(ui.live_tab_search_button[0], ui.live_tab_search_button[1]))
-    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    if navigate_to_live_search:
+        click(*ui.apply_coordinate_jitter(ui.discover_coordinate[0], ui.discover_coordinate[1]))
+        time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+        click(*ui.apply_coordinate_jitter(ui.live_tab_coordinate[0], ui.live_tab_coordinate[1]))
+        time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+        click(*ui.apply_coordinate_jitter(ui.live_tab_search[0], ui.live_tab_search[1]))
+        time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+        click(*ui.apply_coordinate_jitter(ui.live_tab_search_button[0], ui.live_tab_search_button[1]))
+        time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    else:
+        logger.info("[bootstrap] navigate_to_live_search=False，保持当前页面（假定已在直播间）")
     return device
+
+
+def send_live_comment_in_room(
+    ui: WeChatLiveUIConfig,
+    device: str,
+    *,
+    text: Optional[str] = None,
+    comment_request: Optional[Any] = None,
+) -> bool:
+    """
+    已在直播间内：点击聊天入口并发送弹幕（不走搜索进房流程）。
+
+    ``text`` 优先；未传且提供 ``comment_request`` 时走 ``resolve_live_comment``。
+    """
+    from auto_engine_client.api.appium.automator import click
+
+    if ui.live_chat_button is None:
+        logger.warning("[bootstrap] live_chat_button 未配置，无法在直播间内发弹幕")
+        return False
+
+    click(*ui.apply_coordinate_jitter(ui.live_chat_button[0], ui.live_chat_button[1]))
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+
+    msg = (text or "").strip()
+    if not msg and comment_request is not None:
+        from wechat_channel_live.live_comment import resolve_live_comment
+
+        result = resolve_live_comment(comment_request)
+        if not result.skip and result.text:
+            msg = result.text.strip()
+
+    if not msg:
+        logger.debug("[bootstrap] 直播间内发弹幕：无文案，仅打开聊天区")
+        return False
+
+    send_live_comment_text(ui, device, msg)
+    logger.info("[bootstrap] 直播间内发弹幕 device=%s text=%r", device, msg)
+    return True
+
+
+def send_live_comment_text(ui: WeChatLiveUIConfig, device: str, text: str) -> None:
+    """将 ``resolve_live_comment`` 产出的文案通过 ADB 填入直播间并点击发送。"""
+    from auto_engine_client.api.appium.automator import click
+
+    msg = (text or "").strip()
+    if not msg:
+        logger.debug("[bootstrap] 弹幕文案为空，跳过发送")
+        return
+    if ui.live_message_send is None:
+        logger.warning("[bootstrap] live_message_send 未配置，无法发送弹幕")
+        return
+    subprocess.call(
+        f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {msg}",
+        shell=True,
+    )
+    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    click(*ui.apply_coordinate_jitter(ui.live_message_send[0], ui.live_message_send[1]))
 
 
 def enter_live_room_from_search(
@@ -177,6 +239,7 @@ def enter_live_room_from_search(
     live_room_name: str,
     *,
     send_initial_message: bool = False,
+    comment_request: Optional[Any] = None,
 ) -> None:
     """在直播搜索输入态下，按关键词搜索并进入直播间。"""
     from auto_engine_client.api.appium.automator import click
@@ -202,15 +265,22 @@ def enter_live_room_from_search(
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     click(*ui.apply_coordinate_jitter(ui.live_cancel_ads[0], ui.live_cancel_ads[1]))
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-    click(*ui.apply_coordinate_jitter(ui.live_chat_button[0], ui.live_chat_button[1]))
-    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-    if send_initial_message and ui.live_message:
-        subprocess.call(
-            f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {ui.live_message}",
-            shell=True,
-        )
-        time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-        click(*ui.apply_coordinate_jitter(ui.live_message_send[0], ui.live_message_send[1]))
+    if send_initial_message:
+        req = comment_request
+        if req is None:
+            from wechat_channel_live.live_comment import LiveCommentRequest, LiveCommentScene
+
+            rid = (live_room_name or ui.live_room or "unknown").strip()
+            req = LiveCommentRequest(
+                scene=LiveCommentScene.ON_ENTER_ROOM,
+                room_id=rid,
+                live_id=rid,
+                account_id="",
+                room_name=(live_room_name or "").strip(),
+            )
+        send_live_comment_in_room(ui, device, comment_request=req)
+    else:
+        send_live_comment_in_room(ui, device)
 
 
 def bootstrap_appium_for_wechat(
@@ -224,12 +294,16 @@ def bootstrap_appium_for_wechat(
     check_plugin: bool = False,
     wait_seconds: int = 8,
     live_room_name: Optional[str] = None,
-    send_initial_message: bool = True,
+    send_initial_message: Optional[bool] = None,
 ) -> None:
     """
     等价于样例 ``main()`` 中 ``_load_sdk_env`` + ``ensure_appium_environment`` + ``init_appium`` + ``start_app`` 段。
     """
+    from wechat_channel_live.scheduling_config import load_scheduling_config, resolve_send_initial_message
+
     ui = ui or _load_ui_from_scheduling_config()
+    if send_initial_message is None:
+        send_initial_message = resolve_send_initial_message(load_scheduling_config())
     resolved_device = bootstrap_appium_to_live_search(
         ui,
         host=host,
@@ -250,12 +324,43 @@ def bootstrap_appium_for_wechat(
 
 
 
+def exit_live_room(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
+    """退出直播间：先点击 ``live_room_outside_coordinate``，再 ``shutdown_appium_session``。
+
+    正常执行完毕即视为退场成功（``ok=True``），不做额外 UI 校验。
+    """
+    from auto_engine_client.api.appium.automator import click
+
+    result: Dict[str, Any] = {"ok": True, "clicked": False}
+    if ui.live_room_outside_coordinate is None:
+        logger.warning("[调度决策][退场] live_room_outside_coordinate 未配置，跳过点击")
+    else:
+        x, y = ui.live_room_outside_coordinate
+        click(*ui.apply_coordinate_jitter(x, y))
+        time.sleep(
+            random.uniform(
+                ui.appium_after_start_app_sleep_first_sec,
+                ui.appium_after_start_app_sleep_end_sec,
+            )
+        )
+        result["clicked"] = True
+        logger.info(
+            "[调度决策][退场] 真机点击退出坐标 (%s, %s)",
+            x,
+            y,
+        )
+
+    shutdown_appium_session()
+    logger.info("[调度决策][退场] Appium 会话已关闭 ok=%s clicked=%s", result["ok"], result["clicked"])
+    return result
+
+
 def shutdown_appium_session() -> None:
     """与样例末尾 ``stop_webdriver`` 一致。"""
     ensure_desktop_sdk_on_path()
-    from auto_engine_client.api.appium.automator import stop_webdriver
+    from auto_engine_client.api.appium.automator import close as dc
 
-    stop_webdriver()
+    dc()
 
 
 def dump_and_snapshot(out_dir: Optional[Path] = None, prefix: str = "wechat_rpa") -> Dict[str, str]:

@@ -7,16 +7,59 @@
         "acc_1"
       ],
       "artifacts": null,
-      "navigation_ok": null,
-      "participation_gates": [],
-      "behavior_a": [
+      "navigation_ok": true,
+      "participation_gates": [
         {
-          "note": "本设备无分配任务"
+          "account_id": "acc_1",
+          "nickname": "水军1",
+          "room_id": "2042916948809752735",
+          "room_name": "AI点播",
+          "participation_prob": 0.8,
+          "roll": 0.7103,
+          "execute_rpa": true
         }
       ],
-      "behavior_a_exec": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "acc_1",
+            "room_id": "2042916948809752735",
+            "participation_prob": 0.8
+          },
+          "action": "text_comment",
+          "text": "这话题接得上",
+          "reason": "continuation_live_comment:water_A:topic_reply",
+          "delay": 1.1222236519898434
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "acc_1",
+          "ok": true,
+          "plan_action": "text_comment"
+        }
+      ],
       "account_policy_events": []
     }
   ],
-  "participation_gates": []
+  "participation_gates": [
+    {
+      "account_id": "acc_2",
+      "nickname": "水军2",
+      "room_id": "2042916941289169120",
+      "room_name": "棋牌尊者",
+      "participation_prob": 0.65,
+      "roll": 0.4248,
+      "execute_rpa": true
+    },
+    {
+      "account_id": "acc_1",
+      "nickname": "水军1",
+      "room_id": "2042916948809752735",
+      "room_name": "AI点播",
+      "participation_prob": 0.8,
+      "roll": 0.7103,
+      "execute_rpa": true
+    }
+  ]
 }

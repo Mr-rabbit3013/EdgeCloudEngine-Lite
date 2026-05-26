@@ -10,6 +10,7 @@ from typing import Callable, List, Optional, Tuple
 
 from wechat_channel_live.account_pool import AccountPool, AccountPoolEntry
 from wechat_channel_live.config import (
+    AccountPolicyConfig,
     DemandScoreConfig,
     SchedulingStrategyConfig,
     SchedulerLoopConfig,
@@ -57,19 +58,27 @@ def wait_for_assignable_accounts(
     pool: AccountPool,
     timeout_sec: float,
     *,
+    room_ids: Optional[List[str]] = None,
+    min_gap_between_messages_sec: float = 0.0,
     poll_interval_sec: float = 1.0,
 ) -> bool:
     """
-    在 ``timeout_sec`` 内轮询账号池，直到出现至少一个可分配账号或超时。
-
-    对应需求：决策超时（默认 60s）内若仍无可用账号，则本轮调度失败。
+    在 ``timeout_sec`` 内轮询账号池，直到出现可分配工作（新进房或同房间续发）或超时。
     """
+    rooms = room_ids or []
+
+    def _has_work() -> bool:
+        return pool.has_continuation_or_new_assignable(
+            rooms,
+            min_gap_between_messages_sec=min_gap_between_messages_sec,
+        )
+
     deadline = time.time() + max(0.0, timeout_sec)
     while time.time() < deadline:
-        if pool.available_for_assign():
+        if _has_work():
             return True
         time.sleep(max(0.1, poll_interval_sec))
-    return bool(pool.available_for_assign())
+    return _has_work()
 
 
 def _room_slots_needed(r: LiveRoomSchedulingInput, max_per_room: int) -> int:
@@ -84,6 +93,7 @@ def run_scheduling_cycle(
     demand_cfg: Optional[DemandScoreConfig] = None,
     loop_cfg: Optional[SchedulerLoopConfig] = None,
     strategy_cfg: Optional[SchedulingStrategyConfig] = None,
+    account_policy: Optional[AccountPolicyConfig] = None,
     resolve_device: Optional[Callable[[str], Optional[str]]] = None,
 ) -> SchedulingCycleResult:
     """
@@ -96,7 +106,10 @@ def run_scheduling_cycle(
     demand_cfg = demand_cfg or DemandScoreConfig()
     loop_cfg = loop_cfg or SchedulerLoopConfig()
     strategy_cfg = strategy_cfg or SchedulingStrategyConfig()
+    policy = account_policy or AccountPolicyConfig()
+    min_gap_sec = policy.min_gap_between_messages_minutes * 60.0
     m_cap = loop_cfg.max_accounts_per_room
+    room_ids = [r.room.id for r in rooms]
 
     abnormal_ratio = compute_abnormal_account_ratio(pool)
     alert = abnormal_ratio >= loop_cfg.abnormal_account_ratio_alert_threshold
@@ -108,13 +121,21 @@ def run_scheduling_cycle(
         )
 
     available_now = pool.available_for_assign()
+    continuation_by_room = pool.continuation_assignable_for_rooms(
+        room_ids,
+        min_gap_between_messages_sec=min_gap_sec,
+    )
+    continuation_total = sum(len(v) for v in continuation_by_room.values())
     logger.info(
-        "[调度决策][Step2] 可用账号=%d/%d decision_timeout=%.0fs abnormal_ratio=%.2f alert=%s",
+        "[调度决策][Step2] 新进房可用=%d 同房间续发=%d 总账号=%d decision_timeout=%.0fs "
+        "abnormal_ratio=%.2f alert=%s min_gap=%.0fs",
         len(available_now),
+        continuation_total,
         len(getattr(pool, "entries", []) or []),
         loop_cfg.decision_timeout_sec,
         abnormal_ratio,
         alert,
+        min_gap_sec,
     )
 
     scored: List[Tuple[float, LiveRoomSchedulingInput, float, str, int]] = []
@@ -144,11 +165,13 @@ def run_scheduling_cycle(
         )
 
     total_need = sum(_room_slots_needed(r, m_cap) for _, r, _, _, _ in scored)
-    if total_need <= 0:
+    if total_need <= 0 and continuation_total <= 0:
         if not rooms:
             logger.info("[调度决策][Step3] 无在线直播间，跳过分配")
         else:
-            logger.info("[调度决策][Step3] 所有直播间无需补充账号（策略目标已满或为 0），跳过分配")
+            logger.info(
+                "[调度决策][Step3] 无新进房缺口且无可续发账号（已满员/发言间隔/日上限），跳过分配"
+            )
         return SchedulingCycleResult(
             success=True,
             assignments=[],
@@ -156,7 +179,12 @@ def run_scheduling_cycle(
             abnormal_ratio_alert=alert,
         )
 
-    if not wait_for_assignable_accounts(pool, loop_cfg.decision_timeout_sec):
+    if not wait_for_assignable_accounts(
+        pool,
+        loop_cfg.decision_timeout_sec,
+        room_ids=room_ids,
+        min_gap_between_messages_sec=min_gap_sec,
+    ):
         logger.warning(
             "[调度决策] 失败: %.0fs 内无可用账号",
             loop_cfg.decision_timeout_sec,
@@ -167,6 +195,11 @@ def run_scheduling_cycle(
             abnormal_account_ratio=abnormal_ratio,
             abnormal_ratio_alert=alert,
         )
+
+    continuation_by_room = pool.continuation_assignable_for_rooms(
+        room_ids,
+        min_gap_between_messages_sec=min_gap_sec,
+    )
 
     scored.sort(key=lambda x: x[0], reverse=True)
 
@@ -204,7 +237,38 @@ def run_scheduling_cycle(
             )
             need -= 1
 
-    missing = total_need - len(assignments)
+    assigned_ids = {a.account.id for a in assignments}
+    for score, r, p, band, target in scored:
+        for entry in continuation_by_room.get(r.room.id, []):
+            snap = entry.snapshot
+            if snap.account_id in assigned_ids:
+                continue
+            nick = snap.display_nickname or snap.account_id
+            prob = participation_probability_from_demand(
+                score,
+                strategy_cfg,
+                max_accounts_per_room=m_cap,
+            )
+            device_label = resolve_device(snap.account_id) if resolve_device else None
+            assignments.append(
+                SchedulerAssignment(
+                    account=Account(id=snap.account_id, nickname=nick),
+                    room=r.room,
+                    room_demand_score=score,
+                    participation_prob=prob,
+                    continuation=True,
+                )
+            )
+            assigned_ids.add(snap.account_id)
+            logger.info(
+                "[调度决策][Step3] 续发 account=%s → room=%s device=%s P=%.2f（已在直播间）",
+                snap.account_id,
+                r.room.id,
+                device_label or "-",
+                prob,
+            )
+
+    missing = max(0, total_need - len([a for a in assignments if not a.continuation]))
     failure_reason = ""
     if missing > 0:
         failure_reason = f"可用账号不足，尚缺 {missing} 个；已按需求评分从高到低优先保障"

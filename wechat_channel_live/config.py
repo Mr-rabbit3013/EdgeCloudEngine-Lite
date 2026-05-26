@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Dict, List, Optional, Tuple
 
 
@@ -29,7 +29,7 @@ class BehaviorAConfig:
     danmu_density_threshold: float = 0.0
     recent_shuijun_speech_window_sec: float = 12.0
 
-    like_enabled: bool = True
+    like_enabled: bool = False
     like_on_zero_like_rate_probability: float = 0.15
     follow_min_room_enter_count: int = 5
     follow_probability_after_threshold: float = 0.08
@@ -290,9 +290,14 @@ class AutoLiveRedisConfig:
     live_rooms_key: str = "auto_live:live_rooms"
     live_metrics_key: str = "auto_live:live_metrics"
     event_bus_key_template: str = "auto_live:bus:events:{live_id}"
+    # 工程侧 topic payload（水军 API 入参来源）
+    event_bus_topic_key_template: str = "auto_live:bus:events:{live_id}:topic"
     socket_timeout_sec: float = 5.0
     # 从指标队列尾部扫描条数，取各 live_id 最新一条
     metrics_queue_scan_count: int = 200
+    # 水军弹幕生成 API
+    water_reply_url: str = "http://192.168.58.23:8790/api/v1/water/reply"
+    water_reply_timeout_sec: float = 15.0
 
 
 @dataclass
@@ -300,15 +305,22 @@ class AccountPolicyConfig:
     """账号单场 / 当日 / 冷却等默认策略（与执行层、账号池字段对齐）。"""
 
     # 单次在场时长上限（分钟）
-    max_presence_minutes: int = 30
+    max_presence_minutes: int = 120
+    # 单次在场时长上限（秒）；设置后优先于 max_presence_minutes（便于测试）
+    max_presence_sec: Optional[int] = None
     # 单场发言条数上限
-    max_messages_per_session: int = 5
+    max_messages_per_session: int = 24
     # 日发言总量上限（所有直播间合计）
     max_messages_per_day: int = 80
     # 退出后冷却（分钟）
     cooldown_after_exit_minutes: int = 10
     # 同一账号两次发言最小间隔（分钟）
     min_gap_between_messages_minutes: float = 1.5
+    # 触发退场后错峰退出延迟（秒）
+    exit_delay_sec_min: int = 0
+    exit_delay_sec_max: int = 60
+    # 直播间需求分较进场下降超过该值时回收账号（与 scheduler_executor 对齐）
+    demand_score_recycle_delta: float = 15.0
 
 
 def parse_account_policy_config(raw: Optional[Dict[str, Any]]) -> AccountPolicyConfig:
@@ -319,6 +331,8 @@ def parse_account_policy_config(raw: Optional[Dict[str, Any]]) -> AccountPolicyC
     kwargs: Dict[str, Any] = {}
     if raw.get("max_presence_minutes") is not None:
         kwargs["max_presence_minutes"] = max(1, int(raw["max_presence_minutes"]))
+    if raw.get("max_presence_sec") is not None:
+        kwargs["max_presence_sec"] = max(1, int(raw["max_presence_sec"]))
     if raw.get("max_messages_per_session") is not None:
         kwargs["max_messages_per_session"] = max(1, int(raw["max_messages_per_session"]))
     if raw.get("max_messages_per_day") is not None:
@@ -329,4 +343,13 @@ def parse_account_policy_config(raw: Optional[Dict[str, Any]]) -> AccountPolicyC
         kwargs["min_gap_between_messages_minutes"] = max(
             0.0, float(raw["min_gap_between_messages_minutes"])
         )
-    return AccountPolicyConfig(**kwargs)
+    if raw.get("exit_delay_sec_min") is not None:
+        kwargs["exit_delay_sec_min"] = max(0, int(raw["exit_delay_sec_min"]))
+    if raw.get("exit_delay_sec_max") is not None:
+        kwargs["exit_delay_sec_max"] = max(0, int(raw["exit_delay_sec_max"]))
+    if raw.get("demand_score_recycle_delta") is not None:
+        kwargs["demand_score_recycle_delta"] = max(0.0, float(raw["demand_score_recycle_delta"]))
+    cfg = AccountPolicyConfig(**kwargs)
+    if cfg.exit_delay_sec_max < cfg.exit_delay_sec_min:
+        cfg = replace(cfg, exit_delay_sec_max=cfg.exit_delay_sec_min)
+    return cfg

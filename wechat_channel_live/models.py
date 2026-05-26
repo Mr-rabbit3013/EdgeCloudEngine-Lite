@@ -32,6 +32,10 @@ class AccountRuntimeSnapshot:
     active_room_id: str | None = None
     session_entered_at: float | None = None
     session_demand_score_at_entry: float = 0.0
+    # 计划退场：触发条件满足后写入，到达时刻再真正退出并冷却
+    pending_exit_at: float | None = None
+    pending_exit_reason: str | None = None
+    last_exit_at: float | None = None
     # 最近一次本账号成功发出内容后的 time.monotonic()（0 表示尚未记录）
     last_own_message_monotonic: float = 0.0
     # 调度执行器（scheduler_executor）写入的辅助字段
@@ -63,6 +67,8 @@ class SchedulerAssignment:
     room: LiveRoom
     room_demand_score: float = 0.0
     participation_prob: float = 0.35
+    # True：账号已在目标直播间，RPA 仅需发弹幕无需重新进房
+    continuation: bool = False
 
 
 @dataclass

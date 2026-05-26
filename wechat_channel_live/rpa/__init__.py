@@ -7,9 +7,12 @@ from wechat_channel_live.rpa.appium_bootstrap import (
     bootstrap_appium_for_wechat,
     dump_and_snapshot,
     ensure_desktop_sdk_on_path,
+    exit_live_room,
     load_sdk_env,
     repo_root,
     sdk_root,
+    send_live_comment_in_room,
+    send_live_comment_text,
     shutdown_appium_session,
 )
 from wechat_channel_live.rpa.wechat_channels_nav import WeChatChannelsNav
@@ -22,6 +25,9 @@ __all__ = [
     "capture_screen_and_hierarchy",
     "execute_behavior_a_plan",
     "bootstrap_appium_for_wechat",
+    "send_live_comment_in_room",
+    "send_live_comment_text",
+    "exit_live_room",
     "shutdown_appium_session",
     "dump_and_snapshot",
     "ensure_desktop_sdk_on_path",

@@ -22,9 +22,11 @@ from wechat_channel_live.rpa.appium_bootstrap import (
     shutdown_appium_session,
 )
 from wechat_channel_live.rpa.ui_capture import capture_screen_and_hierarchy
-from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
-from wechat_channel_live.scheduling_config import load_scheduling_config, require_devices
-from wechat_channel_live.scheduler_runner import apply_wechat_ui_overrides
+from wechat_channel_live.scheduling_config import (
+    build_wechat_live_ui,
+    load_scheduling_config,
+    require_devices,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -45,10 +47,7 @@ def main() -> None:
         raise IndexError(f"device-index={args.device_index} 超出 devices 范围 (0..{len(devices) - 1})")
 
     device = devices[args.device_index]
-    ui = apply_wechat_ui_overrides(
-        WeChatLiveUIConfig(),
-        {**cfg.wechat_ui, **device.wechat_ui},
-    )
+    ui = build_wechat_live_ui(cfg, device)
 
     logger.info("冒烟设备: %s account_ids=%s", device.device_id, device.account_ids)
     bootstrap_appium_for_wechat(ui, device=device.device_id)

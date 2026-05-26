@@ -95,6 +95,12 @@ def _parse_auto_live_config(raw: Dict[str, Any]) -> AutoLiveRedisConfig:
         kwargs["live_metrics_key"] = str(raw["live_metrics_key"])
     if raw.get("event_bus_key_template"):
         kwargs["event_bus_key_template"] = str(raw["event_bus_key_template"])
+    if raw.get("event_bus_topic_key_template"):
+        kwargs["event_bus_topic_key_template"] = str(raw["event_bus_topic_key_template"])
+    if raw.get("water_reply_url"):
+        kwargs["water_reply_url"] = str(raw["water_reply_url"])
+    if raw.get("water_reply_timeout_sec") is not None:
+        kwargs["water_reply_timeout_sec"] = float(raw["water_reply_timeout_sec"])
     if raw.get("socket_timeout_sec") is not None:
         kwargs["socket_timeout_sec"] = float(raw["socket_timeout_sec"])
     if raw.get("metrics_queue_scan_count") is not None:
@@ -426,6 +432,56 @@ def fetch_room_metrics_snapshots(
         new_cumulative[live_id] = cumulative
 
     return snapshots, new_cumulative
+
+
+def fetch_event_bus_topic_payload(
+    live_id: str,
+    cfg: Optional[AutoLiveRedisConfig] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    读取工程侧 Redis topic payload：``auto_live:bus:events:{live_id}:topic``（可配置）。
+
+    支持 STRING / HASH / LIST / ZSET；未命中时回退到事件流中最新 ``topic`` 或含 ``payload`` 的事件。
+    """
+    cfg = auto_live_config_from_env(cfg)
+    if not cfg.enabled:
+        return None
+    client = _redis_client(cfg)
+    topic_key = cfg.event_bus_topic_key_template.format(live_id=live_id)
+    key_type = client.type(topic_key)
+
+    if key_type == "string":
+        return _decode_json(client.get(topic_key))
+    if key_type == "hash":
+        raw_hash = client.hgetall(topic_key)
+        if not raw_hash:
+            return None
+        if "payload" in raw_hash:
+            nested = _decode_json(raw_hash.get("payload"))
+            if nested:
+                return nested
+        return dict(raw_hash)
+    if key_type == "list":
+        items = client.lrange(topic_key, -1, -1)
+        if items:
+            return _decode_json(items[-1])
+    if key_type == "zset":
+        items = client.zrevrange(topic_key, 0, 0)
+        if items:
+            return _decode_json(items[0])
+
+    if key_type != "none":
+        logger.warning("[auto_live] topic key 类型不支持 %s: %s", key_type, topic_key)
+
+    events = fetch_recent_events(live_id, cfg, count=30)
+    for event in reversed(events):
+        if not isinstance(event, dict):
+            continue
+        if event.get("event_type") == "topic":
+            return event
+        if isinstance(event.get("payload"), dict):
+            return event
+    return None
 
 
 def fetch_recent_events(

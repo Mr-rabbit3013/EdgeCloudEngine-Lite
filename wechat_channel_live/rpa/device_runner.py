@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import logging
-import os
 import time
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -20,9 +19,13 @@ from wechat_channel_live.scheduling_config import (
     build_account_policy_config,
     build_behavior_a_config,
     build_rpa_concurrency_config,
+    build_wechat_live_ui,
     load_scheduling_config,
+    resolve_appium_connect_kwargs,
+    resolve_live_room_search_name,
+    resolve_send_initial_message,
+    with_live_room_search,
 )
-from wechat_channel_live.scheduler_runner import apply_wechat_ui_overrides
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +36,6 @@ class DeviceRpaJob:
 
     device_id: str
     account_ids: List[str]
-    device_wechat_ui: Dict[str, Any]
     assignments: List[Dict[str, Any]]
     room_scores: Dict[str, float]
     out_dir: str
@@ -60,6 +62,7 @@ def _empty_device_report(job: DeviceRpaJob) -> dict:
         "behavior_a": [{"note": "本设备无分配任务"}],
         "behavior_a_exec": [],
         "account_policy_events": [],
+        "exit_live_room": None,
     }
 
 
@@ -70,27 +73,13 @@ def serialize_assignment(assignment: Any) -> Dict[str, Any]:
         "room_name": getattr(assignment.room, "name", "") or assignment.room.id,
         "room_demand_score": float(getattr(assignment, "room_demand_score", 0.0)),
         "participation_prob": float(getattr(assignment, "participation_prob", 0.0)),
+        "continuation": bool(getattr(assignment, "continuation", False)),
     }
 
 
 def _assignments_for_device(assignments: List[Any], device: DeviceConfig) -> List[Any]:
     allowed = set(device.account_ids)
     return [a for a in assignments if a.account.id in allowed]
-
-
-def _resolve_live_room_search_name(assignments: List[Dict[str, Any]], cfg: SchedulingConfig) -> str:
-    if assignments:
-        best = max(assignments, key=lambda a: float(a.get("room_demand_score", 0.0)))
-        name = (best.get("room_name") or "").strip()
-        if name:
-            return name
-    return str(cfg.wechat_ui.get("live_room") or "").strip()
-
-
-def _apply_live_room_search_to_ui(ui: Any, live_room_name: str) -> Any:
-    if live_room_name:
-        return replace(ui, live_room=live_room_name)
-    return ui
 
 
 def split_assignments_by_participation_gates(
@@ -202,7 +191,6 @@ def build_device_rpa_jobs(
             DeviceRpaJob(
                 device_id=device.device_id,
                 account_ids=list(device.account_ids),
-                device_wechat_ui=dict(device.wechat_ui),
                 assignments=serialized,
                 room_scores=room_scores,
                 out_dir=str(out_dir),
@@ -232,7 +220,9 @@ def run_device_rpa_job(job: DeviceRpaJob) -> dict:
         time.sleep(job.startup_delay_sec)
 
     cfg = load_scheduling_config(job.config_path or None)
-    rpa_cfg = RpaConcurrencyConfig(
+    rpa_cfg = build_rpa_concurrency_config(cfg)
+    rpa_cfg = replace(
+        rpa_cfg,
         multi_room_per_device=job.multi_room_per_device,
         max_rooms_per_device_per_cycle=job.max_rooms_per_device_per_cycle,
     )
@@ -335,6 +325,7 @@ def _run_rpa_on_device_impl(
         mark_account_enter_room,
         record_successful_message,
     )
+    from wechat_channel_live.exit_scheduler import execute_rpa_device_exit
     from wechat_channel_live.behavior_a import BehaviorAActionKind, BehaviorAEngine
     from wechat_channel_live.models import BehaviorAContext, LiveRoomRuntimeSnapshot
     from wechat_channel_live.rpa.appium_behavior_executor import (
@@ -344,15 +335,13 @@ def _run_rpa_on_device_impl(
     from wechat_channel_live.rpa.appium_bootstrap import (
         bootstrap_appium_to_live_search,
         enter_live_room_from_search,
-        shutdown_appium_session,
     )
     from wechat_channel_live.rpa.ui_capture import capture_screen_and_hierarchy
     from wechat_channel_live.rpa.wechat_channels_nav import WeChatChannelsNav
-    from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
     from wechat_channel_live.scheduler_runner import build_account_pool
 
-    ui_overrides = {**cfg.wechat_ui, **device.wechat_ui}
-    ui = apply_wechat_ui_overrides(WeChatLiveUIConfig(), ui_overrides)
+    ui = build_wechat_live_ui(cfg, device)
+    send_initial_message = resolve_send_initial_message(cfg, rpa_cfg=rpa_cfg)
 
     device_report: dict = {
         "device_id": device.device_id,
@@ -363,6 +352,7 @@ def _run_rpa_on_device_impl(
         "behavior_a": [],
         "behavior_a_exec": [],
         "account_policy_events": [],
+        "exit_live_room": None,
     }
 
     if not device_assignments:
@@ -386,11 +376,12 @@ def _run_rpa_on_device_impl(
     rpa_assignments = _limit_assignments_for_device(rpa_assignments, cfg, rpa_cfg)
 
     logger.info(
-        "[调度决策][RPA][参与概率P] device=%s 命中 %d/%d 条，启动 Appium（多直播间=%s）",
+        "[调度决策][RPA][参与概率P] device=%s 命中 %d/%d 条，启动 Appium（多直播间=%s execute_plan=%s）",
         device.device_id,
         len(rpa_assignments),
         len(device_assignments),
         rpa_cfg.multi_room_per_device,
+        execute_plan,
     )
 
     if pool is None:
@@ -407,18 +398,30 @@ def _run_rpa_on_device_impl(
             max_accounts_per_room=cfg.max_accounts_per_room,
         )
 
-    host = appium_host or os.environ.get("APPIUM_HOST", "127.0.0.1")
-    port = appium_port if appium_port is not None else int(os.environ.get("APPIUM_PORT", "4723"))
+    bootstrap_kwargs = resolve_appium_connect_kwargs(
+        device,
+        auto_start_server=appium_auto_start_server,
+        check_plugin=False,
+    )
+    if appium_host:
+        bootstrap_kwargs["host"] = appium_host
+    if appium_port is not None:
+        bootstrap_kwargs["port"] = int(appium_port)
+    if system_port is not None:
+        bootstrap_kwargs["system_port"] = system_port
+    def _account_already_in_room(account_id: str, room_id: str) -> bool:
+        snap = pool.get_runtime_snapshot(account_id)
+        return snap is not None and snap.active_room_id == room_id
 
-    bootstrap_kwargs = {
-        "host": host,
-        "port": port,
-        "device": device.device_id,
-        "system_port": system_port,
-        "extra_caps": dict(device.appium_caps or {}),
-        "auto_start_server": appium_auto_start_server,
-        "check_plugin": False,
-    }
+    need_full_enter = any(
+        not _account_already_in_room(a["account_id"], a["room_id"]) for a in rpa_assignments
+    )
+    bootstrap_kwargs["navigate_to_live_search"] = need_full_enter
+    if not need_full_enter:
+        logger.info(
+            "[调度决策][RPA] device=%s 本周期分配均已在对应直播间，跳过导航到搜索页",
+            device.device_id,
+        )
     resolved_device = bootstrap_appium_to_live_search(ui, **bootstrap_kwargs)
     try:
         try:
@@ -435,7 +438,7 @@ def _run_rpa_on_device_impl(
         for assignment in rpa_assignments:
             room_id = assignment["room_id"]
             room_name = (assignment.get("room_name") or room_id).strip()
-            fallback_room = _resolve_live_room_search_name(rpa_assignments, cfg)
+            fallback_room = resolve_live_room_search_name(rpa_assignments, cfg)
             search_name = room_name or fallback_room
             if not search_name:
                 logger.warning(
@@ -447,14 +450,18 @@ def _run_rpa_on_device_impl(
                 continue
 
             score = float(room_scores.get(room_id, assignment.get("room_demand_score", 0.0)))
-            if room_id not in rooms_seen:
+            snap_before = pool.get_runtime_snapshot(assignment["account_id"])
+            already_in_room = (
+                snap_before is not None and snap_before.active_room_id == room_id
+            )
+
+            if room_id not in rooms_seen and not already_in_room:
                 logger.info(
                     "[调度决策][RPA] device=%s 进房 room=%s 搜索词=%s",
                     device.device_id,
                     room_id,
                     search_name,
                 )
-                snap_before = pool.get_runtime_snapshot(assignment["account_id"])
                 if snap_before is None or snap_before.active_room_id != room_id:
                     mark_account_enter_room(
                         pool,
@@ -470,12 +477,21 @@ def _run_rpa_on_device_impl(
                             "demand_score": score,
                         }
                     )
-                assignment_ui = _apply_live_room_search_to_ui(ui, search_name)
+                from wechat_channel_live.live_comment import LiveCommentRequest, LiveCommentScene
+
+                assignment_ui = with_live_room_search(ui, search_name)
                 enter_live_room_from_search(
                     assignment_ui,
                     resolved_device,
                     search_name,
-                    send_initial_message=False,
+                    send_initial_message=send_initial_message,
+                    comment_request=LiveCommentRequest(
+                        scene=LiveCommentScene.ON_ENTER_ROOM,
+                        room_id=room_id,
+                        live_id=room_id,
+                        account_id=assignment["account_id"],
+                        room_name=search_name,
+                    ),
                 )
                 rooms_seen.add(room_id)
                 device_report["navigation_ok"] = True
@@ -486,6 +502,15 @@ def _run_rpa_on_device_impl(
                         device_id=device.device_id,
                     )
                     device_report["artifacts"] = meta
+            elif already_in_room:
+                logger.info(
+                    "[调度决策][RPA] device=%s 账号=%s 已在直播间 %s，跳过进房",
+                    device.device_id,
+                    assignment["account_id"],
+                    room_id,
+                )
+                rooms_seen.add(room_id)
+                device_report["navigation_ok"] = True
 
             snap = pool.get_runtime_snapshot(assignment["account_id"])
             if snap is None:
@@ -503,13 +528,16 @@ def _run_rpa_on_device_impl(
                 ctx,
                 higher_priority_pending=False,
                 skip_participation_roll=True,
+                continuation=bool(assignment.get("continuation")),
             )
             logger.info(
-                "[调度决策][RPA][行为计划] 账号=%s 直播间=%s action=%s reason=%s",
+                "[调度决策][RPA][行为计划] 账号=%s 直播间=%s action=%s reason=%s text=%r continuation=%s",
                 assignment["account_id"],
                 room_id,
                 plan.action.value,
                 plan.reason_trace,
+                plan.text,
+                assignment.get("continuation"),
             )
             entry = {
                 "assignment": {
@@ -525,23 +553,55 @@ def _run_rpa_on_device_impl(
             device_report["behavior_a"].append(entry)
 
             if execute_plan:
-                has_ui = bool(ui.live_comment_edit_hint or ui.live_like_text_or_desc)
-                if not has_ui:
+                ok = False
+                if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
+                    if ui.live_comment_edit_hint:
+                        executor = AppiumBehaviorAExecutor(ui=ui, nav=nav)
+                        ok = execute_behavior_a_plan(
+                            executor,
+                            plan,
+                            room_id=room_id,
+                            account_id=assignment["account_id"],
+                            delay=True,
+                        )
+                    elif ui.live_message_send is not None:
+                        if plan.delay_before_execute_sec > 0:
+                            time.sleep(plan.delay_before_execute_sec)
+                        from wechat_channel_live.rpa.appium_bootstrap import send_live_comment_in_room
+
+                        ok = send_live_comment_in_room(
+                            ui,
+                            resolved_device,
+                            text=plan.text,
+                        )
+                        if ok:
+                            logger.info(
+                                "[调度决策][RPA][行为执行] 账号=%s 直播间=%s 直播间内发评 text=%r",
+                                assignment["account_id"],
+                                room_id,
+                                plan.text,
+                            )
+                    else:
+                        logger.warning(
+                            "[调度决策][RPA][行为执行] 账号=%s 跳过发评：未配置 live_comment_edit_hint 或 live_message_send",
+                            assignment["account_id"],
+                        )
+                elif plan.action != BehaviorAActionKind.NONE:
+                    logger.warning(
+                        "[调度决策][RPA][行为执行] 账号=%s 本期仅支持发弹幕，跳过 action=%s",
+                        assignment["account_id"],
+                        plan.action.value,
+                    )
                     device_report["behavior_a_exec"].append(
                         {
                             "account_id": assignment["account_id"],
-                            "skipped": "未配置 live_comment_edit_hint / live_like_text_or_desc",
+                            "skipped": f"unsupported_action:{plan.action.value}",
                         }
                     )
                 else:
-                    executor = AppiumBehaviorAExecutor(ui=ui, nav=nav)
-                    ok = execute_behavior_a_plan(
-                        executor,
-                        plan,
-                        room_id=room_id,
-                        account_id=assignment["account_id"],
-                        delay=True,
-                    )
+                    ok = True
+
+                if plan.action != BehaviorAActionKind.NONE:
                     logger.info(
                         "[调度决策][RPA][行为执行] 账号=%s 直播间=%s action=%s ok=%s",
                         assignment["account_id"],
@@ -556,20 +616,33 @@ def _run_rpa_on_device_impl(
                             "plan_action": plan.action.value,
                         }
                     )
-                    if ok and plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
-                        engine.confirm_text_used(ctx.room.room_id, plan.text)
-                        release = record_successful_message(pool, assignment["account_id"], policy)
-                        if release:
-                            device_report["account_policy_events"].append(
-                                {"type": "release", **release}
-                            )
-                    elif plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
-                        engine.confirm_text_used(ctx.room.room_id, plan.text)
+                if ok and plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
+                    engine.confirm_text_used(ctx.room.room_id, plan.text)
+                    release = record_successful_message(pool, assignment["account_id"], policy)
+                    if release:
+                        device_report["account_policy_events"].append(
+                            {"type": "release", **release}
+                        )
             else:
+                logger.info(
+                    "[调度决策][RPA][行为执行] 账号=%s 仅生成计划未执行（请加 --execute-plan）action=%s text=%r",
+                    assignment["account_id"],
+                    plan.action.value,
+                    plan.text,
+                )
                 device_report["behavior_a_exec"].append(
                     {"account_id": assignment["account_id"], "skipped": "未加 --execute-plan"}
                 )
     finally:
-        shutdown_appium_session()
+        exit_report = execute_rpa_device_exit(
+            pool,
+            policy,
+            ui,
+            device.account_ids,
+            device_id=device.device_id,
+        )
+        device_report["exit_live_room"] = exit_report["exit_live_room"]
+        for release in exit_report["releases"]:
+            device_report["account_policy_events"].append({"type": "release", **release})
 
     return device_report

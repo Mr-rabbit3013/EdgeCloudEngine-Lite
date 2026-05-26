@@ -1,29 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-单设备 RPA 调试 demo（默认 e4acfeba），流程与 ``rpa/device_runner.py`` 一致。
+单设备 Appium 完整 demo：启动 Appium → 打开微信 → 搜索进直播间 → 发送弹幕。
+
+默认设备：scheduling_config.json 中 device_id 以 A 开头的已启用设备（ADDK6R4B25004242）。
+默认直播间：Redis ``auto_live:live_rooms`` 中第一个在线直播间（可用 ``--room-name`` 覆盖）。
 
 用法（在仓库根 EdgeCloudEngine-Lite 下）::
 
-    # 仅测 Appium 会话（不导航微信）
-    python wechat_channel_live/test2.py --step init
-
-    # 启动 Appium + 打开微信 + 进入直播搜索页（与 RPA bootstrap 相同）
-    python wechat_channel_live/test2.py --step bootstrap
-
-    # bootstrap 后搜索并进入直播间（需指定搜索词或从 Redis 取）
-    python wechat_channel_live/test2.py --step enter --live-room 棋牌尊者
-    python wechat_channel_live/test2.py --step enter --from-redis
-
-    # 完整流程：bootstrap → 进房 → 行为 A 计划（可选 --execute-plan 真发评论）
-    python wechat_channel_live/test2.py --step all --from-redis
-    python wechat_channel_live/test2.py --step all --live-room 棋牌尊者 --execute-plan
-
-    # 打印将要使用的 desired caps
+    python wechat_channel_live/test2.py
+    python wechat_channel_live/test2.py --pause
+    python wechat_channel_live/test2.py --room-name 某主播昵称
+    python wechat_channel_live/test2.py --message 手动测试弹幕
+    python wechat_channel_live/test2.py --open-only
     python wechat_channel_live/test2.py --print-caps
-
-    # 每步完成后暂停，便于肉眼观察
-    python wechat_channel_live/test2.py --step bootstrap --pause
 """
 
 from __future__ import annotations
@@ -31,10 +21,10 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
 import sys
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _SDK_ROOT = _REPO_ROOT / "DesktopClientSdk"
@@ -47,356 +37,273 @@ from wechat_channel_live.log_setup import setup_logging
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_DEVICE = "e4acfeba"
-DEFAULT_ACCOUNT = "acc_2"
-DEFAULT_OUT = _REPO_ROOT / "wechat_channel_live" / "debug_out"
+DEFAULT_DEVICE = "ADDK6R4B25004242"
+
+
+@dataclass(frozen=True)
+class DemoRoomTarget:
+    live_id: str
+    room_id: str
+    search_name: str
+    account_id: str
+
+
+def _resolve_default_device_id(config_path: str = "") -> str:
+    """优先取 scheduling_config 中 enabled 且 device_id 以 A 开头的设备。"""
+    from wechat_channel_live.scheduling_config import active_devices, load_scheduling_config
+
+    cfg = load_scheduling_config(config_path or None)
+    for dev in active_devices(cfg):
+        if dev.device_id.upper().startswith("A"):
+            return dev.device_id
+    devs = active_devices(cfg)
+    if devs:
+        return devs[0].device_id
+    return DEFAULT_DEVICE
 
 
 def _load_device_config(device_id: str, config_path: str = ""):
-    from wechat_channel_live.scheduling_config import load_scheduling_config
+    from wechat_channel_live.scheduling_config import find_device, load_scheduling_config
 
     cfg = load_scheduling_config(config_path or None)
-    device = next((d for d in cfg.devices if d.device_id == device_id), None)
+    device = find_device(cfg, device_id)
     if device is None:
         raise RuntimeError(f"scheduling_config.json 中未找到 device_id={device_id}")
+    if not device.enabled:
+        logger.warning("[demo] 设备 %s 在配置中 enabled=false，仍将尝试连接", device_id)
     return cfg, device
 
 
-def _build_ui(cfg, device):
-    from wechat_channel_live.scheduler_runner import apply_wechat_ui_overrides
-    from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
-
-    ui_overrides = {**cfg.wechat_ui, **device.wechat_ui}
-    return apply_wechat_ui_overrides(WeChatLiveUIConfig(), ui_overrides)
-
-
-def _appium_connect_kwargs(device, *, auto_start_server: bool = True) -> Dict[str, Any]:
-    host = device.appium_host or os.environ.get("APPIUM_HOST", "127.0.0.1")
-    port = device.appium_port if device.appium_port is not None else int(
-        os.environ.get("APPIUM_PORT", "4723")
-    )
-    system_port = device.system_port if device.system_port is not None else 8201
-    return {
-        "host": host,
-        "port": port,
-        "device": device.device_id,
-        "system_port": system_port,
-        "extra_caps": dict(device.appium_caps or {}),
-        "auto_start_server": auto_start_server,
-        "check_plugin": False,
-    }
-
-
-def _resolve_live_room_name(
+def _resolve_demo_room(
+    cfg,
+    device,
     *,
-    live_room: str,
-    from_redis: bool,
-    live_id: str,
-    config_path: str,
-) -> str:
-    if live_room.strip():
-        return live_room.strip()
+    live_id: str = "",
+    room_name: str = "",
+) -> DemoRoomTarget:
+    """从 Redis 或 CLI 参数解析进房目标。"""
+    account_id = (device.account_ids[0] if device.account_ids else "acc_1").strip()
 
-    if not from_redis:
-        cfg, _ = _load_device_config(DEFAULT_DEVICE, config_path)
-        fallback = str(cfg.wechat_ui.get("live_room") or "").strip()
-        if fallback:
-            return fallback
-        raise RuntimeError("请指定 --live-room 或 --from-redis")
+    search_name = (room_name or "").strip()
+    if search_name:
+        rid = (live_id or search_name).strip()
+        return DemoRoomTarget(
+            live_id=rid,
+            room_id=rid,
+            search_name=search_name,
+            account_id=account_id,
+        )
 
     from wechat_channel_live.collector_auto_live_redis import (
         fetch_live_rooms_from_redis,
         parse_auto_live_redis_config,
     )
-    from wechat_channel_live.scheduling_config import load_scheduling_config
 
-    cfg = load_scheduling_config(config_path or None)
-    auto_cfg = parse_auto_live_redis_config(cfg.auto_live or None)
+    auto_raw = cfg.auto_live or {}
+    auto_cfg = parse_auto_live_redis_config(auto_raw)
     rooms = fetch_live_rooms_from_redis(auto_cfg)
     if not rooms:
-        raise RuntimeError("Redis 无在线直播间")
+        raise RuntimeError(
+            "Redis 无在线直播间，且未指定 --room-name。"
+            "请配置 auto_live 或执行: python wechat_channel_live/test2.py --room-name 主播昵称"
+        )
 
-    if live_id.strip():
-        room = next((r for r in rooms if r.live_id == live_id.strip()), None)
+    room = None
+    if live_id:
+        room = next((r for r in rooms if r.live_id == live_id), None)
         if room is None:
-            raise RuntimeError(f"未找到 live_id={live_id}")
+            raise RuntimeError(f"Redis 中未找到 live_id={live_id}")
     else:
         room = rooms[0]
 
-    name = (room.live_description or room.game_name or room.live_id or "").strip()
+    name = room.live_room_name.strip()
+    if not name:
+        raise RuntimeError(f"直播间 live_id={room.live_id} 无可用搜索词（txvideo_nickname 等为空）")
+
     logger.info(
-        "从 Redis 选取直播间 live_id=%s room_id=%s 搜索词=%s",
+        "[demo] 目标直播间 live_id=%s room_id=%s 搜索词=%r",
         room.live_id,
         room.room_id,
         name,
     )
-    return name or room.live_id
+    return DemoRoomTarget(
+        live_id=room.live_id,
+        room_id=room.room_id or room.live_id,
+        search_name=name,
+        account_id=account_id,
+    )
 
 
-def _maybe_pause(pause: bool, label: str) -> None:
+def _resolve_comment_text(
+    target: DemoRoomTarget,
+    cfg,
+    *,
+    message: str = "",
+) -> str:
+    """弹幕文案：CLI 指定 > 水军 API > 本地兜底。"""
+    fixed = (message or "").strip()
+    if fixed:
+        logger.info("[demo] 使用手动弹幕: %r", fixed)
+        return fixed
+
+    from wechat_channel_live.live_comment import (
+        LiveCommentRequest,
+        LiveCommentScene,
+        resolve_live_comment,
+    )
+
+    result = resolve_live_comment(
+        LiveCommentRequest(
+            scene=LiveCommentScene.ON_ENTER_ROOM,
+            room_id=target.room_id,
+            live_id=target.live_id,
+            account_id=target.account_id,
+            room_name=target.search_name,
+            auto_live_raw=cfg.auto_live or {},
+        )
+    )
+    if result.skip or not result.text:
+        raise RuntimeError(f"未获取到弹幕文案（tag={result.tag}），可用 --message 手动指定")
+    logger.info("[demo] 弹幕文案 tag=%s text=%r", result.tag, result.text)
+    return result.text.strip()
+
+
+def _maybe_pause(pause: bool, *, stage: str) -> None:
     if not pause:
         return
-    logger.info("[demo] 步骤完成: %s — 按 Enter 继续，Ctrl+C 退出", label)
+    logger.info("[demo] %s — 按 Enter 继续，Ctrl+C 退出", stage)
     try:
         input()
     except KeyboardInterrupt:
         raise SystemExit(130)
 
 
-def _capture_artifacts(out_dir: Path, device_id: str, prefix: str) -> Dict[str, str]:
-    from wechat_channel_live.rpa.ui_capture import capture_screen_and_hierarchy
+def step_open_wechat_only(cfg, device, ui, *, pause: bool) -> str:
+    from wechat_channel_live.rpa.appium_bootstrap import bootstrap_appium_to_live_search
+    from wechat_channel_live.scheduling_config import resolve_appium_connect_kwargs
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    meta = capture_screen_and_hierarchy(
-        out_dir,
-        prefix=prefix,
-        device_id=device_id,
-    )
-    logger.info("[demo] 截图/层级已保存: %s", meta)
-    return meta
-
-
-def step_init_only(cfg, device, ui, *, pause: bool) -> str:
-    """仅创建 Appium 会话，不打开微信（排查 hidden_api_policy / adb 权限）。"""
-    from auto_engine_client.api.appium.automator import get_display_height, get_display_width, init_appium
-    from auto_engine_client.cloud_engine_context import logger as engine_logger
-    from auto_engine_client.drivers.appium_impl import ensure_appium_environment
-    from wechat_channel_live.rpa.appium_bootstrap import build_wechat_desired_caps, load_sdk_env
-    from wechat_channel_live.scheduling_config import resolve_device_serial
-
-    load_sdk_env()
-    kwargs = _appium_connect_kwargs(device)
-    serial = resolve_device_serial(device.device_id, cfg)
-    caps = build_wechat_desired_caps(
-        serial, ui, system_port=kwargs["system_port"], extra_caps=kwargs["extra_caps"]
-    )
-    logger.info("[demo][init] desired_caps=%s", json.dumps(caps, ensure_ascii=False))
-
-    ensure_appium_environment(
+    kwargs = resolve_appium_connect_kwargs(device)
+    serial = bootstrap_appium_to_live_search(
+        ui,
         host=kwargs["host"],
         port=kwargs["port"],
-        base_path="/",
+        device=device.device_id,
+        system_port=kwargs["system_port"],
+        extra_caps=kwargs["extra_caps"],
         auto_start_server=kwargs["auto_start_server"],
-        check_plugin=False,
-        wait_seconds=8,
+        check_plugin=kwargs["check_plugin"],
+        navigate_to_live_search=False,
     )
-    init_appium(
-        remote_url=f"http://{kwargs['host']}:{kwargs['port']}/wd/hub",
-        desired_caps=caps,
-    )
-    w, h = get_display_width(), get_display_height()
-    engine_logger.info("[demo][init] device=%s display=%sx%s", serial, w, h)
-    _maybe_pause(pause, "init（Appium 会话已建立）")
+    logger.info("[demo] 微信已启动 device=%s", serial)
+    _maybe_pause(pause, stage="微信已打开")
     return serial
 
 
-def step_bootstrap(cfg, device, ui, *, pause: bool) -> str:
-    from wechat_channel_live.rpa.appium_bootstrap import bootstrap_appium_to_live_search
-
-    kwargs = _appium_connect_kwargs(device)
-    logger.info("[demo][bootstrap] 参数=%s", kwargs)
-    serial = bootstrap_appium_to_live_search(ui, **kwargs)
-    logger.info("[demo][bootstrap] 已进入直播搜索页 device=%s", serial)
-    _maybe_pause(pause, "bootstrap（直播搜索页）")
-    return serial
-
-
-def step_enter(
+def step_enter_room_and_send(
     cfg,
     device,
     ui,
+    target: DemoRoomTarget,
     *,
-    live_room_name: str,
+    message: str,
     send_message: bool,
     pause: bool,
-    out_dir: Path,
-    serial: Optional[str] = None,
 ) -> str:
-    from wechat_channel_live.rpa.appium_bootstrap import enter_live_room_from_search
-
-    if serial is None:
-        serial = step_bootstrap(cfg, device, ui, pause=False)
-    else:
-        logger.info("[demo][enter] 复用已有会话 device=%s", serial)
-
-    logger.info("[demo][enter] 搜索并进入直播间: %s", live_room_name)
-    enter_live_room_from_search(
-        ui,
-        serial,
-        live_room_name,
-        send_initial_message=send_message,
+    """完整链路：导航到搜索页 → 搜索进房 → 发送弹幕。"""
+    from wechat_channel_live.rpa.appium_bootstrap import (
+        bootstrap_appium_to_live_search,
+        enter_live_room_from_search,
+        send_live_comment_in_room,
     )
-    _capture_artifacts(out_dir / device.device_id, device.device_id, "after_enter")
-    _maybe_pause(pause, f"enter（已进入 {live_room_name}）")
-    return serial
-
-
-def step_behavior(
-    cfg,
-    device,
-    ui,
-    *,
-    live_room_name: str,
-    room_id: str,
-    account_id: str,
-    execute_plan: bool,
-    pause: bool,
-    out_dir: Path,
-    serial: Optional[str] = None,
-) -> None:
-    from auto_engine_client.api.appium.automator import engine_appium
-    from wechat_channel_live.behavior_a import BehaviorAEngine
-    from wechat_channel_live.models import BehaviorAContext, LiveRoomRuntimeSnapshot
-    from wechat_channel_live.rpa.appium_behavior_executor import (
-        AppiumBehaviorAExecutor,
-        execute_behavior_a_plan,
+    from wechat_channel_live.scheduling_config import (
+        resolve_appium_connect_kwargs,
+        with_live_room_search,
     )
-    from wechat_channel_live.rpa.wechat_channels_nav import WeChatChannelsNav
-    from wechat_channel_live.scheduler_runner import _load_strategy_config, build_account_pool
-    from wechat_channel_live.scheduling_config import build_behavior_a_config
 
-    if serial is None:
-        serial = step_enter(
-            cfg,
-            device,
-            ui,
-            live_room_name=live_room_name,
-            send_message=False,
-            pause=False,
-            out_dir=out_dir,
-        )
-
-    pool = build_account_pool(cfg)
-    snap = pool.get_runtime_snapshot(account_id)
-    if snap is None:
-        raise RuntimeError(f"账号 {account_id} 不在 scheduling_config accounts 中")
-
-    strategy_cfg = _load_strategy_config(cfg)
-    behavior_cfg = build_behavior_a_config(cfg)
-    engine = BehaviorAEngine(
-        behavior_cfg,
-        participation_cfg=strategy_cfg,
-        max_accounts_per_room=cfg.max_accounts_per_room,
-    )
-    ctx = BehaviorAContext(
-        room=LiveRoomRuntimeSnapshot(
-            room_id=room_id,
-            demand_score=100.0,
-            danmu_density_metric=0.0,
-            like_rate_5m=0.0,
-        ),
-        account=snap,
-    )
-    plan = engine.maybe_plan(ctx, higher_priority_pending=False, skip_participation_roll=True)
+    kwargs = resolve_appium_connect_kwargs(device)
     logger.info(
-        "[demo][behavior] 账号=%s room=%s action=%s reason=%s text=%r",
-        account_id,
-        room_id,
-        plan.action.value,
-        plan.reason_trace,
-        plan.text,
-    )
-
-    if not execute_plan:
-        logger.info("[demo][behavior] 未加 --execute-plan，仅打印计划，不执行点击/发评")
-        _maybe_pause(pause, "behavior（计划已生成，未执行）")
-        return
-
-    nav = WeChatChannelsNav(ui, engine_appium.driver)
-    executor = AppiumBehaviorAExecutor(ui=ui, nav=nav)
-    ok = execute_behavior_a_plan(
-        executor,
-        plan,
-        room_id=room_id,
-        account_id=account_id,
-        delay=True,
-    )
-    logger.info("[demo][behavior] 执行结果 ok=%s action=%s", ok, plan.action.value)
-    _capture_artifacts(out_dir / device.device_id, device.device_id, "after_behavior")
-    _maybe_pause(pause, "behavior（已执行）")
-
-
-def run_via_device_runner(
-    cfg,
-    device,
-    *,
-    live_room_name: str,
-    room_id: str,
-    account_id: str,
-    execute_plan: bool,
-    out_dir: Path,
-) -> dict:
-    """直接走 device_runner 单设备路径，与调度 RPA 完全一致。"""
-    from wechat_channel_live.rpa.device_runner import _run_rpa_on_device_impl
-    from wechat_channel_live.scheduling_config import build_rpa_concurrency_config
-
-    assignment = {
-        "account_id": account_id,
-        "room_id": room_id,
-        "room_name": live_room_name,
-        "room_demand_score": 100.0,
-        "participation_prob": 1.0,
-    }
-    rpa_cfg = build_rpa_concurrency_config(cfg)
-    logger.info(
-        "[demo][runner] 调用 _run_rpa_on_device_impl device=%s assignment=%s",
+        "[demo] 启动 Appium 并导航到直播搜索页 device=%s",
         device.device_id,
-        assignment,
     )
-    return _run_rpa_on_device_impl(
-        device,
-        cfg,
-        [assignment],
-        {room_id: 100.0},
-        out_dir,
-        execute_plan=execute_plan,
-        rpa_cfg=rpa_cfg,
-        pool=None,
-        engine=None,
-        appium_host=device.appium_host,
-        appium_port=device.appium_port,
-        system_port=device.system_port,
-        appium_auto_start_server=True,
+    serial = bootstrap_appium_to_live_search(
+        ui,
+        host=kwargs["host"],
+        port=kwargs["port"],
+        device=device.device_id,
+        system_port=kwargs["system_port"],
+        extra_caps=kwargs["extra_caps"],
+        auto_start_server=kwargs["auto_start_server"],
+        check_plugin=kwargs["check_plugin"],
+        navigate_to_live_search=True,
     )
+    _maybe_pause(pause, stage="已到直播搜索页")
+
+    assignment_ui = with_live_room_search(ui, target.search_name)
+    logger.info("[demo] 搜索并进房 search_name=%r", target.search_name)
+    enter_live_room_from_search(
+        assignment_ui,
+        serial,
+        target.search_name,
+        send_initial_message=False,
+    )
+    _maybe_pause(pause, stage="已进入直播间")
+
+    if send_message:
+        text = _resolve_comment_text(target, cfg, message=message)
+        ok = send_live_comment_in_room(assignment_ui, serial, text=text)
+        if not ok:
+            raise RuntimeError("发弹幕失败，请检查 live_chat_button / live_message_send 坐标配置")
+        logger.info("[demo] 弹幕已发送 text=%r", text)
+        _maybe_pause(pause, stage="弹幕已发送")
+    else:
+        logger.info("[demo] --no-send：已进房，跳过发弹幕")
+
+    return serial
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description=f"单设备 RPA 调试 demo（默认 {DEFAULT_DEVICE}）")
-    parser.add_argument("--device", default=DEFAULT_DEVICE, help="ADB 设备序列号")
-    parser.add_argument("--account", default=DEFAULT_ACCOUNT, help="绑定的账号 id")
-    parser.add_argument(
-        "--step",
-        choices=("init", "bootstrap", "enter", "behavior", "all", "runner"),
-        default="bootstrap",
-        help="init=仅会话; bootstrap=到搜索页; enter=进房; behavior=行为A; all=enter+behavior; runner=走 device_runner",
+    parser = argparse.ArgumentParser(
+        description="单设备 Appium demo：搜索进直播间并发送弹幕",
     )
-    parser.add_argument("--live-room", default="", help="直播间搜索词（房间名）")
-    parser.add_argument("--room-id", default="", help="直播间 id（behavior/runner 用，默认与 live-room 相同）")
-    parser.add_argument("--from-redis", action="store_true", help="从 Redis 在线直播间取搜索词")
-    parser.add_argument("--live-id", default="", help="配合 --from-redis 指定 live_id")
-    parser.add_argument("--execute-plan", action="store_true", help="behavior/all/runner 时真机执行行为")
-    parser.add_argument("--send-message", action="store_true", help="enter 时发送 wechat_ui.live_message")
-    parser.add_argument("--pause", action="store_true", help="每步完成后等待 Enter")
+    parser.add_argument(
+        "--device",
+        default="",
+        help=f"ADB 设备序列号（默认：config 中 A 开头设备，当前 {DEFAULT_DEVICE}）",
+    )
+    parser.add_argument("--live-id", default="", help="指定 Redis 中的 live_id")
+    parser.add_argument("--room-name", default="", help="进房搜索词（覆盖 Redis 自动选取）")
+    parser.add_argument("--message", default="", help="手动指定弹幕文案（跳过水军 API）")
+    parser.add_argument(
+        "--no-send",
+        action="store_true",
+        help="只进房，不发送弹幕",
+    )
+    parser.add_argument("--pause", action="store_true", help="各关键步骤后等待 Enter")
+    parser.add_argument(
+        "--open-only",
+        action="store_true",
+        help="仅打开微信，不进房不发弹幕",
+    )
     parser.add_argument("--print-caps", action="store_true", help="打印 desired caps 后退出")
     parser.add_argument("--config", default="", help="scheduling_config.json 路径")
-    parser.add_argument(
-        "--out-dir",
-        default=str(DEFAULT_OUT),
-        help="截图/dump 输出目录",
-    )
     args = parser.parse_args(argv)
 
     setup_logging()
-    cfg, device = _load_device_config(args.device, args.config)
-    ui = _build_ui(cfg, device)
-    out_dir = Path(args.out_dir)
+    from wechat_channel_live.scheduling_config import (
+        build_wechat_live_ui,
+        resolve_appium_connect_kwargs,
+    )
+
+    device_id = (args.device or "").strip() or _resolve_default_device_id(args.config)
+    cfg, device = _load_device_config(device_id, args.config)
+    ui = build_wechat_live_ui(cfg, device)
 
     if args.print_caps:
         from wechat_channel_live.rpa.appium_bootstrap import build_wechat_desired_caps
         from wechat_channel_live.scheduling_config import resolve_device_serial
 
         serial = resolve_device_serial(device.device_id, cfg)
-        kwargs = _appium_connect_kwargs(device)
+        kwargs = resolve_appium_connect_kwargs(device)
         caps = build_wechat_desired_caps(
             serial,
             ui,
@@ -406,85 +313,32 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps(caps, ensure_ascii=False, indent=2))
         return 0
 
-    live_room_name = _resolve_live_room_name(
-        live_room=args.live_room,
-        from_redis=args.from_redis,
-        live_id=args.live_id,
-        config_path=args.config,
-    )
-    room_id = args.room_id.strip() or live_room_name
-
     logger.info(
-        "[demo] device=%s account=%s step=%s live_room=%r room_id=%s out=%s",
+        "[demo] device=%s account_ids=%s package=%s",
         device.device_id,
-        args.account,
-        args.step,
-        live_room_name,
-        room_id,
-        out_dir,
+        device.account_ids,
+        ui.wechat_package,
     )
 
-    serial: Optional[str] = None
     try:
-        if args.step == "init":
-            step_init_only(cfg, device, ui, pause=args.pause)
-        elif args.step == "bootstrap":
-            serial = step_bootstrap(cfg, device, ui, pause=args.pause)
-        elif args.step == "enter":
-            serial = step_enter(
+        if args.open_only:
+            step_open_wechat_only(cfg, device, ui, pause=args.pause)
+        else:
+            target = _resolve_demo_room(
+                cfg,
+                device,
+                live_id=args.live_id.strip(),
+                room_name=args.room_name.strip(),
+            )
+            step_enter_room_and_send(
                 cfg,
                 device,
                 ui,
-                live_room_name=live_room_name,
-                send_message=args.send_message,
+                target,
+                message=args.message.strip(),
+                send_message=not args.no_send,
                 pause=args.pause,
-                out_dir=out_dir,
             )
-        elif args.step == "behavior":
-            step_behavior(
-                cfg,
-                device,
-                ui,
-                live_room_name=live_room_name,
-                room_id=room_id,
-                account_id=args.account,
-                execute_plan=args.execute_plan,
-                pause=args.pause,
-                out_dir=out_dir,
-            )
-        elif args.step == "all":
-            serial = step_enter(
-                cfg,
-                device,
-                ui,
-                live_room_name=live_room_name,
-                send_message=args.send_message,
-                pause=False,
-                out_dir=out_dir,
-            )
-            step_behavior(
-                cfg,
-                device,
-                ui,
-                live_room_name=live_room_name,
-                room_id=room_id,
-                account_id=args.account,
-                execute_plan=args.execute_plan,
-                pause=args.pause,
-                out_dir=out_dir,
-                serial=serial,
-            )
-        elif args.step == "runner":
-            report = run_via_device_runner(
-                cfg,
-                device,
-                live_room_name=live_room_name,
-                room_id=room_id,
-                account_id=args.account,
-                execute_plan=args.execute_plan,
-                out_dir=out_dir,
-            )
-            print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
     except KeyboardInterrupt:
         logger.info("[demo] 用户中断")
         return 130
@@ -492,14 +346,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         logger.exception("[demo] 失败: %s", e)
         return 1
     finally:
-        if args.step != "runner":
-            try:
-                from wechat_channel_live.rpa.appium_bootstrap import shutdown_appium_session
+        try:
+            from wechat_channel_live.rpa.appium_bootstrap import (
+                exit_live_room,
+                shutdown_appium_session,
+            )
 
+            if args.open_only:
                 shutdown_appium_session()
-                logger.info("[demo] Appium 会话已关闭")
-            except Exception as e:
-                logger.warning("[demo] 关闭 Appium 失败: %s", e)
+            else:
+                exit_result = exit_live_room(ui)
+                logger.info("[demo] 直播间退场 ok=%s clicked=%s", exit_result.get("ok"), exit_result.get("clicked"))
+            logger.info("[demo] Appium 会话已关闭")
+        except Exception as e:
+            logger.warning("[demo] 关闭 Appium 失败: %s", e)
 
     return 0
 

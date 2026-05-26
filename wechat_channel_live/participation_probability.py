@@ -12,12 +12,9 @@ Step3 调度策略：需求评分 → 目标活跃账号数 + 参与概率 P。
 
 from __future__ import annotations
 
-import logging
 from typing import Dict
 
 from wechat_channel_live.config import SchedulingStrategyConfig, resolve_scheduling_strategy
-
-logger = logging.getLogger(__name__)
 
 
 def participation_probability_from_demand(
@@ -52,18 +49,3 @@ def participation_probability_breakdown(
     }
 
 
-def log_participation_probability(
-    *,
-    live_id: str,
-    room_name: str,
-    account_id: str,
-    demand_score: float,
-    cfg: SchedulingStrategyConfig | None = None,
-    max_accounts_per_room: int = 2,
-) -> float:
-    """解析 Step3 参与概率 P（不重复打日志，分配日志见 scheduling_engine）。"""
-    return participation_probability_from_demand(
-        demand_score,
-        cfg,
-        max_accounts_per_room=max_accounts_per_room,
-    )

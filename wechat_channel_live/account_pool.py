@@ -88,6 +88,8 @@ class AccountPool:
                 active_room_id=room_id,
                 session_entered_at=now,
                 session_demand_score_at_entry=demand_score_at_entry,
+                pending_exit_at=None,
+                pending_exit_reason=None,
                 health=AccountHealth.NORMAL,
                 executor_cooldown_until=None,
             )
@@ -98,6 +100,46 @@ class AccountPool:
             )
             return
 
+    def schedule_pending_exit(
+        self,
+        account_id: str,
+        *,
+        execute_at: float,
+        reason: str,
+    ) -> bool:
+        """登记计划退场（仍保留 active_room_id，到达时刻后再 release）。"""
+        for i, e in enumerate(self.entries):
+            if e.snapshot.account_id != account_id:
+                continue
+            s = e.snapshot
+            if not s.active_room_id:
+                return False
+            if s.pending_exit_at is not None:
+                return False
+            new_s = replace(
+                s,
+                pending_exit_at=execute_at,
+                pending_exit_reason=reason,
+                executor_status="计划退场",
+            )
+            self.entries[i] = AccountPoolEntry(
+                snapshot=new_s,
+                total_messages_lifetime=e.total_messages_lifetime,
+                has_abnormal_history=e.has_abnormal_history,
+            )
+            return True
+        return False
+
+    def process_due_pending_exits(self, now: Optional[float] = None) -> List[str]:
+        """到达计划退场时刻的账号，执行真正退出并进入冷却。"""
+        now = now or time.time()
+        due: List[str] = []
+        for e in self.entries:
+            s = e.snapshot
+            if s.pending_exit_at is not None and now >= s.pending_exit_at:
+                due.append(s.account_id)
+        return due
+
     def release_with_cooldown(
         self,
         account_id: str,
@@ -106,7 +148,8 @@ class AccountPool:
         reason: str = "",
     ) -> None:
         """退出直播间并进入冷却期。"""
-        cooldown_until = time.time() + max(0, cooldown_minutes) * 60.0
+        now = time.time()
+        cooldown_until = now + max(0, cooldown_minutes) * 60.0
         for i, e in enumerate(self.entries):
             if e.snapshot.account_id != account_id:
                 continue
@@ -116,6 +159,10 @@ class AccountPool:
                 executor_status="冷却中",
                 active_room_id=None,
                 session_entered_at=None,
+                session_demand_score_at_entry=0.0,
+                pending_exit_at=None,
+                pending_exit_reason=None,
+                last_exit_at=now,
                 executor_cooldown_until=cooldown_until,
                 health=AccountHealth.COOLING,
             )
@@ -126,6 +173,22 @@ class AccountPool:
             )
             return
 
+    def _passes_base_assign_checks(self, s: AccountRuntimeSnapshot, now: float) -> bool:
+        if not s.enabled:
+            return False
+        if s.health != AccountHealth.NORMAL:
+            return False
+        if s.executor_cooldown_until is not None and now < s.executor_cooldown_until:
+            return False
+        if s.messages_today >= s.daily_message_cap:
+            return False
+        return True
+
+    def _passes_message_gap(self, s: AccountRuntimeSnapshot, min_gap_sec: float) -> bool:
+        if min_gap_sec <= 0 or s.last_own_message_monotonic <= 0:
+            return True
+        return (time.monotonic() - s.last_own_message_monotonic) >= min_gap_sec
+
     def available_for_assign(self) -> List[AccountPoolEntry]:
         """Step2：正常、未达日上限、当前未在播、且不在冷却期内的账号。"""
         self.refresh_expired_cooldowns()
@@ -133,18 +196,58 @@ class AccountPool:
         out: List[AccountPoolEntry] = []
         for e in self.entries:
             s = e.snapshot
-            if not s.enabled:
-                continue
-            if s.health != AccountHealth.NORMAL:
-                continue
-            if s.executor_cooldown_until is not None and now < s.executor_cooldown_until:
-                continue
-            if s.messages_today >= s.daily_message_cap:
+            if not self._passes_base_assign_checks(s, now):
                 continue
             if s.active_room_id is not None:
                 continue
             out.append(e)
         return out
+
+    def continuation_assignable_for_rooms(
+        self,
+        room_ids: List[str],
+        *,
+        min_gap_between_messages_sec: float = 0.0,
+    ) -> dict[str, List[AccountPoolEntry]]:
+        """
+        已在目标直播间、本轮可继续发言的账号（按 room_id 分组）。
+
+        用于同房间续发弹幕：调度仍分配该账号，RPA 跳过进房仅发评。
+        """
+        self.refresh_expired_cooldowns()
+        now = time.time()
+        want = {rid for rid in room_ids if rid}
+        by_room: dict[str, List[AccountPoolEntry]] = {}
+        for e in self.entries:
+            s = e.snapshot
+            rid = s.active_room_id
+            if not rid or rid not in want:
+                continue
+            if s.pending_exit_at is not None:
+                continue
+            if not self._passes_base_assign_checks(s, now):
+                continue
+            session_cap = s.session_message_cap
+            if s.messages_this_session >= session_cap:
+                continue
+            if not self._passes_message_gap(s, min_gap_between_messages_sec):
+                continue
+            by_room.setdefault(rid, []).append(e)
+        return by_room
+
+    def has_continuation_or_new_assignable(
+        self,
+        room_ids: List[str],
+        *,
+        min_gap_between_messages_sec: float = 0.0,
+    ) -> bool:
+        if self.available_for_assign():
+            return True
+        cont = self.continuation_assignable_for_rooms(
+            room_ids,
+            min_gap_between_messages_sec=min_gap_between_messages_sec,
+        )
+        return any(cont.values())
 
     def upsert(self, snap: AccountRuntimeSnapshot) -> None:
         for i, e in enumerate(self.entries):
@@ -207,7 +310,7 @@ class AccountPool:
         current_room: Optional[str] = None,
         cooldown_until: Optional[float] = None,
     ) -> None:
-        """供 ``SchedulerExecutor`` 使用：按账号 id 更新快照中的执行器状态与健康状态。"""
+        """供账号池状态更新使用：按账号 id 更新快照中的执行器状态与健康状态。"""
         for i, e in enumerate(self.entries):
             if e.snapshot.account_id != account_id:
                 continue

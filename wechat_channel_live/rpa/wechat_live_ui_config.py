@@ -27,9 +27,8 @@ class WeChatLiveUIConfig:
     # ==================== 微信基础配置 ====================
     wechat_package: str = "com.tencent.mm"
     main_launcher_activity: str = "com.tencent.mm.ui.LauncherUI"
-    # 搜索进房关键词、首条弹幕（由 scheduling_config.json → wechat_ui 覆盖）
+    # 搜索进房关键词（仅 UI）；弹幕文案见 live_comment.resolve_live_comment
     live_room: str = ""
-    live_message: str = ""
 
     # ==================== 导航坐标（底部 Tab） ====================
     # "发现"Tab 坐标（底部导航栏）
@@ -60,6 +59,8 @@ class WeChatLiveUIConfig:
     # live_room_card_coordinate: Optional[Tuple[int, int]] = (621, 1385)
 
     live_room_card_coordinate: Optional[Tuple[int, int]] = (605, 838)
+
+    live_room_outside_coordinate: Optional[Tuple[int, int]] = (1108, 242)
 
 
     live_cancel_ads: Optional[Tuple[int, int]] = (952, 2266)
@@ -116,4 +117,7 @@ class WeChatLiveUIConfig:
 
     def get_live_room_card_coordinate(self) -> Optional[Tuple[int, int]]:
         return self.live_room_card_coordinate
+
+    def get_live_room_outside_coordinate(self) -> Optional[Tuple[int, int]]:
+        return self.live_room_outside_coordinate
 

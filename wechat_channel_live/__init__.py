@@ -28,6 +28,20 @@ from wechat_channel_live.config import (
     SchedulerLoopConfig,
 )
 from wechat_channel_live.demand_scoring import compute_demand_score
+from wechat_channel_live.live_comment import (
+    LiveCommentRequest,
+    LiveCommentResult,
+    LiveCommentScene,
+    resolve_live_comment,
+    scene_to_water_behavior,
+    set_live_comment_resolver,
+)
+from wechat_channel_live.water_reply import (
+    WaterBehaviorType,
+    build_water_reply_request,
+    call_water_reply_api,
+    resolve_water_reply_text,
+)
 from wechat_channel_live.interfaces import BehaviorAExecutor, IAccountPool, LiveMetricsSnapshot
 from wechat_channel_live.models import (
     Account,
@@ -51,16 +65,19 @@ from wechat_channel_live.scheduling_config import (
     DeviceConfig,
     RoomConfig,
     SchedulingConfig,
+    apply_wechat_ui_overrides,
+    build_wechat_live_ui,
     device_for_account,
     load_scheduling_config,
     require_devices,
     resolve_device_serial,
+    resolve_send_initial_message,
 )
 from wechat_channel_live.scheduler_runner import (
     run_scheduler_loop,
     run_scheduling_core,
 )
-from wechat_channel_live.scheduler_executor import SchedulerExecutor, SchedulerExecutorConfig
+from wechat_channel_live.scheduler_executor import SchedulerExecutorConfig
 from wechat_channel_live.rpa import (
     AppiumBehaviorAExecutor,
     WeChatChannelsNav,
@@ -82,6 +99,19 @@ __all__ = [
     "device_for_account",
     "require_devices",
     "resolve_device_serial",
+    "apply_wechat_ui_overrides",
+    "build_wechat_live_ui",
+    "resolve_send_initial_message",
+    "LiveCommentScene",
+    "LiveCommentRequest",
+    "LiveCommentResult",
+    "resolve_live_comment",
+    "set_live_comment_resolver",
+    "scene_to_water_behavior",
+    "WaterBehaviorType",
+    "build_water_reply_request",
+    "call_water_reply_api",
+    "resolve_water_reply_text",
     "run_scheduler_loop",
     "run_scheduling_core",
     "AccountHealth",
@@ -111,7 +141,6 @@ __all__ = [
     "LiveRoom",
     "LiveRoomRuntimeSnapshot",
     "SchedulerAssignment",
-    "SchedulerExecutor",
     "SchedulerExecutorConfig",
     "SchedulingCycleResult",
     "SchedulerLoopConfig",

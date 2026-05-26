@@ -1,46 +1,6 @@
 # -*- coding: utf-8 -*-
-"""行为 A — 第二类弹幕话术（每类 ≥10 条）；后续可改为 DB/配置中心。"""
+"""已废弃：话术请使用 ``live_comment.resolve_live_comment``。此处仅保留兼容 re-export。"""
 
-GAME_ENTRY_QUESTIONS = [
-    "这是斗地主吗？",
-    "现在打的是什么玩法呀？",
-    "规则难不难，新手能看懂吗？",
-    "一局大概打多久？",
-    "这个算欢乐豆场还是排位？",
-    "有没有朋友场介绍一下？",
-    "主播这边是经典场吗？",
-    "刚进来，现在第几局了？",
-    "输赢怎么算的？",
-    "有没有简单攻略指路？",
-    "这游戏要氪吗？",
-]
+from wechat_channel_live.live_comment import ANCHOR_GENERAL, GAME_ENTRY_QUESTIONS, GAME_GENERAL_TOPICS
 
-GAME_GENERAL_TOPICS = [
-    "这游戏好玩吗",
-    "第一次看这个直播",
-    "围观学习一下",
-    "看得有点上头",
-    "节奏挺快的",
-    "氛围还可以",
-    "弹幕好少哈哈",
-    "晚上随便看看",
-    "当背景音放着",
-    "主播打得挺稳的",
-    "今天状态不错啊",
-    "路人路过",
-]
-
-ANCHOR_GENERAL = [
-    "主播今天状态怎么样",
-    "刚进来",
-    "晚上好",
-    "声音挺清楚的",
-    "画面不卡挺好",
-    "今天播到几点呀",
-    "主播哪里人呀",
-    "背景音乐好听",
-    "换首歌吗",
-    "喝水休息一下",
-    "加油加油",
-    "支持一下",
-]
+__all__ = ["GAME_ENTRY_QUESTIONS", "GAME_GENERAL_TOPICS", "ANCHOR_GENERAL"]
