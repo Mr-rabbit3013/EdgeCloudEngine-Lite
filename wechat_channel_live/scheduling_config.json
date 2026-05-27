@@ -106,7 +106,10 @@
       "enabled": true,
       "system_port": 8201,
       "appium_host": "",
-      "appium_port": null
+      "appium_port": null,
+      "wechat_ui": {
+        "live_message_send": [980, 2180]
+      }
     }
   ],
   "wechat_ui": {

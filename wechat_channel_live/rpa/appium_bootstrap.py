@@ -128,7 +128,9 @@ def bootstrap_appium_to_live_search(
     启动 Appium、打开微信；默认再导航到直播搜索输入态。
 
     ``resume_in_live_room=True``：账号已在直播间，不重启微信、不导航（仅重建 Appium 会话）。
-    ``navigate_to_live_search=False`` 且未显式 resume 时，仍兼容旧行为（不导航但会 start_app）。
+    ``navigate_to_live_search=False`` 且 ``resume_in_live_room=False`` 时仍会 ``start_app``（旧兼容行为）。
+
+    **退场禁止走本函数的上述组合**；到期退场须调用 ``bootstrap_appium_for_exit``（永不 start_app）。
     返回解析后的 ADB 设备序列号。
     """
     load_sdk_env()
@@ -204,6 +206,45 @@ def bootstrap_appium_to_live_search(
     else:
         logger.info("[bootstrap] navigate_to_live_search=False，跳过导航点击")
     return device
+
+
+def bootstrap_appium_for_exit(
+    ui: WeChatLiveUIConfig,
+    *,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    device: Optional[str] = None,
+    system_port: Optional[int] = None,
+    extra_caps: Optional[Dict[str, Any]] = None,
+    base_path: str = "/",
+    auto_start_server: bool = True,
+    check_plugin: bool = False,
+    wait_seconds: int = 8,
+) -> str:
+    """
+    退场专用 bootstrap：仅重建 Appium 会话，**禁止** ``start_app`` / 导航。
+
+    假定微信仍在直播间内，供 ``exit_live_room`` 点击退出坐标使用。
+    调用方勿改为 ``bootstrap_appium_to_live_search(navigate=False, resume=False)``。
+    """
+    logger.info(
+        "[bootstrap][exit] device=%s 退场续接会话（不启动微信、不导航）",
+        device or ui.device_id or "-",
+    )
+    return bootstrap_appium_to_live_search(
+        ui,
+        host=host,
+        port=port,
+        device=device,
+        system_port=system_port,
+        extra_caps=extra_caps,
+        base_path=base_path,
+        auto_start_server=auto_start_server,
+        check_plugin=check_plugin,
+        wait_seconds=wait_seconds,
+        navigate_to_live_search=False,
+        resume_in_live_room=True,
+    )
 
 
 def send_live_comment_in_room(
@@ -316,8 +357,6 @@ def enter_live_room_from_search(
                 room_name=(live_room_name or "").strip(),
             )
         send_live_comment_in_room(ui, device, comment_request=req)
-    else:
-        send_live_comment_in_room(ui, device)
 
 
 def bootstrap_appium_for_wechat(
@@ -386,6 +425,7 @@ def exit_live_room(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
     """真机退场：点击 ``live_room_outside_coordinate`` 后关闭 Appium 会话。
 
     仅由退场调度（``exit_scheduler``）在计划到期时调用；RPA 收尾勿用此函数。
+    调用前须已通过 ``bootstrap_appium_for_exit`` 建立会话（勿 ``start_app`` 重启微信）。
     """
     result = click_exit_live_room_ui(ui)
     shutdown_appium_session()

@@ -14,6 +14,16 @@
     python wechat_channel_live/test2.py --message 手动测试弹幕
     python wechat_channel_live/test2.py --open-only
     python wechat_channel_live/test2.py --print-caps
+
+    # e4acfeba 发评坐标验证（请手动停在直播间后执行，仅 live_chat_button 之后步骤）
+    python wechat_channel_live/test2.py --verify-send --pause
+    python wechat_channel_live/test2.py --verify-send --message e4acfeba发送验证
+    python wechat_channel_live/test2.py --verify-send --send-coord 980,2230 --pause
+    python wechat_channel_live/test2.py --print-ui-coords --device e4acfeba
+
+    # 退场验证（请手动停在直播间后执行）
+    python wechat_channel_live/test2.py --exit-only
+    python wechat_channel_live/test2.py --exit-only --pause
 """
 
 from __future__ import annotations
@@ -22,9 +32,9 @@ import argparse
 import json
 import logging
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _SDK_ROOT = _REPO_ROOT / "DesktopClientSdk"
@@ -37,7 +47,76 @@ from wechat_channel_live.log_setup import setup_logging
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_DEVICE = "e4acfeba"
+DEFAULT_DEVICE = "ADDK6R4B25004242"
+REFERENCE_DEVICE = "ADDK6R4B25004242"
+_VERIFY_ARTIFACT_DIR = _REPO_ROOT / "tests" / "wechat_channel_live_artifacts" / "verify_e4acfeba"
+
+
+def _parse_coord_pair(raw: str, *, label: str) -> Tuple[int, int]:
+    text = (raw or "").strip()
+    if not text:
+        raise ValueError(f"{label} 不能为空")
+    parts = text.replace("，", ",").split(",")
+    if len(parts) != 2:
+        raise ValueError(f"{label} 格式应为 x,y，实际: {raw!r}")
+    return int(parts[0].strip()), int(parts[1].strip())
+
+
+def _log_ui_coordinates(ui, device_id: str) -> None:
+    from wechat_channel_live.rpa.wechat_live_ui_config import (
+        DEVICE_UI_COORDINATE_PRESETS,
+        UI_COORDINATE_FIELD_NAMES,
+    )
+
+    ref = DEVICE_UI_COORDINATE_PRESETS.get(REFERENCE_DEVICE, {})
+    logger.info(
+        "[demo][coords] device=%s jitter=±%d/±%d px",
+        device_id,
+        ui.coordinate_jitter_x_px,
+        ui.coordinate_jitter_y_px,
+    )
+    for name in UI_COORDINATE_FIELD_NAMES:
+        cur = getattr(ui, name, None)
+        base = ref.get(name)
+        mark = ""
+        if name in ("live_chat_button", "live_message_send"):
+            mark = "  ← 验证重点"
+        logger.info(
+            "[demo][coords]   %-28s current=%-14s ref(%s)=%s%s",
+            name,
+            str(cur),
+            REFERENCE_DEVICE,
+            str(base),
+            mark,
+        )
+
+
+def _apply_ui_coord_overrides(
+    ui,
+    *,
+    chat_coord: str = "",
+    send_coord: str = "",
+):
+    updates = {}
+    if chat_coord:
+        updates["live_chat_button"] = _parse_coord_pair(chat_coord, label="--chat-coord")
+    if send_coord:
+        updates["live_message_send"] = _parse_coord_pair(send_coord, label="--send-coord")
+    if updates:
+        ui = replace(ui, **updates)
+        logger.info("[demo][coords] 已应用 CLI 坐标覆盖: %s", updates)
+    return ui
+
+
+def _maybe_capture(device_id: str, prefix: str) -> None:
+    try:
+        from wechat_channel_live.rpa.ui_capture import capture_screen_and_hierarchy
+
+        out = _VERIFY_ARTIFACT_DIR / device_id
+        meta = capture_screen_and_hierarchy(out, prefix=prefix, device_id=device_id)
+        logger.info("[demo] 截图/层级已保存 prefix=%s dump=%s png=%s", prefix, meta.get("dump"), meta.get("png"))
+    except Exception as e:
+        logger.warning("[demo] 截图失败 prefix=%s: %s", prefix, e)
 
 
 @dataclass(frozen=True)
@@ -198,6 +277,118 @@ def step_open_wechat_only(cfg, device, ui, *, pause: bool) -> str:
     return serial
 
 
+def step_verify_send_coordinates(
+    device,
+    ui,
+    *,
+    message: str,
+    pause: bool,
+    capture: bool,
+) -> str:
+    """
+    发评坐标验证：假定手机已在直播间，只执行 live_chat_button 之后的步骤。
+
+    ① 续接 Appium（不重启微信、不导航）
+    ② click live_chat_button → adb 灌字 → click live_message_send
+    """
+    from wechat_channel_live.rpa.appium_bootstrap import (
+        bootstrap_appium_to_live_search,
+        send_live_comment_in_room,
+    )
+    from wechat_channel_live.scheduling_config import resolve_appium_connect_kwargs
+
+    _log_ui_coordinates(ui, device.device_id)
+    if ui.live_chat_button is None or ui.live_message_send is None:
+        raise RuntimeError("live_chat_button 或 live_message_send 未配置")
+
+    text = (message or "").strip() or "e4acfeba发送验证"
+    kwargs = resolve_appium_connect_kwargs(device)
+
+    logger.info(
+        "[demo][verify-send] ① 续接 Appium（假定已在直播间）device=%s",
+        device.device_id,
+    )
+    serial = bootstrap_appium_to_live_search(
+        ui,
+        host=kwargs["host"],
+        port=kwargs["port"],
+        device=device.device_id,
+        system_port=kwargs["system_port"],
+        extra_caps=kwargs["extra_caps"],
+        auto_start_server=kwargs["auto_start_server"],
+        check_plugin=kwargs["check_plugin"],
+        navigate_to_live_search=False,
+        resume_in_live_room=True,
+    )
+    _maybe_pause(pause, stage="① Appium 已连接，请确认当前在直播间")
+
+    chat = ui.live_chat_button
+    send = ui.live_message_send
+    logger.info(
+        "[demo][verify-send] ② live_chat_button → 灌字 → live_message_send | chat=%s send=%s text=%r",
+        chat,
+        send,
+        text,
+    )
+    _maybe_pause(pause, stage="② 即将点击 live_chat_button")
+
+    ok = send_live_comment_in_room(ui, serial, text=text)
+    if capture:
+        _maybe_capture(device.device_id, "after_send")
+    if not ok:
+        raise RuntimeError("发弹幕失败（文案为空或 live_chat_button 无效）")
+
+    logger.info(
+        "[demo][verify-send] ③ 发评完成 ok=True device=%s send=%s text=%r",
+        serial,
+        send,
+        text,
+    )
+    _maybe_pause(pause, stage="③ 请在直播间确认弹幕是否出现")
+    return serial
+
+
+def step_exit_live_room_only(device, ui, *, pause: bool) -> None:
+    """
+    退场验证：假定手机已在直播间，执行 bootstrap_appium_for_exit → exit_live_room。
+    """
+    from wechat_channel_live.rpa.appium_bootstrap import (
+        bootstrap_appium_for_exit,
+        exit_live_room,
+    )
+    from wechat_channel_live.scheduling_config import resolve_appium_connect_kwargs
+
+    coord = ui.live_room_outside_coordinate
+    if coord is None:
+        raise RuntimeError("live_room_outside_coordinate 未配置，无法退场")
+    logger.info(
+        "[demo][exit-only] ① bootstrap_appium_for_exit device=%s outside=%s",
+        device.device_id,
+        coord,
+    )
+    kwargs = resolve_appium_connect_kwargs(device)
+    bootstrap_appium_for_exit(
+        ui,
+        host=kwargs["host"],
+        port=kwargs["port"],
+        device=device.device_id,
+        system_port=kwargs["system_port"],
+        extra_caps=kwargs["extra_caps"],
+        auto_start_server=kwargs["auto_start_server"],
+        check_plugin=kwargs["check_plugin"],
+    )
+    _maybe_pause(pause, stage="① Appium 已续接，请确认当前在直播间")
+    logger.info("[demo][exit-only] ② exit_live_room 点击退场坐标 %s", coord)
+    _maybe_pause(pause, stage="② 即将点击 live_room_outside_coordinate")
+    exit_result = exit_live_room(ui)
+    logger.info(
+        "[demo][exit-only] ③ 退场完成 ok=%s clicked=%s",
+        exit_result.get("ok"),
+        exit_result.get("clicked"),
+    )
+    _maybe_pause(pause, stage="③ 请在手机上确认已退出直播间")
+
+
 def step_enter_room_and_send(
     cfg,
     device,
@@ -284,6 +475,36 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="仅打开微信，不进房不发弹幕",
     )
     parser.add_argument("--print-caps", action="store_true", help="打印 desired caps 后退出")
+    parser.add_argument(
+        "--print-ui-coords",
+        action="store_true",
+        help="打印当前设备 UI 坐标（含与 ADDK 参考机对比）后退出",
+    )
+    parser.add_argument(
+        "--verify-send",
+        action="store_true",
+        help="发评坐标验证：假定已在直播间，仅执行 live_chat_button 之后的发评步骤",
+    )
+    parser.add_argument(
+        "--exit-only",
+        action="store_true",
+        help="退场验证：假定已在直播间，bootstrap_appium_for_exit 后点击 live_room_outside_coordinate",
+    )
+    parser.add_argument(
+        "--send-coord",
+        default="",
+        help="覆盖 live_message_send 坐标，格式 x,y（微调 e4acfeba 发送键）",
+    )
+    parser.add_argument(
+        "--chat-coord",
+        default="",
+        help="覆盖 live_chat_button 坐标，格式 x,y",
+    )
+    parser.add_argument(
+        "--capture",
+        action="store_true",
+        help="验证模式下保存发评后截图与 UI 层级",
+    )
     parser.add_argument("--config", default="", help="scheduling_config.json 路径")
     args = parser.parse_args(argv)
 
@@ -296,6 +517,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     device_id = (args.device or "").strip() or _resolve_default_device_id(args.config)
     cfg, device = _load_device_config(device_id, args.config)
     ui = build_wechat_live_ui(cfg, device)
+    ui = _apply_ui_coord_overrides(ui, chat_coord=args.chat_coord, send_coord=args.send_coord)
+
+    if args.print_ui_coords:
+        _log_ui_coordinates(ui, device.device_id)
+        from wechat_channel_live.rpa.wechat_live_ui_config import DEVICE_UI_COORDINATE_PRESETS
+
+        preset = DEVICE_UI_COORDINATE_PRESETS.get(device.device_id, {})
+        print(json.dumps(preset, ensure_ascii=False, indent=2))
+        return 0
 
     if args.print_caps:
         from wechat_channel_live.rpa.appium_bootstrap import build_wechat_desired_caps
@@ -319,8 +549,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         ui.wechat_package,
     )
 
+    exit_only_done = False
     try:
-        if args.open_only:
+        if args.exit_only:
+            step_exit_live_room_only(device, ui, pause=args.pause)
+            exit_only_done = True
+        elif args.verify_send:
+            step_verify_send_coordinates(
+                device,
+                ui,
+                message=args.message.strip(),
+                pause=args.pause,
+                capture=args.capture,
+            )
+        elif args.open_only:
             step_open_wechat_only(cfg, device, ui, pause=args.pause)
         else:
             target = _resolve_demo_room(
@@ -351,12 +593,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                 shutdown_appium_session,
             )
 
-            if args.open_only:
+            if exit_only_done:
+                logger.info("[demo] Appium 会话已关闭（--exit-only 已在步骤内退场）")
+            elif args.verify_send or args.open_only:
                 shutdown_appium_session()
+                logger.info("[demo] Appium 会话已关闭（未执行退场点击）")
             else:
                 exit_result = exit_live_room(ui)
                 logger.info("[demo] 直播间退场 ok=%s clicked=%s", exit_result.get("ok"), exit_result.get("clicked"))
-            logger.info("[demo] Appium 会话已关闭")
+                logger.info("[demo] Appium 会话已关闭")
         except Exception as e:
             logger.warning("[demo] 关闭 Appium 失败: %s", e)
 

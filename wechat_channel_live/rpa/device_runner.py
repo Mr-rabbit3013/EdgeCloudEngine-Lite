@@ -423,6 +423,7 @@ def _run_rpa_on_device_impl(
         execute_behavior_a_plan,
     )
     from wechat_channel_live.rpa.appium_bootstrap import (
+        bootstrap_appium_for_exit,
         bootstrap_appium_to_live_search,
         enter_live_room_from_search,
     )
@@ -549,8 +550,6 @@ def _run_rpa_on_device_impl(
         if rpa_assignments
         else False
     )
-    resume_in_live_room = bool(rpa_assignments) and not due_exit_accounts and not need_full_enter
-
     for assignment in rpa_assignments:
         snap = pool.get_runtime_snapshot(assignment["account_id"])
         logger.info(
@@ -561,22 +560,23 @@ def _run_rpa_on_device_impl(
             assignment["room_id"],
             assignment.get("continuation"),
         )
-    logger.info(
-        "[调度决策][RPA] device=%s need_full_enter=%s resume_in_live_room=%s",
-        device.device_id,
-        need_full_enter,
-        resume_in_live_room,
-    )
 
     if due_exit_accounts:
-        bootstrap_kwargs["navigate_to_live_search"] = False
-        bootstrap_kwargs["resume_in_live_room"] = False
         logger.info(
-            "[调度决策][退场] device=%s 账号 %s 计划退场已到期，跳过导航（留在直播间执行退场）",
+            "[调度决策][退场] device=%s 账号 %s 计划退场已到期，"
+            "bootstrap_appium_for_exit（不启动微信、不导航）",
             device.device_id,
             ",".join(sorted(due_exit_accounts)),
         )
+        resolved_device = bootstrap_appium_for_exit(ui, **bootstrap_kwargs)
     else:
+        resume_in_live_room = bool(rpa_assignments) and not need_full_enter
+        logger.info(
+            "[调度决策][RPA] device=%s need_full_enter=%s resume_in_live_room=%s",
+            device.device_id,
+            need_full_enter,
+            resume_in_live_room,
+        )
         bootstrap_kwargs["navigate_to_live_search"] = not resume_in_live_room
         bootstrap_kwargs["resume_in_live_room"] = resume_in_live_room
         if resume_in_live_room:
@@ -589,7 +589,7 @@ def _run_rpa_on_device_impl(
                 "[调度决策][RPA] device=%s 本周期分配均已在对应直播间，跳过导航到搜索页",
                 device.device_id,
             )
-    resolved_device = bootstrap_appium_to_live_search(ui, **bootstrap_kwargs)
+        resolved_device = bootstrap_appium_to_live_search(ui, **bootstrap_kwargs)
     try:
         exit_releases = execute_due_live_room_exits_for_device(
             pool,

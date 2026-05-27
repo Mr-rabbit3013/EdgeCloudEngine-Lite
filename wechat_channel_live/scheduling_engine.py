@@ -82,8 +82,86 @@ def wait_for_assignable_accounts(
 
 
 def _room_slots_needed(r: LiveRoomSchedulingInput, max_per_room: int) -> int:
+    """本轮新进房缺口：策略目标活跃数，且不超过 ``max_accounts_per_room`` 单房上限。"""
     cap_target = min(r.target_active_accounts, max_per_room)
     return max(0, cap_target - r.current_active_accounts)
+
+
+def _assign_new_enters_spread_first(
+    scored: List[Tuple[float, LiveRoomSchedulingInput, float, str, int]],
+    available: List[AccountPoolEntry],
+    *,
+    max_per_room: int,
+    strategy_cfg: SchedulingStrategyConfig,
+    resolve_device: Optional[Callable[[str], Optional[str]]] = None,
+) -> Tuple[List[SchedulerAssignment], int]:
+    """
+    新进房分配：先按需求分轮询，保证每个直播间至少 1 人（有账号时）；
+    再在单房上限 ``max_per_room`` 内按需求分从高到低继续补足。
+    """
+    needs: List[Tuple[float, LiveRoomSchedulingInput, float, str, int, int]] = []
+    for score, r, p, band, target in scored:
+        need = _room_slots_needed(r, max_per_room)
+        if need > 0:
+            needs.append((score, r, p, band, target, need))
+
+    assignments: List[SchedulerAssignment] = []
+    ai = 0
+    n_avail = len(available)
+
+    def _append_one(score: float, r: LiveRoomSchedulingInput) -> None:
+        nonlocal ai
+        if ai >= n_avail:
+            return
+        entry = available[ai]
+        ai += 1
+        snap = entry.snapshot
+        nick = snap.display_nickname or snap.account_id
+        prob = participation_probability_from_demand(
+            score,
+            strategy_cfg,
+            max_accounts_per_room=max_per_room,
+        )
+        device_label = resolve_device(snap.account_id) if resolve_device else None
+        assignments.append(
+            SchedulerAssignment(
+                account=Account(id=snap.account_id, nickname=nick),
+                room=r.room,
+                room_demand_score=score,
+                participation_prob=prob,
+            )
+        )
+        logger.info(
+            "[调度决策][Step3] 分配 account=%s → room=%s device=%s P=%.2f",
+            snap.account_id,
+            r.room.id,
+            device_label or "-",
+            prob,
+        )
+
+    if not needs or n_avail <= 0:
+        return assignments, sum(item[5] for item in needs)
+
+    # 第一轮：每个有缺口的直播间先分 1 人（按需求分从高到低）
+    for i, (score, r, p, band, target, need) in enumerate(needs):
+        if ai >= n_avail:
+            break
+        _append_one(score, r)
+        needs[i] = (score, r, p, band, target, need - 1)
+
+    # 后续轮：按需求分轮询补足，直至账号用尽或各房达到策略目标/单房上限
+    while ai < n_avail and any(n > 0 for *_, n in needs):
+        for i, row in enumerate(needs):
+            if ai >= n_avail:
+                break
+            score, r, p, band, target, need = row
+            if need <= 0:
+                continue
+            _append_one(score, r)
+            needs[i] = (score, r, p, band, target, need - 1)
+
+    remaining = sum(n for *_, n in needs)
+    return assignments, remaining
 
 
 def run_scheduling_cycle(
@@ -97,11 +175,14 @@ def run_scheduling_cycle(
     resolve_device: Optional[Callable[[str], Optional[str]]] = None,
 ) -> SchedulingCycleResult:
     """
-    执行一次完整调度判断：Step2 筛选 + 超时等待 + Step3 按需求评分优先分配。
+    执行一次完整调度判断：Step2 筛选 + 超时等待 + Step3 分配。
+
+    Step3 新进房：先按需求分轮询保证各直播间至少 1 人，再在 ``max_accounts_per_room``
+    单房上限内按需求分补足；``max_accounts_per_room`` 仅为单房设备上限，非「每房必须先满员」。
 
     - 若所有直播间 ``slots_needed`` 总和为 0，直接返回 ``success=True`` 且 ``assignments`` 为空。
     - 若在 ``decision_timeout_sec`` 内始终无可分配账号，``success=False``。
-    - 若账号不足以填满全部缺口，仍返回已分配列表，``failure_reason`` 说明缺口数量（高需求房间已优先）。
+    - 若账号不足以填满全部缺口，仍返回已分配列表，``failure_reason`` 说明缺口数量。
     """
     demand_cfg = demand_cfg or DemandScoreConfig()
     loop_cfg = loop_cfg or SchedulerLoopConfig()
@@ -149,7 +230,7 @@ def run_scheduling_cycle(
         logger.info(
             "[调度决策][Step1→3] room=%s name=%s demand_score=%.2f band=%s "
             "评论率得分=%.2f 点赞率得分=%.2f 在线人数得分=%.2f "
-            "target=%d P=%.2f active=%d need=%d cap=%d",
+            "target=%d P=%.2f active=%d need=%d max_per_room=%d",
             r.room.id,
             r.room.name,
             score,
@@ -204,38 +285,13 @@ def run_scheduling_cycle(
     scored.sort(key=lambda x: x[0], reverse=True)
 
     available: List[AccountPoolEntry] = list(pool.available_for_assign_rotated())
-    assignments: List[SchedulerAssignment] = []
-    ai = 0
-
-    for score, r, p, band, target in scored:
-        need = _room_slots_needed(r, m_cap)
-        while need > 0 and ai < len(available):
-            entry = available[ai]
-            ai += 1
-            snap = entry.snapshot
-            nick = snap.display_nickname or snap.account_id
-            prob = participation_probability_from_demand(
-                score,
-                strategy_cfg,
-                max_accounts_per_room=m_cap,
-            )
-            device_label = resolve_device(snap.account_id) if resolve_device else None
-            assignments.append(
-                SchedulerAssignment(
-                    account=Account(id=snap.account_id, nickname=nick),
-                    room=r.room,
-                    room_demand_score=score,
-                    participation_prob=prob,
-                )
-            )
-            logger.info(
-                "[调度决策][Step3] 分配 account=%s → room=%s device=%s P=%.2f",
-                snap.account_id,
-                r.room.id,
-                device_label or "-",
-                prob,
-            )
-            need -= 1
+    assignments, slots_still_needed = _assign_new_enters_spread_first(
+        scored,
+        available,
+        max_per_room=m_cap,
+        strategy_cfg=strategy_cfg,
+        resolve_device=resolve_device,
+    )
 
     assigned_ids = {a.account.id for a in assignments}
     for score, r, p, band, target in scored:
@@ -268,10 +324,13 @@ def run_scheduling_cycle(
                 prob,
             )
 
-    missing = max(0, total_need - len([a for a in assignments if not a.continuation]))
+    missing = slots_still_needed
     failure_reason = ""
     if missing > 0:
-        failure_reason = f"可用账号不足，尚缺 {missing} 个；已按需求评分从高到低优先保障"
+        failure_reason = (
+            f"可用账号不足，尚缺 {missing} 个新进房名额；"
+            f"已优先保障各直播间至少 1 人后按需求分补足（单房上限 {m_cap}）"
+        )
         logger.warning("[调度决策] 部分缺口未满足: missing=%d assigned=%d", missing, len(assignments))
 
     success = bool(assignments)

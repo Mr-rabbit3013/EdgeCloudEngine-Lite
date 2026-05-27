@@ -4,61 +4,153 @@
     {
       "device_id": "ADDK6R4B25004242",
       "account_ids": [
-        "acc_1"
+        "wx_001"
       ],
-      "artifacts": null,
+      "artifacts": {
+        "display_width": 1200,
+        "display_height": 2652,
+        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0006\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_page.xml",
+        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0006\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_screen.png",
+        "device_id": "ADDK6R4B25004242",
+        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+      },
       "navigation_ok": true,
       "participation_gates": [
         {
-          "account_id": "acc_1",
-          "nickname": "水军1",
-          "room_id": "2042916948809752735",
-          "room_name": "AI点播",
+          "account_id": "wx_001",
+          "nickname": "南风知我意",
+          "room_id": "2042917295336542461",
+          "room_name": "棋牌尊者",
           "participation_prob": 0.8,
-          "roll": 0.7103,
+          "roll": 0.5284,
           "execute_rpa": true
         }
       ],
-      "behavior_a": [
+      "behavior_a": [],
+      "behavior_a_exec": [],
+      "behavior_b": [
         {
           "assignment": {
-            "account_id": "acc_1",
-            "room_id": "2042916948809752735",
+            "account_id": "wx_001",
+            "room_id": "2042917295336542461",
             "participation_prob": 0.8
           },
+          "behavior": "behavior_b",
           "action": "text_comment",
-          "text": "这话题接得上",
-          "reason": "continuation_live_comment:water_A:topic_reply",
-          "delay": 1.1222236519898434
+          "text": "边看边学挺好",
+          "reason": "host_topic_reply:water_B:topic_reply",
+          "delay": 0.7981460921635839
         }
       ],
-      "behavior_a_exec": [
+      "behavior_b_exec": [
         {
-          "account_id": "acc_1",
+          "account_id": "wx_001",
           "ok": true,
-          "plan_action": "text_comment"
+          "plan_action": "text_comment",
+          "behavior": "behavior_b"
         }
       ],
-      "account_policy_events": []
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "enter",
+          "account_id": "wx_001",
+          "room_id": "2042917295336542461",
+          "demand_score": 100.0
+        },
+        {
+          "type": "message",
+          "account_id": "wx_001"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
+      ],
+      "artifacts": {
+        "display_width": 1080,
+        "display_height": 2392,
+        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0006\\e4acfeba\\wechat_live_e4acfeba_page.xml",
+        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0006\\e4acfeba\\wechat_live_e4acfeba_screen.png",
+        "device_id": "e4acfeba",
+        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+      },
+      "navigation_ok": true,
+      "participation_gates": [
+        {
+          "account_id": "wx_002",
+          "nickname": "听风说",
+          "room_id": "2042917295336542461",
+          "room_name": "棋牌尊者",
+          "participation_prob": 0.8,
+          "roll": 0.7245,
+          "execute_rpa": true
+        }
+      ],
+      "behavior_a": [],
+      "behavior_a_exec": [],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917295336542461",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_b",
+          "action": "text_comment",
+          "text": "确实有点意思",
+          "reason": "host_topic_reply:water_B:topic_reply",
+          "delay": 0.5503987910193074
+        }
+      ],
+      "behavior_b_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_b"
+        }
+      ],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "enter",
+          "account_id": "wx_002",
+          "room_id": "2042917295336542461",
+          "demand_score": 100.0
+        },
+        {
+          "type": "message",
+          "account_id": "wx_002"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
     }
   ],
   "participation_gates": [
     {
-      "account_id": "acc_2",
-      "nickname": "水军2",
-      "room_id": "2042916941289169120",
+      "account_id": "wx_002",
+      "nickname": "听风说",
+      "room_id": "2042917295336542461",
       "room_name": "棋牌尊者",
-      "participation_prob": 0.65,
-      "roll": 0.4248,
+      "participation_prob": 0.8,
+      "roll": 0.7245,
       "execute_rpa": true
     },
     {
-      "account_id": "acc_1",
-      "nickname": "水军1",
-      "room_id": "2042916948809752735",
-      "room_name": "AI点播",
+      "account_id": "wx_001",
+      "nickname": "南风知我意",
+      "room_id": "2042917295336542461",
+      "room_name": "棋牌尊者",
       "participation_prob": 0.8,
-      "roll": 0.7103,
+      "roll": 0.5284,
       "execute_rpa": true
     }
   ]

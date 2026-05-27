@@ -134,37 +134,26 @@ _ADDK6R4B25004242_COORDINATES: Dict[str, Optional[Tuple[int, int]]] = {
 
 
 
-# e4acfeba 分辨率 1080×2392；初值为 ADDK 坐标等比缩放，请按真机微调
+# e4acfeba 分辨率 1080×2392；除 live_message_send 外均等比缩放自 ADDK
+_E4ACFEBA_LIVE_MESSAGE_SEND: Tuple[int, int] = (976, 2226)
 
 _E4ACFEBA_COORDINATES: Dict[str, Optional[Tuple[int, int]]] = {
-
     key: (
-
         _scale_point(
-
             value[0],
-
             value[1],
-
             from_width=1200,
-
             from_height=2652,
-
             to_width=1080,
-
             to_height=2392,
-
         )
-
         if value is not None
-
         else None
-
     )
-
     for key, value in _ADDK6R4B25004242_COORDINATES.items()
-
+    if key != "live_message_send"
 }
+_E4ACFEBA_COORDINATES["live_message_send"] = _E4ACFEBA_LIVE_MESSAGE_SEND
 
 
 

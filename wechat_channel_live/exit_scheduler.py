@@ -413,6 +413,8 @@ def execute_due_live_room_exit(
     退场调度：``pending_exit_at`` 到期时执行真机退场并释放账号池。
 
     真机退场 = 点击 ``live_room_outside_coordinate`` + ``shutdown_appium_session``。
+
+    调用方须先 ``bootstrap_appium_for_exit``（不启动微信）；勿用 ``bootstrap_appium_to_live_search``。
     """
     snap = pool.get_runtime_snapshot(account_id)
     if snap is None or not snap.active_room_id or snap.pending_exit_at is None:

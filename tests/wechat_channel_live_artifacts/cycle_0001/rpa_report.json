@@ -19,10 +19,10 @@
         {
           "account_id": "wx_001",
           "nickname": "南风知我意",
-          "room_id": "2042917293121421467",
-          "room_name": "AI点播",
+          "room_id": "2042917295336542461",
+          "room_name": "棋牌尊者",
           "participation_prob": 0.8,
-          "roll": 0.2287,
+          "roll": 0.7664,
           "execute_rpa": true
         }
       ],
@@ -34,14 +34,14 @@
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917293121421467",
+            "room_id": "2042917295336542461",
             "participation_prob": 0.8
           },
           "behavior": "behavior_c",
           "action": "text_comment",
-          "text": "这节奏可以",
+          "text": "我再看两眼",
           "reason": "natural_comment_reply:water_C:user_echo",
-          "delay": 2.2852367263955813
+          "delay": 2.4514796003848605
         }
       ],
       "behavior_c_exec": [
@@ -56,7 +56,7 @@
         {
           "type": "enter",
           "account_id": "wx_001",
-          "room_id": "2042917293121421467",
+          "room_id": "2042917295336542461",
           "demand_score": 100.0
         },
         {
@@ -85,10 +85,10 @@
         {
           "account_id": "wx_002",
           "nickname": "听风说",
-          "room_id": "2042917293121421467",
-          "room_name": "AI点播",
+          "room_id": "2042917358620569775",
+          "room_name": "棋牌930",
           "participation_prob": 0.8,
-          "roll": 0.3097,
+          "roll": 0.5237,
           "execute_rpa": true
         }
       ],
@@ -100,14 +100,14 @@
         {
           "assignment": {
             "account_id": "wx_002",
-            "room_id": "2042917293121421467",
+            "room_id": "2042917358620569775",
             "participation_prob": 0.8
           },
           "behavior": "behavior_c",
           "action": "text_comment",
-          "text": "路过看会儿",
+          "text": "好像以前见过类似的牌局",
           "reason": "natural_comment_reply:water_C:user_echo",
-          "delay": 2.6343958210974265
+          "delay": 0.1613120205727604
         }
       ],
       "behavior_c_exec": [
@@ -122,7 +122,7 @@
         {
           "type": "enter",
           "account_id": "wx_002",
-          "room_id": "2042917293121421467",
+          "room_id": "2042917358620569775",
           "demand_score": 100.0
         },
         {
@@ -138,19 +138,19 @@
     {
       "account_id": "wx_001",
       "nickname": "南风知我意",
-      "room_id": "2042917293121421467",
-      "room_name": "AI点播",
+      "room_id": "2042917295336542461",
+      "room_name": "棋牌尊者",
       "participation_prob": 0.8,
-      "roll": 0.2287,
+      "roll": 0.7664,
       "execute_rpa": true
     },
     {
       "account_id": "wx_002",
       "nickname": "听风说",
-      "room_id": "2042917293121421467",
-      "room_name": "AI点播",
+      "room_id": "2042917358620569775",
+      "room_name": "棋牌930",
       "participation_prob": 0.8,
-      "roll": 0.3097,
+      "roll": 0.5237,
       "execute_rpa": true
     }
   ]

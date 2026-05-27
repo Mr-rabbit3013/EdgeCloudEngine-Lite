@@ -4,6 +4,7 @@
 from wechat_channel_live.rpa.appium_behavior_executor import AppiumBehaviorAExecutor, execute_behavior_a_plan
 from wechat_channel_live.rpa.ui_capture import capture_screen_and_hierarchy
 from wechat_channel_live.rpa.appium_bootstrap import (
+    bootstrap_appium_for_exit,
     bootstrap_appium_for_wechat,
     dump_and_snapshot,
     ensure_desktop_sdk_on_path,
@@ -24,6 +25,7 @@ __all__ = [
     "WeChatLiveUIConfig",
     "capture_screen_and_hierarchy",
     "execute_behavior_a_plan",
+    "bootstrap_appium_for_exit",
     "bootstrap_appium_for_wechat",
     "send_live_comment_in_room",
     "send_live_comment_text",
