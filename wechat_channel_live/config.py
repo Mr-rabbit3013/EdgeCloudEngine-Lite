@@ -46,6 +46,128 @@ class BehaviorAConfig:
     randomization: BehaviorARandomizationConfig = field(default_factory=BehaviorARandomizationConfig)
 
 
+@dataclass
+class BehaviorBRandomizationConfig:
+    """行为 B 回复前延迟随机化。"""
+
+    reply_delay_sec_min: float = 0.0
+    reply_delay_sec_max: float = 3.0
+
+
+@dataclass
+class BehaviorBConfig:
+    """行为 B：响应主播/弹幕话题。"""
+
+    enabled: bool = True
+    observation_window_sec_min: float = 8.0
+    observation_window_sec_max: float = 15.0
+    natural_reply_prob_factor: float = 0.5
+    min_host_content_length: int = 1
+    blocked_content_substrings: Tuple[str, ...] = ()
+    natural_comment_event_types: Tuple[str, ...] = (
+        "comment",
+        "danmu",
+        "user_comment",
+        "live_comment",
+        "audience_comment",
+    )
+    natural_reply_scan_count: int = 100
+    min_interval_between_messages_sec: float = 45.0
+    same_phrase_room_cooldown_sec: float = 120.0
+    cross_account_same_text_block_sec: float = 180.0
+    randomization: BehaviorBRandomizationConfig = field(default_factory=BehaviorBRandomizationConfig)
+
+
+def parse_behavior_b_config(raw: Optional[Dict[str, Any]]) -> BehaviorBConfig:
+    base = BehaviorBConfig()
+    if not raw:
+        return base
+    rand_raw = raw.get("randomization") if isinstance(raw.get("randomization"), dict) else {}
+    randomization = BehaviorBRandomizationConfig(
+        reply_delay_sec_min=float(rand_raw.get("reply_delay_sec_min", 0.0)),
+        reply_delay_sec_max=float(rand_raw.get("reply_delay_sec_max", 3.0)),
+    )
+    blocked = raw.get("blocked_content_substrings") or []
+    event_types = raw.get("natural_comment_event_types") or base.natural_comment_event_types
+    return BehaviorBConfig(
+        enabled=bool(raw.get("enabled", True)),
+        observation_window_sec_min=float(raw.get("observation_window_sec_min", 8.0)),
+        observation_window_sec_max=float(raw.get("observation_window_sec_max", 15.0)),
+        natural_reply_prob_factor=float(raw.get("natural_reply_prob_factor", 0.5)),
+        min_host_content_length=int(raw.get("min_host_content_length", 1)),
+        blocked_content_substrings=tuple(str(x) for x in blocked if x),
+        natural_comment_event_types=tuple(str(x) for x in event_types if x),
+        natural_reply_scan_count=int(raw.get("natural_reply_scan_count", 100)),
+        min_interval_between_messages_sec=float(
+            raw.get("min_interval_between_messages_sec", base.min_interval_between_messages_sec)
+        ),
+        same_phrase_room_cooldown_sec=float(
+            raw.get("same_phrase_room_cooldown_sec", base.same_phrase_room_cooldown_sec)
+        ),
+        cross_account_same_text_block_sec=float(
+            raw.get("cross_account_same_text_block_sec", base.cross_account_same_text_block_sec)
+        ),
+        randomization=randomization,
+    )
+
+
+@dataclass
+class BehaviorCRandomizationConfig:
+    """行为 C 回复前延迟随机化。"""
+
+    reply_delay_sec_min: float = 0.0
+    reply_delay_sec_max: float = 3.0
+
+
+@dataclass
+class BehaviorCConfig:
+    """行为 C：响应自然用户弹幕。"""
+
+    enabled: bool = True
+    min_comment_content_length: int = 1
+    blocked_content_substrings: Tuple[str, ...] = ()
+    natural_comment_event_types: Tuple[str, ...] = (
+        "comment",
+        "danmu",
+        "user_comment",
+        "live_comment",
+        "audience_comment",
+    )
+    min_interval_between_messages_sec: float = 45.0
+    same_phrase_room_cooldown_sec: float = 120.0
+    cross_account_same_text_block_sec: float = 180.0
+    randomization: BehaviorCRandomizationConfig = field(default_factory=BehaviorCRandomizationConfig)
+
+
+def parse_behavior_c_config(raw: Optional[Dict[str, Any]]) -> BehaviorCConfig:
+    base = BehaviorCConfig()
+    if not raw:
+        return base
+    rand_raw = raw.get("randomization") if isinstance(raw.get("randomization"), dict) else {}
+    randomization = BehaviorCRandomizationConfig(
+        reply_delay_sec_min=float(rand_raw.get("reply_delay_sec_min", 0.0)),
+        reply_delay_sec_max=float(rand_raw.get("reply_delay_sec_max", 3.0)),
+    )
+    blocked = raw.get("blocked_content_substrings") or []
+    event_types = raw.get("natural_comment_event_types") or base.natural_comment_event_types
+    return BehaviorCConfig(
+        enabled=bool(raw.get("enabled", True)),
+        min_comment_content_length=int(raw.get("min_comment_content_length", 1)),
+        blocked_content_substrings=tuple(str(x) for x in blocked if x),
+        natural_comment_event_types=tuple(str(x) for x in event_types if x),
+        min_interval_between_messages_sec=float(
+            raw.get("min_interval_between_messages_sec", base.min_interval_between_messages_sec)
+        ),
+        same_phrase_room_cooldown_sec=float(
+            raw.get("same_phrase_room_cooldown_sec", base.same_phrase_room_cooldown_sec)
+        ),
+        cross_account_same_text_block_sec=float(
+            raw.get("cross_account_same_text_block_sec", base.cross_account_same_text_block_sec)
+        ),
+        randomization=randomization,
+    )
+
+
 @dataclass(frozen=True)
 class ScoreBand:
     """以参考值为基准的分段：当前值/参考值 ≤ max_ratio 时取对应 score。"""
@@ -292,6 +414,8 @@ class AutoLiveRedisConfig:
     event_bus_key_template: str = "auto_live:bus:events:{live_id}"
     # 工程侧 topic payload（水军 API 入参来源）
     event_bus_topic_key_template: str = "auto_live:bus:events:{live_id}:topic"
+    # 工程侧自然用户弹幕 payload（行为 C API 入参来源）
+    event_bus_comment_key_template: str = "auto_live:bus:events:{live_id}:comment"
     socket_timeout_sec: float = 5.0
     # 从指标队列尾部扫描条数，取各 live_id 最新一条
     metrics_queue_scan_count: int = 200
@@ -319,6 +443,9 @@ class AccountPolicyConfig:
     # 触发退场后错峰退出延迟（秒）
     exit_delay_sec_min: int = 0
     exit_delay_sec_max: int = 60
+    # 实际在场目标 = max_presence × [min, max] 随机比例
+    presence_target_ratio_min: float = 0.6
+    presence_target_ratio_max: float = 1.0
     # 直播间需求分较进场下降超过该值时回收账号（与 scheduler_executor 对齐）
     demand_score_recycle_delta: float = 15.0
 
@@ -347,9 +474,22 @@ def parse_account_policy_config(raw: Optional[Dict[str, Any]]) -> AccountPolicyC
         kwargs["exit_delay_sec_min"] = max(0, int(raw["exit_delay_sec_min"]))
     if raw.get("exit_delay_sec_max") is not None:
         kwargs["exit_delay_sec_max"] = max(0, int(raw["exit_delay_sec_max"]))
+    if raw.get("presence_target_ratio_min") is not None:
+        kwargs["presence_target_ratio_min"] = max(
+            0.0, float(raw["presence_target_ratio_min"])
+        )
+    if raw.get("presence_target_ratio_max") is not None:
+        kwargs["presence_target_ratio_max"] = max(
+            0.0, float(raw["presence_target_ratio_max"])
+        )
     if raw.get("demand_score_recycle_delta") is not None:
         kwargs["demand_score_recycle_delta"] = max(0.0, float(raw["demand_score_recycle_delta"]))
     cfg = AccountPolicyConfig(**kwargs)
     if cfg.exit_delay_sec_max < cfg.exit_delay_sec_min:
         cfg = replace(cfg, exit_delay_sec_max=cfg.exit_delay_sec_min)
+    if cfg.presence_target_ratio_max < cfg.presence_target_ratio_min:
+        cfg = replace(
+            cfg,
+            presence_target_ratio_max=cfg.presence_target_ratio_min,
+        )
     return cfg

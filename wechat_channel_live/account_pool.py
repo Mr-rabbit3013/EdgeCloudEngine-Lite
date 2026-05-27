@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from typing import Iterable, List, Optional
 
 from wechat_channel_live.models import AccountHealth, AccountRuntimeSnapshot
@@ -74,6 +75,7 @@ class AccountPool:
         room_id: str,
         *,
         demand_score_at_entry: float = 0.0,
+        presence_target_sec: Optional[float] = None,
     ) -> None:
         """账号进入直播间：清零单场发言计数并记录进场时间。"""
         now = time.time()
@@ -88,6 +90,7 @@ class AccountPool:
                 active_room_id=room_id,
                 session_entered_at=now,
                 session_demand_score_at_entry=demand_score_at_entry,
+                session_presence_target_sec=presence_target_sec,
                 pending_exit_at=None,
                 pending_exit_reason=None,
                 health=AccountHealth.NORMAL,
@@ -160,6 +163,7 @@ class AccountPool:
                 active_room_id=None,
                 session_entered_at=None,
                 session_demand_score_at_entry=0.0,
+                session_presence_target_sec=None,
                 pending_exit_at=None,
                 pending_exit_reason=None,
                 last_exit_at=now,
@@ -264,6 +268,16 @@ class AccountPool:
         for e in self.entries:
             yield e.snapshot
 
+    def iter_entries(self) -> Iterable[AccountPoolEntry]:
+        for e in self.entries:
+            yield e
+
+    def get_pool_entry(self, account_id: str) -> Optional[AccountPoolEntry]:
+        for e in self.entries:
+            if e.snapshot.account_id == account_id:
+                return e
+        return None
+
     def get_runtime_snapshot(self, account_id: str) -> Optional[AccountRuntimeSnapshot]:
         for e in self.entries:
             if e.snapshot.account_id == account_id:
@@ -285,6 +299,7 @@ class AccountPool:
 
     def record_message_sent(self, account_id: str) -> None:
         """成功发出一条内容后更新日计数与时间戳（用于单场上限与日上限、最小发言间隔）。"""
+        now_iso = datetime.now().astimezone().replace(microsecond=0).isoformat(timespec="seconds")
         for i, e in enumerate(self.entries):
             if e.snapshot.account_id != account_id:
                 continue
@@ -294,10 +309,11 @@ class AccountPool:
                 messages_today=s.messages_today + 1,
                 messages_this_session=s.messages_this_session + 1,
                 last_own_message_monotonic=time.monotonic(),
+                last_message_at=now_iso,
             )
             self.entries[i] = AccountPoolEntry(
                 snapshot=new_s,
-                total_messages_lifetime=e.total_messages_lifetime,
+                total_messages_lifetime=e.total_messages_lifetime + 1,
                 has_abnormal_history=e.has_abnormal_history,
             )
             return

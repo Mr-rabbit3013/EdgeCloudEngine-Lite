@@ -495,6 +495,16 @@ def main() -> None:
 
     )
 
+    parser.add_argument(
+
+        "--list-accounts",
+
+        action="store_true",
+
+        help="打印账号管理视图（JSON）后退出",
+
+    )
+
     args = parser.parse_args()
 
 
@@ -514,6 +524,19 @@ def main() -> None:
     config_path = args.config or ""
 
     cfg = load_scheduling_config(config_path or None)
+
+
+
+    if args.list_accounts:
+
+        from wechat_channel_live.account_management import account_management_views_as_dicts, build_account_management_views
+        from wechat_channel_live.scheduler_runner import build_account_pool
+
+        pool = build_account_pool(cfg)
+        views = build_account_management_views(pool, cfg)
+        print(json.dumps(account_management_views_as_dicts(views), ensure_ascii=False, indent=2))
+
+        return
 
 
 

@@ -65,8 +65,8 @@ class LiveCommentScene(str, Enum):
 _SCENE_TO_BEHAVIOR: Dict[LiveCommentScene, WaterBehaviorType] = {
     LiveCommentScene.ON_ENTER_ROOM: WaterBehaviorType.A,
     LiveCommentScene.BEHAVIOR_A_TEXT: WaterBehaviorType.A,
-    # LiveCommentScene.HOST_TOPIC_REPLY: WaterBehaviorType.B,
-    # LiveCommentScene.NATURAL_COMMENT_REPLY: WaterBehaviorType.C,
+    LiveCommentScene.HOST_TOPIC_REPLY: WaterBehaviorType.B,
+    LiveCommentScene.NATURAL_COMMENT_REPLY: WaterBehaviorType.C,
 }
 
 
@@ -81,6 +81,9 @@ class LiveCommentRequest:
     room_enter_count: int = 0
     phrase_tag_hint: str = ""
     auto_live_raw: Optional[Dict] = None
+    topic_content: str = ""
+    observation: Optional[Dict] = None
+    redis_payload: Optional[Dict] = None
 
 
 @dataclass(frozen=True)
@@ -159,6 +162,8 @@ def _default_resolve(
             live_id=live_id,
             account_id=req.account_id,
             auto_live_raw=auto_live_raw,
+            redis_payload=req.redis_payload,
+            observation=req.observation,
         )
         if text:
             if phrase_book is not None:
@@ -166,11 +171,16 @@ def _default_resolve(
             return LiveCommentResult(text=text, tag=tag)
 
         logger.info(
-            "[live_comment] water API 无文案 scene=%s live_id=%s tag=%s，使用本地兜底",
+            "[live_comment] water API 无文案 scene=%s live_id=%s tag=%s",
             req.scene.value,
             live_id,
             tag,
         )
+        if behavior in (WaterBehaviorType.B, WaterBehaviorType.C):
+            return LiveCommentResult(
+                skip=True,
+                tag=tag or f"{behavior.value.lower()}_reply_empty",
+            )
 
     return _fallback_local(req, phrase_book=phrase_book, rng=r)
 

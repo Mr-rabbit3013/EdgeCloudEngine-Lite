@@ -83,6 +83,25 @@ def preconditions_proactive_a(ctx: BehaviorAContext, cfg: BehaviorAConfig) -> Tr
     return TriggerCheck(True, "")
 
 
+def preconditions_reactive_b(ctx: BehaviorAContext, cfg: Any) -> TriggerCheck:
+    """行为 B：账号在场、未达上限、发言间隔满足（不要求 danmu 稀疏等 A 专属条件）。"""
+    acc = ctx.account
+    if not acc.enabled or acc.health != AccountHealth.NORMAL:
+        return TriggerCheck(False, "account_not_available")
+    if not acc.active_room_id or acc.active_room_id != ctx.room.room_id:
+        return TriggerCheck(False, "not_in_room")
+    if acc.messages_today >= acc.daily_message_cap:
+        return TriggerCheck(False, "daily_cap")
+    if acc.messages_this_session >= acc.session_message_cap:
+        return TriggerCheck(False, "session_cap")
+    min_gap_sec = cfg.min_interval_between_messages_sec
+    if min_gap_sec > 0 and acc.last_own_message_monotonic > 0:
+        elapsed = time.monotonic() - acc.last_own_message_monotonic
+        if elapsed < min_gap_sec:
+            return TriggerCheck(False, "min_message_gap")
+    return TriggerCheck(True, "")
+
+
 def roll_participate(
     demand_score: float,
     *,

@@ -3,7 +3,7 @@
 """
 单设备 Appium 完整 demo：启动 Appium → 打开微信 → 搜索进直播间 → 发送弹幕。
 
-默认设备：scheduling_config.json 中 device_id 以 A 开头的已启用设备（ADDK6R4B25004242）。
+默认设备：``DEFAULT_DEVICE``（当前 e4acfeba）；可用 ``--device`` 覆盖。
 默认直播间：Redis ``auto_live:live_rooms`` 中第一个在线直播间（可用 ``--room-name`` 覆盖）。
 
 用法（在仓库根 EdgeCloudEngine-Lite 下）::
@@ -37,7 +37,7 @@ from wechat_channel_live.log_setup import setup_logging
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_DEVICE = "ADDK6R4B25004242"
+DEFAULT_DEVICE = "e4acfeba"
 
 
 @dataclass(frozen=True)
@@ -49,13 +49,12 @@ class DemoRoomTarget:
 
 
 def _resolve_default_device_id(config_path: str = "") -> str:
-    """优先取 scheduling_config 中 enabled 且 device_id 以 A 开头的设备。"""
-    from wechat_channel_live.scheduling_config import active_devices, load_scheduling_config
+    """默认使用 ``DEFAULT_DEVICE``；若配置中不存在则取第一台 enabled 设备。"""
+    from wechat_channel_live.scheduling_config import active_devices, find_device, load_scheduling_config
 
     cfg = load_scheduling_config(config_path or None)
-    for dev in active_devices(cfg):
-        if dev.device_id.upper().startswith("A"):
-            return dev.device_id
+    if find_device(cfg, DEFAULT_DEVICE) is not None:
+        return DEFAULT_DEVICE
     devs = active_devices(cfg)
     if devs:
         return devs[0].device_id
@@ -82,7 +81,7 @@ def _resolve_demo_room(
     room_name: str = "",
 ) -> DemoRoomTarget:
     """从 Redis 或 CLI 参数解析进房目标。"""
-    account_id = (device.account_ids[0] if device.account_ids else "acc_1").strip()
+    account_id = (device.account_ids[0] if device.account_ids else "wx_001").strip()
 
     search_name = (room_name or "").strip()
     if search_name:
@@ -268,7 +267,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument(
         "--device",
         default="",
-        help=f"ADB 设备序列号（默认：config 中 A 开头设备，当前 {DEFAULT_DEVICE}）",
+        help=f"ADB 设备序列号（默认 {DEFAULT_DEVICE}）",
     )
     parser.add_argument("--live-id", default="", help="指定 Redis 中的 live_id")
     parser.add_argument("--room-name", default="", help="进房搜索词（覆盖 Redis 自动选取）")

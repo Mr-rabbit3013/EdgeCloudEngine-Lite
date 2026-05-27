@@ -47,7 +47,9 @@ TRIGGER_BY_BEHAVIOR: Dict[WaterBehaviorType, str] = {
 }
 
 # 当前允许调 API 的行为（B/C 接入时在此追加）
-ENABLED_WATER_BEHAVIORS: frozenset[WaterBehaviorType] = frozenset({WaterBehaviorType.A})
+ENABLED_WATER_BEHAVIORS: frozenset[WaterBehaviorType] = frozenset(
+    {WaterBehaviorType.A, WaterBehaviorType.B, WaterBehaviorType.C}
+)
 
 
 @dataclass(frozen=True)
@@ -219,6 +221,7 @@ def build_water_reply_request(
     request_id: Optional[str] = None,
     trigger_id: Optional[str] = None,
     context_window: Optional[List[Dict[str, Any]]] = None,
+    observation: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     组装 POST /api/v1/water/reply 请求体。
@@ -276,11 +279,24 @@ def build_water_reply_request(
         if "content" not in event:
             event["content"] = ""
     elif behavior == WaterBehaviorType.B:
-        body.setdefault(
-            "observation",
-            {"has_natural_reply": False, "natural_reply_count": 0, "window_seconds": 12},
-        )
-    # C：沿用 redis/event 中的 content，无则空
+        content = str(event.get("content") or "").strip()
+        if not content:
+            raise ValueError("behavior B 需要 Redis topic payload 中 event.content 非空")
+        event.setdefault("event_type", event.get("event_type") or "topic")
+        if observation is not None:
+            body["observation"] = observation
+        else:
+            body.setdefault(
+                "observation",
+                {"has_natural_reply": False, "natural_reply_count": 0, "window_seconds": 12},
+            )
+    elif behavior == WaterBehaviorType.C:
+        content = str(event.get("content") or event.get("text") or "").strip()
+        if not content:
+            raise ValueError("behavior C 需要 Redis comment payload 中 event.content 非空")
+        event["content"] = content
+        event.setdefault("event_type", event.get("event_type") or "comment")
+    # C：沿用 redis/event 中的 content（已在上方校验）
 
     if context_window is not None:
         body["context_window"] = context_window
@@ -299,10 +315,11 @@ def request_water_reply(
     *,
     live_id: str,
     account_id: str = "",
-    redis_payload: Optional[Dict[str, Any]] = None,
     auto_live_raw: Optional[Dict[str, Any]] = None,
     request_id: Optional[str] = None,
     trigger_id: Optional[str] = None,
+    redis_payload: Optional[Dict[str, Any]] = None,
+    observation: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """读 Redis payload → 组装入参 → 调 API → 返回原始响应。"""
     auto_cfg = parse_auto_live_redis_config(auto_live_raw)
@@ -317,6 +334,7 @@ def request_water_reply(
         water_cfg=water_cfg,
         request_id=request_id,
         trigger_id=trigger_id,
+        observation=observation,
     )
     logger.info(
         "[water_reply] POST behavior=%s live_id=%s account=%s trigger=%s",
@@ -338,6 +356,8 @@ def resolve_water_reply_text(
     live_id: str,
     account_id: str = "",
     auto_live_raw: Optional[Dict[str, Any]] = None,
+    redis_payload: Optional[Dict[str, Any]] = None,
+    observation: Optional[Dict[str, Any]] = None,
 ) -> tuple[Optional[str], str]:
     """
     调水军 API 取一条弹幕文案。
@@ -353,6 +373,8 @@ def resolve_water_reply_text(
             live_id=live_id,
             account_id=account_id,
             auto_live_raw=auto_live_raw,
+            redis_payload=redis_payload,
+            observation=observation,
         )
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError) as e:
         logger.warning("[water_reply] API 失败 live_id=%s: %s", live_id, e)

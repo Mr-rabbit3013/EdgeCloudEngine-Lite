@@ -97,6 +97,8 @@ def _parse_auto_live_config(raw: Dict[str, Any]) -> AutoLiveRedisConfig:
         kwargs["event_bus_key_template"] = str(raw["event_bus_key_template"])
     if raw.get("event_bus_topic_key_template"):
         kwargs["event_bus_topic_key_template"] = str(raw["event_bus_topic_key_template"])
+    if raw.get("event_bus_comment_key_template"):
+        kwargs["event_bus_comment_key_template"] = str(raw["event_bus_comment_key_template"])
     if raw.get("water_reply_url"):
         kwargs["water_reply_url"] = str(raw["water_reply_url"])
     if raw.get("water_reply_timeout_sec") is not None:
@@ -481,6 +483,61 @@ def fetch_event_bus_topic_payload(
             return event
         if isinstance(event.get("payload"), dict):
             return event
+    return None
+
+
+def fetch_event_bus_comment_payload(
+    live_id: str,
+    cfg: Optional[AutoLiveRedisConfig] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    读取工程侧 Redis 自然用户弹幕 payload：``auto_live:bus:events:{live_id}:comment``（可配置）。
+
+    支持 STRING / HASH / LIST / ZSET；未命中时回退到事件流中最新 comment/danmu 类事件。
+    """
+    cfg = auto_live_config_from_env(cfg)
+    if not cfg.enabled:
+        return None
+    client = _redis_client(cfg)
+    comment_key = cfg.event_bus_comment_key_template.format(live_id=live_id)
+    key_type = client.type(comment_key)
+
+    if key_type == "string":
+        return _decode_json(client.get(comment_key))
+    if key_type == "hash":
+        raw_hash = client.hgetall(comment_key)
+        if not raw_hash:
+            return None
+        if "payload" in raw_hash:
+            nested = _decode_json(raw_hash.get("payload"))
+            if nested:
+                return nested
+        return dict(raw_hash)
+    if key_type == "list":
+        items = client.lrange(comment_key, -1, -1)
+        if items:
+            return _decode_json(items[-1])
+    if key_type == "zset":
+        items = client.zrevrange(comment_key, 0, 0)
+        if items:
+            return _decode_json(items[0])
+
+    if key_type != "none":
+        logger.warning("[auto_live] comment key 类型不支持 %s: %s", key_type, comment_key)
+
+    comment_types = {"comment", "danmu", "user_comment", "live_comment", "audience_comment"}
+    events = fetch_recent_events(live_id, cfg, count=30)
+    for event in reversed(events):
+        if not isinstance(event, dict):
+            continue
+        et = str(event.get("event_type") or event.get("type") or "").lower()
+        if et in comment_types:
+            return event
+        inner = event.get("payload") if isinstance(event.get("payload"), dict) else event
+        if isinstance(inner, dict):
+            data = inner.get("data") or inner.get("event")
+            if isinstance(data, dict) and str(data.get("content") or data.get("text") or "").strip():
+                return event
     return None
 
 

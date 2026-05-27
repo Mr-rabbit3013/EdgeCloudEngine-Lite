@@ -14,7 +14,36 @@
     "min_gap_between_messages_minutes": 1.5,
     "exit_delay_sec_min": 0,
     "exit_delay_sec_max": 60,
+    "presence_target_ratio_min": 0.6,
+    "presence_target_ratio_max": 1.0,
     "demand_score_recycle_delta": 15
+  },
+  "behavior_a": {
+    "randomization": {
+      "enter_delay_sec_min": 0,
+      "enter_delay_sec_max": 120,
+      "first_speak_after_enter_sec_min": 0,
+      "first_speak_after_enter_sec_max": 60
+    }
+  },
+  "behavior_b": {
+    "enabled": true,
+    "observation_window_sec_min": 8,
+    "observation_window_sec_max": 15,
+    "natural_reply_prob_factor": 0.5,
+    "min_host_content_length": 1,
+    "randomization": {
+      "reply_delay_sec_min": 0,
+      "reply_delay_sec_max": 3
+    }
+  },
+  "behavior_c": {
+    "enabled": true,
+    "min_comment_content_length": 1,
+    "randomization": {
+      "reply_delay_sec_min": 0,
+      "reply_delay_sec_max": 3
+    }
   },
   "rpa": {
     "concurrent_devices": true,
@@ -59,6 +88,7 @@
     "live_metrics_key": "auto_live:live_metrics",
     "event_bus_key_template": "auto_live:bus:events:{live_id}",
     "event_bus_topic_key_template": "auto_live:bus:events:{live_id}:topic",
+    "event_bus_comment_key_template": "auto_live:bus:events:{live_id}:comment",
     "water_reply_url": "http://192.168.58.23:8790/api/v1/water/reply",
     "water_reply_timeout_sec": 15,
     "metrics_queue_scan_count": 200
@@ -66,14 +96,14 @@
   "devices": [
     {
       "device_id": "ADDK6R4B25004242",
-      "account_ids": ["acc_1"],
+      "account_ids": ["wx_001"],
       "enabled": true,
       "system_port": 8200
     },
     {
       "device_id": "e4acfeba",
-      "account_ids": ["acc_2"],
-      "enabled": false,
+      "account_ids": ["wx_002"],
+      "enabled": true,
       "system_port": 8201,
       "appium_host": "",
       "appium_port": null
@@ -85,15 +115,22 @@
   "rooms": [],
   "accounts": [
     {
-      "account_id": "acc_1",
-      "display_nickname": "水军1",
+      "account_id": "wx_001",
+      "display_nickname": "南风知我意",
+      "enabled": true,
+      "remark": "",
+      "imported_at": "2026-02-10T00:00:00",
       "room_enter_count": 6,
       "already_following_anchor": false,
-      "seconds_since_last_message_global": 30.0
+      "seconds_since_last_message_global": 30.0,
+      "device_id": "ADDK6R4B25004242"
     },
     {
-      "account_id": "acc_2",
-      "display_nickname": "水军2",
+      "account_id": "wx_002",
+      "display_nickname": "听风说",
+      "enabled": true,
+      "remark": "",
+      "imported_at": "2026-02-10T00:00:00",
       "room_enter_count": 3,
       "already_following_anchor": false,
       "seconds_since_last_message_global": 45.0,

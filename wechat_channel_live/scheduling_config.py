@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -33,6 +34,9 @@ class AccountConfig:
 
     account_id: str
     display_nickname: str = ""
+    enabled: bool = True
+    remark: str = ""
+    imported_at: str = ""
     room_enter_count: int = 0
     already_following_anchor: bool = False
     seconds_since_last_message_global: float = 30.0
@@ -89,6 +93,9 @@ class SchedulingConfig:
     participation_probability: Dict[str, Any] = field(default_factory=dict)
     rpa: Dict[str, Any] = field(default_factory=dict)
     account_policy: Dict[str, Any] = field(default_factory=dict)
+    behavior_a: Dict[str, Any] = field(default_factory=dict)
+    behavior_b: Dict[str, Any] = field(default_factory=dict)
+    behavior_c: Dict[str, Any] = field(default_factory=dict)
 
 
 def _resolve_max_accounts_per_room(raw: Dict[str, Any], scheduler_raw: Dict[str, Any]) -> int:
@@ -129,14 +136,57 @@ def build_account_policy_config(cfg: SchedulingConfig) -> Any:
 
 def build_behavior_a_config(cfg: SchedulingConfig) -> Any:
     """构建行为 A 配置，发言最小间隔与账号策略对齐。"""
-    from wechat_channel_live.config import BehaviorAConfig
+    from wechat_channel_live.config import BehaviorAConfig, BehaviorARandomizationConfig
 
     policy = build_account_policy_config(cfg)
-    return BehaviorAConfig(
-        min_demand_score_to_act=0.0,
-        danmu_density_threshold=0.0,
-        min_interval_between_messages_sec=policy.min_gap_between_messages_minutes * 60.0,
+    raw = cfg.behavior_a or {}
+    rand_raw = raw.get("randomization") if isinstance(raw.get("randomization"), dict) else {}
+    randomization = BehaviorARandomizationConfig(
+        enter_delay_sec_min=int(rand_raw.get("enter_delay_sec_min", 0)),
+        enter_delay_sec_max=int(rand_raw.get("enter_delay_sec_max", 120)),
+        first_speak_after_enter_sec_min=int(
+            rand_raw.get("first_speak_after_enter_sec_min", 0)
+        ),
+        first_speak_after_enter_sec_max=int(
+            rand_raw.get("first_speak_after_enter_sec_max", 60)
+        ),
+        speak_interval_sec_min_factor=float(
+            rand_raw.get("speak_interval_sec_min_factor", 1.0)
+        ),
+        speak_interval_sec_max_factor=float(
+            rand_raw.get("speak_interval_sec_max_factor", 3.0)
+        ),
+        exit_delay_sec_min=int(rand_raw.get("exit_delay_sec_min", 0)),
+        exit_delay_sec_max=int(rand_raw.get("exit_delay_sec_max", 60)),
     )
+    return BehaviorAConfig(
+        min_demand_score_to_act=float(raw.get("min_demand_score_to_act", 0.0)),
+        danmu_density_threshold=float(raw.get("danmu_density_threshold", 0.0)),
+        min_interval_between_messages_sec=policy.min_gap_between_messages_minutes * 60.0,
+        randomization=randomization,
+    )
+
+
+def build_behavior_b_config(cfg: SchedulingConfig) -> Any:
+    """构建行为 B 配置，发言最小间隔与账号策略对齐。"""
+    from wechat_channel_live.config import parse_behavior_b_config
+
+    policy = build_account_policy_config(cfg)
+    raw = dict(cfg.behavior_b or {})
+    if raw.get("min_interval_between_messages_sec") is None:
+        raw["min_interval_between_messages_sec"] = policy.min_gap_between_messages_minutes * 60.0
+    return parse_behavior_b_config(raw)
+
+
+def build_behavior_c_config(cfg: SchedulingConfig) -> Any:
+    """构建行为 C 配置，发言最小间隔与账号策略对齐。"""
+    from wechat_channel_live.config import parse_behavior_c_config
+
+    policy = build_account_policy_config(cfg)
+    raw = dict(cfg.behavior_c or {})
+    if raw.get("min_interval_between_messages_sec") is None:
+        raw["min_interval_between_messages_sec"] = policy.min_gap_between_messages_minutes * 60.0
+    return parse_behavior_c_config(raw)
 
 
 def build_rpa_concurrency_config(cfg: SchedulingConfig) -> RpaConcurrencyConfig:
@@ -189,9 +239,18 @@ def wechat_ui_dataclass_overrides(raw: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _normalize_ui_coordinate_value(value: Any) -> Any:
+    """将 JSON 中的 ``[x, y]`` 转为 ``(x, y)``。"""
+    if isinstance(value, (list, tuple)) and len(value) == 2:
+        return (int(value[0]), int(value[1]))
+    return value
+
+
 def apply_wechat_ui_overrides(ui: Any, overrides: Dict[str, Any]) -> Any:
     """将 JSON ``wechat_ui`` 字段覆盖到 ``WeChatLiveUIConfig`` 实例。"""
     from dataclasses import fields, replace
+
+    from wechat_channel_live.rpa.wechat_live_ui_config import UI_COORDINATE_FIELD_NAMES
 
     field_overrides = wechat_ui_dataclass_overrides(overrides)
     if not field_overrides:
@@ -201,8 +260,8 @@ def apply_wechat_ui_overrides(ui: Any, overrides: Dict[str, Any]) -> Any:
     for key, value in field_overrides.items():
         if key not in allowed:
             continue
-        if key.endswith("_coordinate") and isinstance(value, list) and len(value) == 2:
-            kwargs[key] = (int(value[0]), int(value[1]))
+        if key in UI_COORDINATE_FIELD_NAMES:
+            kwargs[key] = _normalize_ui_coordinate_value(value)
         else:
             kwargs[key] = value
     return replace(ui, **kwargs)
@@ -221,7 +280,11 @@ def build_wechat_live_ui(
     """
     from wechat_channel_live.rpa.wechat_live_ui_config import WeChatLiveUIConfig
 
-    ui = apply_wechat_ui_overrides(WeChatLiveUIConfig(), merge_wechat_ui_raw(cfg, device))
+    device_id = (device.device_id if device is not None else "").strip()
+    ui = apply_wechat_ui_overrides(
+        WeChatLiveUIConfig.for_device(device_id),
+        merge_wechat_ui_raw(cfg, device),
+    )
     if live_room_name and str(live_room_name).strip():
         return replace(ui, live_room=str(live_room_name).strip())
     return ui
@@ -404,6 +467,7 @@ def _default_config_raw() -> Dict[str, Any]:
             "live_metrics_key": "auto_live:live_metrics",
             "event_bus_key_template": "auto_live:bus:events:{live_id}",
             "event_bus_topic_key_template": "auto_live:bus:events:{live_id}:topic",
+            "event_bus_comment_key_template": "auto_live:bus:events:{live_id}:comment",
             "water_reply_url": "http://192.168.58.23:8790/api/v1/water/reply",
             "water_reply_timeout_sec": 15,
         },
@@ -415,7 +479,36 @@ def _default_config_raw() -> Dict[str, Any]:
             "min_gap_between_messages_minutes": 1.5,
             "exit_delay_sec_min": 0,
             "exit_delay_sec_max": 60,
+            "presence_target_ratio_min": 0.6,
+            "presence_target_ratio_max": 1.0,
             "demand_score_recycle_delta": 15,
+        },
+        "behavior_a": {
+            "randomization": {
+                "enter_delay_sec_min": 0,
+                "enter_delay_sec_max": 120,
+                "first_speak_after_enter_sec_min": 0,
+                "first_speak_after_enter_sec_max": 60,
+            }
+        },
+        "behavior_b": {
+            "enabled": True,
+            "observation_window_sec_min": 8,
+            "observation_window_sec_max": 15,
+            "natural_reply_prob_factor": 0.5,
+            "min_host_content_length": 1,
+            "randomization": {
+                "reply_delay_sec_min": 0,
+                "reply_delay_sec_max": 3
+            }
+        },
+        "behavior_c": {
+            "enabled": True,
+            "min_comment_content_length": 1,
+            "randomization": {
+                "reply_delay_sec_min": 0,
+                "reply_delay_sec_max": 3
+            }
         },
         "rpa": {
             "concurrent_devices": False,
@@ -425,21 +518,102 @@ def _default_config_raw() -> Dict[str, Any]:
             "device_startup_stagger_sec": 2.0,
             "send_initial_message_on_enter": False,
         },
-        "devices": [],
+        "devices": [
+            {
+                "device_id": "ADDK6R4B25004242",
+                "account_ids": ["wx_001"],
+                "enabled": True,
+                "system_port": 8200,
+            },
+            {
+                "device_id": "e4acfeba",
+                "account_ids": ["wx_002"],
+                "enabled": True,
+                "system_port": 8201,
+            },
+        ],
         "wechat_ui": {
             "live_room": "",
         },
         "rooms": [],
         "accounts": [
             {
-                "account_id": "acc_1",
-                "display_nickname": "水军1",
+                "account_id": "wx_001",
+                "display_nickname": "南风知我意",
+                "enabled": True,
+                "remark": "",
+                "imported_at": "2026-02-10T00:00:00",
                 "room_enter_count": 6,
                 "already_following_anchor": False,
                 "seconds_since_last_message_global": 30.0,
-            }
+                "device_id": "ADDK6R4B25004242",
+            },
+            {
+                "account_id": "wx_002",
+                "display_nickname": "听风说",
+                "enabled": True,
+                "remark": "",
+                "imported_at": "2026-02-10T00:00:00",
+                "room_enter_count": 3,
+                "already_following_anchor": False,
+                "seconds_since_last_message_global": 45.0,
+                "device_id": "e4acfeba",
+            },
         ],
     }
+
+
+def default_wechat_account_id(index: int) -> str:
+    """按导入顺序生成平台账号 ID：wx_001、wx_002 …"""
+    return f"wx_{index + 1:03d}"
+
+
+def _parse_imported_at(raw_val: Any) -> str:
+    if raw_val is None or raw_val == "":
+        return datetime.now().astimezone().replace(microsecond=0).isoformat(timespec="seconds")
+    return str(raw_val).strip()
+
+
+def _parse_accounts(raw: Dict[str, Any]) -> List[AccountConfig]:
+    acc_in = raw.get("accounts") or []
+    if not isinstance(acc_in, list) or not acc_in:
+        raise ValueError("'accounts' must be a non-empty list")
+    accounts: List[AccountConfig] = []
+    for i, a in enumerate(acc_in):
+        if not isinstance(a, dict):
+            raise ValueError(f"accounts[{i}] must be an object")
+        aid_raw = a.get("account_id")
+        aid = str(aid_raw).strip() if aid_raw else default_wechat_account_id(i)
+        enabled = a.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise ValueError(f"accounts[{i}].enabled must be a boolean when present")
+        accounts.append(
+            AccountConfig(
+                account_id=aid,
+                display_nickname=str(a.get("display_nickname") or ""),
+                enabled=enabled,
+                remark=str(a.get("remark") or ""),
+                imported_at=_parse_imported_at(a.get("imported_at")),
+                room_enter_count=int(a.get("room_enter_count", 0)),
+                already_following_anchor=bool(a.get("already_following_anchor", False)),
+                seconds_since_last_message_global=float(
+                    a.get("seconds_since_last_message_global", 30.0)
+                ),
+                device_id=str(a.get("device_id") or "").strip(),
+                max_messages_per_day=(
+                    int(a["max_messages_per_day"]) if a.get("max_messages_per_day") is not None else None
+                ),
+                max_messages_per_session=(
+                    int(a["max_messages_per_session"])
+                    if a.get("max_messages_per_session") is not None
+                    else None
+                ),
+                max_presence_minutes=(
+                    int(a["max_presence_minutes"]) if a.get("max_presence_minutes") is not None else None
+                ),
+            )
+        )
+    return accounts
 
 
 def _parse_devices(raw: Dict[str, Any]) -> List[DeviceConfig]:
@@ -531,36 +705,7 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
     acc_in = raw.get("accounts") or []
     if not isinstance(acc_in, list) or not acc_in:
         raise ValueError("'accounts' must be a non-empty list")
-    accounts: List[AccountConfig] = []
-    for i, a in enumerate(acc_in):
-        if not isinstance(a, dict):
-            raise ValueError(f"accounts[{i}] must be an object")
-        aid = a.get("account_id")
-        if not aid or not isinstance(aid, str):
-            raise ValueError(f"accounts[{i}].account_id is required (string)")
-        accounts.append(
-            AccountConfig(
-                account_id=aid,
-                display_nickname=str(a.get("display_nickname") or ""),
-                room_enter_count=int(a.get("room_enter_count", 0)),
-                already_following_anchor=bool(a.get("already_following_anchor", False)),
-                seconds_since_last_message_global=float(
-                    a.get("seconds_since_last_message_global", 30.0)
-                ),
-                device_id=str(a.get("device_id") or "").strip(),
-                max_messages_per_day=(
-                    int(a["max_messages_per_day"]) if a.get("max_messages_per_day") is not None else None
-                ),
-                max_messages_per_session=(
-                    int(a["max_messages_per_session"])
-                    if a.get("max_messages_per_session") is not None
-                    else None
-                ),
-                max_presence_minutes=(
-                    int(a["max_presence_minutes"]) if a.get("max_presence_minutes") is not None else None
-                ),
-            )
-        )
+    accounts = _parse_accounts(raw)
 
     devices = _normalize_device_account_bindings(_parse_devices(raw), accounts)
 
@@ -588,6 +733,15 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
     account_policy_raw = raw.get("account_policy")
     if account_policy_raw is not None and not isinstance(account_policy_raw, dict):
         raise ValueError("account_policy must be an object when present")
+    behavior_a_raw = raw.get("behavior_a")
+    if behavior_a_raw is not None and not isinstance(behavior_a_raw, dict):
+        raise ValueError("behavior_a must be an object when present")
+    behavior_b_raw = raw.get("behavior_b")
+    if behavior_b_raw is not None and not isinstance(behavior_b_raw, dict):
+        raise ValueError("behavior_b must be an object when present")
+    behavior_c_raw = raw.get("behavior_c")
+    if behavior_c_raw is not None and not isinstance(behavior_c_raw, dict):
+        raise ValueError("behavior_c must be an object when present")
 
     return SchedulingConfig(
         devices=devices,
@@ -604,6 +758,9 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
         participation_probability=dict(participation_raw or {}),
         rpa=dict(rpa_raw or {}),
         account_policy=dict(account_policy_raw or {}),
+        behavior_a=dict(behavior_a_raw or {}),
+        behavior_b=dict(behavior_b_raw or {}),
+        behavior_c=dict(behavior_c_raw or {}),
     )
 
 

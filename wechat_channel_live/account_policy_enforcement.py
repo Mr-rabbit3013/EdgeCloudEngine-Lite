@@ -35,14 +35,28 @@ def mark_account_enter_room(
     room_id: str,
     *,
     demand_score: float = 0.0,
+    policy: AccountPolicyConfig | None = None,
 ) -> None:
-    """记录账号进场（含单场计数清零与进场时间）。"""
-    pool.mark_enter_room(account_id, room_id, demand_score_at_entry=demand_score)
+    """记录账号进场（含单场计数清零、进场时间与在场目标采样）。"""
+    from wechat_channel_live.session_timing import sample_presence_target_sec
+
+    presence_target_sec = None
+    snap = pool.get_runtime_snapshot(account_id)
+    if policy is not None and snap is not None:
+        presence_target_sec = sample_presence_target_sec(snap, policy)
+    pool.mark_enter_room(
+        account_id,
+        room_id,
+        demand_score_at_entry=demand_score,
+        presence_target_sec=presence_target_sec,
+    )
     logger.info(
-        "[调度决策][账号策略] 账号=%s 进入直播间=%s demand_score=%.2f",
+        "[调度决策][账号策略] 账号=%s 进入直播间=%s demand_score=%.2f "
+        "在场目标=%s",
         account_id,
         room_id,
         demand_score,
+        f"{presence_target_sec:.0f}s" if presence_target_sec else "-",
     )
 
 

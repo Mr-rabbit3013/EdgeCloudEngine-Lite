@@ -45,11 +45,17 @@ def ensure_desktop_sdk_on_path() -> Path:
     return _REPO_ROOT
 
 
-def _load_ui_from_scheduling_config() -> WeChatLiveUIConfig:
-    """未传入 ui 时，从 scheduling_config.json 统一装配。"""
-    from wechat_channel_live.scheduling_config import build_wechat_live_ui, load_scheduling_config
+def _load_ui_from_scheduling_config(device: Optional[str] = None) -> WeChatLiveUIConfig:
+    """未传入 ui 时，从 scheduling_config.json 统一装配（可按 device_id 取坐标预设）。"""
+    from wechat_channel_live.scheduling_config import (
+        build_wechat_live_ui,
+        find_device,
+        load_scheduling_config,
+    )
 
-    return build_wechat_live_ui(load_scheduling_config())
+    cfg = load_scheduling_config()
+    dev = find_device(cfg, device) if device else None
+    return build_wechat_live_ui(cfg, dev)
 
 
 def load_sdk_env() -> None:
@@ -240,6 +246,7 @@ def enter_live_room_from_search(
     *,
     send_initial_message: bool = False,
     comment_request: Optional[Any] = None,
+    first_speak_delay_sec: Optional[float] = None,
 ) -> None:
     """在直播搜索输入态下，按关键词搜索并进入直播间。"""
     from auto_engine_client.api.appium.automator import click
@@ -265,6 +272,12 @@ def enter_live_room_from_search(
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     click(*ui.apply_coordinate_jitter(ui.live_cancel_ads[0], ui.live_cancel_ads[1]))
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    if first_speak_delay_sec is not None and first_speak_delay_sec > 0:
+        logger.info(
+            "[调度决策][时机] 进房后首次发言延迟 %.1fs",
+            first_speak_delay_sec,
+        )
+        time.sleep(first_speak_delay_sec)
     if send_initial_message:
         req = comment_request
         if req is None:
@@ -301,7 +314,7 @@ def bootstrap_appium_for_wechat(
     """
     from wechat_channel_live.scheduling_config import load_scheduling_config, resolve_send_initial_message
 
-    ui = ui or _load_ui_from_scheduling_config()
+    ui = ui or _load_ui_from_scheduling_config(device)
     if send_initial_message is None:
         send_initial_message = resolve_send_initial_message(load_scheduling_config())
     resolved_device = bootstrap_appium_to_live_search(
@@ -324,34 +337,39 @@ def bootstrap_appium_for_wechat(
 
 
 
-def exit_live_room(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
-    """退出直播间：先点击 ``live_room_outside_coordinate``，再 ``shutdown_appium_session``。
-
-    正常执行完毕即视为退场成功（``ok=True``），不做额外 UI 校验。
-    """
+def click_exit_live_room_ui(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
+    """仅点击直播间退出坐标，不关闭 Appium 会话。"""
     from auto_engine_client.api.appium.automator import click
 
     result: Dict[str, Any] = {"ok": True, "clicked": False}
     if ui.live_room_outside_coordinate is None:
         logger.warning("[调度决策][退场] live_room_outside_coordinate 未配置，跳过点击")
-    else:
-        x, y = ui.live_room_outside_coordinate
-        click(*ui.apply_coordinate_jitter(x, y))
-        time.sleep(
-            random.uniform(
-                ui.appium_after_start_app_sleep_first_sec,
-                ui.appium_after_start_app_sleep_end_sec,
-            )
+        return result
+    x, y = ui.live_room_outside_coordinate
+    click(*ui.apply_coordinate_jitter(x, y))
+    time.sleep(
+        random.uniform(
+            ui.appium_after_start_app_sleep_first_sec,
+            ui.appium_after_start_app_sleep_end_sec,
         )
-        result["clicked"] = True
-        logger.info(
-            "[调度决策][退场] 真机点击退出坐标 (%s, %s)",
-            x,
-            y,
-        )
+    )
+    result["clicked"] = True
+    logger.info("[调度决策][退场] 真机点击退出坐标 (%s, %s)", x, y)
+    return result
 
+
+def exit_live_room(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
+    """退出直播间：先点击 ``live_room_outside_coordinate``，再 ``shutdown_appium_session``。
+
+    正常执行完毕即视为退场成功（``ok=True``），不做额外 UI 校验。
+    """
+    result = click_exit_live_room_ui(ui)
     shutdown_appium_session()
-    logger.info("[调度决策][退场] Appium 会话已关闭 ok=%s clicked=%s", result["ok"], result["clicked"])
+    logger.info(
+        "[调度决策][退场] Appium 会话已关闭 ok=%s clicked=%s",
+        result["ok"],
+        result["clicked"],
+    )
     return result
 
 

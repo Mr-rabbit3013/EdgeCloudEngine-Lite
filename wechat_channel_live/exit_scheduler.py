@@ -23,15 +23,7 @@ def _presence_duration_sec(snap: AccountRuntimeSnapshot, now: float) -> Optional
     return max(0.0, now - snap.session_entered_at)
 
 
-def _presence_cap_sec(
-    snap: AccountRuntimeSnapshot,
-    policy: AccountPolicyConfig,
-) -> tuple[Optional[int], str]:
-    """返回 (上限秒数, 上限说明)。"""
-    if policy.max_presence_sec is not None and policy.max_presence_sec > 0:
-        return policy.max_presence_sec, f"{policy.max_presence_sec}s"
-    cap_min = snap.max_presence_minutes or policy.max_presence_minutes
-    return int(cap_min * 60), f"{cap_min}min"
+from wechat_channel_live.session_timing import effective_presence_cap_sec
 
 
 def _log_in_room_account_status(
@@ -43,7 +35,7 @@ def _log_in_room_account_status(
     """输出单个在场账号的退场监控快照。"""
     now = now or time.time()
     duration_sec = _presence_duration_sec(snap, now)
-    cap_sec, cap_label = _presence_cap_sec(snap, policy)
+    cap_sec, cap_label = effective_presence_cap_sec(snap, policy)
     session_cap = snap.session_message_cap or policy.max_messages_per_session
     if duration_sec is None:
         duration_text = "未知"
@@ -167,7 +159,7 @@ def check_session_release_reason(
     now = now or time.time()
     duration_sec = _presence_duration_sec(snap, now)
     if duration_sec is not None:
-        cap_sec, cap_label = _presence_cap_sec(snap, policy)
+        cap_sec, cap_label = effective_presence_cap_sec(snap, policy)
         if cap_sec is not None and duration_sec >= cap_sec:
             return (
                 f"在场时长超过上限 {cap_label}"
@@ -303,10 +295,12 @@ def run_exit_scheduling_cycle(
     else:
         cap_label = f"{policy.max_presence_minutes}min"
     logger.info(
-        "%s ===== 退场调度开始 ===== 在场时长上限=%s 发言上限=%d "
-        "冷却=%dmin 错峰延迟=%d~%ds",
+        "%s ===== 退场调度开始 ===== 配置上限=%s 目标比例=%.0f%%~%.0f%% "
+        "发言上限=%d 冷却=%dmin 退场延迟=%d~%ds",
         _LOG,
         cap_label,
+        policy.presence_target_ratio_min * 100.0,
+        policy.presence_target_ratio_max * 100.0,
         policy.max_messages_per_session,
         policy.cooldown_after_exit_minutes,
         policy.exit_delay_sec_min,
@@ -377,6 +371,64 @@ def mark_rpa_exit_live_room(
     return release
 
 
+def try_rpa_session_exit(
+    pool: AccountPool,
+    policy: AccountPolicyConfig,
+    ui: Any,
+    account_id: str,
+    *,
+    wait_pending: bool = True,
+) -> Optional[dict]:
+    """
+    RPA 中途退场：触达条件 → 登记计划（含 0–60s 延迟）→ 到期后点退出并释放。
+
+    返回 release dict 表示已完成真机+账号池退场；None 表示尚未到期或未在场。
+    """
+    snap = pool.get_runtime_snapshot(account_id)
+    if snap is None or not snap.active_room_id:
+        return None
+
+    reason = check_session_release_reason(snap, policy)
+    if reason and snap.pending_exit_at is None:
+        schedule_account_exit(pool, account_id, policy, reason)
+        snap = pool.get_runtime_snapshot(account_id)
+
+    if snap is None or snap.pending_exit_at is None:
+        return None
+
+    now = time.time()
+    if now < snap.pending_exit_at:
+        if not wait_pending:
+            remain = snap.pending_exit_at - now
+            logger.info(
+                "%s 账号=%s 计划退场等待中 剩余 %.1fs",
+                _LOG,
+                account_id,
+                remain,
+            )
+            return None
+        wait_sec = snap.pending_exit_at - now
+        logger.info(
+            "%s 退场延迟等待 %.1fs 账号=%s 原因=%s",
+            _LOG,
+            wait_sec,
+            account_id,
+            snap.pending_exit_reason or "-",
+        )
+        time.sleep(wait_sec)
+
+    from wechat_channel_live.rpa.appium_bootstrap import click_exit_live_room_ui
+
+    exit_reason = snap.pending_exit_reason or "计划退场到期"
+    click_exit_live_room_ui(ui)
+    return mark_rpa_exit_live_room(
+        pool,
+        account_id,
+        policy,
+        reason=str(exit_reason),
+    )
+
+
 def execute_rpa_device_exit(
     pool: AccountPool,
     policy: AccountPolicyConfig,
@@ -384,24 +436,34 @@ def execute_rpa_device_exit(
     account_ids: List[str],
     *,
     device_id: str = "",
+    ui_already_exited: bool = False,
 ) -> dict:
     """
     RPA 设备退场：真机点击退出坐标 → 默认执行成功 → 回写仍在播账号。
 
+    ``ui_already_exited=True`` 时仅关闭 Appium（中途已点退出坐标）。
     返回 ``{"exit_live_room": {...}, "releases": [...]}``。
     """
-    from wechat_channel_live.rpa.appium_bootstrap import exit_live_room
+    from wechat_channel_live.rpa.appium_bootstrap import (
+        exit_live_room,
+        shutdown_appium_session,
+    )
 
     exit_result: dict = {"ok": False}
     releases: List[dict] = []
     logger.info(
-        "%s ===== RPA 真机退场开始 ===== device=%s 账号=%s",
+        "%s ===== RPA 真机退场开始 ===== device=%s 账号=%s ui_already_exited=%s",
         _LOG,
         device_id or "-",
         ",".join(account_ids) or "-",
+        ui_already_exited,
     )
     try:
-        exit_result = exit_live_room(ui)
+        if ui_already_exited:
+            shutdown_appium_session()
+            exit_result = {"ok": True, "clicked": False, "skipped_ui": True}
+        else:
+            exit_result = exit_live_room(ui)
     except Exception as e:
         logger.exception(
             "%s RPA 真机退场失败 device=%s: %s",

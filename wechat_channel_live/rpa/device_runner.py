@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""单设备 RPA 执行：P 门控、多直播间进房、行为 A。"""
+"""单设备 RPA 执行：P 门控、多直播间进房、行为 A/B。"""
 
 from __future__ import annotations
 
@@ -61,6 +61,10 @@ def _empty_device_report(job: DeviceRpaJob) -> dict:
         "participation_gates": [],
         "behavior_a": [{"note": "本设备无分配任务"}],
         "behavior_a_exec": [],
+        "behavior_b": [],
+        "behavior_b_exec": [],
+        "behavior_c": [],
+        "behavior_c_exec": [],
         "account_policy_events": [],
         "exit_live_room": None,
     }
@@ -269,15 +273,16 @@ def run_rpa_on_device(
 
     from wechat_channel_live.behavior_a import BehaviorAEngine
 
-    engine = core.get("engine")
-    if engine is None:
+    a_engine = core.get("engine")
+    b_engine = core.get("b_engine")
+    c_engine = core.get("c_engine")
+    topic_store = core.get("topic_store")
+    comment_store = core.get("comment_store")
+    if a_engine is None or b_engine is None or c_engine is None:
+        from wechat_channel_live.scheduler_runner import build_behavior_engines
+
         strategy_cfg = core.get("strategy_cfg") or core.get("participation_cfg")
-        behavior_cfg = core.get("behavior_cfg") or build_behavior_a_config(cfg)
-        engine = BehaviorAEngine(
-            behavior_cfg,
-            participation_cfg=strategy_cfg,
-            max_accounts_per_room=cfg.max_accounts_per_room,
-        )
+        a_engine, b_engine, c_engine, _, _, _, _ = build_behavior_engines(cfg, strategy_cfg)
 
     return _run_rpa_on_device_impl(
         device,
@@ -287,7 +292,11 @@ def run_rpa_on_device(
         out_dir,
         execute_plan=execute_plan,
         rpa_cfg=rpa_cfg,
-        engine=engine,
+        engine=a_engine,
+        b_engine=b_engine,
+        c_engine=c_engine,
+        topic_store=topic_store,
+        comment_store=comment_store,
         pool=core.get("pool"),
         appium_host=device.appium_host,
         appium_port=device.appium_port,
@@ -307,6 +316,10 @@ def _run_rpa_on_device_impl(
     execute_plan: bool,
     rpa_cfg: RpaConcurrencyConfig,
     engine: Any = None,
+    b_engine: Any = None,
+    c_engine: Any = None,
+    topic_store: Any = None,
+    comment_store: Any = None,
     pool: Any = None,
     appium_host: str = "",
     appium_port: Optional[int] = None,
@@ -325,9 +338,19 @@ def _run_rpa_on_device_impl(
         mark_account_enter_room,
         record_successful_message,
     )
-    from wechat_channel_live.exit_scheduler import execute_rpa_device_exit
+    from wechat_channel_live.exit_scheduler import execute_rpa_device_exit, try_rpa_session_exit
     from wechat_channel_live.behavior_a import BehaviorAActionKind, BehaviorAEngine
+    from wechat_channel_live.behavior_planning import (
+        mark_behavior_b_topic_responded,
+        mark_behavior_c_comment_responded,
+        resolve_abc_behavior_plan,
+    )
     from wechat_channel_live.models import BehaviorAContext, LiveRoomRuntimeSnapshot
+    from wechat_channel_live.scheduling_config import build_behavior_b_config, build_behavior_c_config
+    from wechat_channel_live.session_timing import (
+        sample_enter_delay_sec,
+        sample_first_speak_delay_sec,
+    )
     from wechat_channel_live.rpa.appium_behavior_executor import (
         AppiumBehaviorAExecutor,
         execute_behavior_a_plan,
@@ -351,6 +374,10 @@ def _run_rpa_on_device_impl(
         "participation_gates": [],
         "behavior_a": [],
         "behavior_a_exec": [],
+        "behavior_b": [],
+        "behavior_b_exec": [],
+        "behavior_c": [],
+        "behavior_c_exec": [],
         "account_policy_events": [],
         "exit_live_room": None,
     }
@@ -387,16 +414,33 @@ def _run_rpa_on_device_impl(
     if pool is None:
         pool = build_account_pool(cfg)
     policy = build_account_policy_config(cfg)
-    if engine is None:
-        from wechat_channel_live.scheduler_runner import _load_strategy_config
+    behavior_cfg = build_behavior_a_config(cfg)
+    behavior_b_cfg = build_behavior_b_config(cfg)
+    behavior_c_cfg = build_behavior_c_config(cfg)
+    if engine is None or b_engine is None or c_engine is None:
+        from wechat_channel_live.scheduler_runner import build_behavior_engines
 
-        strategy_cfg = _load_strategy_config(cfg)
-        behavior_cfg = build_behavior_a_config(cfg)
-        engine = BehaviorAEngine(
-            behavior_cfg,
-            participation_cfg=strategy_cfg,
-            max_accounts_per_room=cfg.max_accounts_per_room,
+        strategy_cfg = None
+        try:
+            from wechat_channel_live.scheduler_runner import _load_strategy_config
+
+            strategy_cfg = _load_strategy_config(cfg)
+        except Exception:
+            pass
+        built_a, built_b, built_c, behavior_cfg, behavior_b_cfg, behavior_c_cfg, _ = build_behavior_engines(
+            cfg, strategy_cfg
         )
+        engine = engine or built_a
+        b_engine = b_engine or built_b
+        c_engine = c_engine or built_c
+    if topic_store is None:
+        from wechat_channel_live.behavior_b_topic import BehaviorBTopicStore
+
+        topic_store = BehaviorBTopicStore()
+    if comment_store is None:
+        from wechat_channel_live.behavior_c_comment import BehaviorCCommentStore
+
+        comment_store = BehaviorCCommentStore()
 
     bootstrap_kwargs = resolve_appium_connect_kwargs(
         device,
@@ -435,6 +479,7 @@ def _run_rpa_on_device_impl(
         device_out.mkdir(parents=True, exist_ok=True)
 
         rooms_seen: set[str] = set()
+        room_ui_exited = False
         for assignment in rpa_assignments:
             room_id = assignment["room_id"]
             room_name = (assignment.get("room_name") or room_id).strip()
@@ -456,11 +501,35 @@ def _run_rpa_on_device_impl(
             )
 
             if room_id not in rooms_seen and not already_in_room:
+                enter_delay = sample_enter_delay_sec(behavior_cfg)
+                if enter_delay > 0:
+                    time.sleep(enter_delay)
                 logger.info(
                     "[调度决策][RPA] device=%s 进房 room=%s 搜索词=%s",
                     device.device_id,
                     room_id,
                     search_name,
+                )
+                from wechat_channel_live.live_comment import LiveCommentRequest, LiveCommentScene
+
+                first_speak_delay = None
+                if send_initial_message:
+                    first_speak_delay = sample_first_speak_delay_sec(behavior_cfg)
+
+                assignment_ui = with_live_room_search(ui, search_name)
+                enter_live_room_from_search(
+                    assignment_ui,
+                    resolved_device,
+                    search_name,
+                    send_initial_message=send_initial_message,
+                    first_speak_delay_sec=first_speak_delay,
+                    comment_request=LiveCommentRequest(
+                        scene=LiveCommentScene.ON_ENTER_ROOM,
+                        room_id=room_id,
+                        live_id=room_id,
+                        account_id=assignment["account_id"],
+                        room_name=search_name,
+                    ),
                 )
                 if snap_before is None or snap_before.active_room_id != room_id:
                     mark_account_enter_room(
@@ -468,6 +537,7 @@ def _run_rpa_on_device_impl(
                         assignment["account_id"],
                         room_id,
                         demand_score=score,
+                        policy=policy,
                     )
                     device_report["account_policy_events"].append(
                         {
@@ -477,22 +547,6 @@ def _run_rpa_on_device_impl(
                             "demand_score": score,
                         }
                     )
-                from wechat_channel_live.live_comment import LiveCommentRequest, LiveCommentScene
-
-                assignment_ui = with_live_room_search(ui, search_name)
-                enter_live_room_from_search(
-                    assignment_ui,
-                    resolved_device,
-                    search_name,
-                    send_initial_message=send_initial_message,
-                    comment_request=LiveCommentRequest(
-                        scene=LiveCommentScene.ON_ENTER_ROOM,
-                        room_id=room_id,
-                        live_id=room_id,
-                        account_id=assignment["account_id"],
-                        room_name=search_name,
-                    ),
-                )
                 rooms_seen.add(room_id)
                 device_report["navigation_ok"] = True
                 if device_report["artifacts"] is None:
@@ -524,16 +578,23 @@ def _run_rpa_on_device_impl(
                 ),
                 account=snap,
             )
-            plan = engine.maybe_plan(
-                ctx,
-                higher_priority_pending=False,
-                skip_participation_roll=True,
-                continuation=bool(assignment.get("continuation")),
+            plan, behavior_kind, active_engine = resolve_abc_behavior_plan(
+                ctx=ctx,
+                assignment=assignment,
+                a_engine=engine,
+                b_engine=b_engine,
+                c_engine=c_engine,
+                b_cfg=behavior_b_cfg,
+                c_cfg=behavior_c_cfg,
+                topic_store=topic_store,
+                comment_store=comment_store,
+                cfg=cfg,
             )
             logger.info(
-                "[调度决策][RPA][行为计划] 账号=%s 直播间=%s action=%s reason=%s text=%r continuation=%s",
+                "[调度决策][RPA][行为计划] 账号=%s 直播间=%s behavior=%s action=%s reason=%s text=%r continuation=%s",
                 assignment["account_id"],
                 room_id,
+                behavior_kind,
                 plan.action.value,
                 plan.reason_trace,
                 plan.text,
@@ -545,12 +606,22 @@ def _run_rpa_on_device_impl(
                     "room_id": room_id,
                     "participation_prob": assignment.get("participation_prob"),
                 },
+                "behavior": behavior_kind,
                 "action": plan.action.value,
                 "text": plan.text,
                 "reason": plan.reason_trace,
                 "delay": plan.delay_before_execute_sec,
             }
-            device_report["behavior_a"].append(entry)
+            if behavior_kind == "behavior_c":
+                report_key = "behavior_c"
+                exec_key = "behavior_c_exec"
+            elif behavior_kind == "behavior_b":
+                report_key = "behavior_b"
+                exec_key = "behavior_b_exec"
+            else:
+                report_key = "behavior_a"
+                exec_key = "behavior_a_exec"
+            device_report[report_key].append(entry)
 
             if execute_plan:
                 ok = False
@@ -576,9 +647,10 @@ def _run_rpa_on_device_impl(
                         )
                         if ok:
                             logger.info(
-                                "[调度决策][RPA][行为执行] 账号=%s 直播间=%s 直播间内发评 text=%r",
+                                "[调度决策][RPA][行为执行] 账号=%s 直播间=%s behavior=%s 直播间内发评 text=%r",
                                 assignment["account_id"],
                                 room_id,
+                                behavior_kind,
                                 plan.text,
                             )
                     else:
@@ -592,7 +664,7 @@ def _run_rpa_on_device_impl(
                         assignment["account_id"],
                         plan.action.value,
                     )
-                    device_report["behavior_a_exec"].append(
+                    device_report[exec_key].append(
                         {
                             "account_id": assignment["account_id"],
                             "skipped": f"unsupported_action:{plan.action.value}",
@@ -603,34 +675,70 @@ def _run_rpa_on_device_impl(
 
                 if plan.action != BehaviorAActionKind.NONE:
                     logger.info(
-                        "[调度决策][RPA][行为执行] 账号=%s 直播间=%s action=%s ok=%s",
+                        "[调度决策][RPA][行为执行] 账号=%s 直播间=%s behavior=%s action=%s ok=%s",
                         assignment["account_id"],
                         room_id,
+                        behavior_kind,
                         plan.action.value,
                         ok,
                     )
-                    device_report["behavior_a_exec"].append(
+                    device_report[exec_key].append(
                         {
                             "account_id": assignment["account_id"],
                             "ok": ok,
                             "plan_action": plan.action.value,
+                            "behavior": behavior_kind,
                         }
                     )
                 if ok and plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
-                    engine.confirm_text_used(ctx.room.room_id, plan.text)
+                    active_engine.confirm_text_used(ctx.room.room_id, plan.text)
+                    if behavior_kind == "behavior_b":
+                        mark_behavior_b_topic_responded(
+                            topic_store=topic_store,
+                            cfg=cfg,
+                            b_cfg=behavior_b_cfg,
+                            room_id=room_id,
+                            account_id=assignment["account_id"],
+                        )
+                    elif behavior_kind == "behavior_c":
+                        mark_behavior_c_comment_responded(
+                            comment_store=comment_store,
+                            cfg=cfg,
+                            c_cfg=behavior_c_cfg,
+                            room_id=room_id,
+                            account_id=assignment["account_id"],
+                        )
                     release = record_successful_message(pool, assignment["account_id"], policy)
                     if release:
                         device_report["account_policy_events"].append(
                             {"type": "release", **release}
                         )
+                mid_exit = try_rpa_session_exit(
+                    pool,
+                    policy,
+                    ui,
+                    assignment["account_id"],
+                    wait_pending=True,
+                )
+                if mid_exit:
+                    room_ui_exited = True
+                    device_report["account_policy_events"].append(
+                        {"type": "release", **mid_exit}
+                    )
+                    logger.info(
+                        "[调度决策][RPA] 账号=%s 中途退场完成，跳过后续行为",
+                        assignment["account_id"],
+                    )
+                    break
             else:
                 logger.info(
-                    "[调度决策][RPA][行为执行] 账号=%s 仅生成计划未执行（请加 --execute-plan）action=%s text=%r",
+                    "[调度决策][RPA][行为执行] 账号=%s 仅生成计划未执行（请加 --execute-plan）behavior=%s action=%s text=%r",
                     assignment["account_id"],
+                    behavior_kind,
                     plan.action.value,
                     plan.text,
                 )
-                device_report["behavior_a_exec"].append(
+                device_report[exec_key].append(
                     {"account_id": assignment["account_id"], "skipped": "未加 --execute-plan"}
                 )
     finally:
@@ -640,6 +748,7 @@ def _run_rpa_on_device_impl(
             ui,
             device.account_ids,
             device_id=device.device_id,
+            ui_already_exited=room_ui_exited,
         )
         device_report["exit_live_room"] = exit_report["exit_live_room"]
         for release in exit_report["releases"]:
