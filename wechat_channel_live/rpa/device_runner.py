@@ -760,9 +760,10 @@ def _run_rpa_on_device_impl(
                     {"account_id": assignment["account_id"], "skipped": "未加 --execute-plan"}
                 )
     finally:
-        if device_report.get("exit_live_room") is None:
-            device_report["appium_shutdown"] = shutdown_rpa_appium_session(
-                device_id=device.device_id,
-            )
+        # if device_report.get("exit_live_room") is None:
+        #     device_report["appium_shutdown"] = shutdown_rpa_appium_session(
+        #         device_id=device.device_id,
+        #     )
+        return device_report
 
-    return device_report
+

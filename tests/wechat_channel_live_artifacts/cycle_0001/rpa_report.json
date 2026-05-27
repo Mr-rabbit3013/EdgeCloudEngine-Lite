@@ -19,44 +19,44 @@
         {
           "account_id": "wx_001",
           "nickname": "南风知我意",
-          "room_id": "2042916941289169120",
-          "room_name": "棋牌尊者",
+          "room_id": "2042917293121421467",
+          "room_name": "AI点播",
           "participation_prob": 0.8,
-          "roll": 0.1477,
+          "roll": 0.7928,
           "execute_rpa": true
         }
       ],
       "behavior_a": [],
       "behavior_a_exec": [],
-      "behavior_b": [],
-      "behavior_b_exec": [],
-      "behavior_c": [
+      "behavior_b": [
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042916941289169120",
+            "room_id": "2042917293121421467",
             "participation_prob": 0.8
           },
-          "behavior": "behavior_c",
+          "behavior": "behavior_b",
           "action": "text_comment",
-          "text": "我也有点看不懂",
-          "reason": "natural_comment_reply:water_C:user_echo",
-          "delay": 2.5735976486668797
+          "text": "先看主播怎么打",
+          "reason": "host_topic_reply:water_B:topic_reply",
+          "delay": 2.552832320538003
         }
       ],
-      "behavior_c_exec": [
+      "behavior_b_exec": [
         {
           "account_id": "wx_001",
           "ok": true,
           "plan_action": "text_comment",
-          "behavior": "behavior_c"
+          "behavior": "behavior_b"
         }
       ],
+      "behavior_c": [],
+      "behavior_c_exec": [],
       "account_policy_events": [
         {
           "type": "enter",
           "account_id": "wx_001",
-          "room_id": "2042916941289169120",
+          "room_id": "2042917293121421467",
           "demand_score": 100.0
         },
         {
@@ -64,11 +64,7 @@
           "account_id": "wx_001"
         }
       ],
-      "exit_live_room": {
-        "ok": true,
-        "clicked": false,
-        "session_closed_only": true
-      }
+      "exit_live_room": null
     },
     {
       "device_id": "e4acfeba",
@@ -82,19 +78,19 @@
     {
       "account_id": "wx_001",
       "nickname": "南风知我意",
-      "room_id": "2042916941289169120",
-      "room_name": "棋牌尊者",
+      "room_id": "2042917293121421467",
+      "room_name": "AI点播",
       "participation_prob": 0.8,
-      "roll": 0.1477,
+      "roll": 0.7928,
       "execute_rpa": true
     },
     {
       "account_id": "wx_002",
       "nickname": "听风说",
-      "room_id": "2042916941289169120",
-      "room_name": "棋牌尊者",
+      "room_id": "2042917293121421467",
+      "room_name": "AI点播",
       "participation_prob": 0.8,
-      "roll": 0.405,
+      "roll": 0.5234,
       "execute_rpa": true
     }
   ]
