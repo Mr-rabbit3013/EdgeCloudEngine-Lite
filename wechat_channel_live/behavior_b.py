@@ -61,19 +61,20 @@ class BehaviorBEngine:
         if not chk.ok:
             return BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace=chk.reason)
 
-        effective_p = resolve_effective_participation_prob(
-            ctx.room.demand_score,
-            topic.has_natural_reply,
-            cfg=self.cfg,
-            participation_cfg=self.participation_cfg,
-            participation_prob=participation_prob,
-            max_accounts_per_room=self.max_accounts_per_room,
-        )
-        if effective_p <= 0 or r.random() >= effective_p:
-            return BehaviorAPlan(
-                BehaviorAActionKind.NONE,
-                reason_trace="participation_roll_miss_b",
+        if not skip_participation_roll:
+            effective_p = resolve_effective_participation_prob(
+                ctx.room.demand_score,
+                topic.has_natural_reply,
+                cfg=self.cfg,
+                participation_cfg=self.participation_cfg,
+                participation_prob=participation_prob,
+                max_accounts_per_room=self.max_accounts_per_room,
             )
+            if effective_p <= 0 or r.random() >= effective_p:
+                return BehaviorAPlan(
+                    BehaviorAActionKind.NONE,
+                    reason_trace="participation_roll_miss_b",
+                )
 
         observation = {
             "has_natural_reply": topic.has_natural_reply,

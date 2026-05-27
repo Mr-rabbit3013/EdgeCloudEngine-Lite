@@ -59,6 +59,7 @@ def resolve_abc_behavior_plan(
         c_plan = c_engine.maybe_plan(
             ctx,
             comment=natural,
+            skip_participation_roll=True,
             participation_prob=participation_prob,
             account_already_responded=c_already,
         )

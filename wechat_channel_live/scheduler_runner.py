@@ -402,6 +402,24 @@ def run_auto_live_scheduler_cycle(
         resolve_device=lambda aid: device_for_account(cfg, aid),
     )
 
+    from wechat_channel_live.reactive_bc_scheduling import append_reactive_bc_assignments
+
+    append_reactive_bc_assignments(
+        cycle,
+        pool,
+        inputs,
+        room_scores,
+        cfg=cfg,
+        topic_store=topic_store,
+        comment_store=comment_store,
+        b_cfg=behavior_b_cfg,
+        c_cfg=behavior_c_cfg,
+        strategy_cfg=strategy_cfg,
+        account_policy=policy,
+        resolve_device=lambda aid: device_for_account(cfg, aid),
+        max_accounts_per_room=cfg.max_accounts_per_room,
+    )
+
     log_abnormal_account_alert(
         cycle.abnormal_account_ratio,
         loop_cfg.abnormal_account_ratio_alert_threshold,
@@ -549,6 +567,11 @@ def run_scheduler_loop(
 
             if max_cycles is not None and cycle_index >= max_cycles:
                 break
+            logger.info(
+                "调度周期 #%d 完成，%.0fs 后进入下一轮（Ctrl+C 退出）",
+                cycle_index,
+                interval_sec,
+            )
             time.sleep(interval_sec)
     except KeyboardInterrupt:
         logger.info("调度循环已停止")
@@ -600,6 +623,24 @@ def run_scheduling_core(cfg: SchedulingConfig) -> Dict[str, Any]:
         strategy_cfg=strategy_cfg,
         account_policy=policy,
         resolve_device=lambda aid: device_for_account(cfg, aid),
+    )
+
+    from wechat_channel_live.reactive_bc_scheduling import append_reactive_bc_assignments
+
+    append_reactive_bc_assignments(
+        cycle,
+        pool,
+        inputs,
+        room_scores,
+        cfg=cfg,
+        topic_store=topic_store,
+        comment_store=comment_store,
+        b_cfg=behavior_b_cfg,
+        c_cfg=behavior_c_cfg,
+        strategy_cfg=strategy_cfg,
+        account_policy=policy,
+        resolve_device=lambda aid: device_for_account(cfg, aid),
+        max_accounts_per_room=cfg.max_accounts_per_room,
     )
 
     log_abnormal_account_alert(

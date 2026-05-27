@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from typing import List
 
 from wechat_channel_live.rpa.appium_bootstrap import ensure_desktop_sdk_on_path
-from wechat_channel_live.rpa.device_runner import DeviceRpaJob, _empty_device_report, run_device_rpa_job
+from wechat_channel_live.rpa.device_runner import DeviceRpaJob, run_device_rpa_job
 from wechat_channel_live.scheduling_config import RpaConcurrencyConfig, SchedulingConfig
 
 logger = logging.getLogger(__name__)
@@ -58,17 +58,23 @@ def run_device_jobs(
 
     jobs_with_work = [j for j in jobs if j.assignments]
     jobs_empty = [j for j in jobs if not j.assignments]
-    reports_by_device: dict[str, dict] = {
-        j.device_id: _empty_device_report(j) for j in jobs_empty
-    }
+    reports_by_device: dict[str, dict] = {}
+
+    for job in jobs_empty:
+        reports_by_device[job.device_id] = run_device_rpa_job(job)
 
     if not jobs_with_work:
-        return [reports_by_device[j.device_id] for j in jobs if j.device_id in reports_by_device]
+        if jobs_empty:
+            logger.info(
+                "[调度决策][RPA] 本轮无分配任务，%d 台设备（已检查到期退场）",
+                len(jobs),
+            )
+        return [reports_by_device[j.device_id] for j in jobs]
 
     if len(jobs_with_work) == 1:
         job = jobs_with_work[0]
         reports_by_device[job.device_id] = run_device_rpa_job(job)
-        return [reports_by_device[j.device_id] for j in jobs if j.device_id in reports_by_device]
+        return [reports_by_device[j.device_id] for j in jobs]
 
     _prepare_shared_appium_server(jobs_with_work[0])
     for job in jobs_with_work:
@@ -98,7 +104,7 @@ def run_device_jobs(
                 }
             reports_by_device[job.device_id] = report
 
-    return [reports_by_device[j.device_id] for j in jobs if j.device_id in reports_by_device]
+    return [reports_by_device[j.device_id] for j in jobs]
 
 
 def run_devices_for_cycle(

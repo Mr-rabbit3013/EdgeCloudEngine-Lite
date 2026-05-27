@@ -39,6 +39,7 @@ class BehaviorCEngine:
         ctx: BehaviorAContext,
         *,
         comment: BehaviorCCommentSnapshot,
+        skip_participation_roll: bool = False,
         participation_prob: Optional[float] = None,
         account_already_responded: bool = False,
         rng: random.Random | None = None,
@@ -60,17 +61,18 @@ class BehaviorCEngine:
         if not chk.ok:
             return BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace=chk.reason)
 
-        effective_p = resolve_participation_prob(
-            ctx.room.demand_score,
-            participation_cfg=self.participation_cfg,
-            participation_prob=participation_prob,
-            max_accounts_per_room=self.max_accounts_per_room,
-        )
-        if effective_p <= 0 or r.random() >= effective_p:
-            return BehaviorAPlan(
-                BehaviorAActionKind.NONE,
-                reason_trace="participation_roll_miss_c",
+        if not skip_participation_roll:
+            effective_p = resolve_participation_prob(
+                ctx.room.demand_score,
+                participation_cfg=self.participation_cfg,
+                participation_prob=participation_prob,
+                max_accounts_per_room=self.max_accounts_per_room,
             )
+            if effective_p <= 0 or r.random() >= effective_p:
+                return BehaviorAPlan(
+                    BehaviorAActionKind.NONE,
+                    reason_trace="participation_roll_miss_c",
+                )
 
         resolved = resolve_live_comment(
             LiveCommentRequest(

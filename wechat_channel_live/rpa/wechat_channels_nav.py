@@ -269,6 +269,6 @@ class WeChatChannelsNav:
         Returns:
             True 表示成功进入直播间，False 表示失败
         """
-        # 阶段 2：需要配置 search_input_coordinate
+        # 搜索进房见 appium_bootstrap.enter_live_room_from_search（live_tab_search* 坐标）
         logger.info("[Nav] [TODO] 搜索直播间: %s", room_id)
         return False

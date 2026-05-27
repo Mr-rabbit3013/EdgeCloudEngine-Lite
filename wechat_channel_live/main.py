@@ -313,7 +313,12 @@ def run_rpa_for_cycle(
 
     report["participation_gates"] = participation_gates
 
-
+    logger.info(
+        "[调度决策][RPA] 周期 #%d 完成 devices=%d assignments=%d",
+        cycle_index,
+        len(device_reports),
+        len(getattr(core.get("cycle"), "assignments", None) or []),
+    )
 
     report_path = cycle_out / "rpa_report.json"
 

@@ -5,11 +5,9 @@ from __future__ import annotations
 
 import logging
 import time
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-
-from dataclasses import replace
 
 from wechat_channel_live.scheduling_config import (
     DeviceConfig,
@@ -50,6 +48,54 @@ class DeviceRpaJob:
     multi_room_per_device: bool = True
     max_rooms_per_device_per_cycle: int = 0
     participation_gates: Optional[List[Dict[str, Any]]] = None
+    pool_snapshots: Optional[List[Dict[str, Any]]] = None
+
+
+def serialize_account_pool_snapshots(pool: Any) -> List[Dict[str, Any]]:
+    """主进程账号池快照，供并发子进程还原在场/计划退场状态。"""
+    snapshots: List[Dict[str, Any]] = []
+    for entry in getattr(pool, "entries", []) or []:
+        snap = entry.snapshot
+        data = asdict(snap)
+        data["health"] = snap.health.value
+        snapshots.append(data)
+    return snapshots
+
+
+def deserialize_account_pool(snapshots: Optional[List[Dict[str, Any]]]) -> Any:
+    from wechat_channel_live.account_pool import AccountPool
+    from wechat_channel_live.models import AccountHealth, AccountRuntimeSnapshot
+
+    pool = AccountPool()
+    if not snapshots:
+        return pool
+    for raw in snapshots:
+        data = dict(raw)
+        health = data.get("health", AccountHealth.NORMAL.value)
+        if isinstance(health, str):
+            data["health"] = AccountHealth(health)
+        pool.upsert(AccountRuntimeSnapshot(**data))
+    return pool
+
+
+def _pool_from_job(job: DeviceRpaJob) -> Any:
+    if job.pool_snapshots:
+        return deserialize_account_pool(job.pool_snapshots)
+    cfg = load_scheduling_config(job.config_path or None)
+    from wechat_channel_live.scheduler_runner import build_account_pool
+
+    return build_account_pool(cfg)
+
+
+def _finish_rpa_device_report(device_id: str, report: dict) -> dict:
+    """RPA 正常结束：未执行真机退场时保持 Appium/直播间连接，供下轮续发。"""
+    if report.get("exit_live_room") is None:
+        logger.info(
+            "[调度决策][RPA] device=%s 本轮完成，保持直播间连接（不关闭 Appium）",
+            device_id,
+        )
+        report["session_kept"] = True
+    return report
 
 
 def _empty_device_report(job: DeviceRpaJob) -> dict:
@@ -179,6 +225,8 @@ def build_device_rpa_jobs(
     room_scores = {k: float(v) for k, v in core["room_scores"].items()}
     jobs: List[DeviceRpaJob] = []
     devs = active_devices(cfg)
+    pool = core.get("pool")
+    pool_snapshots = serialize_account_pool_snapshots(pool) if pool is not None else None
     concurrent = rpa_cfg.concurrent_devices and len(devs) > 1
     stagger_step = (
         max(rpa_cfg.device_startup_stagger_sec, rpa_cfg.concurrent_min_stagger_sec)
@@ -209,6 +257,7 @@ def build_device_rpa_jobs(
                 multi_room_per_device=rpa_cfg.multi_room_per_device,
                 max_rooms_per_device_per_cycle=rpa_cfg.max_rooms_per_device_per_cycle,
                 participation_gates=participation_gates,
+                pool_snapshots=pool_snapshots,
             )
         )
     return jobs
@@ -217,8 +266,21 @@ def build_device_rpa_jobs(
 def run_device_rpa_job(job: DeviceRpaJob) -> dict:
     """设备 RPA 入口（可在子进程中调用，拥有独立 Appium session）。"""
     if not job.assignments:
-        logger.info("[调度决策][RPA] device=%s 无分配任务，跳过", job.device_id)
-        return _empty_device_report(job)
+        from wechat_channel_live.exit_scheduler import list_due_pending_exit_accounts
+
+        pool = _pool_from_job(job)
+        due_exit = set(list_due_pending_exit_accounts(pool)) & set(job.account_ids)
+        if not due_exit:
+            logger.info(
+                "[调度决策][RPA] device=%s 无分配且无到期退场，跳过",
+                job.device_id,
+            )
+            return _empty_device_report(job)
+        logger.info(
+            "[调度决策][RPA] device=%s 无分配但有到期退场 %s，仅执行退场",
+            job.device_id,
+            ",".join(sorted(due_exit)),
+        )
 
     if job.startup_delay_sec > 0:
         time.sleep(job.startup_delay_sec)
@@ -234,6 +296,7 @@ def run_device_rpa_job(job: DeviceRpaJob) -> dict:
     if device is None:
         device = DeviceConfig(device_id=job.device_id, account_ids=list(job.account_ids))
 
+    pool = _pool_from_job(job)
     return _run_rpa_on_device_impl(
         device,
         cfg,
@@ -242,6 +305,7 @@ def run_device_rpa_job(job: DeviceRpaJob) -> dict:
         Path(job.out_dir),
         execute_plan=job.execute_plan,
         rpa_cfg=rpa_cfg,
+        pool=pool,
         appium_host=job.appium_host,
         appium_port=job.appium_port,
         system_port=job.system_port,
@@ -341,7 +405,6 @@ def _run_rpa_on_device_impl(
     from wechat_channel_live.exit_scheduler import (
         execute_due_live_room_exits_for_device,
         list_due_pending_exit_accounts,
-        shutdown_rpa_appium_session,
     )
     from wechat_channel_live.behavior_a import BehaviorAActionKind, BehaviorAEngine
     from wechat_channel_live.behavior_planning import (
@@ -386,38 +449,55 @@ def _run_rpa_on_device_impl(
         "exit_live_room": None,
     }
 
-    if not device_assignments:
-        device_report["behavior_a"] = [{"note": "本设备无分配任务"}]
-        return device_report
-
-    rpa_assignments, device_participation_gates = split_assignments_by_participation_gates(
-        device_assignments,
-        participation_gates,
-    )
-    device_report["participation_gates"] = device_participation_gates
-
-    if not rpa_assignments:
-        logger.info(
-            "[调度决策][RPA][参与概率P] device=%s 本轮全部未命中，跳过 RPA（不启动 Appium）",
-            device.device_id,
-        )
-        device_report["rpa_skipped"] = "participation_prob_gate_all_miss"
-        return device_report
-
-    rpa_assignments = _limit_assignments_for_device(rpa_assignments, cfg, rpa_cfg)
-
-    logger.info(
-        "[调度决策][RPA][参与概率P] device=%s 命中 %d/%d 条，启动 Appium（多直播间=%s execute_plan=%s）",
-        device.device_id,
-        len(rpa_assignments),
-        len(device_assignments),
-        rpa_cfg.multi_room_per_device,
-        execute_plan,
-    )
-
     if pool is None:
         pool = build_account_pool(cfg)
     policy = build_account_policy_config(cfg)
+
+    due_exit_accounts = set(list_due_pending_exit_accounts(pool)) & set(device.account_ids)
+    exit_only = not device_assignments and bool(due_exit_accounts)
+
+    if not device_assignments and not exit_only:
+        logger.info(
+            "[调度决策][RPA] device=%s 无分配且无到期退场，跳过",
+            device.device_id,
+        )
+        device_report["behavior_a"] = [{"note": "本设备无分配任务"}]
+        return device_report
+
+    if exit_only:
+        rpa_assignments: List[Dict[str, Any]] = []
+        device_participation_gates: List[dict] = []
+        logger.info(
+            "[调度决策][RPA] device=%s 无分配但有到期退场 %s，仅执行退场",
+            device.device_id,
+            ",".join(sorted(due_exit_accounts)),
+        )
+    else:
+        rpa_assignments, device_participation_gates = split_assignments_by_participation_gates(
+            device_assignments,
+            participation_gates,
+        )
+        device_report["participation_gates"] = device_participation_gates
+
+        if not rpa_assignments:
+            logger.info(
+                "[调度决策][RPA][参与概率P] device=%s 本轮全部未命中，跳过 RPA（不启动 Appium）",
+                device.device_id,
+            )
+            device_report["rpa_skipped"] = "participation_prob_gate_all_miss"
+            return device_report
+
+        rpa_assignments = _limit_assignments_for_device(rpa_assignments, cfg, rpa_cfg)
+
+        logger.info(
+            "[调度决策][RPA][参与概率P] device=%s 命中 %d/%d 条，启动 Appium（多直播间=%s execute_plan=%s）",
+            device.device_id,
+            len(rpa_assignments),
+            len(device_assignments),
+            rpa_cfg.multi_room_per_device,
+            execute_plan,
+        )
+
     behavior_cfg = build_behavior_a_config(cfg)
     behavior_b_cfg = build_behavior_b_config(cfg)
     behavior_c_cfg = build_behavior_c_config(cfg)
@@ -461,20 +541,50 @@ def _run_rpa_on_device_impl(
         snap = pool.get_runtime_snapshot(account_id)
         return snap is not None and snap.active_room_id == room_id
 
-    need_full_enter = any(
-        not _account_already_in_room(a["account_id"], a["room_id"]) for a in rpa_assignments
+    need_full_enter = (
+        any(
+            not _account_already_in_room(a["account_id"], a["room_id"])
+            for a in rpa_assignments
+        )
+        if rpa_assignments
+        else False
     )
-    due_exit_accounts = set(list_due_pending_exit_accounts(pool)) & set(device.account_ids)
+    resume_in_live_room = bool(rpa_assignments) and not due_exit_accounts and not need_full_enter
+
+    for assignment in rpa_assignments:
+        snap = pool.get_runtime_snapshot(assignment["account_id"])
+        logger.info(
+            "[调度决策][RPA] device=%s 账号=%s 在场状态 active_room=%s 分配room=%s continuation=%s",
+            device.device_id,
+            assignment["account_id"],
+            snap.active_room_id if snap else None,
+            assignment["room_id"],
+            assignment.get("continuation"),
+        )
+    logger.info(
+        "[调度决策][RPA] device=%s need_full_enter=%s resume_in_live_room=%s",
+        device.device_id,
+        need_full_enter,
+        resume_in_live_room,
+    )
+
     if due_exit_accounts:
         bootstrap_kwargs["navigate_to_live_search"] = False
+        bootstrap_kwargs["resume_in_live_room"] = False
         logger.info(
             "[调度决策][退场] device=%s 账号 %s 计划退场已到期，跳过导航（留在直播间执行退场）",
             device.device_id,
             ",".join(sorted(due_exit_accounts)),
         )
     else:
-        bootstrap_kwargs["navigate_to_live_search"] = need_full_enter
-        if not need_full_enter:
+        bootstrap_kwargs["navigate_to_live_search"] = not resume_in_live_room
+        bootstrap_kwargs["resume_in_live_room"] = resume_in_live_room
+        if resume_in_live_room:
+            logger.info(
+                "[调度决策][RPA] device=%s 账号池记录已在直播间，续接会话（不重启微信、不进房）",
+                device.device_id,
+            )
+        elif not need_full_enter:
             logger.info(
                 "[调度决策][RPA] device=%s 本周期分配均已在对应直播间，跳过导航到搜索页",
                 device.device_id,
@@ -486,21 +596,25 @@ def _run_rpa_on_device_impl(
             policy,
             ui,
             device.account_ids,
-            wait_pending=True,
+            wait_pending=False,
         )
         for release in exit_releases:
             device_report["account_policy_events"].append(
                 {"type": "release", **release}
             )
-        if exit_releases:
-            first_exit = exit_releases[0].get("exit_live_room") or {"ok": True}
-            device_report["exit_live_room"] = first_exit
-            logger.info(
-                "[调度决策][退场] device=%s 已完成 %d 个计划退场，跳过本轮 RPA 行为",
-                device.device_id,
-                len(exit_releases),
-            )
-            return device_report
+        if exit_releases or exit_only:
+            if exit_releases:
+                first_exit = exit_releases[0].get("exit_live_room") or {"ok": True}
+                device_report["exit_live_room"] = first_exit
+                logger.info(
+                    "[调度决策][退场] device=%s 已完成 %d 个计划退场，跳过本轮 RPA 行为",
+                    device.device_id,
+                    len(exit_releases),
+                )
+            return _finish_rpa_device_report(device.device_id, device_report)
+
+        if not rpa_assignments:
+            return _finish_rpa_device_report(device.device_id, device_report)
 
         try:
             w, h = get_display_width(), get_display_height()
@@ -748,6 +862,29 @@ def _run_rpa_on_device_impl(
                             "account_id": assignment["account_id"],
                         }
                     )
+                    snap_after = pool.get_runtime_snapshot(assignment["account_id"])
+                    if snap_after is not None and snap_after.active_room_id != room_id:
+                        mark_account_enter_room(
+                            pool,
+                            assignment["account_id"],
+                            room_id,
+                            demand_score=score,
+                            policy=policy,
+                        )
+                        device_report["account_policy_events"].append(
+                            {
+                                "type": "enter",
+                                "account_id": assignment["account_id"],
+                                "room_id": room_id,
+                                "demand_score": score,
+                            }
+                        )
+                        logger.info(
+                            "[调度决策][RPA] device=%s 账号=%s 发评后补记在场 room=%s",
+                            device.device_id,
+                            assignment["account_id"],
+                            room_id,
+                        )
             else:
                 logger.info(
                     "[调度决策][RPA][行为执行] 账号=%s 仅生成计划未执行（请加 --execute-plan）behavior=%s action=%s text=%r",
@@ -759,11 +896,15 @@ def _run_rpa_on_device_impl(
                 device_report[exec_key].append(
                     {"account_id": assignment["account_id"], "skipped": "未加 --execute-plan"}
                 )
-    finally:
-        # if device_report.get("exit_live_room") is None:
-        #     device_report["appium_shutdown"] = shutdown_rpa_appium_session(
-        #         device_id=device.device_id,
-        #     )
-        return device_report
+    except Exception as e:
+        logger.exception(
+            "[调度决策][RPA] device=%s 执行异常: %s",
+            device.device_id,
+            e,
+        )
+        device_report["error"] = str(e)
+
+    return _finish_rpa_device_report(device.device_id, device_report)
+
 
 

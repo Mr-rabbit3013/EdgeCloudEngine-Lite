@@ -22,36 +22,36 @@
           "room_id": "2042917293121421467",
           "room_name": "AI点播",
           "participation_prob": 0.8,
-          "roll": 0.7928,
+          "roll": 0.2287,
           "execute_rpa": true
         }
       ],
       "behavior_a": [],
       "behavior_a_exec": [],
-      "behavior_b": [
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [
         {
           "assignment": {
             "account_id": "wx_001",
             "room_id": "2042917293121421467",
             "participation_prob": 0.8
           },
-          "behavior": "behavior_b",
+          "behavior": "behavior_c",
           "action": "text_comment",
-          "text": "先看主播怎么打",
-          "reason": "host_topic_reply:water_B:topic_reply",
-          "delay": 2.552832320538003
+          "text": "这节奏可以",
+          "reason": "natural_comment_reply:water_C:user_echo",
+          "delay": 2.2852367263955813
         }
       ],
-      "behavior_b_exec": [
+      "behavior_c_exec": [
         {
           "account_id": "wx_001",
           "ok": true,
           "plan_action": "text_comment",
-          "behavior": "behavior_b"
+          "behavior": "behavior_c"
         }
       ],
-      "behavior_c": [],
-      "behavior_c_exec": [],
       "account_policy_events": [
         {
           "type": "enter",
@@ -64,14 +64,74 @@
           "account_id": "wx_001"
         }
       ],
-      "exit_live_room": null
+      "exit_live_room": null,
+      "session_kept": true
     },
     {
       "device_id": "e4acfeba",
       "account_ids": [
         "wx_002"
       ],
-      "error": "device_rpa_job_failed"
+      "artifacts": {
+        "display_width": 1080,
+        "display_height": 2392,
+        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0001\\e4acfeba\\wechat_live_e4acfeba_page.xml",
+        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0001\\e4acfeba\\wechat_live_e4acfeba_screen.png",
+        "device_id": "e4acfeba",
+        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+      },
+      "navigation_ok": true,
+      "participation_gates": [
+        {
+          "account_id": "wx_002",
+          "nickname": "听风说",
+          "room_id": "2042917293121421467",
+          "room_name": "AI点播",
+          "participation_prob": 0.8,
+          "roll": 0.3097,
+          "execute_rpa": true
+        }
+      ],
+      "behavior_a": [],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917293121421467",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_c",
+          "action": "text_comment",
+          "text": "路过看会儿",
+          "reason": "natural_comment_reply:water_C:user_echo",
+          "delay": 2.6343958210974265
+        }
+      ],
+      "behavior_c_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_c"
+        }
+      ],
+      "account_policy_events": [
+        {
+          "type": "enter",
+          "account_id": "wx_002",
+          "room_id": "2042917293121421467",
+          "demand_score": 100.0
+        },
+        {
+          "type": "message",
+          "account_id": "wx_002"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
     }
   ],
   "participation_gates": [
@@ -81,7 +141,7 @@
       "room_id": "2042917293121421467",
       "room_name": "AI点播",
       "participation_prob": 0.8,
-      "roll": 0.7928,
+      "roll": 0.2287,
       "execute_rpa": true
     },
     {
@@ -90,7 +150,7 @@
       "room_id": "2042917293121421467",
       "room_name": "AI点播",
       "participation_prob": 0.8,
-      "roll": 0.5234,
+      "roll": 0.3097,
       "execute_rpa": true
     }
   ]

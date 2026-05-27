@@ -461,11 +461,19 @@ def execute_due_live_room_exits_for_device(
     ui: Any,
     account_ids: List[str],
     *,
-    wait_pending: bool = True,
+    wait_pending: bool = False,
 ) -> List[dict]:
     """对设备绑定账号依次检查并执行到期的计划退场。"""
+    due_ids = [
+        aid
+        for aid in account_ids
+        if aid in set(list_due_pending_exit_accounts(pool))
+    ]
+    if not due_ids:
+        return []
+
     releases: List[dict] = []
-    for account_id in account_ids:
+    for account_id in due_ids:
         release = execute_due_live_room_exit(
             pool,
             policy,
@@ -486,25 +494,13 @@ def shutdown_rpa_appium_session(
     *,
     device_id: str = "",
 ) -> dict:
-    """RPA 收尾：仅关闭 Appium 会话，不执行直播间退场。"""
-    from wechat_channel_live.rpa.appium_bootstrap import shutdown_appium_session
-
+    """已弃用：RPA 周期内不再主动关闭 Appium，保持直播间连接等待续发。"""
     logger.info(
-        "%s ===== RPA 收尾（仅关闭 Appium）===== device=%s",
+        "%s RPA 保持连接（不关闭 Appium）device=%s",
         _LOG,
         device_id or "-",
     )
-    try:
-        shutdown_appium_session()
-        return {"ok": True, "session_closed_only": True}
-    except Exception as e:
-        logger.exception(
-            "%s RPA 关闭 Appium 失败 device=%s: %s",
-            _LOG,
-            device_id or "-",
-            e,
-        )
-        return {"ok": False, "error": str(e)}
+    return {"ok": True, "session_kept": True}
 
 
 def execute_rpa_device_exit(
@@ -516,9 +512,9 @@ def execute_rpa_device_exit(
     device_id: str = "",
     ui_already_exited: bool = False,
 ) -> dict:
-    """兼容入口：RPA 收尾仅关闭 Appium（``shutdown_rpa_appium_session``）。"""
+    """兼容入口：RPA 结束保持直播间连接，不关闭 Appium。"""
     _ = (pool, policy, ui, account_ids, ui_already_exited)
     return {
-        "exit_live_room": shutdown_rpa_appium_session(device_id=device_id),
+        "session_kept": shutdown_rpa_appium_session(device_id=device_id),
         "releases": [],
     }

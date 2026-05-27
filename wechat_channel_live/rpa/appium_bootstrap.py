@@ -86,6 +86,7 @@ def build_wechat_desired_caps(
     *,
     system_port: Optional[int] = None,
     extra_caps: Optional[Dict[str, Any]] = None,
+    force_app_launch: bool = True,
 ) -> Dict[str, Any]:
     caps: Dict[str, Any] = {
         "platformName": "Android",
@@ -95,7 +96,7 @@ def build_wechat_desired_caps(
         "automationName": "UiAutomator2",
         "appPackage": ui.wechat_package,
         "appActivity": ui.main_launcher_activity,
-        "forceAppLaunch":True,
+        "forceAppLaunch": force_app_launch,
         "noReset": True,
         "newCommandTimeout": 300,
         # 部分 OEM/未 root 设备无 WRITE_SECURE_SETTINGS，跳过 hidden_api_policy 检查
@@ -121,11 +122,13 @@ def bootstrap_appium_to_live_search(
     check_plugin: bool = False,
     wait_seconds: int = 8,
     navigate_to_live_search: bool = True,
+    resume_in_live_room: bool = False,
 ) -> str:
     """
     启动 Appium、打开微信；默认再导航到直播搜索输入态。
 
-    ``navigate_to_live_search=False`` 时仅拉起微信（账号已在直播间、无需重新进房时使用）。
+    ``resume_in_live_room=True``：账号已在直播间，不重启微信、不导航（仅重建 Appium 会话）。
+    ``navigate_to_live_search=False`` 且未显式 resume 时，仍兼容旧行为（不导航但会 start_app）。
     返回解析后的 ADB 设备序列号。
     """
     load_sdk_env()
@@ -139,13 +142,19 @@ def bootstrap_appium_to_live_search(
     port = int(os.environ.get("APPIUM_PORT", "4723")) if port is None else int(port)
     device = resolve_device_serial(device)
 
+    if resume_in_live_room:
+        navigate_to_live_search = False
+
     logger.info(
-        "[bootstrap] device=%s appium=%s:%s systemPort=%s auto_start=%s",
+        "[bootstrap] device=%s appium=%s:%s systemPort=%s auto_start=%s "
+        "navigate=%s resume_in_live_room=%s",
         device,
         host,
         port,
         system_port,
         auto_start_server,
+        navigate_to_live_search,
+        resume_in_live_room,
     )
 
     ensure_appium_environment(
@@ -157,17 +166,32 @@ def bootstrap_appium_to_live_search(
         wait_seconds=wait_seconds,
     )
     caps = build_wechat_desired_caps(
-        device, ui, system_port=system_port, extra_caps=extra_caps
+        device,
+        ui,
+        system_port=system_port,
+        extra_caps=extra_caps,
+        force_app_launch=not resume_in_live_room,
     )
     logger.info(
-        "[bootstrap] desired_caps skipHiddenApiPolicyChecks=%s systemPort=%s",
+        "[bootstrap] desired_caps forceAppLaunch=%s skipHiddenApiPolicyChecks=%s systemPort=%s",
+        caps.get("forceAppLaunch"),
         caps.get("skipHiddenApiPolicyChecks"),
         caps.get("systemPort"),
     )
     init_appium(remote_url=f"http://{host}:{port}/wd/hub", desired_caps=caps)
     time.sleep(float(ui.appium_stabilize_sleep_sec))
-    start_app(ui.wechat_package, ui.main_launcher_activity)
-    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    if resume_in_live_room:
+        logger.info(
+            "[bootstrap] resume_in_live_room=True，跳过 start_app 与导航（假定微信仍在直播间）"
+        )
+    else:
+        start_app(ui.wechat_package, ui.main_launcher_activity)
+        time.sleep(
+            random.uniform(
+                ui.appium_after_start_app_sleep_first_sec,
+                ui.appium_after_start_app_sleep_end_sec,
+            )
+        )
     if navigate_to_live_search:
         click(*ui.apply_coordinate_jitter(ui.discover_coordinate[0], ui.discover_coordinate[1]))
         time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
@@ -178,7 +202,7 @@ def bootstrap_appium_to_live_search(
         click(*ui.apply_coordinate_jitter(ui.live_tab_search_button[0], ui.live_tab_search_button[1]))
         time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     else:
-        logger.info("[bootstrap] navigate_to_live_search=False，保持当前页面（假定已在直播间）")
+        logger.info("[bootstrap] navigate_to_live_search=False，跳过导航点击")
     return device
 
 
@@ -374,14 +398,12 @@ def exit_live_room(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
 
 
 def shutdown_rpa_appium_session() -> None:
-    """关闭 Appium WebDriver 会话（RPA 收尾专用，不点击直播间退出坐标）。"""
-    ensure_desktop_sdk_on_path()
-    from auto_engine_client.api.appium.automator import stop_webdriver
-    stop_webdriver()
+    """已弃用：RPA 周期内不再主动关闭 Appium；仅 ``exit_live_room`` 退场时关闭会话。"""
+    logger.debug("[bootstrap] shutdown_rpa_appium_session 已弃用，跳过关闭")
 
 
 def shutdown_appium_session() -> None:
-    """关闭 Appium WebDriver 会话（RPA 收尾专用，不点击直播间退出坐标）。"""
+    """关闭 Appium WebDriver 会话（仅退场调度 ``exit_live_room`` 使用）。"""
     ensure_desktop_sdk_on_path()
     from auto_engine_client.api.appium.automator import close as dc
     dc()

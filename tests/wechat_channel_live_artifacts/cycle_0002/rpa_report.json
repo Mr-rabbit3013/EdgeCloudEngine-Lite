@@ -7,43 +7,68 @@
         "wx_001"
       ],
       "artifacts": null,
-      "navigation_ok": null,
-      "participation_gates": [],
-      "behavior_a": [
+      "navigation_ok": true,
+      "participation_gates": [
         {
-          "note": "本设备无分配任务"
+          "account_id": "wx_001",
+          "nickname": "南风知我意",
+          "room_id": "2042917293121421467",
+          "room_name": "AI点播",
+          "participation_prob": 0.8,
+          "roll": 0.5454,
+          "execute_rpa": true
         }
       ],
+      "behavior_a": [],
       "behavior_a_exec": [],
       "behavior_b": [],
       "behavior_b_exec": [],
-      "behavior_c": [],
-      "behavior_c_exec": [],
-      "account_policy_events": [],
-      "exit_live_room": null
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042917293121421467",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_c",
+          "action": "text_comment",
+          "text": "我再看两眼",
+          "reason": "natural_comment_reply:water_C:user_echo",
+          "delay": 0.5915899418605108
+        }
+      ],
+      "behavior_c_exec": [
+        {
+          "account_id": "wx_001",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_c"
+        }
+      ],
+      "account_policy_events": [
+        {
+          "type": "message",
+          "account_id": "wx_001"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
     },
     {
       "device_id": "e4acfeba",
       "account_ids": [
         "wx_002"
       ],
-      "artifacts": {
-        "display_width": 1080,
-        "display_height": 2392,
-        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0002\\e4acfeba\\wechat_live_e4acfeba_page.xml",
-        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0002\\e4acfeba\\wechat_live_e4acfeba_screen.png",
-        "device_id": "e4acfeba",
-        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
-      },
+      "artifacts": null,
       "navigation_ok": true,
       "participation_gates": [
         {
           "account_id": "wx_002",
           "nickname": "听风说",
-          "room_id": "2042916948809752735",
+          "room_id": "2042917293121421467",
           "room_name": "AI点播",
           "participation_prob": 0.8,
-          "roll": 0.138,
+          "roll": 0.3835,
           "execute_rpa": true
         }
       ],
@@ -55,14 +80,14 @@
         {
           "assignment": {
             "account_id": "wx_002",
-            "room_id": "2042916948809752735",
+            "room_id": "2042917293121421467",
             "participation_prob": 0.8
           },
           "behavior": "behavior_c",
           "action": "text_comment",
-          "text": "先别急着划走",
+          "text": "这场挺有趣",
           "reason": "natural_comment_reply:water_C:user_echo",
-          "delay": 0.08467829947995509
+          "delay": 2.749266823298313
         }
       ],
       "behavior_c_exec": [
@@ -75,31 +100,31 @@
       ],
       "account_policy_events": [
         {
-          "type": "enter",
-          "account_id": "wx_002",
-          "room_id": "2042916948809752735",
-          "demand_score": 100.0
-        },
-        {
           "type": "message",
           "account_id": "wx_002"
         }
       ],
-      "exit_live_room": {
-        "ok": true,
-        "clicked": false,
-        "session_closed_only": true
-      }
+      "exit_live_room": null,
+      "session_kept": true
     }
   ],
   "participation_gates": [
     {
-      "account_id": "wx_002",
-      "nickname": "听风说",
-      "room_id": "2042916948809752735",
+      "account_id": "wx_001",
+      "nickname": "南风知我意",
+      "room_id": "2042917293121421467",
       "room_name": "AI点播",
       "participation_prob": 0.8,
-      "roll": 0.138,
+      "roll": 0.5454,
+      "execute_rpa": true
+    },
+    {
+      "account_id": "wx_002",
+      "nickname": "听风说",
+      "room_id": "2042917293121421467",
+      "room_name": "AI点播",
+      "participation_prob": 0.8,
+      "roll": 0.3835,
       "execute_rpa": true
     }
   ]
