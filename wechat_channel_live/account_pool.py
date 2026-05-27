@@ -134,7 +134,7 @@ class AccountPool:
         return False
 
     def process_due_pending_exits(self, now: Optional[float] = None) -> List[str]:
-        """到达计划退场时刻的账号，执行真正退出并进入冷却。"""
+        """返回计划退场时刻已到、等待 RPA 真机执行的账号 ID（不修改状态）。"""
         now = now or time.time()
         due: List[str] = []
         for e in self.entries:

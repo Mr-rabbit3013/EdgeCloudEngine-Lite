@@ -4,7 +4,7 @@
     {
       "device_id": "ADDK6R4B25004242",
       "account_ids": [
-        "acc_1"
+        "wx_001"
       ],
       "artifacts": {
         "display_width": 1200,
@@ -17,84 +17,85 @@
       "navigation_ok": true,
       "participation_gates": [
         {
-          "account_id": "acc_1",
-          "nickname": "水军1",
+          "account_id": "wx_001",
+          "nickname": "南风知我意",
           "room_id": "2042916941289169120",
           "room_name": "棋牌尊者",
           "participation_prob": 0.8,
-          "roll": 0.4059,
+          "roll": 0.1477,
           "execute_rpa": true
         }
       ],
-      "behavior_a": [
+      "behavior_a": [],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [
         {
           "assignment": {
-            "account_id": "acc_1",
+            "account_id": "wx_001",
             "room_id": "2042916941289169120",
             "participation_prob": 0.8
           },
+          "behavior": "behavior_c",
           "action": "text_comment",
-          "text": "有没有懂宜兴麻将的老哥啊",
-          "reason": "live_comment:water_A:topic_reply",
-          "delay": 54.26925562379918
+          "text": "我也有点看不懂",
+          "reason": "natural_comment_reply:water_C:user_echo",
+          "delay": 2.5735976486668797
         }
       ],
-      "behavior_a_exec": [
+      "behavior_c_exec": [
         {
-          "account_id": "acc_1",
+          "account_id": "wx_001",
           "ok": true,
-          "plan_action": "text_comment"
+          "plan_action": "text_comment",
+          "behavior": "behavior_c"
         }
       ],
       "account_policy_events": [
         {
           "type": "enter",
-          "account_id": "acc_1",
+          "account_id": "wx_001",
           "room_id": "2042916941289169120",
           "demand_score": 100.0
         },
         {
-          "type": "release",
-          "account_id": "acc_1",
-          "room_id": "2042916941289169120",
-          "reason": "在场时长超过上限 60s（当前 98s）",
-          "delay_sec": 0.0,
-          "execute_at": 1779796546.496377,
-          "scheduled": true
-        },
-        {
-          "type": "release",
-          "account_id": "acc_1",
-          "room_id": "2042916941289169120",
-          "reason": "rpa_exit_live_room",
-          "cooldown_minutes": 10,
-          "released_at": 1779796551.3615823
+          "type": "message",
+          "account_id": "wx_001"
         }
       ],
       "exit_live_room": {
         "ok": true,
-        "clicked": true
+        "clicked": false,
+        "session_closed_only": true
       }
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
+      ],
+      "error": "device_rpa_job_failed"
     }
   ],
   "participation_gates": [
     {
-      "account_id": "acc_1",
-      "nickname": "水军1",
+      "account_id": "wx_001",
+      "nickname": "南风知我意",
       "room_id": "2042916941289169120",
       "room_name": "棋牌尊者",
       "participation_prob": 0.8,
-      "roll": 0.4059,
+      "roll": 0.1477,
       "execute_rpa": true
     },
     {
-      "account_id": "acc_2",
-      "nickname": "水军2",
+      "account_id": "wx_002",
+      "nickname": "听风说",
       "room_id": "2042916941289169120",
       "room_name": "棋牌尊者",
       "participation_prob": 0.8,
-      "roll": 0.9381,
-      "execute_rpa": false
+      "roll": 0.405,
+      "execute_rpa": true
     }
   ]
 }

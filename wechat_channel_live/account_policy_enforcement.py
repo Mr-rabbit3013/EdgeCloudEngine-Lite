@@ -20,12 +20,17 @@ from wechat_channel_live.exit_scheduler import (  # noqa: E402, F401
     check_demand_score_recycle_reason,
     check_session_release_reason,
     evaluate_and_schedule_exits,
+    execute_due_live_room_exit,
+    execute_due_live_room_exits_for_device,
     execute_rpa_device_exit,
+    mark_live_room_exit,
     mark_rpa_exit_live_room,
     process_due_pending_exits,
     run_exit_scheduling_cycle,
     run_pre_cycle_session_releases,
     schedule_account_exit,
+    shutdown_rpa_appium_session,
+    try_rpa_session_exit,
 )
 
 
@@ -108,12 +113,21 @@ def apply_policy_events_to_pool(
             else:
                 applied.append(event)
         elif event_type == "release":
-            release_account_with_cooldown(
-                pool,
-                account_id,
-                policy,
-                str(event.get("reason") or "policy_release"),
-            )
+            if event.get("scheduled"):
+                execute_at = event.get("execute_at")
+                if execute_at is not None:
+                    pool.schedule_pending_exit(
+                        account_id,
+                        execute_at=float(execute_at),
+                        reason=str(event.get("reason") or "policy_schedule"),
+                    )
+            else:
+                release_account_with_cooldown(
+                    pool,
+                    account_id,
+                    policy,
+                    str(event.get("reason") or "policy_release"),
+                )
             applied.append(event)
     return applied
 

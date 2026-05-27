@@ -192,36 +192,60 @@ def check_demand_score_recycle_reason(
     return None
 
 
+def list_due_pending_exit_accounts(
+    pool: AccountPool,
+    *,
+    now: Optional[float] = None,
+) -> List[str]:
+    """返回计划退场时刻已到、等待 RPA 真机执行的账号 ID（不修改账号池）。"""
+    return pool.process_due_pending_exits(now=now)
+
+
 def process_due_pending_exits(
     pool: AccountPool,
     policy: AccountPolicyConfig,
     *,
     now: Optional[float] = None,
 ) -> List[dict]:
-    """执行已到达计划时刻的退场，进入冷却。"""
+    """
+    扫描已到期的计划退场。
+
+    仅记录日志，**不**释放账号池；账号状态仅在退场调度执行真机退场
+    （``execute_due_live_room_exit`` → ``exit_live_room`` → ``mark_live_room_exit``）后变更。
+    """
     now = now or time.time()
-    releases: List[dict] = []
-    for account_id in pool.process_due_pending_exits(now=now):
+    due = list_due_pending_exit_accounts(pool, now=now)
+    pending: List[dict] = []
+    for account_id in due:
         snap = pool.get_runtime_snapshot(account_id)
         reason = (snap.pending_exit_reason if snap else None) or "计划退场到期"
         logger.info(
-            "%s 计划退场到期 账号=%s room=%s 原因=%s",
+            "%s 计划退场到期 账号=%s room=%s 原因=%s（等待 RPA 真机执行，账号池保持在场）",
             _LOG,
             account_id,
             (snap.active_room_id if snap else None) or "-",
             reason,
         )
-        releases.append(
-            release_account_with_cooldown(pool, account_id, policy, reason)
+        pending.append(
+            {
+                "account_id": account_id,
+                "room_id": snap.active_room_id if snap else None,
+                "reason": reason,
+                "due_pending_rpa": True,
+            }
         )
-    if releases:
-        logger.info("%s 本批执行退场 %d 个账号", _LOG, len(releases))
+    if pending:
+        logger.info(
+            "%s 本批 %d 个账号计划退场已到期，等待 RPA 执行",
+            _LOG,
+            len(pending),
+        )
     elif any(
         s.active_room_id and s.pending_exit_at is not None
         for s in pool.iter_snapshots()
     ):
         logger.info("%s 有账号处于计划退场等待中，尚未到执行时刻", _LOG)
-    return releases
+    return pending
 
 
 def evaluate_and_schedule_exits(
@@ -286,7 +310,7 @@ def run_exit_scheduling_cycle(
     """
     每轮调度开始前执行退场调度：
 
-    1. 执行已到期的计划退场（触发 + 随机延迟后真正退出并冷却）
+    1. 扫描已到期的计划退场（仅日志，不释放账号池，等待 RPA 真机执行）
     2. 扫描在场账号，满足时长/发言/需求分回落则登记新的计划退场
     """
     pool.refresh_expired_cooldowns()
@@ -306,22 +330,24 @@ def run_exit_scheduling_cycle(
         policy.exit_delay_sec_min,
         policy.exit_delay_sec_max,
     )
-    releases = process_due_pending_exits(pool, policy)
+    due_pending = process_due_pending_exits(pool, policy)
     scheduled = evaluate_and_schedule_exits(
         pool,
         policy,
         room_demand_scores=room_demand_scores,
         demand_score_recycle_delta=demand_score_recycle_delta,
     )
-    # 延迟为 0 时同一轮调度内即可到期，再扫一次
-    releases.extend(process_due_pending_exits(pool, policy))
+    # 延迟为 0 时同轮可能新到期，再扫一次（仍不释放账号池）
+    for item in process_due_pending_exits(pool, policy):
+        if not any(x.get("account_id") == item.get("account_id") for x in due_pending):
+            due_pending.append(item)
     logger.info(
-        "%s ===== 退场调度结束 ===== 执行退场=%d 登记计划=%d",
+        "%s ===== 退场调度结束 ===== 到期待RPA=%d 登记计划=%d",
         _LOG,
-        len([r for r in releases if r.get("released_at")]),
+        len(due_pending),
         len(scheduled),
     )
-    return releases + scheduled
+    return due_pending + scheduled
 
 
 # 兼容旧名
@@ -350,20 +376,20 @@ def maybe_release_after_message(
     return schedule_account_exit(pool, account_id, policy, reason)
 
 
-def mark_rpa_exit_live_room(
+def mark_live_room_exit(
     pool: AccountPool,
     account_id: str,
     policy: AccountPolicyConfig,
     *,
-    reason: str = "rpa_exit_live_room",
+    reason: str = "scheduled_live_room_exit",
 ) -> Optional[dict]:
-    """RPA 退场成功后，将仍在播的账号退出并进入冷却。"""
+    """真机退场成功后，释放账号池并进入冷却。"""
     snap = pool.get_runtime_snapshot(account_id)
     if snap is None or not snap.active_room_id:
         return None
     release = release_account_with_cooldown(pool, account_id, policy, reason)
     logger.info(
-        "%s RPA 账号池退场 账号=%s room=%s",
+        "%s 账号池退场 账号=%s room=%s",
         _LOG,
         account_id,
         release.get("room_id") or "-",
@@ -371,7 +397,11 @@ def mark_rpa_exit_live_room(
     return release
 
 
-def try_rpa_session_exit(
+# 兼容旧名
+mark_rpa_exit_live_room = mark_live_room_exit
+
+
+def execute_due_live_room_exit(
     pool: AccountPool,
     policy: AccountPolicyConfig,
     ui: Any,
@@ -380,20 +410,12 @@ def try_rpa_session_exit(
     wait_pending: bool = True,
 ) -> Optional[dict]:
     """
-    RPA 中途退场：触达条件 → 登记计划（含 0–60s 延迟）→ 到期后点退出并释放。
+    退场调度：``pending_exit_at`` 到期时执行真机退场并释放账号池。
 
-    返回 release dict 表示已完成真机+账号池退场；None 表示尚未到期或未在场。
+    真机退场 = 点击 ``live_room_outside_coordinate`` + ``shutdown_appium_session``。
     """
     snap = pool.get_runtime_snapshot(account_id)
-    if snap is None or not snap.active_room_id:
-        return None
-
-    reason = check_session_release_reason(snap, policy)
-    if reason and snap.pending_exit_at is None:
-        schedule_account_exit(pool, account_id, policy, reason)
-        snap = pool.get_runtime_snapshot(account_id)
-
-    if snap is None or snap.pending_exit_at is None:
+    if snap is None or not snap.active_room_id or snap.pending_exit_at is None:
         return None
 
     now = time.time()
@@ -417,16 +439,72 @@ def try_rpa_session_exit(
         )
         time.sleep(wait_sec)
 
-    from wechat_channel_live.rpa.appium_bootstrap import click_exit_live_room_ui
+    from wechat_channel_live.rpa.appium_bootstrap import exit_live_room
 
     exit_reason = snap.pending_exit_reason or "计划退场到期"
-    click_exit_live_room_ui(ui)
-    return mark_rpa_exit_live_room(
+    exit_result = exit_live_room(ui)
+    release = mark_live_room_exit(
         pool,
         account_id,
         policy,
         reason=str(exit_reason),
     )
+    if release is not None:
+        release = dict(release)
+        release["exit_live_room"] = exit_result
+    return release
+
+
+def execute_due_live_room_exits_for_device(
+    pool: AccountPool,
+    policy: AccountPolicyConfig,
+    ui: Any,
+    account_ids: List[str],
+    *,
+    wait_pending: bool = True,
+) -> List[dict]:
+    """对设备绑定账号依次检查并执行到期的计划退场。"""
+    releases: List[dict] = []
+    for account_id in account_ids:
+        release = execute_due_live_room_exit(
+            pool,
+            policy,
+            ui,
+            account_id,
+            wait_pending=wait_pending,
+        )
+        if release:
+            releases.append(release)
+    return releases
+
+
+# 兼容旧名
+try_rpa_session_exit = execute_due_live_room_exit
+
+
+def shutdown_rpa_appium_session(
+    *,
+    device_id: str = "",
+) -> dict:
+    """RPA 收尾：仅关闭 Appium 会话，不执行直播间退场。"""
+    from wechat_channel_live.rpa.appium_bootstrap import shutdown_appium_session
+
+    logger.info(
+        "%s ===== RPA 收尾（仅关闭 Appium）===== device=%s",
+        _LOG,
+        device_id or "-",
+    )
+    try:
+        shutdown_appium_session()
+        return {"ok": True, "session_closed_only": True}
+    except Exception as e:
+        logger.exception(
+            "%s RPA 关闭 Appium 失败 device=%s: %s",
+            _LOG,
+            device_id or "-",
+            e,
+        )
+        return {"ok": False, "error": str(e)}
 
 
 def execute_rpa_device_exit(
@@ -438,64 +516,9 @@ def execute_rpa_device_exit(
     device_id: str = "",
     ui_already_exited: bool = False,
 ) -> dict:
-    """
-    RPA 设备退场：真机点击退出坐标 → 默认执行成功 → 回写仍在播账号。
-
-    ``ui_already_exited=True`` 时仅关闭 Appium（中途已点退出坐标）。
-    返回 ``{"exit_live_room": {...}, "releases": [...]}``。
-    """
-    from wechat_channel_live.rpa.appium_bootstrap import (
-        exit_live_room,
-        shutdown_appium_session,
-    )
-
-    exit_result: dict = {"ok": False}
-    releases: List[dict] = []
-    logger.info(
-        "%s ===== RPA 真机退场开始 ===== device=%s 账号=%s ui_already_exited=%s",
-        _LOG,
-        device_id or "-",
-        ",".join(account_ids) or "-",
-        ui_already_exited,
-    )
-    try:
-        if ui_already_exited:
-            shutdown_appium_session()
-            exit_result = {"ok": True, "clicked": False, "skipped_ui": True}
-        else:
-            exit_result = exit_live_room(ui)
-    except Exception as e:
-        logger.exception(
-            "%s RPA 真机退场失败 device=%s: %s",
-            _LOG,
-            device_id or "-",
-            e,
-        )
-        exit_result = {"ok": False, "error": str(e)}
-
-    if exit_result.get("ok"):
-        for account_id in account_ids:
-            release = mark_rpa_exit_live_room(
-                pool,
-                account_id,
-                policy,
-                reason="rpa_exit_live_room",
-            )
-            if release:
-                releases.append(release)
-        logger.info(
-            "%s ===== RPA 真机退场成功 ===== device=%s clicked=%s "
-            "账号池更新=%d",
-            _LOG,
-            device_id or "-",
-            exit_result.get("clicked"),
-            len(releases),
-        )
-    else:
-        logger.warning(
-            "%s ===== RPA 真机退场失败 ===== device=%s detail=%s",
-            _LOG,
-            device_id or "-",
-            exit_result,
-        )
-    return {"exit_live_room": exit_result, "releases": releases}
+    """兼容入口：RPA 收尾仅关闭 Appium（``shutdown_rpa_appium_session``）。"""
+    _ = (pool, policy, ui, account_ids, ui_already_exited)
+    return {
+        "exit_live_room": shutdown_rpa_appium_session(device_id=device_id),
+        "releases": [],
+    }

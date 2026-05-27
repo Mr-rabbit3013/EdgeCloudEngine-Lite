@@ -338,7 +338,7 @@ def bootstrap_appium_for_wechat(
 
 
 def click_exit_live_room_ui(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
-    """仅点击直播间退出坐标，不关闭 Appium 会话。"""
+    """点击直播间退出坐标（``live_room_outside_coordinate``），不关闭 Appium。"""
     from auto_engine_client.api.appium.automator import click
 
     result: Dict[str, Any] = {"ok": True, "clicked": False}
@@ -359,25 +359,31 @@ def click_exit_live_room_ui(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
 
 
 def exit_live_room(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
-    """退出直播间：先点击 ``live_room_outside_coordinate``，再 ``shutdown_appium_session``。
+    """真机退场：点击 ``live_room_outside_coordinate`` 后关闭 Appium 会话。
 
-    正常执行完毕即视为退场成功（``ok=True``），不做额外 UI 校验。
+    仅由退场调度（``exit_scheduler``）在计划到期时调用；RPA 收尾勿用此函数。
     """
     result = click_exit_live_room_ui(ui)
     shutdown_appium_session()
     logger.info(
-        "[调度决策][退场] Appium 会话已关闭 ok=%s clicked=%s",
+        "[调度决策][退场] 真机退场完成 ok=%s clicked=%s",
         result["ok"],
         result["clicked"],
     )
     return result
 
 
+def shutdown_rpa_appium_session() -> None:
+    """关闭 Appium WebDriver 会话（RPA 收尾专用，不点击直播间退出坐标）。"""
+    ensure_desktop_sdk_on_path()
+    from auto_engine_client.api.appium.automator import stop_webdriver
+    stop_webdriver()
+
+
 def shutdown_appium_session() -> None:
-    """与样例末尾 ``stop_webdriver`` 一致。"""
+    """关闭 Appium WebDriver 会话（RPA 收尾专用，不点击直播间退出坐标）。"""
     ensure_desktop_sdk_on_path()
     from auto_engine_client.api.appium.automator import close as dc
-
     dc()
 
 

@@ -338,7 +338,11 @@ def _run_rpa_on_device_impl(
         mark_account_enter_room,
         record_successful_message,
     )
-    from wechat_channel_live.exit_scheduler import execute_rpa_device_exit, try_rpa_session_exit
+    from wechat_channel_live.exit_scheduler import (
+        execute_due_live_room_exits_for_device,
+        list_due_pending_exit_accounts,
+        shutdown_rpa_appium_session,
+    )
     from wechat_channel_live.behavior_a import BehaviorAActionKind, BehaviorAEngine
     from wechat_channel_live.behavior_planning import (
         mark_behavior_b_topic_responded,
@@ -460,14 +464,44 @@ def _run_rpa_on_device_impl(
     need_full_enter = any(
         not _account_already_in_room(a["account_id"], a["room_id"]) for a in rpa_assignments
     )
-    bootstrap_kwargs["navigate_to_live_search"] = need_full_enter
-    if not need_full_enter:
+    due_exit_accounts = set(list_due_pending_exit_accounts(pool)) & set(device.account_ids)
+    if due_exit_accounts:
+        bootstrap_kwargs["navigate_to_live_search"] = False
         logger.info(
-            "[调度决策][RPA] device=%s 本周期分配均已在对应直播间，跳过导航到搜索页",
+            "[调度决策][退场] device=%s 账号 %s 计划退场已到期，跳过导航（留在直播间执行退场）",
             device.device_id,
+            ",".join(sorted(due_exit_accounts)),
         )
+    else:
+        bootstrap_kwargs["navigate_to_live_search"] = need_full_enter
+        if not need_full_enter:
+            logger.info(
+                "[调度决策][RPA] device=%s 本周期分配均已在对应直播间，跳过导航到搜索页",
+                device.device_id,
+            )
     resolved_device = bootstrap_appium_to_live_search(ui, **bootstrap_kwargs)
     try:
+        exit_releases = execute_due_live_room_exits_for_device(
+            pool,
+            policy,
+            ui,
+            device.account_ids,
+            wait_pending=True,
+        )
+        for release in exit_releases:
+            device_report["account_policy_events"].append(
+                {"type": "release", **release}
+            )
+        if exit_releases:
+            first_exit = exit_releases[0].get("exit_live_room") or {"ok": True}
+            device_report["exit_live_room"] = first_exit
+            logger.info(
+                "[调度决策][退场] device=%s 已完成 %d 个计划退场，跳过本轮 RPA 行为",
+                device.device_id,
+                len(exit_releases),
+            )
+            return device_report
+
         try:
             w, h = get_display_width(), get_display_height()
             engine_logger.info("device=%s display=%sx%s", device.device_id, w, h)
@@ -479,7 +513,6 @@ def _run_rpa_on_device_impl(
         device_out.mkdir(parents=True, exist_ok=True)
 
         rooms_seen: set[str] = set()
-        room_ui_exited = False
         for assignment in rpa_assignments:
             room_id = assignment["room_id"]
             room_name = (assignment.get("room_name") or room_id).strip()
@@ -708,28 +741,13 @@ def _run_rpa_on_device_impl(
                             room_id=room_id,
                             account_id=assignment["account_id"],
                         )
-                    release = record_successful_message(pool, assignment["account_id"], policy)
-                    if release:
-                        device_report["account_policy_events"].append(
-                            {"type": "release", **release}
-                        )
-                mid_exit = try_rpa_session_exit(
-                    pool,
-                    policy,
-                    ui,
-                    assignment["account_id"],
-                    wait_pending=True,
-                )
-                if mid_exit:
-                    room_ui_exited = True
+                    record_successful_message(pool, assignment["account_id"], policy)
                     device_report["account_policy_events"].append(
-                        {"type": "release", **mid_exit}
+                        {
+                            "type": "message",
+                            "account_id": assignment["account_id"],
+                        }
                     )
-                    logger.info(
-                        "[调度决策][RPA] 账号=%s 中途退场完成，跳过后续行为",
-                        assignment["account_id"],
-                    )
-                    break
             else:
                 logger.info(
                     "[调度决策][RPA][行为执行] 账号=%s 仅生成计划未执行（请加 --execute-plan）behavior=%s action=%s text=%r",
@@ -742,16 +760,9 @@ def _run_rpa_on_device_impl(
                     {"account_id": assignment["account_id"], "skipped": "未加 --execute-plan"}
                 )
     finally:
-        exit_report = execute_rpa_device_exit(
-            pool,
-            policy,
-            ui,
-            device.account_ids,
-            device_id=device.device_id,
-            ui_already_exited=room_ui_exited,
-        )
-        device_report["exit_live_room"] = exit_report["exit_live_room"]
-        for release in exit_report["releases"]:
-            device_report["account_policy_events"].append({"type": "release", **release})
+        if device_report.get("exit_live_room") is None:
+            device_report["appium_shutdown"] = shutdown_rpa_appium_session(
+                device_id=device.device_id,
+            )
 
     return device_report
