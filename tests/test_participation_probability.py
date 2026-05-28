@@ -19,14 +19,14 @@ class SchedulingStrategyTest(unittest.TestCase):
     def test_document_tiers_probability_and_target(self) -> None:
         cfg = SchedulingStrategyConfig()
         cases = [
-            (100.0, 2, 0.80, "≥80"),
-            (80.0, 2, 0.80, "≥80"),
-            (79.0, 2, 0.65, "60–79"),
-            (60.0, 2, 0.65, "60–79"),
-            (59.0, 1, 0.50, "40–59"),
-            (40.0, 1, 0.50, "40–59"),
-            (39.0, 1, 0.25, "20–39"),
-            (20.0, 1, 0.25, "20–39"),
+            (100.0, 2, 0.70, "≥80"),
+            (80.0, 2, 0.70, "≥80"),
+            (79.0, 2, 0.55, "60–79"),
+            (60.0, 2, 0.55, "60–79"),
+            (59.0, 1, 0.40, "40–59"),
+            (40.0, 1, 0.40, "40–59"),
+            (39.0, 1, 0.15, "20–39"),
+            (20.0, 1, 0.15, "20–39"),
             (19.0, 0, 0.00, "<20"),
             (0.0, 0, 0.00, "<20"),
         ]
@@ -39,7 +39,7 @@ class SchedulingStrategyTest(unittest.TestCase):
     def test_participation_helper_matches_strategy(self) -> None:
         self.assertAlmostEqual(
             participation_probability_from_demand(100.0, max_accounts_per_room=self.M),
-            0.80,
+            0.70,
         )
 
     def test_roll_uses_preconfigured_p(self) -> None:

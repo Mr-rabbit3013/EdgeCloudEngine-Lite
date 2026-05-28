@@ -204,8 +204,14 @@ def build_live_metrics_snapshot(
         avg_online_users=float(metrics.get("avg_online_users", base.avg_online_users)),
         comments_5m=int(metrics.get("comments_5m", base.comments_5m)),
         likes_5m=int(metrics.get("likes_5m", base.likes_5m)),
-        comment_rate=float(metrics.get("comment_rate", base.comment_rate)),
-        like_rate=float(metrics.get("like_rate", base.like_rate)),
+        comment_rate=float(
+            metrics.get("comment_rate", metrics.get("comment_user_rate", base.comment_rate))
+        ),
+        comment_user_rate=float(
+            metrics.get("comment_user_rate", metrics.get("comment_rate", base.comment_user_rate))
+        ),
+        like_rate=float(metrics.get("like_rate", metrics.get("like_user_rate", base.like_rate))),
+        like_user_rate=float(metrics.get("like_user_rate", metrics.get("like_rate", base.like_user_rate))),
         heat_total=float(metrics.get("heat_total", base.heat_total)),
         exposure_users=int(metrics.get("exposure_users", base.exposure_users)),
         new_follows_5m=int(metrics.get("new_follows_5m", base.new_follows_5m)),

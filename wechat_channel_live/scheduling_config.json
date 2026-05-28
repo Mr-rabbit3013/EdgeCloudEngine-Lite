@@ -58,23 +58,35 @@
     "weight_comment": 0.5,
     "weight_like": 0.3,
     "weight_online": 0.2,
-    "C_avg": 0.003,
-    "L_avg": 0.005,
-    "U_avg": 45,
-    "score_bands": [
-      {"max_ratio": 0.5, "score": 100},
-      {"max_ratio": 0.8, "score": 80},
-      {"max_ratio": 1.0, "score": 60},
-      {"max_ratio": 1.2, "score": 40},
-      {"max_ratio": null, "score": 20}
+    "C_avg": 0.001,
+    "L_avg": 0.001,
+    "U_avg": 5,
+    "comment_score_bands": [
+      {"max_c_avg_ratio": 0.5, "score": 80},
+      {"max_c_avg_ratio": 1.0, "score": 50},
+      {"max_c_avg_ratio": 2.0, "score": 20},
+      {"max_c_avg_ratio": null, "score": 0}
+    ],
+    "online_score_bands": [
+      {"max_u_avg_ratio": 0.3, "score": 100},
+      {"max_u_avg_ratio": 0.7, "score": 70},
+      {"max_u_avg_ratio": 1.3, "score": 35},
+      {"max_u_avg_ratio": 2.0, "score": 10},
+      {"max_u_avg_ratio": null, "score": 0}
+    ],
+    "like_score_bands": [
+      {"max_l_avg_ratio": 0.5, "score": 80},
+      {"max_l_avg_ratio": 1.0, "score": 50},
+      {"max_l_avg_ratio": 2.0, "score": 20},
+      {"max_l_avg_ratio": null, "score": 0}
     ]
   },
   "scheduling_strategy": {
     "tiers": [
-      {"min_demand_score": 80, "target_accounts": "M", "probability": 0.80},
-      {"min_demand_score": 60, "target_accounts": "M", "probability": 0.65},
-      {"min_demand_score": 40, "target_accounts": "min_M_1", "probability": 0.50},
-      {"min_demand_score": 20, "target_accounts": "min_M_1", "probability": 0.25},
+      {"min_demand_score": 80, "target_accounts": "M", "probability": 0.70},
+      {"min_demand_score": 60, "target_accounts": "M", "probability": 0.55},
+      {"min_demand_score": 40, "target_accounts": "min_M_1", "probability": 0.40},
+      {"min_demand_score": 20, "target_accounts": "min_M_1", "probability": 0.15},
       {"min_demand_score": 0, "target_accounts": "zero", "probability": 0.00}
     ]
   },

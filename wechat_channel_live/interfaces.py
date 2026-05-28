@@ -16,11 +16,13 @@ class LiveMetricsSnapshot:
     """视频号助手数据大屏近 5min 趋势（P0 + 可选 P1）。"""
 
     room_id: str
-    avg_online_users: float = 0.0
+    avg_online_users: float = 0.0  # auto_live：Redis data.onlineWatchUv（在线得分与评论/点赞率分母）
     comments_5m: int = 0
     likes_5m: int = 0
-    comment_rate: float = 0.0
-    like_rate: float = 0.0
+    comment_rate: float = 0.0  # 兼容字段；评论得分请用 comment_user_rate
+    comment_user_rate: float = 0.0  # auto_live：Redis data.percentages.comment_user_rate
+    like_rate: float = 0.0  # 兼容字段；点赞得分请用 like_user_rate
+    like_user_rate: float = 0.0  # auto_live：Redis data.percentages.like_user_rate
     heat_total: float = 0.0
     exposure_users: int = 0
     new_follows_5m: int = 0

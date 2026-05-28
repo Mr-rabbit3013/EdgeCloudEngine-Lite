@@ -186,25 +186,155 @@ DEFAULT_DEMAND_SCORE_BANDS: Tuple[ScoreBand, ...] = (
 )
 
 
+@dataclass(frozen=True)
+class OnlineScoreBand:
+    """
+    在线人数得分分段：``onlineWatchUv < U_avg × max_u_avg_ratio`` 时取对应 score。
+
+    按 ``max_u_avg_ratio`` 升序配置；末档 ``max_u_avg_ratio=null`` 表示
+    ``onlineWatchUv >= U_avg × 上一档倍数``（通常为 0 分）。
+    """
+
+    max_u_avg_ratio: float
+    score: float
+
+
+# 文档默认：<0.3→100，[0.3,0.7)→70，[0.7,1.3)→35，[1.3,2)→10，≥2→0
+DEFAULT_ONLINE_SCORE_BANDS: Tuple[OnlineScoreBand, ...] = (
+    OnlineScoreBand(max_u_avg_ratio=0.3, score=100.0),
+    OnlineScoreBand(max_u_avg_ratio=0.7, score=70.0),
+    OnlineScoreBand(max_u_avg_ratio=1.3, score=35.0),
+    OnlineScoreBand(max_u_avg_ratio=2.0, score=10.0),
+    OnlineScoreBand(max_u_avg_ratio=float("inf"), score=0.0),
+)
+
+
+@dataclass(frozen=True)
+class LikeScoreBand:
+    """
+    点赞用户率得分分段（``like_user_rate > 0`` 时）：
+
+    取第一个满足 ``like_user_rate <= L_avg × max_l_avg_ratio`` 的分段；
+    末档 ``max_l_avg_ratio=null`` 表示 ``> L_avg × 上一档倍数``（通常为 0 分）。
+    ``like_user_rate == 0`` 时固定 100 分（由 ``like_user_rate_score`` 处理，不读表）。
+    """
+
+    max_l_avg_ratio: float
+    score: float
+
+
+@dataclass(frozen=True)
+class CommentScoreBand:
+    """
+    评论用户率得分分段（``comment_user_rate > 0`` 时）：
+
+    取第一个满足 ``comment_user_rate <= C_avg × max_c_avg_ratio`` 的分段；
+    末档 ``max_c_avg_ratio=null`` 表示 ``> C_avg × 上一档倍数``（通常为 0 分）。
+    ``comment_user_rate == 0`` 时固定 100 分。
+    """
+
+    max_c_avg_ratio: float
+    score: float
+
+
+# 文档默认：=0→100；(0,0.5C]→80；(0.5C,C]→50；(C,2C]→20；>2C→0
+DEFAULT_COMMENT_SCORE_BANDS: Tuple[CommentScoreBand, ...] = (
+    CommentScoreBand(max_c_avg_ratio=0.5, score=80.0),
+    CommentScoreBand(max_c_avg_ratio=1.0, score=50.0),
+    CommentScoreBand(max_c_avg_ratio=2.0, score=20.0),
+    CommentScoreBand(max_c_avg_ratio=float("inf"), score=0.0),
+)
+
+
+# 文档默认：=0→100；(0,0.5L]→80；(0.5L,L]→50；(L,2L]→20；>2L→0
+DEFAULT_LIKE_SCORE_BANDS: Tuple[LikeScoreBand, ...] = (
+    LikeScoreBand(max_l_avg_ratio=0.5, score=80.0),
+    LikeScoreBand(max_l_avg_ratio=1.0, score=50.0),
+    LikeScoreBand(max_l_avg_ratio=2.0, score=20.0),
+    LikeScoreBand(max_l_avg_ratio=float("inf"), score=0.0),
+)
+
+
 @dataclass
 class DemandScoreConfig:
     """
     Step1 需求评分（与业务文档一致）：
 
-    - 评论率得分 / 点赞率得分 / 在线人数得分：均以各自参考值 C_avg/L_avg/U_avg 为基准，
-      按 ``score_bands`` 分段映射（当前值相对参考值越低 → 得分越高）。
+    - 评论率：仅 Redis ``comment_user_rate``，以 C_avg 与 ``comment_score_bands`` 绝对区间分段。
+    - 点赞率：仅 Redis ``like_user_rate``，以 L_avg 与 ``like_score_bands`` 绝对区间分段。
+    - 在线人数：仅 ``onlineWatchUv``，以 U_avg 与 ``online_score_bands`` 绝对区间分段。
     - 需求评分 = 评论率得分×weight_comment + 点赞率得分×weight_like + 在线人数得分×weight_online
 
-    参考值示例：近 5min 评论率 0.30% → ``C_avg=0.003``；点赞率 0.50% → ``L_avg=0.005``；在线 45 人 → ``U_avg=45``。
+    参考值示例：近 5min 评论率 0.10% → ``C_avg=0.001``；点赞率 0.10% → ``L_avg=0.001``；在线 5 人 → ``U_avg=5``。
     """
 
     weight_comment: float = 0.5
     weight_like: float = 0.3
     weight_online: float = 0.2
-    C_avg: float = 0.003
-    L_avg: float = 0.005
-    U_avg: float = 45.0
+    C_avg: float = 0.001
+    L_avg: float = 0.001
+    U_avg: float = 5.0
     score_bands: Tuple[ScoreBand, ...] = DEFAULT_DEMAND_SCORE_BANDS
+    comment_score_bands: Tuple[CommentScoreBand, ...] = DEFAULT_COMMENT_SCORE_BANDS
+    online_score_bands: Tuple[OnlineScoreBand, ...] = DEFAULT_ONLINE_SCORE_BANDS
+    like_score_bands: Tuple[LikeScoreBand, ...] = DEFAULT_LIKE_SCORE_BANDS
+
+
+def _parse_online_score_bands(bands_in: Any, *, field_path: str) -> Tuple[OnlineScoreBand, ...]:
+    if not isinstance(bands_in, list) or not bands_in:
+        raise ValueError(f"{field_path} must be a non-empty list")
+    parsed: List[OnlineScoreBand] = []
+    for i, band in enumerate(bands_in):
+        if not isinstance(band, dict):
+            raise ValueError(f"{field_path}[{i}] must be an object")
+        max_raw = band.get("max_u_avg_ratio")
+        if max_raw is None:
+            max_u = float("inf")
+        else:
+            max_u = float(max_raw)
+        if "score" not in band:
+            raise ValueError(f"{field_path}[{i}].score is required")
+        parsed.append(OnlineScoreBand(max_u_avg_ratio=max_u, score=float(band["score"])))
+    parsed.sort(key=lambda b: b.max_u_avg_ratio)
+    return tuple(parsed)
+
+
+def _parse_comment_score_bands(bands_in: Any, *, field_path: str) -> Tuple[CommentScoreBand, ...]:
+    if not isinstance(bands_in, list) or not bands_in:
+        raise ValueError(f"{field_path} must be a non-empty list")
+    parsed: List[CommentScoreBand] = []
+    for i, band in enumerate(bands_in):
+        if not isinstance(band, dict):
+            raise ValueError(f"{field_path}[{i}] must be an object")
+        max_raw = band.get("max_c_avg_ratio")
+        if max_raw is None:
+            max_c = float("inf")
+        else:
+            max_c = float(max_raw)
+        if "score" not in band:
+            raise ValueError(f"{field_path}[{i}].score is required")
+        parsed.append(CommentScoreBand(max_c_avg_ratio=max_c, score=float(band["score"])))
+    parsed.sort(key=lambda b: b.max_c_avg_ratio)
+    return tuple(parsed)
+
+
+def _parse_like_score_bands(bands_in: Any, *, field_path: str) -> Tuple[LikeScoreBand, ...]:
+    if not isinstance(bands_in, list) or not bands_in:
+        raise ValueError(f"{field_path} must be a non-empty list")
+    parsed: List[LikeScoreBand] = []
+    for i, band in enumerate(bands_in):
+        if not isinstance(band, dict):
+            raise ValueError(f"{field_path}[{i}] must be an object")
+        max_raw = band.get("max_l_avg_ratio")
+        if max_raw is None:
+            max_l = float("inf")
+        else:
+            max_l = float(max_raw)
+        if "score" not in band:
+            raise ValueError(f"{field_path}[{i}].score is required")
+        parsed.append(LikeScoreBand(max_l_avg_ratio=max_l, score=float(band["score"])))
+    parsed.sort(key=lambda b: b.max_l_avg_ratio)
+    return tuple(parsed)
 
 
 def parse_demand_score_config(raw: Optional[Dict[str, Any]]) -> DemandScoreConfig:
@@ -246,6 +376,27 @@ def parse_demand_score_config(raw: Optional[Dict[str, Any]]) -> DemandScoreConfi
         parsed_bands.sort(key=lambda b: b.max_ratio)
         kwargs["score_bands"] = tuple(parsed_bands)
 
+    online_bands_in = raw.get("online_score_bands")
+    if online_bands_in is not None:
+        kwargs["online_score_bands"] = _parse_online_score_bands(
+            online_bands_in,
+            field_path="demand_score.online_score_bands",
+        )
+
+    comment_bands_in = raw.get("comment_score_bands")
+    if comment_bands_in is not None:
+        kwargs["comment_score_bands"] = _parse_comment_score_bands(
+            comment_bands_in,
+            field_path="demand_score.comment_score_bands",
+        )
+
+    like_bands_in = raw.get("like_score_bands")
+    if like_bands_in is not None:
+        kwargs["like_score_bands"] = _parse_like_score_bands(
+            like_bands_in,
+            field_path="demand_score.like_score_bands",
+        )
+
     return DemandScoreConfig(**kwargs)
 
 
@@ -266,10 +417,10 @@ class SchedulingStrategyTier:
 
 # 文档默认：≥80→M/80%，60–79→M/65%，40–59→min(M,1)/50%，20–39→min(M,1)/25%，<20→0/0%
 DEFAULT_SCHEDULING_STRATEGY_TIERS: Tuple[SchedulingStrategyTier, ...] = (
-    SchedulingStrategyTier(min_demand_score=80.0, target_accounts="M", probability=0.80),
-    SchedulingStrategyTier(min_demand_score=60.0, target_accounts="M", probability=0.65),
-    SchedulingStrategyTier(min_demand_score=40.0, target_accounts="min_M_1", probability=0.50),
-    SchedulingStrategyTier(min_demand_score=20.0, target_accounts="min_M_1", probability=0.25),
+    SchedulingStrategyTier(min_demand_score=80.0, target_accounts="M", probability=0.70),
+    SchedulingStrategyTier(min_demand_score=60.0, target_accounts="M", probability=0.55),
+    SchedulingStrategyTier(min_demand_score=40.0, target_accounts="min_M_1", probability=0.40),
+    SchedulingStrategyTier(min_demand_score=20.0, target_accounts="min_M_1", probability=0.15),
     SchedulingStrategyTier(min_demand_score=0.0, target_accounts="zero", probability=0.00),
 )
 

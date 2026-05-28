@@ -164,6 +164,22 @@ def _float(data: Dict[str, Any], key: str, default: float = 0.0) -> float:
         return default
 
 
+def _metrics_block(data: Dict[str, Any]) -> Dict[str, Any]:
+    """``payload.data.metrics`` 或扁平 ``data``（兼容旧格式）。"""
+    metrics = data.get("metrics")
+    if isinstance(metrics, dict):
+        return metrics
+    return data
+
+
+def _percentages_block(data: Dict[str, Any]) -> Dict[str, Any]:
+    """``payload.data.percentages``。"""
+    percentages = data.get("percentages")
+    if isinstance(percentages, dict):
+        return percentages
+    return {}
+
+
 def parse_live_room_record(hash_field: str, raw_value: Any) -> Optional[AutoLiveRoomRecord]:
     """解析 ``auto_live:live_rooms`` 单条 hash 值。"""
     obj = _decode_json(raw_value)
@@ -280,15 +296,21 @@ def metrics_payload_to_snapshot(
     if not isinstance(data, dict):
         data = {}
 
-    avg_online = _float(data, "averageOnlineWatchUvPerMinute")
-    if avg_online <= 0:
-        avg_online = _float(data, "onlineWatchUv")
-    if avg_online <= 0:
-        avg_online = _float(data, "peakOnlineWatchUv")
+    metrics = _metrics_block(data)
+    percentages = _percentages_block(data)
 
-    cum_comments = _int(data, "cumulativeCommentPv")
-    cum_likes = _int(data, "cumulativeLikePv")
-    cum_follows = _int(data, "cumulativeNewFollowUv")
+    # 在线人数得分：仅 Redis metrics.onlineWatchUv
+    avg_online = _float(metrics, "onlineWatchUv")
+
+    # 评论率得分：仅 Redis percentages.comment_user_rate
+    comment_user_rate = _float(percentages, "comment_user_rate")
+
+    # 点赞率得分：仅 Redis percentages.like_user_rate
+    like_user_rate = _float(percentages, "like_user_rate")
+
+    cum_comments = _int(metrics, "cumulativeCommentPv")
+    cum_likes = _int(metrics, "cumulativeLikePv")
+    cum_follows = _int(metrics, "cumulativeNewFollowUv")
 
     if prev_cumulative:
         comments_5m = max(0, cum_comments - prev_cumulative.get("cumulativeCommentPv", 0))
@@ -299,20 +321,17 @@ def metrics_payload_to_snapshot(
         likes_5m = 0
         new_follows_5m = 0
 
-    # 近 5min 评论率/点赞率：与文档口径一致，为近 5min 增量 / 平均在线人数（0.30% → 0.003）
-    denom = max(avg_online, 1.0)
-    comment_rate = comments_5m / denom
-    like_rate = likes_5m / denom
-
     snap = LiveMetricsSnapshot(
         room_id=live_id,
         avg_online_users=avg_online,
         comments_5m=comments_5m,
         likes_5m=likes_5m,
-        comment_rate=comment_rate,
-        like_rate=like_rate,
-        heat_total=_float(data, "cumulativeHotQuota"),
-        exposure_users=_int(data, "impressionUv"),
+        comment_rate=comment_user_rate,
+        comment_user_rate=comment_user_rate,
+        like_rate=like_user_rate,
+        like_user_rate=like_user_rate,
+        heat_total=_float(metrics, "cumulativeHotQuota"),
+        exposure_users=_int(metrics, "impressionUv"),
         new_follows_5m=new_follows_5m,
     )
     cumulative: CumulativeSnapshot = {
@@ -326,21 +345,8 @@ def metrics_payload_to_snapshot(
         snap=snap,
         prev_cumulative=prev_cumulative,
         interval_sec=interval_sec,
-        avg_online_source=_online_field_used(data, avg_online),
     )
     return snap, cumulative
-
-
-def _online_field_used(data: Dict[str, Any], avg_online: float) -> str:
-    if avg_online <= 0:
-        return "none"
-    if _float(data, "averageOnlineWatchUvPerMinute") == avg_online:
-        return "averageOnlineWatchUvPerMinute"
-    if _float(data, "onlineWatchUv") == avg_online:
-        return "onlineWatchUv"
-    if _float(data, "peakOnlineWatchUv") == avg_online:
-        return "peakOnlineWatchUv"
-    return "unknown"
 
 
 def _log_metrics_snapshot(
@@ -350,9 +356,10 @@ def _log_metrics_snapshot(
     snap: LiveMetricsSnapshot,
     prev_cumulative: Optional[CumulativeSnapshot],
     interval_sec: float,
-    avg_online_source: str,
 ) -> None:
     """记录 Redis 原始字段 → 调度指标的映射（实验观测用）。"""
+    metrics = _metrics_block(data)
+    percentages = _percentages_block(data)
     first_cycle = prev_cumulative is None
     logger.info(
         "[调度指标][Redis→Snapshot] live_id=%s interval=%.0fs first_cycle=%s",
@@ -361,36 +368,40 @@ def _log_metrics_snapshot(
         first_cycle,
     )
     logger.info(
-        "  在线人数: field=%s raw(averageOnlineWatchUvPerMinute=%s onlineWatchUv=%s peakOnlineWatchUv=%s) "
-        "→ avg_online_users=%.2f",
-        avg_online_source,
-        data.get("averageOnlineWatchUvPerMinute"),
-        data.get("onlineWatchUv"),
-        data.get("peakOnlineWatchUv"),
+        "  在线人数: field=onlineWatchUv raw=%s → avg_online_users=%.2f",
+        metrics.get("onlineWatchUv"),
         snap.avg_online_users,
     )
     logger.info(
-        "  评论: raw(cumulativeCommentPv=%s cumulativeCommentUv=%s) prev=%s → comments_5m=%d comment_rate=%.6f",
-        data.get("cumulativeCommentPv"),
-        data.get("cumulativeCommentUv"),
-        (prev_cumulative or {}).get("cumulativeCommentPv"),
-        snap.comments_5m,
-        snap.comment_rate,
+        "  评论用户率: field=comment_user_rate raw=%s → comment_user_rate=%.6f",
+        percentages.get("comment_user_rate"),
+        snap.comment_user_rate,
     )
     logger.info(
-        "  点赞: raw(cumulativeLikePv=%s likeUv=%s) prev=%s → likes_5m=%d like_rate=%.6f",
-        data.get("cumulativeLikePv"),
-        data.get("likeUv"),
+        "  点赞用户率: field=like_user_rate raw=%s → like_user_rate=%.6f",
+        percentages.get("like_user_rate"),
+        snap.like_user_rate,
+    )
+    logger.info(
+        "  评论增量: raw(cumulativeCommentPv=%s cumulativeCommentUv=%s) prev=%s → comments_5m=%d",
+        metrics.get("cumulativeCommentPv"),
+        metrics.get("cumulativeCommentUv"),
+        (prev_cumulative or {}).get("cumulativeCommentPv"),
+        snap.comments_5m,
+    )
+    logger.info(
+        "  点赞增量: raw(cumulativeLikePv=%s likeUv=%s) prev=%s → likes_5m=%d",
+        metrics.get("cumulativeLikePv"),
+        metrics.get("likeUv"),
         (prev_cumulative or {}).get("cumulativeLikePv"),
         snap.likes_5m,
-        snap.like_rate,
     )
     logger.info(
         "  P1: heat(cumulativeHotQuota)=%s exposure(impressionUv)=%s new_follows(cumulativeNewFollowUv)=%s "
         "→ heat_total=%.1f exposure_users=%d new_follows_5m=%d",
-        data.get("cumulativeHotQuota"),
-        data.get("impressionUv"),
-        data.get("cumulativeNewFollowUv"),
+        metrics.get("cumulativeHotQuota"),
+        metrics.get("impressionUv"),
+        metrics.get("cumulativeNewFollowUv"),
         snap.heat_total,
         snap.exposure_users,
         snap.new_follows_5m,
