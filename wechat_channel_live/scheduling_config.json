@@ -50,9 +50,19 @@
     "max_concurrent_devices": 0,
     "multi_room_per_device": true,
     "max_rooms_per_device_per_cycle": 0,
-    "device_startup_stagger_sec": 0,
-    "concurrent_min_stagger_sec": 1,
-    "send_initial_message_on_enter": false
+    "device_startup_stagger_sec": 2,
+    "concurrent_min_stagger_sec": 15,
+    "send_initial_message_on_enter": false,
+    "dual_appium_server": true,
+    "appium_base_port": 4723,
+    "serial_session_bootstrap": true,
+    "session_bootstrap_interval_sec": 15,
+    "appium_session_caps": {
+      "uiautomator2ServerInstallTimeout": 120000,
+      "adbInstallTimeout": 120000,
+      "settingsAppStartupTimeout": 30000,
+      "adbSettingsAppLaunchTimeout": 30000
+    }
   },
   "demand_score": {
     "weight_comment": 0.5,
@@ -110,7 +120,8 @@
       "device_id": "ADDK6R4B25004242",
       "account_ids": ["wx_001"],
       "enabled": true,
-      "system_port": 8200
+      "system_port": 8200,
+      "appium_port": 4723
     },
     {
       "device_id": "e4acfeba",
@@ -118,7 +129,7 @@
       "enabled": true,
       "system_port": 8201,
       "appium_host": "",
-      "appium_port": null,
+      "appium_port": 4724,
       "wechat_ui": {
         "live_message_send": [980, 2180]
       }

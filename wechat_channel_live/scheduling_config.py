@@ -72,6 +72,14 @@ class RpaConcurrencyConfig:
     concurrent_min_stagger_sec: float = 15.0
     # 进房后是否发言（文案由 live_comment.resolve_live_comment 生成，不在此配置）
     send_initial_message_on_enter: bool = False
+    # 方案 D：多设备时各用独立 Appium Server 端口（appium_base_port + 设备序号）
+    dual_appium_server: bool = True
+    appium_base_port: int = 4723
+    # 并发子进程启动前，主进程串行预建会话（安装 Settings / uiautomator2，避免双机同时撞 5s 超时）
+    serial_session_bootstrap: bool = True
+    session_bootstrap_interval_sec: float = 15.0
+    # 合并进 desired_caps，缓解「Appium Settings app is not running after 5000ms」
+    appium_session_caps: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -189,6 +197,16 @@ def build_behavior_c_config(cfg: SchedulingConfig) -> Any:
     return parse_behavior_c_config(raw)
 
 
+def default_appium_session_caps() -> Dict[str, Any]:
+    """UiAutomator2 建会话默认超时（毫秒），可通过 ``rpa.appium_session_caps`` 覆盖。"""
+    return {
+        "uiautomator2ServerInstallTimeout": 120000,
+        "adbInstallTimeout": 120000,
+        "settingsAppStartupTimeout": 30000,
+        "adbSettingsAppLaunchTimeout": 30000,
+    }
+
+
 def build_rpa_concurrency_config(cfg: SchedulingConfig) -> RpaConcurrencyConfig:
     """从 ``SchedulingConfig.rpa`` 解析 RPA 运行时策略。"""
     raw = cfg.rpa or {}
@@ -196,6 +214,10 @@ def build_rpa_concurrency_config(cfg: SchedulingConfig) -> RpaConcurrencyConfig:
     if send_initial is None:
         legacy = (cfg.wechat_ui or {}).get("send_initial_message_on_enter")
         send_initial = bool(legacy) if legacy is not None else False
+    caps_raw = raw.get("appium_session_caps")
+    session_caps = default_appium_session_caps()
+    if isinstance(caps_raw, dict):
+        session_caps.update(caps_raw)
     return RpaConcurrencyConfig(
         concurrent_devices=bool(raw.get("concurrent_devices", False)),
         max_concurrent_devices=max(0, int(raw.get("max_concurrent_devices", 0))),
@@ -204,7 +226,44 @@ def build_rpa_concurrency_config(cfg: SchedulingConfig) -> RpaConcurrencyConfig:
         device_startup_stagger_sec=max(0.0, float(raw.get("device_startup_stagger_sec", 2.0))),
         concurrent_min_stagger_sec=max(0.0, float(raw.get("concurrent_min_stagger_sec", 15.0))),
         send_initial_message_on_enter=bool(send_initial),
+        dual_appium_server=bool(raw.get("dual_appium_server", True)),
+        appium_base_port=max(1, int(raw.get("appium_base_port", 4723))),
+        serial_session_bootstrap=bool(raw.get("serial_session_bootstrap", True)),
+        session_bootstrap_interval_sec=max(
+            0.0, float(raw.get("session_bootstrap_interval_sec", 15.0))
+        ),
+        appium_session_caps=session_caps,
     )
+
+
+def resolve_device_appium_port(
+    device: DeviceConfig,
+    index: int,
+    rpa_cfg: RpaConcurrencyConfig,
+    *,
+    concurrent: bool,
+) -> int:
+    """解析设备 Appium 端口：显式配置优先；并发且 dual_appium_server 时 base_port + index。"""
+    if device.appium_port is not None:
+        return int(device.appium_port)
+    env_port = os.environ.get("APPIUM_PORT", "").strip()
+    if env_port and not concurrent:
+        return int(env_port)
+    if concurrent and rpa_cfg.dual_appium_server:
+        return int(rpa_cfg.appium_base_port) + int(index)
+    return int(rpa_cfg.appium_base_port)
+
+
+def merge_appium_extra_caps(
+    device: DeviceConfig,
+    rpa_cfg: Optional[RpaConcurrencyConfig] = None,
+) -> Dict[str, Any]:
+    """设备 appium_caps + 全局 rpa.appium_session_caps。"""
+    merged: Dict[str, Any] = {}
+    if rpa_cfg is not None:
+        merged.update(dict(rpa_cfg.appium_session_caps or {}))
+    merged.update(dict(device.appium_caps or {}))
+    return merged
 
 
 # ---------------------------------------------------------------------------
@@ -341,20 +400,20 @@ def resolve_appium_connect_kwargs(
     index: int = 0,
     auto_start_server: bool = True,
     check_plugin: bool = False,
+    rpa_cfg: Optional[RpaConcurrencyConfig] = None,
+    concurrent: bool = False,
 ) -> Dict[str, Any]:
     """从设备配置 + 环境变量组装 Appium 连接参数（统一入口）。"""
+    rpa_cfg = rpa_cfg or RpaConcurrencyConfig()
     host = (device.appium_host or "").strip() or os.environ.get("APPIUM_HOST", "127.0.0.1")
-    if device.appium_port is not None:
-        port = int(device.appium_port)
-    else:
-        port = int(os.environ.get("APPIUM_PORT", "4723"))
+    port = resolve_device_appium_port(device, index, rpa_cfg, concurrent=concurrent)
     system_port = device.system_port if device.system_port is not None else 8200 + index
     return {
         "host": host,
         "port": port,
         "device": device.device_id,
         "system_port": system_port,
-        "extra_caps": dict(device.appium_caps or {}),
+        "extra_caps": merge_appium_extra_caps(device, rpa_cfg),
         "auto_start_server": auto_start_server,
         "check_plugin": check_plugin,
     }
@@ -528,7 +587,13 @@ def _default_config_raw() -> Dict[str, Any]:
             "multi_room_per_device": True,
             "max_rooms_per_device_per_cycle": 0,
             "device_startup_stagger_sec": 2.0,
+            "concurrent_min_stagger_sec": 15.0,
             "send_initial_message_on_enter": False,
+            "dual_appium_server": True,
+            "appium_base_port": 4723,
+            "serial_session_bootstrap": True,
+            "session_bootstrap_interval_sec": 15.0,
+            "appium_session_caps": default_appium_session_caps(),
         },
         "devices": [
             {

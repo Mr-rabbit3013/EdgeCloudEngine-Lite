@@ -109,6 +109,66 @@ def build_wechat_desired_caps(
     return caps
 
 
+def warmup_appium_session(
+    ui: WeChatLiveUIConfig,
+    *,
+    host: Optional[str] = None,
+    port: Optional[int] = None,
+    device: Optional[str] = None,
+    system_port: Optional[int] = None,
+    extra_caps: Optional[Dict[str, Any]] = None,
+    base_path: str = "/",
+    auto_start_server: bool = True,
+    check_plugin: bool = False,
+    wait_seconds: int = 10,
+) -> str:
+    """
+    串行预建 Appium 会话：仅完成 UiAutomator2/Settings 安装与握手后立即释放。
+
+    用于多设备并发前在主进程按设备依次 warmup，降低 ``Appium Settings app is not running`` 概率。
+    不启动微信、不导航。
+    """
+    load_sdk_env()
+
+    from auto_engine_client.api.appium.automator import init_appium, stop_webdriver
+    from auto_engine_client.drivers.appium_impl import ensure_appium_environment
+
+    from wechat_channel_live.scheduling_config import resolve_device_serial
+
+    host = os.environ.get("APPIUM_HOST", "127.0.0.1") if host is None else host
+    port = int(os.environ.get("APPIUM_PORT", "4723")) if port is None else int(port)
+    device = resolve_device_serial(device)
+
+    logger.info(
+        "[bootstrap][warmup] device=%s appium=%s:%s systemPort=%s",
+        device,
+        host,
+        port,
+        system_port,
+    )
+
+    ensure_appium_environment(
+        host=host,
+        port=port,
+        base_path=base_path,
+        auto_start_server=auto_start_server,
+        check_plugin=check_plugin,
+        wait_seconds=wait_seconds,
+    )
+    caps = build_wechat_desired_caps(
+        device,
+        ui,
+        system_port=system_port,
+        extra_caps=extra_caps,
+        force_app_launch=False,
+    )
+    init_appium(remote_url=f"http://{host}:{port}/wd/hub", desired_caps=caps)
+    time.sleep(1.0)
+    stop_webdriver()
+    logger.info("[bootstrap][warmup] device=%s 预建会话完成并已释放", device)
+    return device
+
+
 def bootstrap_appium_to_live_search(
     ui: WeChatLiveUIConfig,
     *,

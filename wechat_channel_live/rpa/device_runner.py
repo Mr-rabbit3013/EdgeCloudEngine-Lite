@@ -20,6 +20,7 @@ from wechat_channel_live.scheduling_config import (
     build_wechat_live_ui,
     load_scheduling_config,
     resolve_appium_connect_kwargs,
+    resolve_device_appium_port,
     resolve_live_room_search_name,
     resolve_send_initial_message,
     with_live_room_search,
@@ -257,7 +258,7 @@ def build_device_rpa_jobs(
         device_assignments = _assignments_for_device(cycle.assignments, device)
         serialized = [serialize_assignment(a) for a in device_assignments]
         system_port = device.system_port if device.system_port is not None else 8200 + index
-        appium_port = device.appium_port if device.appium_port is not None else 4723
+        appium_port = resolve_device_appium_port(device, index, rpa_cfg, concurrent=concurrent)
         jobs.append(
             DeviceRpaJob(
                 device_id=device.device_id,
@@ -272,7 +273,7 @@ def build_device_rpa_jobs(
                 appium_port=appium_port,
                 system_port=system_port,
                 device_index=index,
-                appium_auto_start_server=(index == 0) if concurrent else True,
+                appium_auto_start_server=not concurrent,
                 multi_room_per_device=rpa_cfg.multi_room_per_device,
                 max_rooms_per_device_per_cycle=rpa_cfg.max_rooms_per_device_per_cycle,
                 participation_gates=participation_gates,
@@ -549,10 +550,19 @@ def _run_rpa_on_device_impl(
 
         comment_store = BehaviorCCommentStore()
 
+    devs = active_devices(cfg)
+    concurrent = rpa_cfg.concurrent_devices and len(devs) > 1
+    device_index = next(
+        (i for i, d in enumerate(devs) if d.device_id == device.device_id),
+        0,
+    )
     bootstrap_kwargs = resolve_appium_connect_kwargs(
         device,
+        index=device_index,
         auto_start_server=appium_auto_start_server,
         check_plugin=False,
+        rpa_cfg=rpa_cfg,
+        concurrent=concurrent,
     )
     if appium_host:
         bootstrap_kwargs["host"] = appium_host
