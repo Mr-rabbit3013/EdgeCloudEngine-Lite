@@ -19,10 +19,10 @@
         {
           "type": "release",
           "account_id": "wx_001",
-          "room_id": "2042917295336542461",
-          "reason": "直播间需求评分回落: 60.0 < 100.0 - 15.0，回收账号",
+          "room_id": "2042917651550453953",
+          "reason": "直播间需求评分回落: 36.0 < 100.0 - 15.0，回收账号",
           "cooldown_minutes": 10,
-          "released_at": 1779873496.8843908,
+          "released_at": 1779938032.9233847,
           "exit_live_room": {
             "ok": true,
             "clicked": true
@@ -40,32 +40,88 @@
         "wx_002"
       ],
       "artifacts": null,
-      "navigation_ok": null,
+      "navigation_ok": true,
       "participation_gates": [],
-      "behavior_a": [],
-      "behavior_a_exec": [],
-      "behavior_b": [],
-      "behavior_b_exec": [],
-      "behavior_c": [],
-      "behavior_c_exec": [],
-      "account_policy_events": [
+      "behavior_a": [
         {
-          "type": "release",
-          "account_id": "wx_002",
-          "room_id": "2042917358620569775",
-          "reason": "直播间需求评分回落: 60.0 < 100.0 - 15.0，回收账号",
-          "cooldown_minutes": 10,
-          "released_at": 1779873511.805107,
-          "exit_live_room": {
-            "ok": true,
-            "clicked": true
-          }
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917358620569775",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_a",
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_a",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.9254,
+          "participation_prob": 0.8
         }
       ],
-      "exit_live_room": {
-        "ok": true,
-        "clicked": true
-      }
+      "behavior_a_exec": [],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917358620569775",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_b",
+          "action": "text_comment",
+          "text": "先看主播怎么打",
+          "reason": "host_topic_reply:water_B:topic_reply",
+          "delay": 2.6949097579189125,
+          "p_hit": true,
+          "p_roll": 0.402,
+          "participation_prob": 0.8
+        }
+      ],
+      "behavior_b_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_b"
+        }
+      ],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917358620569775",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_c",
+          "action": "text_comment",
+          "text": "看着还行",
+          "reason": "natural_comment_reply:water_C:user_echo",
+          "delay": 0.6955471677984437,
+          "p_hit": true,
+          "p_roll": 0.0862,
+          "participation_prob": 0.8
+        }
+      ],
+      "behavior_c_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_c"
+        }
+      ],
+      "account_policy_events": [
+        {
+          "type": "message",
+          "account_id": "wx_002"
+        },
+        {
+          "type": "message",
+          "account_id": "wx_002"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
     }
   ],
   "participation_gates": []

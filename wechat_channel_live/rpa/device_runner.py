@@ -132,46 +132,65 @@ def _assignments_for_device(assignments: List[Any], device: DeviceConfig) -> Lis
     return [a for a in assignments if a.account.id in allowed]
 
 
+def _behavior_report_keys(behavior_kind: str) -> tuple[str, str]:
+    if behavior_kind == "behavior_c":
+        return "behavior_c", "behavior_c_exec"
+    if behavior_kind == "behavior_b":
+        return "behavior_b", "behavior_b_exec"
+    return "behavior_a", "behavior_a_exec"
+
+
+def _record_phase_to_report(
+    device_report: dict,
+    phase: Any,
+    assignment: Dict[str, Any],
+    room_id: str,
+) -> tuple[str, str]:
+    from wechat_channel_live.behavior_planning import BehaviorPhaseResult
+
+    assert isinstance(phase, BehaviorPhaseResult)
+    report_key, exec_key = _behavior_report_keys(phase.behavior_kind)
+    device_report[report_key].append(
+        {
+            "assignment": {
+                "account_id": assignment["account_id"],
+                "room_id": room_id,
+                "participation_prob": assignment.get("participation_prob"),
+            },
+            "behavior": phase.behavior_kind,
+            "action": phase.plan.action.value,
+            "text": phase.plan.text,
+            "reason": phase.plan.reason_trace,
+            "delay": phase.plan.delay_before_execute_sec,
+            "p_hit": phase.p_hit,
+            "p_roll": round(phase.p_roll, 4),
+            "participation_prob": round(phase.participation_prob, 4),
+        }
+    )
+    return report_key, exec_key
+
+
+def prepare_device_rpa_assignments(
+    assignments: List[Dict[str, Any]],
+    participation_gates: Optional[List[Dict[str, Any]]] = None,
+) -> tuple[List[Dict[str, Any]], List[dict]]:
+    """
+    准备设备 RPA 任务列表：不再用「整段 RPA 一次 P」过滤。
+
+    行为 A/B/C 在进房后各自按共用 P 独立掷骰（见 ``plan_behavior_abc_sequence``）。
+    ``participation_gates`` 若由主进程传入则原样写入报告（兼容旧字段）。
+    """
+    if participation_gates is not None:
+        return list(assignments), list(participation_gates)
+    return list(assignments), []
+
+
 def split_assignments_by_participation_gates(
     assignments: List[Dict[str, Any]],
     participation_gates: Optional[List[Dict[str, Any]]] = None,
 ) -> tuple[List[Dict[str, Any]], List[dict]]:
-    """按 P 门控结果拆分；若已预掷骰则复用，避免子进程再次随机。"""
-    if participation_gates is None:
-        return _gate_assignments_by_participation_prob(assignments)
-
-    gate_by_key = {(g["account_id"], g["room_id"]): g for g in participation_gates}
-    gates: List[dict] = []
-    passed: List[Dict[str, Any]] = []
-    for assignment in assignments:
-        gate = gate_by_key.get((assignment["account_id"], assignment["room_id"]))
-        if gate is None:
-            continue
-        gates.append(gate)
-        if gate.get("execute_rpa"):
-            passed.append(assignment)
-    return passed, gates
-
-
-def _gate_assignments_by_participation_prob(
-    assignments: List[Dict[str, Any]],
-) -> tuple[List[Dict[str, Any]], List[dict]]:
-    from wechat_channel_live.triggers import roll_rpa_execution
-
-    passed: List[Dict[str, Any]] = []
-    gates: List[dict] = []
-    for assignment in assignments:
-        gate_result = roll_rpa_execution(
-            account_id=assignment["account_id"],
-            room_id=assignment["room_id"],
-            participation_prob=float(assignment["participation_prob"]),
-            nickname=assignment.get("account_id", ""),
-            room_name=assignment.get("room_name") or assignment["room_id"],
-        )
-        gates.append(gate_result.to_dict())
-        if gate_result.execute_rpa:
-            passed.append(assignment)
-    return passed, gates
+    """兼容旧名：等价于 ``prepare_device_rpa_assignments``。"""
+    return prepare_device_rpa_assignments(assignments, participation_gates)
 
 
 def _limit_assignments_for_device(
@@ -413,7 +432,9 @@ def _run_rpa_on_device_impl(
         log_rpa_behavior_decision,
         mark_behavior_b_topic_responded,
         mark_behavior_c_comment_responded,
-        resolve_abc_behavior_plan,
+        plan_behavior_a_phase,
+        plan_behavior_b_phase,
+        plan_behavior_c_phase,
     )
     from wechat_channel_live.models import BehaviorAContext, LiveRoomRuntimeSnapshot
     from wechat_channel_live.scheduling_config import build_behavior_b_config, build_behavior_c_config
@@ -477,27 +498,25 @@ def _run_rpa_on_device_impl(
             ",".join(sorted(due_exit_accounts)),
         )
     else:
-        rpa_assignments, device_participation_gates = split_assignments_by_participation_gates(
+        rpa_assignments, device_participation_gates = prepare_device_rpa_assignments(
             device_assignments,
             participation_gates,
         )
         device_report["participation_gates"] = device_participation_gates
+        rpa_assignments = _limit_assignments_for_device(rpa_assignments, cfg, rpa_cfg)
 
         if not rpa_assignments:
             logger.info(
-                "[调度决策][RPA][参与概率P] device=%s 本轮全部未命中，跳过 RPA（不启动 Appium）",
+                "[调度决策][RPA] device=%s 无有效分配任务，跳过 Appium",
                 device.device_id,
             )
-            device_report["rpa_skipped"] = "participation_prob_gate_all_miss"
+            device_report["rpa_skipped"] = "no_assignments"
             return device_report
 
-        rpa_assignments = _limit_assignments_for_device(rpa_assignments, cfg, rpa_cfg)
-
         logger.info(
-            "[调度决策][RPA][参与概率P] device=%s 命中 %d/%d 条，启动 Appium（多直播间=%s execute_plan=%s）",
+            "[调度决策][RPA] device=%s 分配 %d 条，启动 Appium（A→B→C 各自掷P 多直播间=%s execute_plan=%s）",
             device.device_id,
             len(rpa_assignments),
-            len(device_assignments),
             rpa_cfg.multi_room_per_device,
             execute_plan,
         )
@@ -728,57 +747,53 @@ def _run_rpa_on_device_impl(
                 ),
                 account=snap,
             )
-            resolution = resolve_abc_behavior_plan(
-                ctx=ctx,
-                assignment=assignment,
-                a_engine=engine,
-                b_engine=b_engine,
-                c_engine=c_engine,
-                b_cfg=behavior_b_cfg,
-                c_cfg=behavior_c_cfg,
-                topic_store=topic_store,
-                comment_store=comment_store,
-                cfg=cfg,
-            )
-            plan = resolution.plan
-            behavior_kind = resolution.behavior_kind
-            active_engine = resolution.engine
-            log_rpa_behavior_decision(
-                account_id=assignment["account_id"],
-                room_id=room_id,
-                room_name=room_name,
-                behavior_kind=behavior_kind,
-                plan=plan,
-                continuation=bool(assignment.get("continuation")),
-                execute_plan=execute_plan,
-                device_id=device.device_id,
-                skipped_c_reason=resolution.skipped_c_reason,
-                skipped_b_reason=resolution.skipped_b_reason,
-            )
-            entry = {
-                "assignment": {
-                    "account_id": assignment["account_id"],
-                    "room_id": room_id,
-                    "participation_prob": assignment.get("participation_prob"),
-                },
-                "behavior": behavior_kind,
-                "action": plan.action.value,
-                "text": plan.text,
-                "reason": plan.reason_trace,
-                "delay": plan.delay_before_execute_sec,
-            }
-            if behavior_kind == "behavior_c":
-                report_key = "behavior_c"
-                exec_key = "behavior_c_exec"
-            elif behavior_kind == "behavior_b":
-                report_key = "behavior_b"
-                exec_key = "behavior_b_exec"
-            else:
-                report_key = "behavior_a"
-                exec_key = "behavior_a_exec"
-            device_report[report_key].append(entry)
+            def _refresh_ctx() -> BehaviorAContext:
+                s = pool.get_runtime_snapshot(assignment["account_id"])
+                if s is None:
+                    return ctx
+                return BehaviorAContext(
+                    room=LiveRoomRuntimeSnapshot(
+                        room_id=room_id,
+                        demand_score=score,
+                        danmu_density_metric=0.0,
+                        like_rate_5m=0.0,
+                    ),
+                    account=s,
+                )
 
-            if execute_plan:
+            def _run_phase(phase: Any, *, phase_order: str, ignore_min_gap: bool = False) -> None:
+                plan = phase.plan
+                behavior_kind = phase.behavior_kind
+                active_engine = phase.engine
+                log_rpa_behavior_decision(
+                    account_id=assignment["account_id"],
+                    room_id=room_id,
+                    room_name=room_name,
+                    behavior_kind=behavior_kind,
+                    plan=plan,
+                    continuation=bool(assignment.get("continuation")),
+                    execute_plan=execute_plan,
+                    device_id=device.device_id,
+                    p_hit=phase.p_hit,
+                    p_roll=phase.p_roll,
+                    participation_prob=phase.participation_prob,
+                    phase_order=phase_order,
+                )
+                _, exec_key = _record_phase_to_report(device_report, phase, assignment, room_id)
+
+                if not execute_plan:
+                    logger.info(
+                        "[调度决策][RPA][行为执行] 账号=%s 仅计划 %s action=%s text=%r",
+                        assignment["account_id"],
+                        behavior_kind_label(behavior_kind),
+                        plan.action.value,
+                        plan.text,
+                    )
+                    device_report[exec_key].append(
+                        {"account_id": assignment["account_id"], "skipped": "未加 --execute-plan"}
+                    )
+                    return
+
                 ok = False
                 if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
                     if ui.live_comment_edit_hint:
@@ -800,14 +815,6 @@ def _run_rpa_on_device_impl(
                             resolved_device,
                             text=plan.text,
                         )
-                        if ok:
-                            logger.info(
-                                "[调度决策][RPA][行为执行] 账号=%s 直播间=%s %s 直播间内发评 text=%r",
-                                assignment["account_id"],
-                                room_id,
-                                behavior_kind_label(behavior_kind),
-                                plan.text,
-                            )
                     else:
                         logger.warning(
                             "[调度决策][RPA][行为执行] 账号=%s 跳过发评：未配置 live_comment_edit_hint 或 live_message_send",
@@ -815,19 +822,15 @@ def _run_rpa_on_device_impl(
                         )
                 elif plan.action != BehaviorAActionKind.NONE:
                     logger.warning(
-                        "[调度决策][RPA][行为执行] 账号=%s 本期仅支持发弹幕，跳过 action=%s",
+                        "[调度决策][RPA][行为执行] 账号=%s 跳过不支持的 action=%s",
                         assignment["account_id"],
                         plan.action.value,
-                    )
-                    device_report[exec_key].append(
-                        {
-                            "account_id": assignment["account_id"],
-                            "skipped": f"unsupported_action:{plan.action.value}",
-                        }
                     )
                 else:
                     ok = True
 
+                phase.executed = True
+                phase.ok = ok
                 if plan.action != BehaviorAActionKind.NONE:
                     logger.info(
                         "[调度决策][RPA][行为执行] 账号=%s 直播间=%s %s action=%s ok=%s",
@@ -865,45 +868,46 @@ def _run_rpa_on_device_impl(
                         )
                     record_successful_message(pool, assignment["account_id"], policy)
                     device_report["account_policy_events"].append(
-                        {
-                            "type": "message",
-                            "account_id": assignment["account_id"],
-                        }
+                        {"type": "message", "account_id": assignment["account_id"]}
                     )
-                    snap_after = pool.get_runtime_snapshot(assignment["account_id"])
-                    if snap_after is not None and snap_after.active_room_id != room_id:
-                        mark_account_enter_room(
-                            pool,
-                            assignment["account_id"],
-                            room_id,
-                            demand_score=score,
-                            policy=policy,
-                        )
-                        device_report["account_policy_events"].append(
-                            {
-                                "type": "enter",
-                                "account_id": assignment["account_id"],
-                                "room_id": room_id,
-                                "demand_score": score,
-                            }
-                        )
-                        logger.info(
-                            "[调度决策][RPA] device=%s 账号=%s 发评后补记在场 room=%s",
-                            device.device_id,
-                            assignment["account_id"],
-                            room_id,
-                        )
-            else:
-                logger.info(
-                    "[调度决策][RPA][行为执行] 账号=%s 仅生成计划未执行（请加 --execute-plan）%s action=%s text=%r",
-                    assignment["account_id"],
-                    behavior_kind_label(behavior_kind),
-                    plan.action.value,
-                    plan.text,
-                )
-                device_report[exec_key].append(
-                    {"account_id": assignment["account_id"], "skipped": "未加 --execute-plan"}
-                )
+
+            aid = assignment["account_id"]
+            phase_a = plan_behavior_a_phase(
+                ctx=ctx,
+                assignment=assignment,
+                a_engine=engine,
+                account_id=aid,
+                room_name=room_name,
+            )
+            _run_phase(phase_a, phase_order="1/3-A")
+            ctx = _refresh_ctx()
+
+            phase_b = plan_behavior_b_phase(
+                ctx=ctx,
+                assignment=assignment,
+                b_engine=b_engine,
+                b_cfg=behavior_b_cfg,
+                topic_store=topic_store,
+                cfg=cfg,
+                ignore_min_gap=True,
+                account_id=aid,
+                room_name=room_name,
+            )
+            _run_phase(phase_b, phase_order="2/3-B")
+            ctx = _refresh_ctx()
+
+            phase_c = plan_behavior_c_phase(
+                ctx=ctx,
+                assignment=assignment,
+                c_engine=c_engine,
+                c_cfg=behavior_c_cfg,
+                comment_store=comment_store,
+                cfg=cfg,
+                ignore_min_gap=True,
+                account_id=aid,
+                room_name=room_name,
+            )
+            _run_phase(phase_c, phase_order="3/3-C")
     except Exception as e:
         logger.exception(
             "[调度决策][RPA] device=%s 执行异常: %s",

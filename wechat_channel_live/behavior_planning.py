@@ -1,24 +1,24 @@
 # -*- coding: utf-8 -*-
-"""行为 A/B/C 计划解析：优先 C → B → A。"""
+"""行为 A/B/C 计划：A 先执行，完成后 B/C 在直播间内各自按共用 P 独立掷骰。"""
 
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from wechat_channel_live.behavior_a import BehaviorAActionKind, BehaviorAEngine, BehaviorAPlan
-from wechat_channel_live.behavior_b import BehaviorBEngine
+from wechat_channel_live.behavior_b import BehaviorBEngine, resolve_effective_participation_prob
 from wechat_channel_live.behavior_b_topic import BehaviorBTopicStore
 from wechat_channel_live.behavior_c import BehaviorCEngine
 from wechat_channel_live.behavior_c_comment import BehaviorCCommentStore
 from wechat_channel_live.config import BehaviorBConfig, BehaviorCConfig
 from wechat_channel_live.models import BehaviorAContext
 from wechat_channel_live.scheduling_config import SchedulingConfig
+from wechat_channel_live.triggers import roll_behavior_participation
 
 logger = logging.getLogger(__name__)
 
-# behavior_kind → 日志展示名
 BEHAVIOR_KIND_LABELS: Dict[str, str] = {
     "behavior_a": "行为A",
     "behavior_b": "行为B",
@@ -27,8 +27,35 @@ BEHAVIOR_KIND_LABELS: Dict[str, str] = {
 
 
 def behavior_kind_label(behavior_kind: str) -> str:
-    """返回 ``行为A`` / ``行为B`` / ``行为C`` 等中文标签。"""
     return BEHAVIOR_KIND_LABELS.get(behavior_kind, behavior_kind)
+
+
+@dataclass
+class BehaviorPhaseResult:
+    """单行为阶段：计划 + 独立 P 掷骰结果。"""
+
+    behavior_kind: str
+    plan: BehaviorAPlan
+    engine: Any
+    participation_prob: float = 0.0
+    p_roll: float = 0.0
+    p_hit: bool = False
+    executed: bool = False
+    ok: bool = False
+    extra: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class AbcBehaviorSequence:
+    """一条 assignment 上 A→B→C 三阶段计划（均在进房之后）。"""
+
+    phases: List[BehaviorPhaseResult] = field(default_factory=list)
+
+    def phase(self, behavior_kind: str) -> Optional[BehaviorPhaseResult]:
+        for p in self.phases:
+            if p.behavior_kind == behavior_kind:
+                return p
+        return None
 
 
 def log_rpa_behavior_decision(
@@ -41,14 +68,12 @@ def log_rpa_behavior_decision(
     continuation: bool = False,
     execute_plan: Optional[bool] = None,
     device_id: str = "",
-    skipped_c_reason: str = "",
-    skipped_b_reason: str = "",
+    p_hit: Optional[bool] = None,
+    p_roll: Optional[float] = None,
+    participation_prob: Optional[float] = None,
+    phase_order: str = "",
 ) -> None:
-    """
-    本轮 RPA 行为判定结果（统一格式，便于 grep ``[本轮行为]``）。
-
-    ``skipped_*_reason`` 为 C/B 未命中时的 ``reason_trace``（命中时留空）。
-    """
+    """本轮 RPA 单行为阶段日志（便于 grep ``[本轮行为]``）。"""
     label = behavior_kind_label(behavior_kind)
     room_disp = (room_name or room_id).strip() or room_id
     exec_hint = ""
@@ -57,15 +82,15 @@ def log_rpa_behavior_decision(
     elif execute_plan is True:
         exec_hint = " 将真机执行" if plan.action != BehaviorAActionKind.NONE else " 无动作"
     cont = "续发" if continuation else "新进房"
-    skip_parts: List[str] = []
-    if skipped_c_reason:
-        skip_parts.append(f"C:{skipped_c_reason}")
-    if skipped_b_reason:
-        skip_parts.append(f"B:{skipped_b_reason}")
-    skip_note = f" 未命中[{'; '.join(skip_parts)}]" if skip_parts else ""
+    p_part = ""
+    if p_hit is not None:
+        p_part = f" P命中={p_hit}"
+        if p_roll is not None and participation_prob is not None:
+            p_part += f" roll={p_roll:.4f} P={participation_prob:.2f}"
+    order_part = f" 顺序={phase_order}" if phase_order else ""
     logger.info(
         "[调度决策][RPA][本轮行为] device=%s 账号=%s 直播间=%s(%s) → %s "
-        "action=%s continuation=%s 原因=%s text=%r%s%s",
+        "action=%s continuation=%s 原因=%s text=%r%s%s%s",
         device_id or "-",
         account_id,
         room_disp,
@@ -76,12 +101,12 @@ def log_rpa_behavior_decision(
         plan.reason_trace or "-",
         plan.text,
         exec_hint,
-        skip_note,
+        p_part,
+        order_part,
     )
 
 
 def summarize_device_behavior_reports(device_report: Dict[str, Any]) -> Dict[str, int]:
-    """从设备 RPA 报告统计各行为条数（含计划未执行）。"""
     counts = {"behavior_a": 0, "behavior_b": 0, "behavior_c": 0, "none": 0}
     for key in ("behavior_a", "behavior_b", "behavior_c"):
         for entry in device_report.get(key) or []:
@@ -96,7 +121,6 @@ def summarize_device_behavior_reports(device_report: Dict[str, Any]) -> Dict[str
 
 
 def log_device_behavior_summary(device_id: str, device_report: Dict[str, Any]) -> None:
-    """单设备本轮 RPA 行为汇总。"""
     counts = summarize_device_behavior_reports(device_report)
     logger.info(
         "[调度决策][RPA][本轮行为][设备汇总] device=%s "
@@ -110,7 +134,6 @@ def log_device_behavior_summary(device_id: str, device_report: Dict[str, Any]) -
 
 
 def log_cycle_behavior_summary(device_reports: List[Dict[str, Any]]) -> None:
-    """整轮 RPA 跨设备行为汇总。"""
     total = {"behavior_a": 0, "behavior_b": 0, "behavior_c": 0, "none": 0}
     for report in device_reports:
         c = summarize_device_behavior_reports(report)
@@ -131,10 +154,244 @@ def water_account_ids_from_config(cfg: SchedulingConfig) -> list[str]:
     return [a.account_id for a in cfg.accounts if a.account_id]
 
 
+def _phase_from_plan(
+    behavior_kind: str,
+    plan: BehaviorAPlan,
+    engine: Any,
+    *,
+    p_hit: bool,
+    p_roll: float,
+    participation_prob: float,
+) -> BehaviorPhaseResult:
+    return BehaviorPhaseResult(
+        behavior_kind=behavior_kind,
+        plan=plan,
+        engine=engine,
+        participation_prob=participation_prob,
+        p_roll=p_roll,
+        p_hit=p_hit,
+    )
+
+
+def _assignment_p_context(
+    assignment: Dict[str, Any],
+    ctx: BehaviorAContext,
+    *,
+    account_id: str = "",
+    nickname: str = "",
+    room_name: str = "",
+) -> tuple[float, bool, str, str, str]:
+    participation_prob = float(assignment.get("participation_prob") or 0.0)
+    continuation = bool(assignment.get("continuation"))
+    room_id = ctx.room.room_id
+    nick = nickname or ctx.account.account_id
+    rname = room_name or room_id
+    return participation_prob, continuation, room_id, nick, rname
+
+
+def plan_behavior_a_phase(
+    *,
+    ctx: BehaviorAContext,
+    assignment: Dict[str, Any],
+    a_engine: BehaviorAEngine,
+    account_id: str = "",
+    nickname: str = "",
+    room_name: str = "",
+) -> BehaviorPhaseResult:
+    """进房后第一阶段：行为 A，独立掷 P。"""
+    p, continuation, room_id, nick, rname = _assignment_p_context(
+        assignment, ctx, account_id=account_id, nickname=nickname, room_name=room_name
+    )
+    p_hit, roll, p_used = roll_behavior_participation(
+        "A",
+        account_id=account_id or ctx.account.account_id,
+        room_id=room_id,
+        participation_prob=p,
+        nickname=nick,
+        room_name=rname,
+    )
+    if p_hit:
+        plan = a_engine.maybe_plan(
+            ctx,
+            higher_priority_pending=False,
+            skip_participation_roll=True,
+            participation_prob=p,
+            continuation=continuation,
+        )
+    else:
+        plan = BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace="participation_roll_miss_a")
+    return _phase_from_plan("behavior_a", plan, a_engine, p_hit=p_hit, p_roll=roll, participation_prob=p_used)
+
+
+def plan_behavior_b_phase(
+    *,
+    ctx: BehaviorAContext,
+    assignment: Dict[str, Any],
+    b_engine: BehaviorBEngine,
+    b_cfg: BehaviorBConfig,
+    topic_store: BehaviorBTopicStore,
+    cfg: SchedulingConfig,
+    ignore_min_gap: bool = True,
+    account_id: str = "",
+    nickname: str = "",
+    room_name: str = "",
+) -> BehaviorPhaseResult:
+    """行为 A 完成后：行为 B（须在直播间），独立掷 P。"""
+    p, _, room_id, nick, rname = _assignment_p_context(
+        assignment, ctx, account_id=account_id, nickname=nickname, room_name=room_name
+    )
+    water_ids = water_account_ids_from_config(cfg)
+    topic = topic_store.evaluate(
+        room_id,
+        cfg=b_cfg,
+        auto_live_raw=cfg.auto_live or {},
+        water_account_ids=water_ids,
+    )
+    b_already = False
+    if topic.trigger_key:
+        b_already = topic_store.account_already_responded(
+            room_id, ctx.account.account_id, topic.trigger_key
+        )
+    eff_p = resolve_effective_participation_prob(
+        ctx.room.demand_score,
+        topic.has_natural_reply,
+        cfg=b_cfg,
+        participation_cfg=b_engine.participation_cfg,
+        participation_prob=p,
+        max_accounts_per_room=b_engine.max_accounts_per_room,
+    )
+    p_hit, roll, p_used = roll_behavior_participation(
+        "B",
+        account_id=account_id or ctx.account.account_id,
+        room_id=room_id,
+        participation_prob=p,
+        nickname=nick,
+        room_name=rname,
+        effective_prob=eff_p,
+    )
+    if p_hit:
+        plan = b_engine.maybe_plan(
+            ctx,
+            topic=topic,
+            skip_participation_roll=True,
+            participation_prob=p,
+            account_already_responded=b_already,
+            ignore_min_gap=ignore_min_gap,
+        )
+    else:
+        plan = BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace="participation_roll_miss_b")
+    return _phase_from_plan("behavior_b", plan, b_engine, p_hit=p_hit, p_roll=roll, participation_prob=p_used)
+
+
+def plan_behavior_c_phase(
+    *,
+    ctx: BehaviorAContext,
+    assignment: Dict[str, Any],
+    c_engine: BehaviorCEngine,
+    c_cfg: BehaviorCConfig,
+    comment_store: BehaviorCCommentStore,
+    cfg: SchedulingConfig,
+    ignore_min_gap: bool = True,
+    account_id: str = "",
+    nickname: str = "",
+    room_name: str = "",
+) -> BehaviorPhaseResult:
+    """行为 A 完成后：行为 C（须在直播间），独立掷 P。"""
+    p, _, room_id, nick, rname = _assignment_p_context(
+        assignment, ctx, account_id=account_id, nickname=nickname, room_name=room_name
+    )
+    water_ids = water_account_ids_from_config(cfg)
+    natural = comment_store.evaluate(
+        room_id,
+        cfg=c_cfg,
+        auto_live_raw=cfg.auto_live or {},
+        water_account_ids=water_ids,
+    )
+    c_already = False
+    if natural.trigger_key:
+        c_already = comment_store.account_already_responded(
+            room_id, ctx.account.account_id, natural.trigger_key
+        )
+    p_hit, roll, p_used = roll_behavior_participation(
+        "C",
+        account_id=account_id or ctx.account.account_id,
+        room_id=room_id,
+        participation_prob=p,
+        nickname=nick,
+        room_name=rname,
+    )
+    if p_hit:
+        plan = c_engine.maybe_plan(
+            ctx,
+            comment=natural,
+            skip_participation_roll=True,
+            participation_prob=p,
+            account_already_responded=c_already,
+            ignore_min_gap=ignore_min_gap,
+        )
+    else:
+        plan = BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace="participation_roll_miss_c")
+    return _phase_from_plan("behavior_c", plan, c_engine, p_hit=p_hit, p_roll=roll, participation_prob=p_used)
+
+
+def plan_behavior_abc_sequence(
+    *,
+    ctx: BehaviorAContext,
+    assignment: Dict[str, Any],
+    a_engine: BehaviorAEngine,
+    b_engine: BehaviorBEngine,
+    c_engine: BehaviorCEngine,
+    b_cfg: BehaviorBConfig,
+    c_cfg: BehaviorCConfig,
+    topic_store: BehaviorBTopicStore,
+    comment_store: BehaviorCCommentStore,
+    cfg: SchedulingConfig,
+    after_a_ignore_min_gap_for_bc: bool = True,
+    account_id: str = "",
+    nickname: str = "",
+    room_name: str = "",
+) -> AbcBehaviorSequence:
+    """一次性规划三阶段（dry-run）；真机 RPA 请分阶段调用 plan_behavior_*_phase。"""
+    phases = [
+        plan_behavior_a_phase(
+            ctx=ctx,
+            assignment=assignment,
+            a_engine=a_engine,
+            account_id=account_id,
+            nickname=nickname,
+            room_name=room_name,
+        ),
+        plan_behavior_b_phase(
+            ctx=ctx,
+            assignment=assignment,
+            b_engine=b_engine,
+            b_cfg=b_cfg,
+            topic_store=topic_store,
+            cfg=cfg,
+            ignore_min_gap=after_a_ignore_min_gap_for_bc,
+            account_id=account_id,
+            nickname=nickname,
+            room_name=room_name,
+        ),
+        plan_behavior_c_phase(
+            ctx=ctx,
+            assignment=assignment,
+            c_engine=c_engine,
+            c_cfg=c_cfg,
+            comment_store=comment_store,
+            cfg=cfg,
+            ignore_min_gap=after_a_ignore_min_gap_for_bc,
+            account_id=account_id,
+            nickname=nickname,
+            room_name=room_name,
+        ),
+    ]
+    return AbcBehaviorSequence(phases=phases)
+
+
+# 兼容旧互斥解析（dry-run 工具若仍引用可保留）
 @dataclass(frozen=True)
 class AbcBehaviorResolution:
-    """C→B→A 行为判定结果（含未命中原因，供 RPA 日志）。"""
-
     plan: BehaviorAPlan
     behavior_kind: str
     engine: Any
@@ -155,89 +412,34 @@ def resolve_abc_behavior_plan(
     comment_store: BehaviorCCommentStore,
     cfg: SchedulingConfig,
 ) -> AbcBehaviorResolution:
-    """
-    返回 ``AbcBehaviorResolution``。
-
-    ``behavior_kind`` 为 ``behavior_c`` / ``behavior_b`` / ``behavior_a``。
-    """
-    participation_prob = assignment.get("participation_prob")
-    continuation = bool(assignment.get("continuation"))
-    room_id = ctx.room.room_id
-    water_ids = water_account_ids_from_config(cfg)
-    skipped_c_reason = ""
-    skipped_b_reason = ""
-
-    if c_cfg.enabled:
-        natural = comment_store.evaluate(
-            room_id,
-            cfg=c_cfg,
-            auto_live_raw=cfg.auto_live or {},
-            water_account_ids=water_ids,
-        )
-        c_already = False
-        if natural.trigger_key:
-            c_already = comment_store.account_already_responded(
-                room_id,
-                ctx.account.account_id,
-                natural.trigger_key,
-            )
-        c_plan = c_engine.maybe_plan(
-            ctx,
-            comment=natural,
-            skip_participation_roll=True,
-            participation_prob=participation_prob,
-            account_already_responded=c_already,
-        )
-        if c_plan.action != BehaviorAActionKind.NONE:
-            return AbcBehaviorResolution(c_plan, "behavior_c", c_engine)
-        skipped_c_reason = c_plan.reason_trace or natural.reason or "behavior_c_not_applicable"
-    else:
-        skipped_c_reason = "behavior_c_disabled"
-
-    if b_cfg.enabled:
-        topic = topic_store.evaluate(
-            room_id,
-            cfg=b_cfg,
-            auto_live_raw=cfg.auto_live or {},
-            water_account_ids=water_ids,
-        )
-        b_already = False
-        if topic.trigger_key:
-            b_already = topic_store.account_already_responded(
-                room_id,
-                ctx.account.account_id,
-                topic.trigger_key,
-            )
-        b_plan = b_engine.maybe_plan(
-            ctx,
-            topic=topic,
-            skip_participation_roll=True,
-            participation_prob=participation_prob,
-            account_already_responded=b_already,
-        )
-        if b_plan.action != BehaviorAActionKind.NONE:
-            return AbcBehaviorResolution(b_plan, "behavior_b", b_engine)
-        skipped_b_reason = b_plan.reason_trace or topic.reason or "behavior_b_not_applicable"
-    else:
-        skipped_b_reason = "behavior_b_disabled"
-
-    a_plan = a_engine.maybe_plan(
-        ctx,
-        higher_priority_pending=False,
-        skip_participation_roll=True,
-        participation_prob=participation_prob,
-        continuation=continuation,
+    """已弃用：请使用 ``plan_behavior_abc_sequence``（A→B→C 各自掷 P）。"""
+    seq = plan_behavior_abc_sequence(
+        ctx=ctx,
+        assignment=assignment,
+        a_engine=a_engine,
+        b_engine=b_engine,
+        c_engine=c_engine,
+        b_cfg=b_cfg,
+        c_cfg=c_cfg,
+        topic_store=topic_store,
+        comment_store=comment_store,
+        cfg=cfg,
+        after_a_ignore_min_gap_for_bc=False,
     )
+    for kind in ("behavior_c", "behavior_b", "behavior_a"):
+        ph = seq.phase(kind)
+        if ph and ph.plan.action != BehaviorAActionKind.NONE:
+            return AbcBehaviorResolution(ph.plan, kind, ph.engine)
+    ph_a = seq.phase("behavior_a") or seq.phases[0]
     return AbcBehaviorResolution(
-        a_plan,
+        ph_a.plan,
         "behavior_a",
-        a_engine,
-        skipped_c_reason=skipped_c_reason,
-        skipped_b_reason=skipped_b_reason,
+        ph_a.engine,
+        skipped_c_reason=seq.phase("behavior_c").plan.reason_trace if seq.phase("behavior_c") else "",
+        skipped_b_reason=seq.phase("behavior_b").plan.reason_trace if seq.phase("behavior_b") else "",
     )
 
 
-# 兼容旧名
 resolve_ab_behavior_plan = resolve_abc_behavior_plan
 
 

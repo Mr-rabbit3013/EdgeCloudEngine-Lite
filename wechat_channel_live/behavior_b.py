@@ -42,6 +42,7 @@ class BehaviorBEngine:
         skip_participation_roll: bool = False,
         participation_prob: Optional[float] = None,
         account_already_responded: bool = False,
+        ignore_min_gap: bool = False,
         rng: random.Random | None = None,
     ) -> BehaviorAPlan:
         r = rng or random
@@ -57,7 +58,7 @@ class BehaviorBEngine:
         if not topic.content:
             return BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace="no_host_topic_content")
 
-        chk = preconditions_reactive_b(ctx, self.cfg)
+        chk = preconditions_reactive_b(ctx, self.cfg, ignore_min_gap=ignore_min_gap)
         if not chk.ok:
             return BehaviorAPlan(BehaviorAActionKind.NONE, reason_trace=chk.reason)
 

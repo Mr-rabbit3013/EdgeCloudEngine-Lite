@@ -83,8 +83,13 @@ def preconditions_proactive_a(ctx: BehaviorAContext, cfg: BehaviorAConfig) -> Tr
     return TriggerCheck(True, "")
 
 
-def preconditions_reactive_b(ctx: BehaviorAContext, cfg: Any) -> TriggerCheck:
-    """行为 B：账号在场、未达上限、发言间隔满足（不要求 danmu 稀疏等 A 专属条件）。"""
+def preconditions_reactive_b(
+    ctx: BehaviorAContext,
+    cfg: Any,
+    *,
+    ignore_min_gap: bool = False,
+) -> TriggerCheck:
+    """行为 B/C：账号在场、未达上限、发言间隔满足（不要求 danmu 稀疏等 A 专属条件）。"""
     acc = ctx.account
     if not acc.enabled or acc.health != AccountHealth.NORMAL:
         return TriggerCheck(False, "account_not_available")
@@ -94,11 +99,12 @@ def preconditions_reactive_b(ctx: BehaviorAContext, cfg: Any) -> TriggerCheck:
         return TriggerCheck(False, "daily_cap")
     if acc.messages_this_session >= acc.session_message_cap:
         return TriggerCheck(False, "session_cap")
-    min_gap_sec = cfg.min_interval_between_messages_sec
-    if min_gap_sec > 0 and acc.last_own_message_monotonic > 0:
-        elapsed = time.monotonic() - acc.last_own_message_monotonic
-        if elapsed < min_gap_sec:
-            return TriggerCheck(False, "min_message_gap")
+    if not ignore_min_gap:
+        min_gap_sec = cfg.min_interval_between_messages_sec
+        if min_gap_sec > 0 and acc.last_own_message_monotonic > 0:
+            elapsed = time.monotonic() - acc.last_own_message_monotonic
+            if elapsed < min_gap_sec:
+                return TriggerCheck(False, "min_message_gap")
     return TriggerCheck(True, "")
 
 
@@ -142,6 +148,45 @@ def resolve_participation_prob(
     )
 
 
+def roll_behavior_participation(
+    behavior: str,
+    *,
+    account_id: str,
+    room_id: str,
+    participation_prob: float,
+    nickname: str = "",
+    room_name: str = "",
+    effective_prob: Optional[float] = None,
+    rng: random.Random | None = None,
+) -> tuple[bool, float, float]:
+    """
+    行为 A/B/C 各自按（有效）参与概率 P 独立掷骰。
+
+    返回 ``(是否命中, roll, 使用的P)``。
+    """
+    base_p = max(0.0, min(1.0, float(participation_prob)))
+    p = max(0.0, min(1.0, float(effective_prob))) if effective_prob is not None else base_p
+    r = rng or random
+    roll = r.random()
+    hit = roll < p
+    nick_label = nickname or account_id
+    room_label = room_name or room_id
+    beh = (behavior or "?").upper()
+    verdict = "命中，尝试执行" if hit else "未命中，跳过"
+    p_note = f" P={p:.2f}" if effective_prob is not None and effective_prob != base_p else f" P={p:.2f}"
+    logger.info(
+        "[调度决策][RPA][参与概率P][行为%s] 账号=%s 直播间=%s(%s)%s roll=%.4f → %s",
+        beh,
+        nick_label,
+        room_label,
+        room_id,
+        p_note,
+        roll,
+        verdict,
+    )
+    return hit, roll, p
+
+
 def roll_rpa_execution(
     *,
     account_id: str,
@@ -151,7 +196,7 @@ def roll_rpa_execution(
     room_name: str = "",
     rng: random.Random | None = None,
 ) -> RpaParticipationGateResult:
-    """按 Step3 参与概率 P 掷骰，决定是否执行本轮 RPA。"""
+    """（兼容）按 P 掷骰；新流程请用 ``roll_behavior_participation`` 对 A/B/C 分别掷骰。"""
     p = max(0.0, min(1.0, float(participation_prob)))
     r = rng or random
     roll = r.random()

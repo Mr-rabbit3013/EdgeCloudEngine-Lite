@@ -490,25 +490,16 @@ def log_participation_gates_for_assignments(
     *,
     cycle_index: Optional[int] = None,
 ) -> List[dict]:
-    """对调度分配结果做 P 掷骰并输出日志（dry-run 用，不启动 RPA）。"""
-    from wechat_channel_live.triggers import log_rpa_participation_gate_summary, roll_rpa_execution
-
+    """dry-run：提示共用 P，真机阶段对 A/B/C 各自掷骰（见 ``[参与概率P][行为X]``）。"""
     if not assignments:
         return []
-
-    gates: List[dict] = []
-    for assignment in assignments:
-        gate_result = roll_rpa_execution(
-            account_id=assignment.account.id,
-            room_id=assignment.room.id,
-            participation_prob=float(assignment.participation_prob),
-            nickname=getattr(assignment.account, "nickname", "") or assignment.account.id,
-            room_name=getattr(assignment.room, "name", "") or assignment.room.id,
-        )
-        gates.append(gate_result.to_dict())
-
-    log_rpa_participation_gate_summary(gates, cycle_index=cycle_index)
-    return gates
+    logger.info(
+        "[调度决策][RPA][参与概率P] 周期 #%s 共 %d 条分配；"
+        "进房后行为A→B→C 共用 Step3 的 P 且各自独立掷骰",
+        cycle_index if cycle_index is not None else "-",
+        len(assignments),
+    )
+    return []
 
 
 def run_scheduler_loop(
@@ -702,10 +693,11 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
         log_rpa_behavior_decision,
         mark_behavior_b_topic_responded,
         mark_behavior_c_comment_responded,
-        resolve_abc_behavior_plan,
+        plan_behavior_a_phase,
+        plan_behavior_b_phase,
+        plan_behavior_c_phase,
     )
     from wechat_channel_live.models import BehaviorAContext, LiveRoomRuntimeSnapshot
-    from wechat_channel_live.triggers import log_rpa_participation_gate_summary, roll_rpa_execution
 
     core = run_scheduling_core(cfg)
     pool = core["pool"]
@@ -721,20 +713,8 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
     cycle = core["cycle"]
 
     plans_out: List[dict] = []
-    participation_gates: List[dict] = []
     policy_events: List[dict] = []
     for assignment in cycle.assignments:
-        gate_result = roll_rpa_execution(
-            account_id=assignment.account.id,
-            room_id=assignment.room.id,
-            participation_prob=float(assignment.participation_prob),
-            nickname=getattr(assignment.account, "nickname", "") or assignment.account.id,
-            room_name=getattr(assignment.room, "name", "") or assignment.room.id,
-        )
-        participation_gates.append(gate_result.to_dict())
-        if not gate_result.execute_rpa:
-            continue
-
         score = float(core["room_scores"].get(assignment.room.id, assignment.room_demand_score))
         snap = pool.get_runtime_snapshot(assignment.account.id)
         if snap is None:
@@ -757,71 +737,113 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
             "participation_prob": float(assignment.participation_prob),
             "continuation": bool(getattr(assignment, "continuation", False)),
         }
-        resolution = resolve_abc_behavior_plan(
-            ctx=ctx,
-            assignment=assignment_dict,
-            a_engine=a_engine,
-            b_engine=b_engine,
-            c_engine=c_engine,
-            b_cfg=behavior_b_cfg,
-            c_cfg=behavior_c_cfg,
-            topic_store=topic_store,
-            comment_store=comment_store,
-            cfg=cfg,
-        )
-        plan = resolution.plan
-        behavior_kind = resolution.behavior_kind
-        active_engine = resolution.engine
-        log_rpa_behavior_decision(
-            account_id=assignment.account.id,
-            room_id=assignment.room.id,
-            room_name=getattr(assignment.room, "name", "") or assignment.room.id,
-            behavior_kind=behavior_kind,
-            plan=plan,
-            continuation=bool(getattr(assignment, "continuation", False)),
-            execute_plan=False,
-            skipped_c_reason=resolution.skipped_c_reason,
-            skipped_b_reason=resolution.skipped_b_reason,
-        )
-        release = None
-        if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
-            active_engine.confirm_text_used(ctx.room.room_id, plan.text)
-            if behavior_kind == "behavior_b":
-                mark_behavior_b_topic_responded(
+        rname = getattr(assignment.room, "name", "") or assignment.room.id
+        aid = assignment.account.id
+
+        phase_steps = [
+            (
+                "1/3-A",
+                lambda: plan_behavior_a_phase(
+                    ctx=ctx,
+                    assignment=assignment_dict,
+                    a_engine=a_engine,
+                    account_id=aid,
+                    room_name=rname,
+                ),
+            ),
+            (
+                "2/3-B",
+                lambda: plan_behavior_b_phase(
+                    ctx=ctx,
+                    assignment=assignment_dict,
+                    b_engine=b_engine,
+                    b_cfg=behavior_b_cfg,
                     topic_store=topic_store,
                     cfg=cfg,
-                    b_cfg=behavior_b_cfg,
-                    room_id=assignment.room.id,
-                    account_id=assignment.account.id,
-                )
-            elif behavior_kind == "behavior_c":
-                mark_behavior_c_comment_responded(
+                    ignore_min_gap=True,
+                    account_id=aid,
+                    room_name=rname,
+                ),
+            ),
+            (
+                "3/3-C",
+                lambda: plan_behavior_c_phase(
+                    ctx=ctx,
+                    assignment=assignment_dict,
+                    c_engine=c_engine,
+                    c_cfg=behavior_c_cfg,
                     comment_store=comment_store,
                     cfg=cfg,
-                    c_cfg=behavior_c_cfg,
-                    room_id=assignment.room.id,
-                    account_id=assignment.account.id,
+                    ignore_min_gap=True,
+                    account_id=aid,
+                    room_name=rname,
+                ),
+            ),
+        ]
+        for label, planner in phase_steps:
+            phase = planner()
+            log_rpa_behavior_decision(
+                account_id=aid,
+                room_id=assignment.room.id,
+                room_name=rname,
+                behavior_kind=phase.behavior_kind,
+                plan=phase.plan,
+                continuation=assignment_dict["continuation"],
+                execute_plan=False,
+                p_hit=phase.p_hit,
+                p_roll=phase.p_roll,
+                participation_prob=phase.participation_prob,
+                phase_order=label,
+            )
+            release = None
+            if phase.plan.action == BehaviorAActionKind.TEXT_COMMENT and phase.plan.text:
+                phase.engine.confirm_text_used(ctx.room.room_id, phase.plan.text)
+                if phase.behavior_kind == "behavior_b":
+                    mark_behavior_b_topic_responded(
+                        topic_store=topic_store,
+                        cfg=cfg,
+                        b_cfg=behavior_b_cfg,
+                        room_id=assignment.room.id,
+                        account_id=aid,
+                    )
+                elif phase.behavior_kind == "behavior_c":
+                    mark_behavior_c_comment_responded(
+                        comment_store=comment_store,
+                        cfg=cfg,
+                        c_cfg=behavior_c_cfg,
+                        room_id=assignment.room.id,
+                        account_id=aid,
+                    )
+                release = record_successful_message(pool, aid, policy)
+            plans_out.append(
+                {
+                    "account_id": aid,
+                    "room_id": assignment.room.id,
+                    "behavior": phase.behavior_kind,
+                    "participation_prob": round(phase.participation_prob, 4),
+                    "p_hit": phase.p_hit,
+                    "p_roll": round(phase.p_roll, 4),
+                    "action": phase.plan.action.value,
+                    "text": phase.plan.text,
+                    "reason": phase.plan.reason_trace,
+                    "delay": phase.plan.delay_before_execute_sec,
+                    "policy_release": release,
+                    "phase_order": label,
+                }
+            )
+            if release:
+                policy_events.append(release)
+            s2 = pool.get_runtime_snapshot(aid)
+            if s2 is not None:
+                ctx = BehaviorAContext(
+                    room=LiveRoomRuntimeSnapshot(
+                        room_id=assignment.room.id,
+                        demand_score=score,
+                        danmu_density_metric=0.0,
+                        like_rate_5m=0.0,
+                    ),
+                    account=s2,
                 )
-            release = record_successful_message(pool, assignment.account.id, policy)
-        plans_out.append(
-            {
-                "account_id": assignment.account.id,
-                "room_id": assignment.room.id,
-                "behavior": behavior_kind,
-                "participation_prob": round(gate_result.participation_prob, 4),
-                "roll": round(gate_result.roll, 4),
-                "execute_rpa": True,
-                "action": plan.action.value,
-                "text": plan.text,
-                "reason": plan.reason_trace,
-                "delay": plan.delay_before_execute_sec,
-                "policy_release": release,
-            }
-        )
-        if release:
-            policy_events.append(release)
-
-    log_rpa_participation_gate_summary(participation_gates)
     logger.info(
         "[调度决策] 下次发言间隔采样: %.1fs",
         round(sample_speak_interval_sec(behavior_cfg), 1),
@@ -830,7 +852,7 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
         "dry_run": True,
         "scheduling": core["scheduling"],
         "room_demand_scores": core["room_demand_scores"],
-        "participation_gates": participation_gates,
+        "participation_gates": [],
         "pre_cycle_releases": core.get("pre_cycle_releases") or [],
         "policy_events": policy_events,
         "plans": plans_out,
