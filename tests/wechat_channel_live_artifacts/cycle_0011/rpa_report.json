@@ -4,7 +4,40 @@
     {
       "device_id": "ADDK6R4B25004242",
       "account_ids": [
-        "acc_1"
+        "wx_001"
+      ],
+      "artifacts": null,
+      "navigation_ok": null,
+      "participation_gates": [],
+      "behavior_a": [],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "release",
+          "account_id": "wx_001",
+          "room_id": "2042917666456760513",
+          "reason": "直播间需求评分回落: 36.0 < 100.0 - 15.0，回收账号",
+          "cooldown_minutes": 10,
+          "released_at": 1779941025.7839332,
+          "exit_live_room": {
+            "ok": true,
+            "clicked": true
+          }
+        }
+      ],
+      "exit_live_room": {
+        "ok": true,
+        "clicked": true
+      }
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
       ],
       "artifacts": null,
       "navigation_ok": null,
@@ -15,7 +48,12 @@
         }
       ],
       "behavior_a_exec": [],
-      "account_policy_events": []
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [],
+      "exit_live_room": null
     }
   ],
   "participation_gates": []

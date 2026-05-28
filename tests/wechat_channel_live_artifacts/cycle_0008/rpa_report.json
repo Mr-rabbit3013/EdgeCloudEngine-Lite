@@ -9,56 +9,54 @@
       "artifacts": null,
       "navigation_ok": null,
       "participation_gates": [],
-      "behavior_a": [
-        {
-          "note": "本设备无分配任务"
-        }
-      ],
+      "behavior_a": [],
       "behavior_a_exec": [],
       "behavior_b": [],
       "behavior_b_exec": [],
       "behavior_c": [],
       "behavior_c_exec": [],
-      "account_policy_events": [],
-      "exit_live_room": null
+      "account_policy_events": [
+        {
+          "type": "release",
+          "account_id": "wx_001",
+          "room_id": "2042917651550453953",
+          "reason": "直播间需求评分回落: 60.0 < 100.0 - 15.0，回收账号",
+          "cooldown_minutes": 10,
+          "released_at": 1779939731.691535,
+          "exit_live_room": {
+            "ok": true,
+            "clicked": true
+          }
+        }
+      ],
+      "exit_live_room": {
+        "ok": true,
+        "clicked": true
+      }
     },
     {
       "device_id": "e4acfeba",
       "account_ids": [
         "wx_002"
       ],
-      "artifacts": {
-        "display_width": 1080,
-        "display_height": 2392,
-        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0008\\e4acfeba\\wechat_live_e4acfeba_page.xml",
-        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0008\\e4acfeba\\wechat_live_e4acfeba_screen.png",
-        "device_id": "e4acfeba",
-        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
-      },
+      "artifacts": null,
       "navigation_ok": true,
-      "participation_gates": [
-        {
-          "account_id": "wx_002",
-          "nickname": "听风说",
-          "room_id": "2042917295336542461",
-          "room_name": "棋牌尊者",
-          "participation_prob": 0.8,
-          "roll": 0.0825,
-          "execute_rpa": true
-        }
-      ],
+      "participation_gates": [],
       "behavior_a": [
         {
           "assignment": {
             "account_id": "wx_002",
-            "room_id": "2042917295336542461",
+            "room_id": "2042917358620569775",
             "participation_prob": 0.8
           },
           "behavior": "behavior_a",
           "action": "text_comment",
-          "text": "有懂的聊两句吗",
-          "reason": "live_comment:water_A:active_atmosphere",
-          "delay": 35.11630488639414
+          "text": "之前见过类似的牌局哎",
+          "reason": "continuation_live_comment:water_A:topic_reply",
+          "delay": 0.31290216379903346,
+          "p_hit": true,
+          "p_roll": 0.3894,
+          "participation_prob": 0.8
         }
       ],
       "behavior_a_exec": [
@@ -69,16 +67,53 @@
           "behavior": "behavior_a"
         }
       ],
-      "behavior_b": [],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917358620569775",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_b",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.8622,
+          "participation_prob": 0.8
+        }
+      ],
       "behavior_b_exec": [],
-      "behavior_c": [],
-      "behavior_c_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917358620569775",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_c",
+          "action": "text_comment",
+          "text": "下午好呀",
+          "reason": "natural_comment_reply:water_C:user_echo",
+          "delay": 0.3435299678406245,
+          "p_hit": true,
+          "p_roll": 0.0205,
+          "participation_prob": 0.8
+        }
+      ],
+      "behavior_c_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_c"
+        }
+      ],
       "account_policy_events": [
         {
-          "type": "enter",
-          "account_id": "wx_002",
-          "room_id": "2042917295336542461",
-          "demand_score": 100.0
+          "type": "message",
+          "account_id": "wx_002"
         },
         {
           "type": "message",
@@ -89,15 +124,5 @@
       "session_kept": true
     }
   ],
-  "participation_gates": [
-    {
-      "account_id": "wx_002",
-      "nickname": "听风说",
-      "room_id": "2042917295336542461",
-      "room_name": "棋牌尊者",
-      "participation_prob": 0.8,
-      "roll": 0.0825,
-      "execute_rpa": true
-    }
-  ]
+  "participation_gates": []
 }

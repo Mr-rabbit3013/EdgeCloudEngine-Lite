@@ -6,59 +6,71 @@
       "account_ids": [
         "wx_001"
       ],
-      "artifacts": {
-        "display_width": 1200,
-        "display_height": 2652,
-        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0006\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_page.xml",
-        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0006\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_screen.png",
-        "device_id": "ADDK6R4B25004242",
-        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
-      },
+      "artifacts": null,
       "navigation_ok": true,
-      "participation_gates": [
-        {
-          "account_id": "wx_001",
-          "nickname": "南风知我意",
-          "room_id": "2042917295336542461",
-          "room_name": "棋牌尊者",
-          "participation_prob": 0.8,
-          "roll": 0.5284,
-          "execute_rpa": true
-        }
-      ],
-      "behavior_a": [],
-      "behavior_a_exec": [],
-      "behavior_b": [
+      "participation_gates": [],
+      "behavior_a": [
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917295336542461",
+            "room_id": "2042917651550453953",
             "participation_prob": 0.8
           },
-          "behavior": "behavior_b",
+          "behavior": "behavior_a",
           "action": "text_comment",
-          "text": "边看边学挺好",
-          "reason": "host_topic_reply:water_B:topic_reply",
-          "delay": 0.7981460921635839
+          "text": "我这新手刚看不太懂哎",
+          "reason": "continuation_live_comment:water_A:topic_reply",
+          "delay": 0.7141237033396377,
+          "p_hit": true,
+          "p_roll": 0.012,
+          "participation_prob": 0.8
         }
       ],
-      "behavior_b_exec": [
+      "behavior_a_exec": [
         {
           "account_id": "wx_001",
           "ok": true,
           "plan_action": "text_comment",
-          "behavior": "behavior_b"
+          "behavior": "behavior_a"
         }
       ],
-      "behavior_c": [],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042917651550453953",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "host_topic_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.6265,
+          "participation_prob": 0.8
+        }
+      ],
+      "behavior_b_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042917651550453953",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "no_natural_comment_content",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.7439,
+          "participation_prob": 0.8
+        }
+      ],
       "behavior_c_exec": [],
       "account_policy_events": [
-        {
-          "type": "enter",
-          "account_id": "wx_001",
-          "room_id": "2042917295336542461",
-          "demand_score": 100.0
-        },
         {
           "type": "message",
           "account_id": "wx_001"
@@ -72,40 +84,49 @@
       "account_ids": [
         "wx_002"
       ],
-      "artifacts": {
-        "display_width": 1080,
-        "display_height": 2392,
-        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0006\\e4acfeba\\wechat_live_e4acfeba_page.xml",
-        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0006\\e4acfeba\\wechat_live_e4acfeba_screen.png",
-        "device_id": "e4acfeba",
-        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
-      },
+      "artifacts": null,
       "navigation_ok": true,
-      "participation_gates": [
+      "participation_gates": [],
+      "behavior_a": [
         {
-          "account_id": "wx_002",
-          "nickname": "听风说",
-          "room_id": "2042917295336542461",
-          "room_name": "棋牌尊者",
-          "participation_prob": 0.8,
-          "roll": 0.7245,
-          "execute_rpa": true
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917358620569775",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "等会儿看曹老板操作呢",
+          "reason": "continuation_live_comment:water_A:topic_reply",
+          "delay": 0.6189098298114016,
+          "p_hit": true,
+          "p_roll": 0.7668,
+          "participation_prob": 0.8
         }
       ],
-      "behavior_a": [],
-      "behavior_a_exec": [],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
       "behavior_b": [
         {
           "assignment": {
             "account_id": "wx_002",
-            "room_id": "2042917295336542461",
+            "room_id": "2042917358620569775",
             "participation_prob": 0.8
           },
           "behavior": "behavior_b",
           "action": "text_comment",
-          "text": "确实有点意思",
+          "text": "这把后续会怎么发展啊",
           "reason": "host_topic_reply:water_B:topic_reply",
-          "delay": 0.5503987910193074
+          "delay": 1.7392891873807803,
+          "p_hit": true,
+          "p_roll": 0.3488,
+          "participation_prob": 0.8
         }
       ],
       "behavior_b_exec": [
@@ -116,14 +137,28 @@
           "behavior": "behavior_b"
         }
       ],
-      "behavior_c": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917358620569775",
+            "participation_prob": 0.8
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.2196,
+          "participation_prob": 0.8
+        }
+      ],
       "behavior_c_exec": [],
       "account_policy_events": [
         {
-          "type": "enter",
-          "account_id": "wx_002",
-          "room_id": "2042917295336542461",
-          "demand_score": 100.0
+          "type": "message",
+          "account_id": "wx_002"
         },
         {
           "type": "message",
@@ -134,24 +169,5 @@
       "session_kept": true
     }
   ],
-  "participation_gates": [
-    {
-      "account_id": "wx_002",
-      "nickname": "听风说",
-      "room_id": "2042917295336542461",
-      "room_name": "棋牌尊者",
-      "participation_prob": 0.8,
-      "roll": 0.7245,
-      "execute_rpa": true
-    },
-    {
-      "account_id": "wx_001",
-      "nickname": "南风知我意",
-      "room_id": "2042917295336542461",
-      "room_name": "棋牌尊者",
-      "participation_prob": 0.8,
-      "roll": 0.5284,
-      "execute_rpa": true
-    }
-  ]
+  "participation_gates": []
 }

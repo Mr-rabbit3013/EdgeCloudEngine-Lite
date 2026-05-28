@@ -25,11 +25,11 @@
           },
           "behavior": "behavior_a",
           "action": "text_comment",
-          "text": "先围观一下",
+          "text": "这打牌上头可太真实了",
           "reason": "live_comment:water_A:topic_reply",
-          "delay": 6.9793526543158935,
+          "delay": 39.54605964622793,
           "p_hit": true,
-          "p_roll": 0.6617,
+          "p_roll": 0.5633,
           "participation_prob": 0.8
         }
       ],
@@ -49,16 +49,23 @@
             "participation_prob": 0.8
           },
           "behavior": "behavior_b",
-          "action": "none",
-          "text": null,
-          "reason": "participation_roll_miss_b",
-          "delay": 0.0,
-          "p_hit": false,
-          "p_roll": 0.9358,
+          "action": "text_comment",
+          "text": "我之前就有过这样",
+          "reason": "host_topic_reply:water_B:topic_reply",
+          "delay": 0.33376140401412324,
+          "p_hit": true,
+          "p_roll": 0.2674,
           "participation_prob": 0.8
         }
       ],
-      "behavior_b_exec": [],
+      "behavior_b_exec": [
+        {
+          "account_id": "wx_001",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_b"
+        }
+      ],
       "behavior_c": [
         {
           "assignment": {
@@ -67,23 +74,16 @@
             "participation_prob": 0.8
           },
           "behavior": "behavior_c",
-          "action": "text_comment",
-          "text": "有点上头",
-          "reason": "natural_comment_reply:water_C:user_echo",
-          "delay": 1.5057063928450107,
-          "p_hit": true,
-          "p_roll": 0.777,
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_c",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.8953,
           "participation_prob": 0.8
         }
       ],
-      "behavior_c_exec": [
-        {
-          "account_id": "wx_001",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_c"
-        }
-      ],
+      "behavior_c_exec": [],
       "account_policy_events": [
         {
           "type": "enter",
@@ -108,113 +108,7 @@
       "account_ids": [
         "wx_002"
       ],
-      "artifacts": {
-        "display_width": 1080,
-        "display_height": 2392,
-        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0001\\e4acfeba\\wechat_live_e4acfeba_page.xml",
-        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0001\\e4acfeba\\wechat_live_e4acfeba_screen.png",
-        "device_id": "e4acfeba",
-        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
-      },
-      "navigation_ok": true,
-      "participation_gates": [],
-      "behavior_a": [
-        {
-          "assignment": {
-            "account_id": "wx_002",
-            "room_id": "2042917358620569775",
-            "participation_prob": 0.8
-          },
-          "behavior": "behavior_a",
-          "action": "text_comment",
-          "text": "这都11点了还不开局",
-          "reason": "live_comment:water_A:topic_reply",
-          "delay": 51.23937507319998,
-          "p_hit": true,
-          "p_roll": 0.3034,
-          "participation_prob": 0.8
-        }
-      ],
-      "behavior_a_exec": [
-        {
-          "account_id": "wx_002",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_a"
-        }
-      ],
-      "behavior_b": [
-        {
-          "assignment": {
-            "account_id": "wx_002",
-            "room_id": "2042917358620569775",
-            "participation_prob": 0.8
-          },
-          "behavior": "behavior_b",
-          "action": "text_comment",
-          "text": "这后面会怎么打啊？等着看结果",
-          "reason": "host_topic_reply:water_B:topic_reply",
-          "delay": 2.096946707879275,
-          "p_hit": true,
-          "p_roll": 0.1089,
-          "participation_prob": 0.8
-        }
-      ],
-      "behavior_b_exec": [
-        {
-          "account_id": "wx_002",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_b"
-        }
-      ],
-      "behavior_c": [
-        {
-          "assignment": {
-            "account_id": "wx_002",
-            "room_id": "2042917358620569775",
-            "participation_prob": 0.8
-          },
-          "behavior": "behavior_c",
-          "action": "text_comment",
-          "text": "有点看头",
-          "reason": "natural_comment_reply:water_C:user_echo",
-          "delay": 2.0324342537920326,
-          "p_hit": true,
-          "p_roll": 0.4356,
-          "participation_prob": 0.8
-        }
-      ],
-      "behavior_c_exec": [
-        {
-          "account_id": "wx_002",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_c"
-        }
-      ],
-      "account_policy_events": [
-        {
-          "type": "enter",
-          "account_id": "wx_002",
-          "room_id": "2042917358620569775",
-          "demand_score": 100.0
-        },
-        {
-          "type": "message",
-          "account_id": "wx_002"
-        },
-        {
-          "type": "message",
-          "account_id": "wx_002"
-        },
-        {
-          "type": "message",
-          "account_id": "wx_002"
-        }
-      ],
-      "exit_live_room": null,
-      "session_kept": true
+      "error": "device_rpa_job_failed"
     }
   ],
   "participation_gates": []
