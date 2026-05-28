@@ -313,6 +313,11 @@ def run_rpa_for_cycle(
 
     report["participation_gates"] = participation_gates
 
+    from wechat_channel_live.behavior_planning import log_cycle_behavior_summary
+
+    if device_reports:
+        log_cycle_behavior_summary(device_reports)
+
     logger.info(
         "[调度决策][RPA] 周期 #%d 完成 devices=%d assignments=%d",
         cycle_index,
@@ -390,7 +395,10 @@ def run_rpa_and_scheduling(
 
     report["participation_gates"] = participation_gates
 
+    from wechat_channel_live.behavior_planning import log_cycle_behavior_summary
 
+    if device_reports:
+        log_cycle_behavior_summary(device_reports)
 
     report_path = out_dir / "scheduling_report.json"
 
@@ -510,11 +518,27 @@ def main() -> None:
 
     )
 
+    parser.add_argument(
+        "--log-dir",
+        type=str,
+        default="",
+        help="调度日志本地目录（默认 <仓库>/logs/wechat_channel_live，按天生成 wechat_channel_live_YYYY-MM-DD.log）",
+    )
+
+    parser.add_argument(
+        "--no-log-file",
+        action="store_true",
+        help="仅控制台输出，不写本地日志文件",
+    )
+
     args = parser.parse_args()
 
 
 
-    setup_logging()
+    setup_logging(
+        log_dir=args.log_dir or None,
+        file_logging=not args.no_log_file,
+    )
 
 
 

@@ -408,6 +408,9 @@ def _run_rpa_on_device_impl(
     )
     from wechat_channel_live.behavior_a import BehaviorAActionKind, BehaviorAEngine
     from wechat_channel_live.behavior_planning import (
+        behavior_kind_label,
+        log_device_behavior_summary,
+        log_rpa_behavior_decision,
         mark_behavior_b_topic_responded,
         mark_behavior_c_comment_responded,
         resolve_abc_behavior_plan,
@@ -725,7 +728,7 @@ def _run_rpa_on_device_impl(
                 ),
                 account=snap,
             )
-            plan, behavior_kind, active_engine = resolve_abc_behavior_plan(
+            resolution = resolve_abc_behavior_plan(
                 ctx=ctx,
                 assignment=assignment,
                 a_engine=engine,
@@ -737,15 +740,20 @@ def _run_rpa_on_device_impl(
                 comment_store=comment_store,
                 cfg=cfg,
             )
-            logger.info(
-                "[调度决策][RPA][行为计划] 账号=%s 直播间=%s behavior=%s action=%s reason=%s text=%r continuation=%s",
-                assignment["account_id"],
-                room_id,
-                behavior_kind,
-                plan.action.value,
-                plan.reason_trace,
-                plan.text,
-                assignment.get("continuation"),
+            plan = resolution.plan
+            behavior_kind = resolution.behavior_kind
+            active_engine = resolution.engine
+            log_rpa_behavior_decision(
+                account_id=assignment["account_id"],
+                room_id=room_id,
+                room_name=room_name,
+                behavior_kind=behavior_kind,
+                plan=plan,
+                continuation=bool(assignment.get("continuation")),
+                execute_plan=execute_plan,
+                device_id=device.device_id,
+                skipped_c_reason=resolution.skipped_c_reason,
+                skipped_b_reason=resolution.skipped_b_reason,
             )
             entry = {
                 "assignment": {
@@ -794,10 +802,10 @@ def _run_rpa_on_device_impl(
                         )
                         if ok:
                             logger.info(
-                                "[调度决策][RPA][行为执行] 账号=%s 直播间=%s behavior=%s 直播间内发评 text=%r",
+                                "[调度决策][RPA][行为执行] 账号=%s 直播间=%s %s 直播间内发评 text=%r",
                                 assignment["account_id"],
                                 room_id,
-                                behavior_kind,
+                                behavior_kind_label(behavior_kind),
                                 plan.text,
                             )
                     else:
@@ -822,10 +830,10 @@ def _run_rpa_on_device_impl(
 
                 if plan.action != BehaviorAActionKind.NONE:
                     logger.info(
-                        "[调度决策][RPA][行为执行] 账号=%s 直播间=%s behavior=%s action=%s ok=%s",
+                        "[调度决策][RPA][行为执行] 账号=%s 直播间=%s %s action=%s ok=%s",
                         assignment["account_id"],
                         room_id,
-                        behavior_kind,
+                        behavior_kind_label(behavior_kind),
                         plan.action.value,
                         ok,
                     )
@@ -887,9 +895,9 @@ def _run_rpa_on_device_impl(
                         )
             else:
                 logger.info(
-                    "[调度决策][RPA][行为执行] 账号=%s 仅生成计划未执行（请加 --execute-plan）behavior=%s action=%s text=%r",
+                    "[调度决策][RPA][行为执行] 账号=%s 仅生成计划未执行（请加 --execute-plan）%s action=%s text=%r",
                     assignment["account_id"],
-                    behavior_kind,
+                    behavior_kind_label(behavior_kind),
                     plan.action.value,
                     plan.text,
                 )
@@ -903,6 +911,9 @@ def _run_rpa_on_device_impl(
             e,
         )
         device_report["error"] = str(e)
+
+    if device_report.get("behavior_a") or device_report.get("behavior_b") or device_report.get("behavior_c"):
+        log_device_behavior_summary(device.device_id, device_report)
 
     return _finish_rpa_device_report(device.device_id, device_report)
 

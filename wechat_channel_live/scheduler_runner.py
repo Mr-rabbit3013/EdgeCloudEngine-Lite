@@ -699,6 +699,7 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
     )
     from wechat_channel_live.behavior_a import BehaviorAActionKind, sample_speak_interval_sec
     from wechat_channel_live.behavior_planning import (
+        log_rpa_behavior_decision,
         mark_behavior_b_topic_responded,
         mark_behavior_c_comment_responded,
         resolve_abc_behavior_plan,
@@ -756,7 +757,7 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
             "participation_prob": float(assignment.participation_prob),
             "continuation": bool(getattr(assignment, "continuation", False)),
         }
-        plan, behavior_kind, active_engine = resolve_abc_behavior_plan(
+        resolution = resolve_abc_behavior_plan(
             ctx=ctx,
             assignment=assignment_dict,
             a_engine=a_engine,
@@ -768,13 +769,19 @@ def run_logic_only(cfg: SchedulingConfig) -> dict:
             comment_store=comment_store,
             cfg=cfg,
         )
-        logger.info(
-            "[调度决策][RPA][行为计划] 账号=%s 直播间=%s behavior=%s action=%s reason=%s",
-            assignment.account.id,
-            assignment.room.id,
-            behavior_kind,
-            plan.action.value,
-            plan.reason_trace,
+        plan = resolution.plan
+        behavior_kind = resolution.behavior_kind
+        active_engine = resolution.engine
+        log_rpa_behavior_decision(
+            account_id=assignment.account.id,
+            room_id=assignment.room.id,
+            room_name=getattr(assignment.room, "name", "") or assignment.room.id,
+            behavior_kind=behavior_kind,
+            plan=plan,
+            continuation=bool(getattr(assignment, "continuation", False)),
+            execute_plan=False,
+            skipped_c_reason=resolution.skipped_c_reason,
+            skipped_b_reason=resolution.skipped_b_reason,
         )
         release = None
         if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:

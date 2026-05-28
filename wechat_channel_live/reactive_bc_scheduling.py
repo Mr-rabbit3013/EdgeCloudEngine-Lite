@@ -10,7 +10,7 @@ from typing import Callable, Dict, List, Optional
 from wechat_channel_live.account_pool import AccountPool, AccountPoolEntry
 from wechat_channel_live.behavior_b_topic import BehaviorBTopicStore
 from wechat_channel_live.behavior_c_comment import BehaviorCCommentStore
-from wechat_channel_live.behavior_planning import water_account_ids_from_config
+from wechat_channel_live.behavior_planning import behavior_kind_label, water_account_ids_from_config
 from wechat_channel_live.config import (
     AccountPolicyConfig,
     BehaviorBConfig,
@@ -187,8 +187,9 @@ def append_reactive_bc_assignments(
         assigned_ids.add(account_id)
         added += 1
         logger.info(
-            "[调度决策][Step3] %s reactive 续发 account=%s → room=%s device=%s P=%.2f",
-            behavior_kind,
+            "[调度决策][Step3] %s reactive 续发 account=%s → room=%s device=%s P=%.2f "
+            "（真机行为 A/B/C 见 [RPA][本轮行为]）",
+            behavior_kind_label(behavior_kind),
             account_id,
             room_id,
             device_label or "-",
