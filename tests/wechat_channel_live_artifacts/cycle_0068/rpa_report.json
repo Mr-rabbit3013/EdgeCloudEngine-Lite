@@ -4,18 +4,113 @@
     {
       "device_id": "ADDK6R4B25004242",
       "account_ids": [
-        "acc_1"
+        "wx_001"
+      ],
+      "artifacts": null,
+      "navigation_ok": true,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "第一次看，挺有意思的",
+          "reason": "continuation_live_comment:local_fallback",
+          "delay": 0.67671802159631,
+          "p_hit": true,
+          "p_roll": 0.2102,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_001",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "session_cap",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.3894,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_b_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "session_cap",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.4486,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "message",
+          "account_id": "wx_001"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
       ],
       "artifacts": null,
       "navigation_ok": null,
       "participation_gates": [],
-      "behavior_a": [
+      "behavior_a": [],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [
         {
-          "note": "本设备无分配任务"
+          "type": "release",
+          "account_id": "wx_002",
+          "room_id": "2042917756374582967",
+          "reason": "单场发言数达到上限 10 条",
+          "cooldown_minutes": 10,
+          "released_at": 1780305326.470554,
+          "exit_live_room": {
+            "ok": true,
+            "clicked": true
+          }
         }
       ],
-      "behavior_a_exec": [],
-      "account_policy_events": []
+      "exit_live_room": {
+        "ok": true,
+        "clicked": true
+      }
     }
   ],
   "participation_gates": []

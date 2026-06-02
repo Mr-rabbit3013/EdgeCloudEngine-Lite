@@ -20,80 +20,69 @@
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917716041003245",
+            "room_id": "2042919170686830199",
             "participation_prob": 0.7
           },
           "behavior": "behavior_a",
-          "action": "none",
-          "text": null,
-          "reason": "participation_roll_miss_a",
-          "delay": 0.0,
-          "p_hit": false,
-          "p_roll": 0.9453,
+          "action": "text_comment",
+          "text": "主播晚上好",
+          "reason": "live_comment:local_fallback",
+          "delay": 22.207573119782417,
+          "p_hit": true,
+          "p_roll": 0.4247,
           "participation_prob": 0.7
         }
       ],
-      "behavior_a_exec": [],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_001",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
       "behavior_b": [
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917716041003245",
+            "room_id": "2042919170686830199",
             "participation_prob": 0.7
           },
           "behavior": "behavior_b",
-          "action": "text_comment",
-          "text": "等下看看大牌局",
-          "reason": "host_topic_reply:water_B:topic_reply",
-          "delay": 1.850233431950345,
-          "p_hit": true,
-          "p_roll": 0.2521,
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_b",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.7955,
           "participation_prob": 0.7
         }
       ],
-      "behavior_b_exec": [
-        {
-          "account_id": "wx_001",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_b"
-        }
-      ],
+      "behavior_b_exec": [],
       "behavior_c": [
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917716041003245",
+            "room_id": "2042919170686830199",
             "participation_prob": 0.7
           },
           "behavior": "behavior_c",
-          "action": "text_comment",
-          "text": "这是宜兴麻将",
-          "reason": "natural_comment_reply:water_C:user_echo",
-          "delay": 2.7969639966013653,
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
           "p_hit": true,
-          "p_roll": 0.0981,
+          "p_roll": 0.2344,
           "participation_prob": 0.7
         }
       ],
-      "behavior_c_exec": [
-        {
-          "account_id": "wx_001",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_c"
-        }
-      ],
+      "behavior_c_exec": [],
       "account_policy_events": [
         {
           "type": "enter",
           "account_id": "wx_001",
-          "room_id": "2042917716041003245",
+          "room_id": "2042919170686830199",
           "demand_score": 100.0
-        },
-        {
-          "type": "message",
-          "account_id": "wx_001"
         },
         {
           "type": "message",
@@ -122,16 +111,16 @@
         {
           "assignment": {
             "account_id": "wx_002",
-            "room_id": "2042917727472890068",
+            "room_id": "2042919065740154136",
             "participation_prob": 0.7
           },
           "behavior": "behavior_a",
           "action": "text_comment",
-          "text": "有点紧张了这波",
-          "reason": "live_comment:water_A:topic_reply",
-          "delay": 22.225970985847844,
+          "text": "第一次看，挺有意思的",
+          "reason": "live_comment:local_fallback",
+          "delay": 16.246727141301815,
           "p_hit": true,
-          "p_roll": 0.0383,
+          "p_roll": 0.3667,
           "participation_prob": 0.7
         }
       ],
@@ -147,66 +136,44 @@
         {
           "assignment": {
             "account_id": "wx_002",
-            "room_id": "2042917727472890068",
+            "room_id": "2042919065740154136",
             "participation_prob": 0.7
           },
           "behavior": "behavior_b",
-          "action": "text_comment",
-          "text": "我这就去凑一手试试",
-          "reason": "host_topic_reply:water_B:topic_reply",
-          "delay": 2.772411648090679,
-          "p_hit": true,
-          "p_roll": 0.5959,
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_b",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.7699,
           "participation_prob": 0.7
         }
       ],
-      "behavior_b_exec": [
-        {
-          "account_id": "wx_002",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_b"
-        }
-      ],
+      "behavior_b_exec": [],
       "behavior_c": [
         {
           "assignment": {
             "account_id": "wx_002",
-            "room_id": "2042917727472890068",
+            "room_id": "2042919065740154136",
             "participation_prob": 0.7
           },
           "behavior": "behavior_c",
-          "action": "text_comment",
-          "text": "这会儿刚好看",
-          "reason": "natural_comment_reply:water_C:user_echo",
-          "delay": 1.2946731035968155,
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
           "p_hit": true,
-          "p_roll": 0.5259,
+          "p_roll": 0.4183,
           "participation_prob": 0.7
         }
       ],
-      "behavior_c_exec": [
-        {
-          "account_id": "wx_002",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_c"
-        }
-      ],
+      "behavior_c_exec": [],
       "account_policy_events": [
         {
           "type": "enter",
           "account_id": "wx_002",
-          "room_id": "2042917727472890068",
+          "room_id": "2042919065740154136",
           "demand_score": 100.0
-        },
-        {
-          "type": "message",
-          "account_id": "wx_002"
-        },
-        {
-          "type": "message",
-          "account_id": "wx_002"
         },
         {
           "type": "message",

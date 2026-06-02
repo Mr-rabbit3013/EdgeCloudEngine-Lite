@@ -4,36 +4,45 @@
     {
       "device_id": "ADDK6R4B25004242",
       "account_ids": [
-        "acc_1"
+        "wx_001"
       ],
       "artifacts": null,
       "navigation_ok": null,
-      "participation_gates": [
+      "participation_gates": [],
+      "behavior_a": [
         {
-          "account_id": "acc_1",
-          "nickname": "水军1",
-          "room_id": "2042916577990979733",
-          "room_name": "棋牌尊者",
-          "participation_prob": 0.8,
-          "roll": 0.9114,
-          "execute_rpa": false
+          "note": "本设备无分配任务"
         }
       ],
-      "behavior_a": [],
       "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
       "account_policy_events": [],
-      "rpa_skipped": "participation_prob_gate_all_miss"
+      "exit_live_room": null
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
+      ],
+      "artifacts": null,
+      "navigation_ok": null,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "note": "本设备无分配任务"
+        }
+      ],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [],
+      "exit_live_room": null
     }
   ],
-  "participation_gates": [
-    {
-      "account_id": "acc_1",
-      "nickname": "水军1",
-      "room_id": "2042916577990979733",
-      "room_name": "棋牌尊者",
-      "participation_prob": 0.8,
-      "roll": 0.9114,
-      "execute_rpa": false
-    }
-  ]
+  "participation_gates": []
 }

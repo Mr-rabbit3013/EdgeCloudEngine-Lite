@@ -6,111 +6,64 @@
       "account_ids": [
         "wx_001"
       ],
-      "artifacts": {
-        "display_width": 1200,
-        "display_height": 2652,
-        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0013\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_page.xml",
-        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0013\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_screen.png",
-        "device_id": "ADDK6R4B25004242",
-        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
-      },
+      "artifacts": null,
       "navigation_ok": true,
       "participation_gates": [],
       "behavior_a": [
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917666456760513",
-            "participation_prob": 0.8
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
           },
           "behavior": "behavior_a",
-          "action": "text_comment",
-          "text": "这会儿刚好看",
-          "reason": "live_comment:water_A:topic_reply",
-          "delay": 2.9262184466217223,
-          "p_hit": true,
-          "p_roll": 0.2919,
-          "participation_prob": 0.8
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_a",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.8508,
+          "participation_prob": 0.7
         }
       ],
-      "behavior_a_exec": [
-        {
-          "account_id": "wx_001",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_a"
-        }
-      ],
+      "behavior_a_exec": [],
       "behavior_b": [
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917666456760513",
-            "participation_prob": 0.8
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
           },
           "behavior": "behavior_b",
-          "action": "text_comment",
-          "text": "这会儿人不少",
-          "reason": "host_topic_reply:water_B:topic_reply",
-          "delay": 2.8848784701357046,
-          "p_hit": true,
-          "p_roll": 0.4823,
-          "participation_prob": 0.8
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_b",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.9968,
+          "participation_prob": 0.7
         }
       ],
-      "behavior_b_exec": [
-        {
-          "account_id": "wx_001",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_b"
-        }
-      ],
+      "behavior_b_exec": [],
       "behavior_c": [
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917666456760513",
-            "participation_prob": 0.8
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
           },
           "behavior": "behavior_c",
-          "action": "text_comment",
-          "text": "这会来刚好赶上开局",
-          "reason": "natural_comment_reply:water_C:user_echo",
-          "delay": 0.5414987384802067,
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
           "p_hit": true,
-          "p_roll": 0.2155,
-          "participation_prob": 0.8
+          "p_roll": 0.4228,
+          "participation_prob": 0.7
         }
       ],
-      "behavior_c_exec": [
-        {
-          "account_id": "wx_001",
-          "ok": true,
-          "plan_action": "text_comment",
-          "behavior": "behavior_c"
-        }
-      ],
-      "account_policy_events": [
-        {
-          "type": "enter",
-          "account_id": "wx_001",
-          "room_id": "2042917666456760513",
-          "demand_score": 100.0
-        },
-        {
-          "type": "message",
-          "account_id": "wx_001"
-        },
-        {
-          "type": "message",
-          "account_id": "wx_001"
-        },
-        {
-          "type": "message",
-          "account_id": "wx_001"
-        }
-      ],
+      "behavior_c_exec": [],
+      "account_policy_events": [],
       "exit_live_room": null,
       "session_kept": true
     },
@@ -120,20 +73,77 @@
         "wx_002"
       ],
       "artifacts": null,
-      "navigation_ok": null,
+      "navigation_ok": true,
       "participation_gates": [],
       "behavior_a": [
         {
-          "note": "本设备无分配任务"
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "第一次看，挺有意思的",
+          "reason": "continuation_live_comment:local_fallback",
+          "delay": 1.476385502207648,
+          "p_hit": true,
+          "p_roll": 0.4622,
+          "participation_prob": 0.7
         }
       ],
-      "behavior_a_exec": [],
-      "behavior_b": [],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "session_cap",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.576,
+          "participation_prob": 0.7
+        }
+      ],
       "behavior_b_exec": [],
-      "behavior_c": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_c",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.7654,
+          "participation_prob": 0.7
+        }
+      ],
       "behavior_c_exec": [],
-      "account_policy_events": [],
-      "exit_live_room": null
+      "account_policy_events": [
+        {
+          "type": "message",
+          "account_id": "wx_002"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
     }
   ],
   "participation_gates": []
