@@ -20,11 +20,8 @@ class TestFindSelectorByOcr(unittest.TestCase):
 
     def setUp(self):
         """测试前准备"""
-        # 创建 EngineWebdriverClient 实例
-        # 注意：由于 EngineWebdriverClient 会启动线程，我们需要 mock 相关部分
-        with patch('auto_engine_client.drivers.webdriver_impl.webdriver_impl.playwright_context'):
+        with patch('auto_engine_client.drivers._internal.webdriver.webdriver_impl.playwright_context'):
             self.client = EngineWebdriverClient()
-            # 停止线程以避免干扰
             self.client.stop_event.set()
             if self.client.thread.is_alive():
                 self.client.thread.join(timeout=1)
@@ -36,7 +33,7 @@ class TestFindSelectorByOcr(unittest.TestCase):
         if hasattr(self.client, 'thread') and self.client.thread.is_alive():
             self.client.thread.join(timeout=1)
 
-    @patch('auto_engine_client.drivers.webdriver_impl.webdriver_impl.process_long_image_with_rapidocr')
+    @patch('auto_engine_client.drivers._internal.webdriver.webdriver_impl.process_long_image_with_rapidocr')
     def test_find_selector_by_ocr_success(self, mock_ocr):
         """测试成功找到匹配的文本"""
         # 准备测试数据
@@ -82,7 +79,7 @@ class TestFindSelectorByOcr(unittest.TestCase):
         if os.path.exists(snapshot_path):
             os.unlink(snapshot_path)
 
-    @patch('auto_engine_client.drivers.webdriver_impl.webdriver_impl.process_long_image_with_rapidocr')
+    @patch('auto_engine_client.drivers._internal.webdriver.webdriver_impl.process_long_image_with_rapidocr')
     def test_find_selector_by_ocr_no_match(self, mock_ocr):
         """测试没有找到匹配的文本"""
         # 准备测试数据
@@ -113,7 +110,7 @@ class TestFindSelectorByOcr(unittest.TestCase):
         if os.path.exists(snapshot_path):
             os.unlink(snapshot_path)
 
-    @patch('auto_engine_client.drivers.webdriver_impl.webdriver_impl.process_long_image_with_rapidocr')
+    @patch('auto_engine_client.drivers._internal.webdriver.webdriver_impl.process_long_image_with_rapidocr')
     def test_find_selector_by_ocr_empty_text(self, mock_ocr):
         """测试空文本输入"""
         # Mock OCR 处理函数
@@ -155,7 +152,7 @@ class TestFindSelectorByOcr(unittest.TestCase):
         # 验证结果
         self.assertIsNone(result)
 
-    @patch('auto_engine_client.drivers.webdriver_impl.webdriver_impl.process_long_image_with_rapidocr')
+    @patch('auto_engine_client.drivers._internal.webdriver.webdriver_impl.process_long_image_with_rapidocr')
     def test_find_selector_by_ocr_exception(self, mock_ocr):
         """测试 OCR 处理抛出异常"""
         # Mock OCR 处理函数抛出异常
@@ -178,7 +175,7 @@ class TestFindSelectorByOcr(unittest.TestCase):
         if os.path.exists(snapshot_path):
             os.unlink(snapshot_path)
 
-    @patch('auto_engine_client.drivers.webdriver_impl.webdriver_impl.process_long_image_with_rapidocr')
+    @patch('auto_engine_client.drivers._internal.webdriver.webdriver_impl.process_long_image_with_rapidocr')
     def test_find_selector_by_ocr_empty_ocr_results(self, mock_ocr):
         """测试 OCR 返回空结果"""
         # Mock OCR 处理函数返回空列表
@@ -202,7 +199,7 @@ class TestFindSelectorByOcr(unittest.TestCase):
         if os.path.exists(snapshot_path):
             os.unlink(snapshot_path)
 
-    @patch('auto_engine_client.drivers.webdriver_impl.webdriver_impl.process_long_image_with_rapidocr')
+    @patch('auto_engine_client.drivers._internal.webdriver.webdriver_impl.process_long_image_with_rapidocr')
     def test_find_selector_by_ocr_special_characters(self, mock_ocr):
         """测试包含特殊字符的搜索文本"""
         # 准备测试数据
@@ -234,7 +231,7 @@ class TestFindSelectorByOcr(unittest.TestCase):
         if os.path.exists(snapshot_path):
             os.unlink(snapshot_path)
 
-    @patch('auto_engine_client.drivers.webdriver_impl.webdriver_impl.process_long_image_with_rapidocr')
+    @patch('auto_engine_client.drivers._internal.webdriver.webdriver_impl.process_long_image_with_rapidocr')
     def test_find_selector_by_ocr_result_format(self, mock_ocr):
         """测试返回结果的格式"""
         # 准备测试数据

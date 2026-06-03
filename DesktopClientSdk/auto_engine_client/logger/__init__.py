@@ -184,7 +184,7 @@ def _acquire_file_lock():
     global _lock_file_path, _lock_file
     try:
         temp_dir = tempfile.gettempdir()
-        autoai_log_dir = os.path.join(temp_dir, 'auto_bee_ai')
+        autoai_log_dir = os.path.join(temp_dir, 'auto_engine_ai')
         os.makedirs(autoai_log_dir, exist_ok=True)
         
         _lock_file_path = os.path.join(autoai_log_dir, '.logger_init.lock')
@@ -279,9 +279,9 @@ def _initialize_logger(encrypt_enabled=None, encryption_key=None):
         try:
             logger.setLevel(logging.DEBUG)  # 设置日志级别为 DEBUG
             
-            # 创建临时目录下的 auto_bee_ai 子目录
+            # 创建临时目录下的 auto_engine_ai 子目录
             temp_dir = tempfile.gettempdir()
-            autoai_log_dir = os.path.join(temp_dir, 'auto_bee_ai')
+            autoai_log_dir = os.path.join(temp_dir, 'auto_engine_ai')
             os.makedirs(autoai_log_dir, exist_ok=True)
             
             # 使用固定的日志文件名，所有进程共享同一个日志文件

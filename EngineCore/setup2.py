@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-# @Author: autobee
+# @Author: autoengine
 # @Date: 2025/10/13
-# @Last Modified by:  autobee
+# @Last Modified by:  autoengine
 # @Last Modified time: 2025/10/13
 # @File: setup2.py - 加密打包脚本
 from setuptools import setup, find_packages

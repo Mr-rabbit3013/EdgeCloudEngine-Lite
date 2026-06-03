@@ -1,6 +1,6 @@
 # -*- coding:utf-8 -*-
 # Time:2026/3/24
-# Author:AutoBeeAi
+# Author:AutoEngine
 # FileName:android_cloud_engine_app_smoke_test.py
 # SoftWare:PyCharm
 """
@@ -49,7 +49,7 @@ from auto_engine_client.api.appium.automator import (
 from auto_engine_client.cloud_engine_context import logger
 from auto_engine_client.drivers.appium_impl import ensure_appium_environment
 
-APP_PKG = "com.autobee.engine.app"
+APP_PKG = "com.autoengine.engine.app"
 APP_ACTIVITY = "com.cloud.engine.app.MainActivity"
 
 
@@ -112,7 +112,7 @@ def smoking_test():
     touch_by_selector(By.text("测试按钮"))
 
     # Step 5: 输入覆盖校验
-    input_sel = By.res("com.autobee.engine.app:id/input")
+    input_sel = By.res("com.autoengine.engine.app:id/input")
     require_exists(input_sel, timeout=2.0, msg="Cannot find input(EditText id=input) on TestActivity")
     touch_by_selector(input_sel)
     first = f"uia_first_{int(time.time() * 1000)}"

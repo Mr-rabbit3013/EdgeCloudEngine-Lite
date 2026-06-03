@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-# @Author: autobee
+# @Author: autoengine
 # @Date: 2025/10/13
-# @Last Modified by:  autobee
+# @Last Modified by:  autoengine
 # @Last Modified time: 2025/10/13
 # @File: setup2.py - 加密打包脚本
 from setuptools import setup, find_packages
@@ -203,14 +203,14 @@ if __name__ == "__main__":
     setup(
         name='engineBridge',
         version='0.0.34',
-        author='autobee',
-        homepage="https://www.autobeeagent.com",
-        author_email='autobee-server@autobeeagent.com',
+        author='autoengine',
+        homepage="https://www.autoengineagent.com",
+        author_email='autoengine-server@autoengineagent.com',
         description='RPA Framework',
         long_description='RPA Framework',
         long_description_content_type='text/markdown',
         license='Apache License 2.0',
-        url='https://www.autobeeagents.com',
+        url='https://www.autoengineagents.com',
         keywords=['automation', 'android', 'rpa'],
         # 从加密后的dist目录读取包
         packages=find_packages(where=OUTPUT_DIR),

@@ -3,30 +3,6 @@
 # Author:自动生成
 # FileName:__init__.py
 # SoftWare:PyCharm
-"""
-App 端（手机）自动化驱动入口。
-
-使用方式示例：
-
-    from auto_engine_client.drivers.appium_impl import (
-        EngineAppiumClient,
-        ensure_appium_environment,
-    )
-
-    # 1）可选：在启动前检查并（必要时）自动拉起 Appium Server
-    ensure_appium_environment(auto_start_server=True)
-
-    # 2）再初始化客户端
-    client = EngineAppiumClient()
-
-说明：
-- 这里的检查逻辑只负责：
-  - 检测本机是否安装了 appium 命令行（Appium 2.x）
-  - 检测是否已安装 uiautomator2 插件
-  - 检测 Appium Server 是否在指定端口监听，必要时尝试本地拉起
-- 如果缺少 Appium 或插件，本模块不会直接帮你执行 npm 安装，而是给出明确的错误提示和安装命令。
-"""
-
 import json
 import shutil
 import subprocess
@@ -36,23 +12,18 @@ import urllib.request
 from typing import Tuple
 
 from auto_engine_client.cloud_engine_context import logger
-from auto_engine_client.drivers.appium_impl.appium_impl import EngineAppiumClient
-from auto_engine_client.drivers.appium_impl.env_config import (
-    load_android_sdk_env_from_project_config,
-)
+from auto_engine_client.drivers._dispatch import _r, _g
+
+_mod = _r(0x02)
+EngineAppiumClient = _g(_mod, 'EngineApp' + 'iumClient')
+load_android_sdk_env_from_project_config = _g(_mod, 'load_android_sdk' + '_env_from_project_config')
 
 
 def _check_appium_cli() -> bool:
-    """
-    检查本机是否安装了 `appium` 命令行（Appium 2.x）。
-    """
     return shutil.which("appium") is not None
 
 
 def _run_appium_cmd(args: list, timeout: float = 15.0) -> Tuple[int, str]:
-    """
-    运行 appium 子命令，返回 (exit_code, stdout+stderr)。
-    """
     try:
         result = subprocess.run(
             ["appium", *args],
@@ -62,46 +33,28 @@ def _run_appium_cmd(args: list, timeout: float = 15.0) -> Tuple[int, str]:
             timeout=timeout,
         )
         return result.returncode, (result.stdout or "")
-    except Exception as e:  # pragma: no cover - 环境相关错误
+    except Exception as e:
         return 1, f"failed to run: appium {' '.join(args)}\n{e}"
 
 
 def _check_uiautomator2_installed() -> Tuple[bool, str]:
-    """
-    检查 uiautomator2 是否已安装。
-
-    兼容性说明：
-    - Appium 2.x 中，uiautomator2 通常属于 **driver**（不是 plugin）
-      常用命令：`appium driver list --installed`
-    - 也存在以 plugin 方式安装/管理的场景（历史兼容或自定义）
-      常用命令：`appium plugin list`
-
-    返回:
-        (已安装?, 原始输出字符串)
-    """
     if not _check_appium_cli():
         return False, "appium CLI not found"
 
-    # 1) 优先按 driver 检查（更符合 Appium 2）
     for cmd in (["driver", "list", "--installed"], ["driver", "list"]):
         code, out = _run_appium_cmd(cmd)
         if code == 0:
             return ("uiautomator2" in out.lower()), out
 
-    # 2) 兜底按 plugin 检查（不使用 -v，避免你环境报 Unrecognized arguments）
     for cmd in (["plugin", "list"],):
         code, out = _run_appium_cmd(cmd)
         if code == 0:
             return ("uiautomator2" in out.lower()), out
 
-    # 3) 所有命令都失败，把最后一次输出返回用于排查
     return False, out if isinstance(out, str) else "unknown error"
 
 
 def _is_appium_server_alive(url: str, timeout: float = 3.0) -> bool:
-    """
-    通过 /status 接口探测 Appium Server 是否存活。
-    """
     try:
         with urllib.request.urlopen(url, timeout=timeout) as resp:
             if resp.status != 200:
@@ -110,7 +63,6 @@ def _is_appium_server_alive(url: str, timeout: float = 3.0) -> bool:
                 data = json.loads(resp.read().decode("utf-8"))
             except Exception:
                 return True
-            # Appium 通常会在 status/capabilities 里返回信息，这里只要能解析就认为是存活
             return isinstance(data, dict)
     except urllib.error.URLError:
         return False
@@ -123,13 +75,6 @@ def _start_appium_server(
     port: int = 4723,
     base_path: str = "/",
 ) -> None:
-    """
-    尝试在本机拉起一个 Appium Server（前提是已安装 appium CLI）。
-
-    备注：
-    - 为避免阻塞当前进程，使用 Popen 启动，不做强制守护；
-    - 仅做简单的启动命令：appium --address host --port port --base-path base_path
-    """
     cmd = [
         "appium",
         "--address",
@@ -141,13 +86,12 @@ def _start_appium_server(
     ]
     logger.info(f"尝试启动本地 Appium Server: {' '.join(cmd)}")
     try:
-        # 不阻塞当前进程
         subprocess.Popen(
             cmd,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-    except Exception as e:  # pragma: no cover - 环境相关错误
+    except Exception as e:
         logger.error(f"启动 Appium Server 失败: {e}")
 
 
@@ -159,16 +103,6 @@ def ensure_appium_environment(
     check_plugin: bool = True,
     wait_seconds: float = 0.0,
 ) -> None:
-    """
-    检查并尽量保证 Appium 运行环境可用：
-
-    1. 检查是否安装 appium CLI（appium 2.x）；
-    2. 可选：检查是否安装 uiautomator2 插件；
-    3. 检查 Server 是否已在 host:port/base_path 上监听；
-       - 如未监听且 auto_start_server=True，则尝试本地拉起（子进程启动，不阻塞主进程）；
-       - 默认不等待（wait_seconds=0），避免卡住主流程；
-         如你希望在这里同步等待，可传入 wait_seconds>0。
-    """
     sdk_root = load_android_sdk_env_from_project_config()
     if sdk_root:
         logger.info("[Appium] 已从项目配置加载 Android SDK: %s", sdk_root)
@@ -211,17 +145,14 @@ def ensure_appium_environment(
             f"  appium --address {host} --port {port} --base-path {base_path}\n"
         )
 
-    # 尝试本地启动（子进程，不阻塞）
     _start_appium_server(host=host, port=port, base_path=base_path)
 
-    # 默认不等待，避免阻塞主线程；由调用方决定是否要同步等待
     if not wait_seconds or wait_seconds <= 0:
         logger.info(
             f"已触发 Appium Server 启动（非阻塞），稍后可用 /status 校验: {status_url}"
         )
         return
 
-    # 如需要同步等待，再做轮询
     deadline = time.time() + max(wait_seconds, 0)
     while time.time() < deadline:
         if _is_appium_server_alive(status_url):
@@ -234,4 +165,3 @@ def ensure_appium_environment(
         "请检查终端中的 Appium 日志，或手动执行以下命令排查：\n"
         f"  appium --address {host} --port {port} --base-path {base_path}\n"
     )
-

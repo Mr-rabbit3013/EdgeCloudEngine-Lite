@@ -31,7 +31,7 @@ WS_URL = "ws://0.0.0.0:8765"  # 客户端连接地址（服务端在 0.0.0.0:876
 # WS_URL = "ws://127.0.0.1:8765"  # 客户端连接地址（服务端在 0.0.0.0:8765 监听）
 TARGET_ID = "R28M701VJTJ"  # 机器人目标 ID
 
-APP_PKG = "com.autobee.engine.app"
+APP_PKG = "com.autoengine.engine.app"
 APP_ACTIVITY = "com.cloud.engine.app.MainActivity"
 
 def test_native_function(test_code):
@@ -114,7 +114,7 @@ def smoking_test():
     touch_by_selector(By.text("测试按钮"))
 
     # Step 5: 输入覆盖校验
-    input_sel = By.res("com.autobee.engine.app:id/input")
+    input_sel = By.res("com.autoengine.engine.app:id/input")
     require_exists(input_sel, timeout=2.0, msg="Cannot find input(EditText id=input) on TestActivity")
     touch_by_selector(input_sel)
     first = f"uia_first_{int(time.time() * 1000)}"

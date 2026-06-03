@@ -61,7 +61,7 @@
 ### 3.1 DesktopClientSdk
 
 - **路径**：`DesktopClientSdk/`
-- **包**：`desktop_client`（发布名可为 AutoBeeRobot 等）
+- **包**：`desktop_client`（发布名可为 AutoEngineRobot 等）
 - **作用**：桌面端云引擎客户端，负责：
   - 通过 **MQTT** 或 **WebSocket** 与云端建连并保活主进程；
   - 接收任务消息，解析为 `flowData`，执行脚本（`process_flow_data` → `handle_run_script`）；
@@ -198,4 +198,4 @@ auto-engine/
 ## 八、许可证与联系
 
 - 各模块采用 Apache License 2.0 或项目内声明的许可证。
-- 技术支持：autobee-server@autobeeagent.com
+- 技术支持：autoengine-server@autoengineagent.com

@@ -38,7 +38,7 @@ from auto_engine_client.api.appium.automator import (
 from auto_engine_client.cloud_engine_context import logger
 from auto_engine_client.drivers.appium_impl import ensure_appium_environment
 
-APP_PKG = "com.autobee.engine.app"
+APP_PKG = "com.autoengine.engine.app"
 APP_ACTIVITY = "com.cloud.engine.app.MainActivity"
 _TESTS_DIR = Path(__file__).resolve().parent
 

@@ -45,7 +45,7 @@ from auto_engine_client.api.appium.automator import init_appium, stop_webdriver
 from auto_engine_client.drivers.appium_impl import ensure_appium_environment
 
 
-APP_PKG_DEFAULT = "com.autobee.engine.app"
+APP_PKG_DEFAULT = "com.autoengine.engine.app"
 APP_ACTIVITY_DEFAULT = "com.cloud.engine.app.MainActivity"
 
 

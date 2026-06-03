@@ -671,7 +671,7 @@ class WebSocketCommunicationAdapter(BaseCommAdapter):
             if not suffix:
                 suffix = ".bin"
             temp_dir = tempfile.gettempdir()
-            out_dir = os.path.join(temp_dir, "auto_bee_ai", "ws_file_cache")
+            out_dir = os.path.join(temp_dir, "auto_engine_ai", "ws_file_cache")
             os.makedirs(out_dir, exist_ok=True)
             out_name = f"{int(time.time() * 1000)}_{uuid.uuid4().hex}{suffix}"
             out_path = os.path.abspath(os.path.join(out_dir, out_name))

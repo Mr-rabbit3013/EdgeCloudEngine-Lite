@@ -11,14 +11,14 @@ from setuptools import find_packages
 setup(
     name='engineBridge',
     version='0.0.34',
-    author='autobee',
-    homepage="https://www.autobeeagent.com",
-    author_email='autobee-server@autobeeagent.com',
+    author='autoengine',
+    homepage="https://www.autoengineagent.com",
+    author_email='autoengine-server@autoengineagent.com',
     description='RPA Framework',
     long_description='RPA Framework',
     long_description_content_type='text/markdown',
     license='Apache License 2.0',
-    url='https://www.autobeeagents.com',
+    url='https://www.autoengineagents.com',
     keywords=['automation', 'android', 'rpa'],
     packages=find_packages(exclude=['']),
     package_data={
