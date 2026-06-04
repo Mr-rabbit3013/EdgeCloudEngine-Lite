@@ -30,16 +30,15 @@ def test_render_24h_and_zoom_bar():
     text = rec.render()
     assert "【12小时刻度】" in text
     assert "09:00 ~ 21:00" in text
-    assert "14:00:00" in text
-    assert "14:01:48" in text
+    assert "14:00" in text
+    assert "14:01" in text
     assert "00s" in text
     assert "05s" in text
     assert "06s" in text
     assert "48s" in text
     assert "T0" in text
     assert "④" in text
-    assert "调度分配" in text
     assert "pool+API" in text
     assert "pool+enter" in text
-    assert "发送API" in text
+    assert "调度分配" not in text
     assert "刚进来围观下" in text

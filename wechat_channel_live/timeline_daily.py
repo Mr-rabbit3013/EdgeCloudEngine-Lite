@@ -7,7 +7,7 @@
 单条记录：
 - 左列 12 小时刻度 09:00~21:00（精确到分钟）
 - 右列该分钟内的秒数 + 事件，按时刻排列
-- 明细表与 API 输出摘要
+- API 输出摘要（若有）
 """
 
 from __future__ import annotations
@@ -161,9 +161,6 @@ class DailyTimelineRecord:
         )
         lines.append("")
         lines.extend(_render_12h_minute_scale(self._event_times()))
-        lines.append("")
-        lines.append("【明细】")
-        lines.extend(_render_detail_table(self))
         if self.resolved_text or self.water_api_response:
             lines.append("")
             lines.append("【③ API 输出】")
@@ -280,30 +277,6 @@ def _render_12h_minute_scale(events: List[Tuple[str, datetime, str]]) -> List[st
             )
 
     lines.append("")
-    return lines
-
-
-def _render_detail_table(rec: DailyTimelineRecord) -> List[str]:
-    rows = [
-        ("T0", "调度分配", rec.scheduled_at),
-        ("①", "调度进房(pool)", rec.pool_enter_at),
-        ("②", "调用水军API", rec.water_api_called_at),
-        ("③", "API输出(同②时刻)", rec.water_api_called_at),
-        ("④", "发送API文案", rec.sent_at),
-    ]
-    lines = ["  标记   说明              时刻"]
-    for mark, desc, dt in rows:
-        if dt is None:
-            continue
-        lines.append(
-            f"  {mark:4} {desc:16}  {dt.strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]}"
-        )
-    if rec.scheduled_at and rec.pool_enter_at:
-        delta_ms = (rec.pool_enter_at - rec.scheduled_at).total_seconds() * 1000
-        lines.append(f"         Δ(T0→①)        {delta_ms:.0f} ms")
-    if rec.water_api_called_at and rec.sent_at:
-        delta_ms = (rec.sent_at - rec.water_api_called_at).total_seconds() * 1000
-        lines.append(f"         Δ(②→④)        {delta_ms:.0f} ms")
     return lines
 
 
