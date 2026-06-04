@@ -659,6 +659,9 @@ def _run_rpa_on_device_impl(
         device_out.mkdir(parents=True, exist_ok=True)
 
         rooms_seen: set[str] = set()
+        from datetime import datetime as _dt
+        from wechat_channel_live.timeline_daily import timeline_scope
+
         for assignment in rpa_assignments:
             room_id = assignment["room_id"]
             room_name = (assignment.get("room_name") or room_id).strip()
@@ -678,246 +681,270 @@ def _run_rpa_on_device_impl(
             already_in_room = (
                 snap_before is not None and snap_before.active_room_id == room_id
             )
+            _path = (
+                "continuation"
+                if assignment.get("continuation")
+                else ("resume" if already_in_room else "cold_enter")
+            )
+            _hist_enter: _dt | None = None
+            if (
+                already_in_room
+                and snap_before is not None
+                and snap_before.session_entered_at is not None
+            ):
+                _hist_enter = _dt.fromtimestamp(
+                    snap_before.session_entered_at
+                ).astimezone()
 
-            if room_id not in rooms_seen and not already_in_room:
-                enter_delay = sample_enter_delay_sec(behavior_cfg)
-                if enter_delay > 0:
-                    time.sleep(enter_delay)
-                logger.info(
-                    "[调度决策][RPA] device=%s 进房 room=%s 搜索词=%s",
-                    device.device_id,
-                    room_id,
-                    search_name,
-                )
-                from wechat_channel_live.live_comment import LiveCommentRequest, LiveCommentScene
+            with timeline_scope(
+                device_id=device.device_id,
+                account_id=assignment["account_id"],
+                room_id=room_id,
+                path=_path,
+                continuation=bool(assignment.get("continuation")),
+                pool_enter_at=_hist_enter,
+            ):
 
-                first_speak_delay = None
-                if send_initial_message:
-                    first_speak_delay = sample_first_speak_delay_sec(behavior_cfg)
+                if room_id not in rooms_seen and not already_in_room:
+                    enter_delay = sample_enter_delay_sec(behavior_cfg)
+                    if enter_delay > 0:
+                        time.sleep(enter_delay)
+                    logger.info(
+                        "[调度决策][RPA] device=%s 进房 room=%s 搜索词=%s",
+                        device.device_id,
+                        room_id,
+                        search_name,
+                    )
+                    from wechat_channel_live.live_comment import LiveCommentRequest, LiveCommentScene
 
-                assignment_ui = with_live_room_search(ui, search_name)
-                enter_live_room_from_search(
-                    assignment_ui,
-                    resolved_device,
-                    search_name,
-                    send_initial_message=send_initial_message,
-                    first_speak_delay_sec=first_speak_delay,
-                    comment_request=LiveCommentRequest(
-                        scene=LiveCommentScene.ON_ENTER_ROOM,
-                        room_id=room_id,
-                        live_id=room_id,
-                        account_id=assignment["account_id"],
-                        room_name=search_name,
-                    ),
-                )
-                if snap_before is None or snap_before.active_room_id != room_id:
-                    mark_account_enter_room(
-                        pool,
+                    first_speak_delay = None
+                    if send_initial_message:
+                        first_speak_delay = sample_first_speak_delay_sec(behavior_cfg)
+
+                    assignment_ui = with_live_room_search(ui, search_name)
+                    enter_live_room_from_search(
+                        assignment_ui,
+                        resolved_device,
+                        search_name,
+                        send_initial_message=send_initial_message,
+                        first_speak_delay_sec=first_speak_delay,
+                        comment_request=LiveCommentRequest(
+                            scene=LiveCommentScene.ON_ENTER_ROOM,
+                            room_id=room_id,
+                            live_id=room_id,
+                            account_id=assignment["account_id"],
+                            room_name=search_name,
+                        ),
+                    )
+                    if snap_before is None or snap_before.active_room_id != room_id:
+                        mark_account_enter_room(
+                            pool,
+                            assignment["account_id"],
+                            room_id,
+                            demand_score=score,
+                            policy=policy,
+                        )
+                        device_report["account_policy_events"].append(
+                            {
+                                "type": "enter",
+                                "account_id": assignment["account_id"],
+                                "room_id": room_id,
+                                "demand_score": score,
+                            }
+                        )
+                    rooms_seen.add(room_id)
+                    device_report["navigation_ok"] = True
+                    if device_report["artifacts"] is None:
+                        meta = capture_screen_and_hierarchy(
+                            device_out,
+                            prefix=f"wechat_live_{device.device_id}",
+                            device_id=device.device_id,
+                        )
+                        device_report["artifacts"] = meta
+                elif already_in_room:
+                    logger.info(
+                        "[调度决策][RPA] device=%s 账号=%s 已在直播间 %s，跳过进房",
+                        device.device_id,
                         assignment["account_id"],
                         room_id,
-                        demand_score=score,
-                        policy=policy,
                     )
-                    device_report["account_policy_events"].append(
-                        {
-                            "type": "enter",
-                            "account_id": assignment["account_id"],
-                            "room_id": room_id,
-                            "demand_score": score,
-                        }
-                    )
-                rooms_seen.add(room_id)
-                device_report["navigation_ok"] = True
-                if device_report["artifacts"] is None:
-                    meta = capture_screen_and_hierarchy(
-                        device_out,
-                        prefix=f"wechat_live_{device.device_id}",
-                        device_id=device.device_id,
-                    )
-                    device_report["artifacts"] = meta
-            elif already_in_room:
-                logger.info(
-                    "[调度决策][RPA] device=%s 账号=%s 已在直播间 %s，跳过进房",
-                    device.device_id,
-                    assignment["account_id"],
-                    room_id,
-                )
-                rooms_seen.add(room_id)
-                device_report["navigation_ok"] = True
+                    rooms_seen.add(room_id)
+                    device_report["navigation_ok"] = True
 
-            snap = pool.get_runtime_snapshot(assignment["account_id"])
-            if snap is None:
-                continue
-            ctx = BehaviorAContext(
-                room=LiveRoomRuntimeSnapshot(
-                    room_id=room_id,
-                    demand_score=score,
-                    danmu_density_metric=0.0,
-                    like_rate_5m=0.0,
-                ),
-                account=snap,
-            )
-            def _refresh_ctx() -> BehaviorAContext:
-                s = pool.get_runtime_snapshot(assignment["account_id"])
-                if s is None:
-                    return ctx
-                return BehaviorAContext(
+                snap = pool.get_runtime_snapshot(assignment["account_id"])
+                if snap is None:
+                    continue
+                ctx = BehaviorAContext(
                     room=LiveRoomRuntimeSnapshot(
                         room_id=room_id,
                         demand_score=score,
                         danmu_density_metric=0.0,
                         like_rate_5m=0.0,
                     ),
-                    account=s,
+                    account=snap,
                 )
-
-            def _run_phase(phase: Any, *, phase_order: str, ignore_min_gap: bool = False) -> None:
-                plan = phase.plan
-                behavior_kind = phase.behavior_kind
-                active_engine = phase.engine
-                log_rpa_behavior_decision(
-                    account_id=assignment["account_id"],
-                    room_id=room_id,
-                    room_name=room_name,
-                    behavior_kind=behavior_kind,
-                    plan=plan,
-                    continuation=bool(assignment.get("continuation")),
-                    execute_plan=execute_plan,
-                    device_id=device.device_id,
-                    p_hit=phase.p_hit,
-                    p_roll=phase.p_roll,
-                    participation_prob=phase.participation_prob,
-                    phase_order=phase_order,
-                )
-                _, exec_key = _record_phase_to_report(device_report, phase, assignment, room_id)
-
-                if not execute_plan:
-                    logger.info(
-                        "[调度决策][RPA][行为执行] 账号=%s 仅计划 %s action=%s text=%r",
-                        assignment["account_id"],
-                        behavior_kind_label(behavior_kind),
-                        plan.action.value,
-                        plan.text,
-                    )
-                    device_report[exec_key].append(
-                        {"account_id": assignment["account_id"], "skipped": "未加 --execute-plan"}
-                    )
-                    return
-
-                ok = False
-                if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
-                    if ui.live_comment_edit_hint:
-                        executor = AppiumBehaviorAExecutor(ui=ui, nav=nav)
-                        ok = execute_behavior_a_plan(
-                            executor,
-                            plan,
+                def _refresh_ctx() -> BehaviorAContext:
+                    s = pool.get_runtime_snapshot(assignment["account_id"])
+                    if s is None:
+                        return ctx
+                    return BehaviorAContext(
+                        room=LiveRoomRuntimeSnapshot(
                             room_id=room_id,
-                            account_id=assignment["account_id"],
-                            delay=True,
+                            demand_score=score,
+                            danmu_density_metric=0.0,
+                            like_rate_5m=0.0,
+                        ),
+                        account=s,
+                    )
+
+                def _run_phase(phase: Any, *, phase_order: str, ignore_min_gap: bool = False) -> None:
+                    plan = phase.plan
+                    behavior_kind = phase.behavior_kind
+                    active_engine = phase.engine
+                    log_rpa_behavior_decision(
+                        account_id=assignment["account_id"],
+                        room_id=room_id,
+                        room_name=room_name,
+                        behavior_kind=behavior_kind,
+                        plan=plan,
+                        continuation=bool(assignment.get("continuation")),
+                        execute_plan=execute_plan,
+                        device_id=device.device_id,
+                        p_hit=phase.p_hit,
+                        p_roll=phase.p_roll,
+                        participation_prob=phase.participation_prob,
+                        phase_order=phase_order,
+                    )
+                    _, exec_key = _record_phase_to_report(device_report, phase, assignment, room_id)
+
+                    if not execute_plan:
+                        logger.info(
+                            "[调度决策][RPA][行为执行] 账号=%s 仅计划 %s action=%s text=%r",
+                            assignment["account_id"],
+                            behavior_kind_label(behavior_kind),
+                            plan.action.value,
+                            plan.text,
                         )
-                    elif ui.live_message_send is not None:
-                        if plan.delay_before_execute_sec > 0:
-                            time.sleep(plan.delay_before_execute_sec)
-                        from wechat_channel_live.rpa.appium_bootstrap import send_live_comment_in_room
+                        device_report[exec_key].append(
+                            {"account_id": assignment["account_id"], "skipped": "未加 --execute-plan"}
+                        )
+                        return
+
+                    ok = False
+                    if plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
+                        if ui.live_comment_edit_hint:
+                            executor = AppiumBehaviorAExecutor(ui=ui, nav=nav)
+                            ok = execute_behavior_a_plan(
+                                executor,
+                                plan,
+                                room_id=room_id,
+                                account_id=assignment["account_id"],
+                                delay=True,
+                            )
+                        elif ui.live_message_send is not None:
+                            if plan.delay_before_execute_sec > 0:
+                                time.sleep(plan.delay_before_execute_sec)
+                            from wechat_channel_live.rpa.appium_bootstrap import send_live_comment_in_room
 
                         ok = send_live_comment_in_room(
                             ui,
                             resolved_device,
                             text=plan.text,
                         )
-                    else:
+                        else:
+                            logger.warning(
+                                "[调度决策][RPA][行为执行] 账号=%s 跳过发评：未配置 live_comment_edit_hint 或 live_message_send",
+                                assignment["account_id"],
+                            )
+                    elif plan.action != BehaviorAActionKind.NONE:
                         logger.warning(
-                            "[调度决策][RPA][行为执行] 账号=%s 跳过发评：未配置 live_comment_edit_hint 或 live_message_send",
+                            "[调度决策][RPA][行为执行] 账号=%s 跳过不支持的 action=%s",
                             assignment["account_id"],
+                            plan.action.value,
                         )
-                elif plan.action != BehaviorAActionKind.NONE:
-                    logger.warning(
-                        "[调度决策][RPA][行为执行] 账号=%s 跳过不支持的 action=%s",
-                        assignment["account_id"],
-                        plan.action.value,
-                    )
-                else:
-                    ok = True
+                    else:
+                        ok = True
 
-                phase.executed = True
-                phase.ok = ok
-                if plan.action != BehaviorAActionKind.NONE:
-                    logger.info(
-                        "[调度决策][RPA][行为执行] 账号=%s 直播间=%s %s action=%s ok=%s",
-                        assignment["account_id"],
-                        room_id,
-                        behavior_kind_label(behavior_kind),
-                        plan.action.value,
-                        ok,
-                    )
-                    device_report[exec_key].append(
-                        {
-                            "account_id": assignment["account_id"],
-                            "ok": ok,
-                            "plan_action": plan.action.value,
-                            "behavior": behavior_kind,
-                        }
-                    )
-                if ok and plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
-                    active_engine.confirm_text_used(ctx.room.room_id, plan.text)
-                    if behavior_kind == "behavior_b":
-                        mark_behavior_b_topic_responded(
-                            topic_store=topic_store,
-                            cfg=cfg,
-                            b_cfg=behavior_b_cfg,
-                            room_id=room_id,
-                            account_id=assignment["account_id"],
+                    phase.executed = True
+                    phase.ok = ok
+                    if plan.action != BehaviorAActionKind.NONE:
+                        logger.info(
+                            "[调度决策][RPA][行为执行] 账号=%s 直播间=%s %s action=%s ok=%s",
+                            assignment["account_id"],
+                            room_id,
+                            behavior_kind_label(behavior_kind),
+                            plan.action.value,
+                            ok,
                         )
-                    elif behavior_kind == "behavior_c":
-                        mark_behavior_c_comment_responded(
-                            comment_store=comment_store,
-                            cfg=cfg,
-                            c_cfg=behavior_c_cfg,
-                            room_id=room_id,
-                            account_id=assignment["account_id"],
+                        device_report[exec_key].append(
+                            {
+                                "account_id": assignment["account_id"],
+                                "ok": ok,
+                                "plan_action": plan.action.value,
+                                "behavior": behavior_kind,
+                            }
                         )
-                    record_successful_message(pool, assignment["account_id"], policy)
-                    device_report["account_policy_events"].append(
-                        {"type": "message", "account_id": assignment["account_id"]}
-                    )
+                    if ok and plan.action == BehaviorAActionKind.TEXT_COMMENT and plan.text:
+                        active_engine.confirm_text_used(ctx.room.room_id, plan.text)
+                        if behavior_kind == "behavior_b":
+                            mark_behavior_b_topic_responded(
+                                topic_store=topic_store,
+                                cfg=cfg,
+                                b_cfg=behavior_b_cfg,
+                                room_id=room_id,
+                                account_id=assignment["account_id"],
+                            )
+                        elif behavior_kind == "behavior_c":
+                            mark_behavior_c_comment_responded(
+                                comment_store=comment_store,
+                                cfg=cfg,
+                                c_cfg=behavior_c_cfg,
+                                room_id=room_id,
+                                account_id=assignment["account_id"],
+                            )
+                        record_successful_message(pool, assignment["account_id"], policy)
+                        device_report["account_policy_events"].append(
+                            {"type": "message", "account_id": assignment["account_id"]}
+                        )
 
-            aid = assignment["account_id"]
-            phase_a = plan_behavior_a_phase(
-                ctx=ctx,
-                assignment=assignment,
-                a_engine=engine,
-                account_id=aid,
-                room_name=room_name,
-            )
-            _run_phase(phase_a, phase_order="1/3-A")
-            ctx = _refresh_ctx()
+                aid = assignment["account_id"]
+                phase_a = plan_behavior_a_phase(
+                    ctx=ctx,
+                    assignment=assignment,
+                    a_engine=engine,
+                    account_id=aid,
+                    room_name=room_name,
+                )
+                _run_phase(phase_a, phase_order="1/3-A")
+                ctx = _refresh_ctx()
 
-            phase_b = plan_behavior_b_phase(
-                ctx=ctx,
-                assignment=assignment,
-                b_engine=b_engine,
-                b_cfg=behavior_b_cfg,
-                topic_store=topic_store,
-                cfg=cfg,
-                ignore_min_gap=True,
-                account_id=aid,
-                room_name=room_name,
-            )
-            _run_phase(phase_b, phase_order="2/3-B")
-            ctx = _refresh_ctx()
+                phase_b = plan_behavior_b_phase(
+                    ctx=ctx,
+                    assignment=assignment,
+                    b_engine=b_engine,
+                    b_cfg=behavior_b_cfg,
+                    topic_store=topic_store,
+                    cfg=cfg,
+                    ignore_min_gap=True,
+                    account_id=aid,
+                    room_name=room_name,
+                )
+                _run_phase(phase_b, phase_order="2/3-B")
+                ctx = _refresh_ctx()
 
-            phase_c = plan_behavior_c_phase(
-                ctx=ctx,
-                assignment=assignment,
-                c_engine=c_engine,
-                c_cfg=behavior_c_cfg,
-                comment_store=comment_store,
-                cfg=cfg,
-                ignore_min_gap=True,
-                account_id=aid,
-                room_name=room_name,
-            )
-            _run_phase(phase_c, phase_order="3/3-C")
+                phase_c = plan_behavior_c_phase(
+                    ctx=ctx,
+                    assignment=assignment,
+                    c_engine=c_engine,
+                    c_cfg=behavior_c_cfg,
+                    comment_store=comment_store,
+                    cfg=cfg,
+                    ignore_min_gap=True,
+                    account_id=aid,
+                    room_name=room_name,
+                )
+                _run_phase(phase_c, phase_order="3/3-C")
+            # timeline_scope 在 with 结束时写入当日 timeline_YYYY-MM-DD.txt
     except Exception as e:
         logger.exception(
             "[调度决策][RPA] device=%s 执行异常: %s",

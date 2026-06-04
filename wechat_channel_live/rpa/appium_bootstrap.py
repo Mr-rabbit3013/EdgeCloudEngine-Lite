@@ -340,7 +340,10 @@ def send_live_comment_in_room(
         logger.debug("[bootstrap] 直播间内发弹幕：无文案，仅打开聊天区")
         return False
 
+    from wechat_channel_live.timeline_daily import note_sent
+
     send_live_comment_text(ui, device, msg)
+    note_sent(text=msg)
     logger.info("[bootstrap] 直播间内发弹幕 device=%s text=%r", device, msg)
     return True
 

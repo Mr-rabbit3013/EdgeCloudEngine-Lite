@@ -343,11 +343,15 @@ def request_water_reply(
         account_id,
         payload.get("trigger_id"),
     )
-    return call_water_reply_api(
+    from wechat_channel_live.timeline_daily import note_water_api_called
+
+    note_water_api_called(scene=f"water_{behavior.value}")
+    response = call_water_reply_api(
         payload,
         url=water_cfg.api_url,
         timeout_sec=water_cfg.timeout_sec,
     )
+    return response
 
 
 def resolve_water_reply_text(
@@ -395,4 +399,7 @@ def resolve_water_reply_text(
     intent = str(response.get("intent") or "")
     meta = response.get("meta") if isinstance(response.get("meta"), dict) else {}
     tag = f"water_{behavior.value}:{intent or meta.get('trigger_type') or 'reply'}"
+    from wechat_channel_live.timeline_daily import note_water_api_result
+
+    note_water_api_result(response, text=texts[0], tag=tag)
     return texts[0], tag

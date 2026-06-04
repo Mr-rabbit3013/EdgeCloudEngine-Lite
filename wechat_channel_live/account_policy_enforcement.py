@@ -55,6 +55,9 @@ def mark_account_enter_room(
         demand_score_at_entry=demand_score,
         presence_target_sec=presence_target_sec,
     )
+    from wechat_channel_live.timeline_daily import note_pool_enter
+
+    note_pool_enter()
     logger.info(
         "[调度决策][账号策略] 账号=%s 进入直播间=%s demand_score=%.2f "
         "在场目标=%s",

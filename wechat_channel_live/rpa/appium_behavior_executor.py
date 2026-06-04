@@ -150,5 +150,10 @@ def execute_behavior_a_plan(
     if plan.action == BehaviorAActionKind.TEXT_COMMENT:
         if not plan.text:
             return False
-        return executor.send_comment(room_id, account_id, plan.text)
+        ok = executor.send_comment(room_id, account_id, plan.text)
+        if ok:
+            from wechat_channel_live.timeline_daily import note_sent
+
+            note_sent(text=plan.text)
+        return ok
     return False
