@@ -13,9 +13,6 @@ from engine_bridge.cloud_bridge.engine_api.base_model import BaseProtoModel
 
 import json
 
-from engine_core import cloud_rpa_context
-
-
 class NotifyUserAddRobotModel(BaseProtoModel):
     class ResponseData:
         def __init__(self):
@@ -46,7 +43,7 @@ class NotifyUserAddRobotModel(BaseProtoModel):
             "timestamp": getattr(self, 'timestamp', str(time.time())),
             "formattedTime": getattr(self, 'formattedTime', str(time.time())),
             "traceId": getattr(self, 'traceId', str(uuid.uuid4())),
-            "serverTraceId": getattr(self, 'serverTraceId', cloud_rpa_context.traceId),
+            "serverTraceId": getattr(self, 'serverTraceId', getattr(self, 'traceId', str(uuid.uuid4()))),
             "data": self.data.to_dict() if hasattr(self, 'data') and self.data else {}
         }
 

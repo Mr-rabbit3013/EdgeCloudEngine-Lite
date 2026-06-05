@@ -10,7 +10,7 @@ from typing import Dict, Union, Any
 
 from engine_api.events import event_handler
 from engine_bridge.cloud_bridge.engine_context import EngineContext
-from engine_core import cloud_rpa_context
+from engine_core.engine_route.cloud_rpa_run_context import cloud_rpa_context
 from engine_core.engine_bridge_remote.user_reversal_control import init_event_handler
 from engine_core.engine_impl.drivers._internal.driver_observatble.system_controller_driver_listener import SystemDriverListener
 from engine_core.engine_impl._internal.engine_client_adapter import DriverAdapter
