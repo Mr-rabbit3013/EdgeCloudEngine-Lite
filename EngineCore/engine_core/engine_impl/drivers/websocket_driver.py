@@ -179,11 +179,9 @@ class WebSocketClientDriver(DriverAdapter):
                 self.logger.info("[eventHandler],payload={}", payload)
                 data = payload.get("data", None)
                 method_name = data.get("methodName", None) if data else None
-                from engine_core.client_devices_manager import event_handler
+                from engine_core.client_devices_manager import client_device_manager
 
-                func = event_handler.get(method_name)
-                if func:
-                    func(data["params"])
+                client_device_manager.call_event_handler(method_name, data["params"])
             elif action == "deactivateEngine":
                 self.logger.info("[deactivateEngine],clientId={}", self.client_id)
                 cloud_rpa_context.get_payload().exit = True
