@@ -45,6 +45,10 @@
       "reply_delay_sec_max": 3
     }
   },
+  "timeline": {
+    "layout": "vertical",
+    "_comment_layout": "vertical | horizontal | gantt(仅HTML: timeline_YYYY-MM-DD_gantt.html)"
+  },
   "rpa": {
     "concurrent_devices": true,
     "max_concurrent_devices": 0,

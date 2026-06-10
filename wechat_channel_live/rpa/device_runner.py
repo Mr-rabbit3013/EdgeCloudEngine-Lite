@@ -660,7 +660,10 @@ def _run_rpa_on_device_impl(
 
         rooms_seen: set[str] = set()
         from datetime import datetime as _dt
+        from wechat_channel_live.scheduling_config import resolve_timeline_layout
         from wechat_channel_live.timeline_daily import timeline_scope
+
+        _timeline_layout = resolve_timeline_layout(cfg)
 
         for assignment in rpa_assignments:
             room_id = assignment["room_id"]
@@ -703,6 +706,7 @@ def _run_rpa_on_device_impl(
                 path=_path,
                 continuation=bool(assignment.get("continuation")),
                 pool_enter_at=_hist_enter,
+                layout=_timeline_layout,
             ):
 
                 if room_id not in rooms_seen and not already_in_room:

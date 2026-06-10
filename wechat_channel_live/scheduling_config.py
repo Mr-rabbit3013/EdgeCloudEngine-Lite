@@ -104,6 +104,17 @@ class SchedulingConfig:
     behavior_a: Dict[str, Any] = field(default_factory=dict)
     behavior_b: Dict[str, Any] = field(default_factory=dict)
     behavior_c: Dict[str, Any] = field(default_factory=dict)
+    timeline: Dict[str, Any] = field(default_factory=dict)
+
+
+def resolve_timeline_layout(cfg: SchedulingConfig) -> str:
+    """``timeline.layout``：``vertical`` | ``horizontal`` | ``gantt``。"""
+    raw = str((cfg.timeline or {}).get("layout") or "vertical").strip().lower()
+    if raw in ("horizontal", "h", "24h"):
+        return "horizontal"
+    if raw in ("gantt", "g", "feishu"):
+        return "gantt"
+    return "vertical"
 
 
 def _resolve_max_accounts_per_room(raw: Dict[str, Any], scheduler_raw: Dict[str, Any]) -> int:
@@ -819,6 +830,9 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
     behavior_c_raw = raw.get("behavior_c")
     if behavior_c_raw is not None and not isinstance(behavior_c_raw, dict):
         raise ValueError("behavior_c must be an object when present")
+    timeline_raw = raw.get("timeline")
+    if timeline_raw is not None and not isinstance(timeline_raw, dict):
+        raise ValueError("timeline must be an object when present")
 
     return SchedulingConfig(
         devices=devices,
@@ -838,6 +852,7 @@ def parse_scheduling_config(raw: Dict[str, Any]) -> SchedulingConfig:
         behavior_a=dict(behavior_a_raw or {}),
         behavior_b=dict(behavior_b_raw or {}),
         behavior_c=dict(behavior_c_raw or {}),
+        timeline=dict(timeline_raw or {}),
     )
 
 

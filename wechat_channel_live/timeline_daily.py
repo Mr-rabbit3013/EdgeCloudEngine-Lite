@@ -4,10 +4,12 @@
 
 输出目录：``<log_dir>/timeline/timeline_YYYY-MM-DD.txt``
 
-单条记录：
-- 左列 12 小时刻度 09:00~21:00（精确到分钟）
-- 右列该分钟内的秒数 + 事件，按时刻排列
-- API 输出摘要（若有）
+单条记录（``timeline.layout`` / ``WECHAT_TIMELINE_LAYOUT`` 切换）：
+
+- **vertical**：左列 09:00~21:00 分钟刻度，横轴 0~59 秒
+- **horizontal**：24 条小时横线 + 事件纵轴行，横轴精确到秒
+- **gantt**：飞书风格甘特图 HTML（``timeline_YYYY-MM-DD_gantt.html``，仅 HTML、无 txt）
+- API 输出摘要（vertical/horizontal 写入 txt；gantt 写入 HTML 记录块）
 """
 
 from __future__ import annotations
@@ -27,18 +29,53 @@ from wechat_channel_live.log_setup import resolve_log_dir
 
 logger = logging.getLogger(__name__)
 
-# 营业窗口：09:00 ~ 21:00（含起止分钟）
+# vertical：营业窗口 09:00 ~ 21:00（含起止分钟）
 _WINDOW_START_MIN = 9 * 60
 _WINDOW_END_MIN = 21 * 60
+# vertical：每分钟行内横轴 0~59 秒（1 格 ≈ 1 秒）
+_MINUTE_CANVAS_WIDTH = 60
+# horizontal：每小时横轴宽度（映射 0~3599 秒）
+_HOUR_CANVAS_WIDTH = 48
+# horizontal：事件行横轴宽度（映射 0~86399 秒）
+_DAY_CANVAS_WIDTH = 72
+_SECONDS_PER_DAY = 86400
+_SECONDS_PER_HOUR = 3600
+
 _FILE_LOCK = threading.Lock()
 _ACTIVE: ContextVar[Optional["DailyTimelineRecord"]] = ContextVar(
     "wechat_timeline_record", default=None
 )
+_LAYOUT: ContextVar[str] = ContextVar("wechat_timeline_layout", default="vertical")
 
 
 def timeline_enabled() -> bool:
     raw = (os.environ.get("WECHAT_CHANNEL_LIVE_TIMELINE") or "1").strip().lower()
     return raw not in ("0", "false", "no", "off")
+
+
+def normalize_timeline_layout(raw: str) -> str:
+    v = (raw or "vertical").strip().lower()
+    if v in ("horizontal", "h", "24h"):
+        return "horizontal"
+    if v in ("gantt", "g", "feishu"):
+        return "gantt"
+    return "vertical"
+
+
+def resolve_timeline_layout(explicit: Optional[str] = None) -> str:
+    """优先级：显式参数 > 上下文 > 环境变量 > vertical。"""
+    if explicit is not None and str(explicit).strip():
+        return normalize_timeline_layout(str(explicit))
+    try:
+        ctx = _LAYOUT.get()
+        if ctx:
+            return normalize_timeline_layout(ctx)
+    except LookupError:
+        pass
+    env = (os.environ.get("WECHAT_TIMELINE_LAYOUT") or "").strip()
+    if env:
+        return normalize_timeline_layout(env)
+    return "vertical"
 
 
 def timeline_12h_full_minutes() -> bool:
@@ -54,9 +91,18 @@ def timeline_log_dir(log_dir: Optional[Path] = None) -> Path:
     return resolve_log_dir(log_dir) / "timeline"
 
 
-def daily_timeline_path(for_day: Optional[date] = None, log_dir: Optional[Path] = None) -> Path:
+def daily_timeline_path(
+    for_day: Optional[date] = None,
+    log_dir: Optional[Path] = None,
+    *,
+    layout: Optional[str] = None,
+) -> Path:
+    """vertical/horizontal → ``.txt``；gantt → ``.html``。"""
     d = for_day or date.today()
-    return timeline_log_dir(log_dir) / f"timeline_{d.isoformat()}.txt"
+    lay = normalize_timeline_layout(layout or resolve_timeline_layout())
+    if lay == "gantt":
+        return timeline_log_dir(log_dir) / f"timeline_{d.isoformat()}_gantt.html"
+    return timeline_log_dir(log_dir) / f"timeline_{d.isoformat()}_{lay}.txt"
 
 
 def _now() -> datetime:
@@ -82,6 +128,28 @@ def _label_minute(minute: int) -> str:
 
 def _in_window(minute: int) -> bool:
     return _WINDOW_START_MIN <= minute <= _WINDOW_END_MIN
+
+
+def _seconds_of_day(dt: datetime) -> int:
+    return dt.hour * 3600 + dt.minute * 60 + dt.second
+
+
+def _seconds_in_hour(dt: datetime) -> int:
+    return dt.minute * 60 + dt.second
+
+
+def _col_for_seconds_in_hour(sec: int, width: int) -> int:
+    if width <= 1:
+        return 0
+    sec = max(0, min(_SECONDS_PER_HOUR - 1, sec))
+    return int(sec / _SECONDS_PER_HOUR * (width - 1) + 0.5)
+
+
+def _col_for_seconds_in_day(sec: int, width: int) -> int:
+    if width <= 1:
+        return 0
+    sec = max(0, min(_SECONDS_PER_DAY - 1, sec))
+    return int(sec / _SECONDS_PER_DAY * (width - 1) + 0.5)
 
 
 @dataclass
@@ -160,8 +228,19 @@ class DailyTimelineRecord:
             f"path={self.path or '-'} continuation={self.continuation}"
         )
         lines.append("")
-        lines.extend(_render_12h_minute_scale(self._event_times()))
-        if self.resolved_text or self.water_api_response:
+        layout = resolve_timeline_layout()
+        events = self._event_times()
+        meta = (
+            f"device={self.device_id or '-'} account={self.account_id or '-'} "
+            f"room={self.room_id or '-'} path={self.path or '-'}"
+        )
+        if layout == "horizontal":
+            lines.extend(_render_horizontal_timeline(events))
+        elif layout == "gantt":
+            lines.append("(甘特图仅输出 HTML，见 timeline_YYYY-MM-DD_gantt.html)")
+        else:
+            lines.extend(_render_12h_minute_scale(events))
+        if layout != "gantt" and (self.resolved_text or self.water_api_response):
             lines.append("")
             lines.append("【③ API 输出】")
             if self.resolved_text:
@@ -179,7 +258,36 @@ class DailyTimelineRecord:
         if not timeline_enabled():
             return None
         day = (self.sent_at or self.scheduled_at or _now()).date()
-        path = daily_timeline_path(day, log_dir)
+        lay = resolve_timeline_layout()
+        if lay == "gantt":
+            from wechat_channel_live.timeline_gantt import (
+                append_gantt_html_record,
+                render_gantt_html_block,
+            )
+
+            path = daily_timeline_path(day, log_dir, layout=lay)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            stamp = self.sent_at or self.water_api_called_at or self.scheduled_at or _now()
+            meta_html = (
+                f"{stamp.strftime('%Y-%m-%d %H:%M:%S')} | device={self.device_id or '-'} "
+                f"account={self.account_id or '-'} room={self.room_id or '-'} "
+                f"path={self.path or '-'}"
+            )
+            with _FILE_LOCK:
+                append_gantt_html_record(
+                    path,
+                    render_gantt_html_block(
+                        meta_line=meta_html,
+                        events=self._event_times(),
+                        api_text=self.resolved_text,
+                        api_tag=self.water_tag,
+                        api_response=self.water_api_response,
+                    ),
+                )
+            logger.debug("[timeline] 甘特图 HTML 已追加 %s", path)
+            return path
+
+        path = daily_timeline_path(day, log_dir, layout=lay)
         path.parent.mkdir(parents=True, exist_ok=True)
         body = self.render()
         with _FILE_LOCK:
@@ -235,16 +343,42 @@ def _minutes_to_show(
     return sorted(m for m in show if _in_window(m))
 
 
+def _col_in_minute(sec: int, width: int = _MINUTE_CANVAS_WIDTH) -> int:
+    """分钟内秒数 0~59 映射到横轴列。"""
+    sec = max(0, min(59, sec))
+    if width <= 1:
+        return 0
+    if width >= 60:
+        return sec
+    return int(sec / 59 * (width - 1) + 0.5)
+
+
+def _minute_second_axis_header(width: int = _MINUTE_CANVAS_WIDTH) -> str:
+    ticks = (0, 15, 30, 45, 59)
+    row = [" "] * width
+    for s in ticks:
+        c = _col_in_minute(s, width)
+        if 0 <= c < width:
+            row[c] = "|"
+    labels = "  ".join(f"{s}s" for s in ticks)
+    return f"        |{''.join(row)}|  ({labels})"
+
+
 def _format_minute_row(
     minute: int,
     entries: List[Tuple[int, str, str, str]],
 ) -> str:
     label = _label_minute(minute)
     tick = "+" if minute % 60 == 0 else ":"
+    canvas = ["."] * _MINUTE_CANVAS_WIDTH
+    for sec, key, sub, _clock in entries:
+        c = _col_in_minute(sec, _MINUTE_CANVAS_WIDTH)
+        canvas[c] = "o" if canvas[c] == "." else "*"
+    body = f"|{''.join(canvas)}|"
     if not entries:
-        return f"  {label} {tick} |"
+        return f"  {label} {tick} {body}"
     parts = [f"{sec:02d}s {key} {sub}" for sec, key, sub, _ in entries]
-    return f"  {label} {tick} | " + " ; ".join(parts)
+    return f"  {label} {tick} {body} " + " ; ".join(parts)
 
 
 def _render_12h_minute_scale(events: List[Tuple[str, datetime, str]]) -> List[str]:
@@ -257,9 +391,9 @@ def _render_12h_minute_scale(events: List[Tuple[str, datetime, str]]) -> List[st
     mode = "每分钟" if full else "整点+事件分钟"
 
     lines: List[str] = [
-        f"【12小时刻度】09:00 ~ 21:00 ({mode}) | 左列=分钟 | 右列=秒内+事件",
-        "  时刻  |  秒  事件",
-        "  ------+--------------",
+        f"【12小时刻度】09:00 ~ 21:00 ({mode}) | 左列=分钟 | 横轴=0~59秒",
+        _minute_second_axis_header(_MINUTE_CANVAS_WIDTH),
+        "  ------+-" + "-" * _MINUTE_CANVAS_WIDTH + "-+------------------",
     ]
 
     for minute in minutes:
@@ -268,16 +402,117 @@ def _render_12h_minute_scale(events: List[Tuple[str, datetime, str]]) -> List[st
             lines.append(_format_minute_row(minute, entries))
 
     if outside:
-        lines.append("  ------+--------------")
+        lines.append("  ------+-" + "-" * _MINUTE_CANVAS_WIDTH + "-+------------------")
         lines.append("  (窗口外 09:00~21:00 之外)")
-        for key, dt, sub in sorted(outside, key=lambda x: x[1]):
+        for key, dt, sub in sorted(outside, key=lambda x: _seconds_of_day(x[1])):
+            sec = _second_of_minute(dt)
+            c = _col_in_minute(sec, _MINUTE_CANVAS_WIDTH)
+            canvas = [" "] * _MINUTE_CANVAS_WIDTH
+            canvas[c] = "o"
             lines.append(
-                f"  {_label_minute(_minute_of_day(dt))}   | "
-                f"{_second_of_minute(dt):02d}s {key} {sub} {_fmt_clock(dt)}"
+                f"  {_label_minute(_minute_of_day(dt))}   "
+                f"|{''.join(canvas)}| {sec:02d}s {key} {sub} {_fmt_clock(dt)}"
             )
 
     lines.append("")
     return lines
+
+
+def _hour_axis_header(width: int) -> str:
+    """单小时横轴刻度：0s / 15m / 30m / 45m / 60m。"""
+    ticks = (0, 900, 1800, 2700, 3599)
+    labels = ("0s", "15m", "30m", "45m", "60m")
+    cols = [_col_for_seconds_in_hour(t, width) for t in ticks]
+    line = [" "] * width
+    for c in cols:
+        if 0 <= c < width:
+            line[c] = "|"
+    label_parts = []
+    for lab, c in zip(labels, cols):
+        label_parts.append(f"{lab:>4}@{c}")
+    return f"        |{''.join(line)}|  ({', '.join(label_parts)})"
+
+
+def _day_axis_header(width: int) -> str:
+    line = ["-"] * width
+    hour_cols: List[int] = []
+    for h in range(25):
+        c = _col_for_seconds_in_day(h * 3600, width)
+        hour_cols.append(c)
+        if 0 <= c < width:
+            line[c] = "|"
+    labels = " ".join(f"{h:02d}" for h in range(0, 25, 3))
+    return f"        |{''.join(line)}|  时: {labels}"
+
+
+def _render_hour_lines(events: List[Tuple[str, datetime, str]]) -> List[str]:
+    """24 条横线：每小时一行，横轴为该小时内 0~3599 秒。"""
+    by_hour: Dict[int, List[Tuple[int, int, str, str, str]]] = {}
+    for key, dt, sub in events:
+        h = dt.hour
+        sec = _seconds_in_hour(dt)
+        col = _col_for_seconds_in_hour(sec, _HOUR_CANVAS_WIDTH)
+        by_hour.setdefault(h, []).append((col, sec, key, sub, _fmt_clock(dt)))
+    for h in by_hour:
+        by_hour[h].sort(key=lambda x: (x[1], x[4]))
+
+    lines: List[str] = [
+        "  [24小时时刻线] 每小时一条横线，横轴=该小时内秒",
+        _hour_axis_header(_HOUR_CANVAS_WIDTH),
+        "  ------+-" + "-" * _HOUR_CANVAS_WIDTH + "-+------------------",
+    ]
+    for h in range(24):
+        label = f"{h:02d}:00"
+        markers = by_hour.get(h, [])
+        row = ["."] * _HOUR_CANVAS_WIDTH
+        for col, sec, key, sub, clock in markers:
+            if 0 <= col < _HOUR_CANVAS_WIDTH:
+                row[col] = "o" if row[col] == "." else "*"
+        if markers:
+            ev = " ; ".join(
+                f"{sec:04d}s {k} {s} {c}" for _, sec, k, s, c in markers
+            )
+            lines.append(f"  {label} |{''.join(row)}| {ev}")
+        else:
+            lines.append(f"  {label} |{''.join(row)}|")
+    return lines
+
+
+def _render_event_rows(events: List[Tuple[str, datetime, str]]) -> List[str]:
+    """纵轴=事件，横轴=当日 0~86399 秒。"""
+    lines: List[str] = [
+        "",
+        "  [事件行] 纵轴=事件，横轴=当日总秒(精确到s)",
+        _day_axis_header(_DAY_CANVAS_WIDTH),
+        "  ------+-" + "-" * _DAY_CANVAS_WIDTH + "-+------------------",
+    ]
+    for key, dt, sub in sorted(events, key=lambda x: _seconds_of_day(x[1])):
+        sec = _seconds_of_day(dt)
+        col = _col_for_seconds_in_day(sec, _DAY_CANVAS_WIDTH)
+        row = ["-"] * _DAY_CANVAS_WIDTH
+        for h in range(25):
+            hc = _col_for_seconds_in_day(h * 3600, _DAY_CANVAS_WIDTH)
+            if 0 <= hc < _DAY_CANVAS_WIDTH:
+                row[hc] = "|"
+        if 0 <= col < _DAY_CANVAS_WIDTH:
+            row[col] = "o"
+        label = f"{key} {sub}"[:18].ljust(18)
+        lines.append(
+            f"  {label}|{''.join(row)}| {sec}s {_fmt_clock(dt)}"
+        )
+    return lines
+
+
+def _render_horizontal_timeline(events: List[Tuple[str, datetime, str]]) -> List[str]:
+    if not events:
+        return ["【横向时序图】24小时制 | 无事件"]
+    return [
+        "【横向时序图】24小时制 | 横轴精确到秒 | 24条时刻横线 + 事件纵轴",
+        "",
+        *_render_hour_lines(events),
+        *_render_event_rows(events),
+        "",
+    ]
 
 
 def get_active_timeline() -> Optional[DailyTimelineRecord]:
@@ -293,7 +528,10 @@ def timeline_scope(
     path: str = "",
     continuation: bool = False,
     pool_enter_at: Optional[datetime] = None,
+    layout: Optional[str] = None,
 ) -> Iterator[DailyTimelineRecord]:
+    lay = resolve_timeline_layout(layout)
+    layout_token = _LAYOUT.set(lay)
     rec = DailyTimelineRecord(
         device_id=device_id,
         account_id=account_id,
@@ -313,6 +551,7 @@ def timeline_scope(
         except Exception as e:
             logger.warning("[timeline] 写入日文件失败: %s", e)
         _ACTIVE.reset(token)
+        _LAYOUT.reset(layout_token)
 
 
 def flush_active_timeline(log_dir: Optional[Path] = None) -> Optional[Path]:

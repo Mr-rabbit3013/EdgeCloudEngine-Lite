@@ -1,25 +1,40 @@
-def add_silver(userid, gameid,count, optype, linkid,credent):
-    headers = {"Content-Type": "application/json"}
-    url = "http://silversvcb.uc108.org:1505/api/Silver/DoDeposit"
-    data = {
-        "OpType": optype,  # 1是保险箱，2是游戏，3是后备箱
-        "OperationID": 590301,  # 发放：590301。
-        # "OperationID": 1590701  #扣除
-        "UserID": userid,
-        "GameID": gameid,  # 设置游戏内的银子需要填写gameid。川麻:283;苏麻：40
-        "IP": "192.168.1.1",
-        "Description": "string",
-        "Deposit": count,
-        "ExDeposit": 0,
-        "ClientType": 0,
-        "PayPwd": "",
-        "ExtInfo": "",
-        "LinkId": linkid,
-        "PlatformID": 59,  # 159是扣除，59是增加
-        "SignDate": "20200319",
-        "Credential": credent
-        # "Credential": "22140475D1375A014618D3666E84AA64"  #扣除银子
+
+import requests
+import json
+#一键注册
+def register_new(username):
+    #value = {"UserType":user_type,"RegFrom":31,"OSName":6,"RecommenderID":11,"MobileHardInfo":_hardinfo,"sex":0,"RegIP":"192.168.0.1","DownloadGroup":6}
+    data={
+        "UserName": username,
+        "NickName": "",
+        "Password": "123456",
+        "RegFrom": "3003",
+        "RegIP": "172.16.7.5",
+        "UserType": 0,
+        "Sex": -1,
+        "OSName": 8,
+        "DownloadGroup": 88,
+        "StatExtInfo": {
+            "ChannelID": "1000001572",
+            "PkgType": 100,
+            "RecommenderID": "1000001572",
+            "PfVersion": "5.9.0",
+            "Sys": 6
+        },
+        "MobileHardInfo": {
+            "WifiID": "111111111111111",
+            "SystemID": "111111111111111",
+            "ImeiID": "111111111111111",
+            "ImsiID": "111111111111111",
+            "SimSerialNO": "111111111111111"
+        }
     }
+    headers = {"Content-Type": "application/json"}
+    url_register = "http://sdk.tcy365.org:1505/register/register"
+    res = requests.post(url_register,json=data,headers=headers)
+    response =json.loads(res.text)
+    print(res.text)
+    return response
 
 
-add_silver()
+register_new('影子2号')

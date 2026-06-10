@@ -42,3 +42,26 @@ def test_render_24h_and_zoom_bar():
     assert "pool+enter" in text
     assert "调度分配" not in text
     assert "刚进来围观下" in text
+
+
+def test_render_horizontal_timeline():
+    from wechat_channel_live.timeline_daily import DailyTimelineRecord, timeline_scope
+
+    with timeline_scope(
+        device_id="d",
+        account_id="a",
+        room_id="r",
+        layout="horizontal",
+    ) as rec:
+        rec.mark_scheduled(when=datetime(2026, 6, 3, 14, 0, 0))
+        rec.mark_pool_enter(when=datetime(2026, 6, 3, 14, 1, 5))
+        rec.mark_water_api_called(when=datetime(2026, 6, 3, 14, 1, 6))
+        rec.mark_sent(when=datetime(2026, 6, 3, 14, 1, 48))
+        text = rec.render()
+
+    assert "【横向时序图】" in text
+    assert "[24小时时刻线]" in text
+    assert "[事件行]" in text
+    assert "14:00 |" in text
+    assert "50465s" in text or "14:01:05" in text
+    assert "T0" not in text or "assign" in text
