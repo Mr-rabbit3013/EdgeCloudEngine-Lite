@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""甘特图 HTML：09:00~21:00 每半小时一块画布；进/退房(红)、弹幕 A/B/C(橙/黄/绿)。"""
+"""甘特图 HTML：09:00~21:00 每小时一块画布；进/退房/弹幕合并一条时间轴。"""
 
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ from typing import Any, Dict, List, Optional
 
 _WINDOW_START_MIN = 9 * 60
 _WINDOW_END_MIN = 21 * 60
-_SLOT_MINUTES = 30
-_SLOT_COUNT = (_WINDOW_END_MIN - _WINDOW_START_MIN) // _SLOT_MINUTES  # 24
-_SLOT_TICK_MINUTES = (0, 5, 10, 15, 20, 25)
+_SLOT_MINUTES = 60
+_SLOT_COUNT = (_WINDOW_END_MIN - _WINDOW_START_MIN) // _SLOT_MINUTES  # 12
+_SLOT_TICK_MINUTES = (0, 10, 20, 30, 40, 50)
 
 _HTML_LOCK = threading.Lock()
 _HTML_HEADER_MARKER = "<!-- gantt-header -->"
@@ -63,15 +63,17 @@ class GanttTimelineEvent:
             at = datetime.fromisoformat(str(at_raw))
             if at.tzinfo is None:
                 at = at.astimezone()
+            event = str(raw.get("event") or _EVENT_SEND)
+            show_copy = event == _EVENT_SEND
             return cls(
-                event=str(raw.get("event") or _EVENT_SEND),
+                event=event,
                 at=at,
                 device_id=str(raw.get("device_id") or ""),
                 account_id=str(raw.get("account_id") or ""),
                 room_id=str(raw.get("room_id") or ""),
-                path=str(raw.get("path") or ""),
-                text=str(raw.get("text") or ""),
-                tag=str(raw.get("tag") or ""),
+                path=str(raw.get("path") or "") if show_copy else "",
+                text=str(raw.get("text") or "") if show_copy else "",
+                tag=str(raw.get("tag") or "") if show_copy else "",
                 behavior=str(raw.get("behavior") or "behavior_a"),
             )
         # 兼容旧版：仅 sent_at 的弹幕记录
@@ -109,7 +111,7 @@ def _fmt_clock(dt: datetime) -> str:
 
 
 def slot_start_minute(dt: datetime) -> Optional[int]:
-    """半小时画布起始分钟（540, 570, … 1230）。"""
+    """小时画布起始分钟（540, 600, … 1200）。"""
     m = _minute_of_day(dt)
     if m < _WINDOW_START_MIN or m > _WINDOW_END_MIN:
         return None
@@ -181,6 +183,10 @@ def _slot_tick_labels() -> str:
     return "".join(f"<span>:{m:02d}</span>" for m in _SLOT_TICK_MINUTES)
 
 
+def _shows_copy(ev: GanttTimelineEvent) -> bool:
+    return ev.event == _EVENT_SEND
+
+
 def _marker_tip(ev: GanttTimelineEvent) -> str:
     if ev.event == _EVENT_ENTER:
         kind = "进入直播间"
@@ -191,9 +197,9 @@ def _marker_tip(ev: GanttTimelineEvent) -> str:
             ev.behavior, "发送弹幕"
         )
     parts = [_fmt_clock(ev.at), kind, ev.account_id or "-", ev.room_id or "-"]
-    if ev.path:
+    if _shows_copy(ev) and ev.path:
         parts.append(ev.path)
-    if ev.text:
+    if _shows_copy(ev) and ev.text:
         parts.append(ev.text)
     return " | ".join(parts)
 
@@ -234,7 +240,7 @@ def _render_slot_panels(events: List[GanttTimelineEvent]) -> str:
     grouped = _group_by_slot(events)
     panels: List[str] = []
     for slot_start in _slot_starts():
-        slot_events = grouped[slot_start]
+        slot_events = sorted(grouped[slot_start], key=lambda e: e.at)
         enters = [e for e in slot_events if e.event == _EVENT_ENTER]
         exits = [e for e in slot_events if e.event == _EVENT_EXIT]
         sends = [e for e in slot_events if e.event == _EVENT_SEND]
@@ -248,24 +254,15 @@ def _render_slot_panels(events: List[GanttTimelineEvent]) -> str:
         if enters or exits or sends:
             sub = (
                 f'<span class="slot-sub">进房 {len(enters)} · '
-                f"退房 {len(exits)} · 弹幕 {len(sends)}</span>"
+                f"弹幕 {len(sends)} · 退房 {len(exits)}</span>"
             )
         panels.append(
             f'<div class="slot-panel{" has-events" if total else ""}">'
             f'<div class="slot-title">{_slot_label(slot_start)} {badge}{sub}</div>'
             f'<div class="slot-body">'
             f'<div class="minute-ticks">{_slot_tick_labels()}</div>'
-            f'<div class="track-row">'
-            f'<div class="track-label">进房</div>'
-            f'<div class="track">{_render_track_markers(enters, slot_start)}</div>'
-            f"</div>"
-            f'<div class="track-row">'
-            f'<div class="track-label">弹幕</div>'
-            f'<div class="track">{_render_track_markers(sends, slot_start)}</div>'
-            f"</div>"
-            f'<div class="track-row">'
-            f'<div class="track-label">退房</div>'
-            f'<div class="track">{_render_track_markers(exits, slot_start)}</div>'
+            f'<div class="track merged-track">'
+            f'{_render_track_markers(slot_events, slot_start)}'
             f"</div>"
             f"</div></div>"
         )
@@ -293,8 +290,8 @@ def _render_event_table(events: List[GanttTimelineEvent]) -> str:
             f"<td>{html.escape(beh)}</td>"
             f"<td>{html.escape(ev.account_id or '-')}</td>"
             f"<td>{html.escape(ev.room_id or '-')}</td>"
-            f"<td>{html.escape(ev.path or '-')}</td>"
-            f"<td>{html.escape(ev.text or '-')}</td>"
+            f"<td>{html.escape(ev.path or '-') if _shows_copy(ev) else '-'}</td>"
+            f"<td>{html.escape(ev.text or '-') if _shows_copy(ev) else '-'}</td>"
             "</tr>"
         )
     return (
@@ -315,7 +312,7 @@ def render_daily_gantt_html(day_iso: str, events: List[GanttTimelineEvent]) -> s
     send_n = sum(1 for e in in_window if e.event == _EVENT_SEND)
     body = f"""
 <div class="day-card">
-  <div class="day-meta">{html.escape(day_iso)} · 进房 {enter_n} 次 · 退房 {exit_n} 次 · 弹幕 {send_n} 次 · 24 个半小时画布（09:00~21:00）</div>
+  <div class="day-meta">{html.escape(day_iso)} · 进房 {enter_n} 次 · 弹幕 {send_n} 次 · 退房 {exit_n} 次 · 12 个小时画布（09:00~21:00）</div>
   <div class="legend">
     <span><i class="dot enter"></i>进入直播间</span>
     <span><i class="dot exit"></i>退出直播间</span>
@@ -346,7 +343,7 @@ def _gantt_html_header() -> str:
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"/>
-<title>水军助手 · 事件时间戳</title>
+<title>水军助手 · 时间画布</title>
 <style>
 * {{ box-sizing: border-box; }}
 body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
@@ -373,13 +370,12 @@ h2 {{ margin: 0 0 16px; font-size: 18px; font-weight: 600; }}
 .slot-body {{ min-width: 0; }}
 .minute-ticks {{ display: flex; justify-content: space-between; font-size: 10px; color: #8f959e;
   margin-bottom: 3px; padding: 0 1px; }}
-.track-row {{ display: grid; grid-template-columns: 36px 1fr; gap: 8px; align-items: center; margin-bottom: 4px; }}
-.track-label {{ font-size: 11px; color: #8f959e; text-align: right; }}
-.track {{ position: relative; height: 22px; border-radius: 4px;
+.track {{ position: relative; border-radius: 4px; border: 1px solid #e5e6eb; }}
+.merged-track {{ height: 28px;
   background: repeating-linear-gradient(to right,
-    #f2f3f5 0, #f2f3f5 calc(100% / 6 - 1px),
-    #e5e6eb calc(100% / 6 - 1px), #e5e6eb calc(100% / 6));
-  border: 1px solid #e5e6eb; }}
+    #f2f3f5 0, #f2f3f5 calc(100% / 12 - 1px),
+    #e5e6eb calc(100% / 12 - 1px), #e5e6eb calc(100% / 12));
+  margin-top: 2px; }}
 .marker {{ position: absolute; top: 50%; width: 9px; height: 9px; margin-left: -4.5px; margin-top: -4.5px;
   border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.1); cursor: default; }}
 .marker:hover {{ transform: scale(1.2); z-index: 2; }}
@@ -399,7 +395,7 @@ h2 {{ margin: 0 0 16px; font-size: 18px; font-weight: 600; }}
 </head>
 <body>
 {_HTML_HEADER_MARKER}
-<h2>水军助手 · 事件时间戳</h2>
+<h2>水军助手 · 时间画布</h2>
 """
 
 
@@ -447,7 +443,13 @@ def record_to_gantt_events(rec: Any) -> List[GanttTimelineEvent]:
     # pool_enter_at：live_room_card_coordinate 点击时刻
     if rec.pool_enter_at is not None:
         out.append(
-            GanttTimelineEvent(event=_EVENT_ENTER, at=rec.pool_enter_at, **base)
+            GanttTimelineEvent(
+                event=_EVENT_ENTER,
+                at=rec.pool_enter_at,
+                device_id=rec.device_id,
+                account_id=rec.account_id,
+                room_id=rec.room_id,
+            )
         )
     if rec.sent_at is not None:
         out.append(

@@ -46,7 +46,7 @@
     }
   },
   "timeline": {
-    "layout": "vertical",
+    "layout": "gantt",
     "_comment_layout": "vertical | horizontal | gantt(仅HTML: timeline_YYYY-MM-DD_gantt.html)"
   },
   "rpa": {

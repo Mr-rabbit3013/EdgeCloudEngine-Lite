@@ -6,23 +6,30 @@
       "account_ids": [
         "wx_001"
       ],
-      "artifacts": null,
+      "artifacts": {
+        "display_width": 1200,
+        "display_height": 2652,
+        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0002\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_page.xml",
+        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0002\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_screen.png",
+        "device_id": "ADDK6R4B25004242",
+        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+      },
       "navigation_ok": true,
       "participation_gates": [],
       "behavior_a": [
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917756374582967",
+            "room_id": "2042922664776050025",
             "participation_prob": 0.7
           },
           "behavior": "behavior_a",
           "action": "text_comment",
-          "text": "路过学习下",
-          "reason": "continuation_live_comment:local_fallback",
-          "delay": 2.624864068955706,
+          "text": "第一次看，挺有意思的",
+          "reason": "live_comment:local_fallback",
+          "delay": 39.36873685809231,
           "p_hit": true,
-          "p_roll": 0.6327,
+          "p_roll": 0.5732,
           "participation_prob": 0.7
         }
       ],
@@ -38,7 +45,7 @@
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917756374582967",
+            "room_id": "2042922664776050025",
             "participation_prob": 0.7
           },
           "behavior": "behavior_b",
@@ -47,7 +54,7 @@
           "reason": "host_topic_reply_empty",
           "delay": 0.0,
           "p_hit": true,
-          "p_roll": 0.2613,
+          "p_roll": 0.3498,
           "participation_prob": 0.7
         }
       ],
@@ -56,21 +63,27 @@
         {
           "assignment": {
             "account_id": "wx_001",
-            "room_id": "2042917756374582967",
+            "room_id": "2042922664776050025",
             "participation_prob": 0.7
           },
           "behavior": "behavior_c",
           "action": "none",
           "text": null,
-          "reason": "natural_comment_reply_empty",
+          "reason": "participation_roll_miss_c",
           "delay": 0.0,
-          "p_hit": true,
-          "p_roll": 0.0653,
+          "p_hit": false,
+          "p_roll": 0.7072,
           "participation_prob": 0.7
         }
       ],
       "behavior_c_exec": [],
       "account_policy_events": [
+        {
+          "type": "enter",
+          "account_id": "wx_001",
+          "room_id": "2042922664776050025",
+          "demand_score": 100.0
+        },
         {
           "type": "message",
           "account_id": "wx_001"
@@ -96,11 +109,11 @@
           },
           "behavior": "behavior_a",
           "action": "text_comment",
-          "text": "第一次看，挺有意思的",
+          "text": "路过学习下",
           "reason": "continuation_live_comment:local_fallback",
-          "delay": 1.5095350218605583,
+          "delay": 0.8398281924671109,
           "p_hit": true,
-          "p_roll": 0.4129,
+          "p_roll": 0.0331,
           "participation_prob": 0.7
         }
       ],
@@ -125,7 +138,7 @@
           "reason": "host_topic_reply_empty",
           "delay": 0.0,
           "p_hit": true,
-          "p_roll": 0.5425,
+          "p_roll": 0.6994,
           "participation_prob": 0.7
         }
       ],
@@ -143,7 +156,7 @@
           "reason": "natural_comment_reply_empty",
           "delay": 0.0,
           "p_hit": true,
-          "p_roll": 0.1785,
+          "p_roll": 0.6002,
           "participation_prob": 0.7
         }
       ],

@@ -21,7 +21,7 @@ def test_send_minute_percent():
     assert send_minute_percent(datetime(2026, 6, 3, 21, 0, 0)) == 100.0
 
 
-def test_daily_gantt_half_hour_panels():
+def test_daily_gantt_hour_merged_panels():
     events = [
         GanttTimelineEvent(
             event="enter",
@@ -53,8 +53,9 @@ def test_daily_gantt_half_hour_panels():
         ),
     ]
     html = render_daily_gantt_html("2026-06-03", events)
-    assert "24 个半小时画布" in html
-    assert html.count('class="slot-panel') == 24
+    assert "12 个小时画布" in html
+    assert html.count('class="slot-panel') == 12
+    assert html.count('class="track merged-track"') == 12
     assert "marker-enter" in html
     assert "marker-send-a" in html
     assert "marker-send-b" in html
@@ -70,7 +71,9 @@ def test_record_to_gantt_events():
     evs = record_to_gantt_events(rec)
     assert len(evs) == 2
     assert evs[0].event == "enter"
+    assert not evs[0].text
     assert evs[1].behavior == "behavior_b"
+    assert evs[1].text == "hi"
 
 
 def test_gantt_write_html_only(tmp_path: Path):
@@ -105,6 +108,26 @@ def test_gantt_write_html_only(tmp_path: Path):
     assert "弹幕 2 次" in content2
     assert "marker-send-c" in content2
     assert len(load_gantt_events(tmp_path / "timeline" / "timeline_2026-06-03_gantt.jsonl")) == 3
+
+
+def test_enter_exit_no_copy_in_json():
+    raw_enter = {
+        "event": "enter",
+        "at": "2026-06-03T14:01:05",
+        "account_id": "a",
+        "text": "不应显示",
+        "path": "cold_enter",
+    }
+    raw_exit = {
+        "event": "exit",
+        "at": "2026-06-03T15:55:10",
+        "account_id": "a",
+        "text": "不应显示",
+    }
+    from wechat_channel_live.timeline_gantt import GanttTimelineEvent
+
+    assert not GanttTimelineEvent.from_json(raw_enter).text
+    assert not GanttTimelineEvent.from_json(raw_exit).text
 
 
 def test_note_room_exit(tmp_path: Path):
