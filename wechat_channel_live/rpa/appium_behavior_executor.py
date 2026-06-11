@@ -132,6 +132,7 @@ def execute_behavior_a_plan(
     room_id: str,
     account_id: str,
     delay: bool = True,
+    behavior_kind: str = "behavior_a",
 ) -> bool:
     from wechat_channel_live.behavior_a import BehaviorAActionKind, BehaviorAPlan
 
@@ -154,6 +155,6 @@ def execute_behavior_a_plan(
         if ok:
             from wechat_channel_live.timeline_daily import note_sent
 
-            note_sent(text=plan.text)
+            note_sent(text=plan.text, behavior_kind=behavior_kind)
         return ok
     return False

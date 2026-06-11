@@ -408,6 +408,7 @@ def execute_due_live_room_exit(
     account_id: str,
     *,
     wait_pending: bool = True,
+    device_id: str = "",
 ) -> Optional[dict]:
     """
     退场调度：``pending_exit_at`` 到期时执行真机退场并释放账号池。
@@ -444,7 +445,12 @@ def execute_due_live_room_exit(
     from wechat_channel_live.rpa.appium_bootstrap import exit_live_room
 
     exit_reason = snap.pending_exit_reason or "计划退场到期"
-    exit_result = exit_live_room(ui)
+    exit_result = exit_live_room(
+        ui,
+        account_id=account_id,
+        room_id=snap.active_room_id or "",
+        device_id=device_id,
+    )
     release = mark_live_room_exit(
         pool,
         account_id,
@@ -464,6 +470,7 @@ def execute_due_live_room_exits_for_device(
     account_ids: List[str],
     *,
     wait_pending: bool = False,
+    device_id: str = "",
 ) -> List[dict]:
     """对设备绑定账号依次检查并执行到期的计划退场。"""
     due_ids = [
@@ -482,6 +489,7 @@ def execute_due_live_room_exits_for_device(
             ui,
             account_id,
             wait_pending=wait_pending,
+            device_id=device_id,
         )
         if release:
             releases.append(release)

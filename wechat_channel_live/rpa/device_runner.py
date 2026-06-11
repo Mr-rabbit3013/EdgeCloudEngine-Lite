@@ -629,6 +629,7 @@ def _run_rpa_on_device_impl(
             ui,
             device.account_ids,
             wait_pending=False,
+            device_id=device.device_id,
         )
         for release in exit_releases:
             device_report["account_policy_events"].append(
@@ -705,7 +706,7 @@ def _run_rpa_on_device_impl(
                 room_id=room_id,
                 path=_path,
                 continuation=bool(assignment.get("continuation")),
-                pool_enter_at=_hist_enter,
+                session_enter_at=_hist_enter,
                 layout=_timeline_layout,
             ):
 
@@ -844,17 +845,19 @@ def _run_rpa_on_device_impl(
                                 room_id=room_id,
                                 account_id=assignment["account_id"],
                                 delay=True,
+                                behavior_kind=behavior_kind,
                             )
                         elif ui.live_message_send is not None:
                             if plan.delay_before_execute_sec > 0:
                                 time.sleep(plan.delay_before_execute_sec)
                             from wechat_channel_live.rpa.appium_bootstrap import send_live_comment_in_room
 
-                        ok = send_live_comment_in_room(
-                            ui,
-                            resolved_device,
-                            text=plan.text,
-                        )
+                            ok = send_live_comment_in_room(
+                                ui,
+                                resolved_device,
+                                text=plan.text,
+                                behavior_kind=behavior_kind,
+                            )
                         else:
                             logger.warning(
                                 "[调度决策][RPA][行为执行] 账号=%s 跳过发评：未配置 live_comment_edit_hint 或 live_message_send",

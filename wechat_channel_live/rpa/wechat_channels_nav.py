@@ -251,11 +251,16 @@ class WeChatChannelsNav:
         """
         coord = self.ui.get_live_room_card_coordinate()
         if coord:
-            return self._tap_by_coordinate(
+            ok = self._tap_by_coordinate(
                 coord[0],
                 coord[1],
-                label="直播间卡片"
+                label="直播间卡片",
             )
+            if ok:
+                from wechat_channel_live.timeline_daily import note_pool_enter
+
+                note_pool_enter()
+            return ok
 
         logger.warning("[Nav] live_room_card_coordinate 未配置，无法点击直播间卡片")
         return False

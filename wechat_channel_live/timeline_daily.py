@@ -8,7 +8,7 @@
 
 - **vertical**：左列 09:00~21:00 分钟刻度，横轴 0~59 秒
 - **horizontal**：24 条小时横线 + 事件纵轴行，横轴精确到秒
-- **gantt**：分钟刻度甘特图 HTML（单日一条时间轴，仅④发送弹幕；``timeline_YYYY-MM-DD_gantt.html``）
+- **gantt**：半小时画布甘特图 HTML（进/退房红；弹幕 A橙 B黄 C绿；坐标见 ``timeline_gantt``）
 - API 输出摘要（vertical/horizontal 写入 txt；gantt 文案写入发送明细表）
 """
 
@@ -163,11 +163,13 @@ class DailyTimelineRecord:
 
     scheduled_at: Optional[datetime] = None
     pool_enter_at: Optional[datetime] = None
+    session_enter_at: Optional[datetime] = None
     water_api_called_at: Optional[datetime] = None
     water_api_response: Optional[Dict[str, Any]] = None
     resolved_text: str = ""
     water_tag: str = ""
     sent_at: Optional[datetime] = None
+    sent_behavior_kind: str = ""
 
     extra: Dict[str, Any] = field(default_factory=dict)
 
@@ -200,8 +202,16 @@ class DailyTimelineRecord:
         if tag:
             self.water_tag = tag
 
-    def mark_sent(self, *, when: Optional[datetime] = None, text: Optional[str] = None) -> None:
+    def mark_sent(
+        self,
+        *,
+        when: Optional[datetime] = None,
+        text: Optional[str] = None,
+        behavior_kind: str = "",
+    ) -> None:
         self.sent_at = when or _now()
+        if behavior_kind:
+            self.sent_behavior_kind = behavior_kind
         if text:
             self.resolved_text = text
 
@@ -209,8 +219,9 @@ class DailyTimelineRecord:
         out: List[Tuple[str, datetime, str]] = []
         if self.scheduled_at:
             out.append(("T0", self.scheduled_at, "assign"))
-        if self.pool_enter_at:
-            out.append(("①", self.pool_enter_at, "pool+enter"))
+        enter_at = self.pool_enter_at or self.session_enter_at
+        if enter_at:
+            out.append(("①", enter_at, "pool+enter"))
         if self.water_api_called_at:
             out.append(("②③", self.water_api_called_at, "pool+API"))
         if self.sent_at:
@@ -257,31 +268,25 @@ class DailyTimelineRecord:
     def write_to_daily_file(self, log_dir: Optional[Path] = None) -> Optional[Path]:
         if not timeline_enabled():
             return None
-        day = (self.sent_at or self.scheduled_at or _now()).date()
+        day = (self.sent_at or self.pool_enter_at or self.scheduled_at or _now()).date()
         lay = resolve_timeline_layout()
         if lay == "gantt":
-            if self.sent_at is None:
-                logger.debug("[timeline] 甘特图跳过：无发送时间")
-                return None
             from wechat_channel_live.timeline_gantt import (
-                GanttSendRecord,
-                append_send_and_refresh_html,
+                append_events_and_refresh_html,
+                record_to_gantt_events,
             )
+
+            gantt_events = record_to_gantt_events(self)
+            if not gantt_events:
+                logger.debug("[timeline] 甘特图跳过：无进房/发送事件")
+                return None
 
             timeline_dir = timeline_log_dir(log_dir)
             with _FILE_LOCK:
-                path = append_send_and_refresh_html(
+                path = append_events_and_refresh_html(
                     timeline_dir,
                     day.isoformat(),
-                    GanttSendRecord(
-                        sent_at=self.sent_at,
-                        device_id=self.device_id,
-                        account_id=self.account_id,
-                        room_id=self.room_id,
-                        path=self.path,
-                        text=self.resolved_text,
-                        tag=self.water_tag,
-                    ),
+                    gantt_events,
                 )
             logger.debug("[timeline] 甘特图 HTML 已刷新 %s", path)
             return path
@@ -527,6 +532,7 @@ def timeline_scope(
     path: str = "",
     continuation: bool = False,
     pool_enter_at: Optional[datetime] = None,
+    session_enter_at: Optional[datetime] = None,
     layout: Optional[str] = None,
 ) -> Iterator[DailyTimelineRecord]:
     lay = resolve_timeline_layout(layout)
@@ -538,8 +544,9 @@ def timeline_scope(
         path=path,
         continuation=continuation,
     )
-    if pool_enter_at is not None:
-        rec.pool_enter_at = pool_enter_at
+    hist = session_enter_at if session_enter_at is not None else pool_enter_at
+    if hist is not None:
+        rec.session_enter_at = hist
     rec.mark_scheduled()
     token = _ACTIVE.set(rec)
     try:
@@ -574,6 +581,41 @@ def note_pool_enter(**kwargs: Any) -> None:
         rec.mark_pool_enter(**kwargs)
 
 
+def note_room_exit(
+    *,
+    account_id: str = "",
+    room_id: str = "",
+    device_id: str = "",
+    when: Optional[datetime] = None,
+    log_dir: Optional[Path] = None,
+) -> None:
+    """``live_room_outside_coordinate`` 点击时刻写入甘特图（红色退房）。"""
+    if not timeline_enabled() or resolve_timeline_layout() != "gantt":
+        return
+    from wechat_channel_live.timeline_gantt import (
+        GanttTimelineEvent,
+        append_events_and_refresh_html,
+    )
+
+    at = when or _now()
+    try:
+        append_events_and_refresh_html(
+            timeline_log_dir(log_dir),
+            at.date().isoformat(),
+            [
+                GanttTimelineEvent(
+                    event="exit",
+                    at=at,
+                    account_id=account_id,
+                    room_id=room_id,
+                    device_id=device_id,
+                )
+            ],
+        )
+    except Exception as e:
+        logger.warning("[timeline] 甘特图退房写入失败: %s", e)
+
+
 def note_water_api_called(*, scene: str = "", **kwargs: Any) -> None:
     rec = _ACTIVE.get()
     if rec is not None:
@@ -591,7 +633,12 @@ def note_water_api_result(
         rec.mark_water_api_result(response, text=text, tag=tag)
 
 
-def note_sent(*, text: Optional[str] = None, **kwargs: Any) -> None:
+def note_sent(
+    *,
+    text: Optional[str] = None,
+    behavior_kind: str = "",
+    **kwargs: Any,
+) -> None:
     rec = _ACTIVE.get()
     if rec is not None:
-        rec.mark_sent(text=text, **kwargs)
+        rec.mark_sent(text=text, behavior_kind=behavior_kind, **kwargs)

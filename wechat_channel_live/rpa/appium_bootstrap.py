@@ -313,6 +313,7 @@ def send_live_comment_in_room(
     *,
     text: Optional[str] = None,
     comment_request: Optional[Any] = None,
+    behavior_kind: str = "behavior_a",
 ) -> bool:
     """
     已在直播间内：点击聊天入口并发送弹幕（不走搜索进房流程）。
@@ -340,17 +341,21 @@ def send_live_comment_in_room(
         logger.debug("[bootstrap] 直播间内发弹幕：无文案，仅打开聊天区")
         return False
 
-    from wechat_channel_live.timeline_daily import note_sent
-
-    send_live_comment_text(ui, device, msg)
-    note_sent(text=msg)
+    send_live_comment_text(ui, device, msg, behavior_kind=behavior_kind)
     logger.info("[bootstrap] 直播间内发弹幕 device=%s text=%r", device, msg)
     return True
 
 
-def send_live_comment_text(ui: WeChatLiveUIConfig, device: str, text: str) -> None:
-    """将 ``resolve_live_comment`` 产出的文案通过 ADB 填入直播间并点击发送。"""
+def send_live_comment_text(
+    ui: WeChatLiveUIConfig,
+    device: str,
+    text: str,
+    *,
+    behavior_kind: str = "behavior_a",
+) -> None:
+    """将文案灌入直播间并点击 ``live_message_send`` 发送（时间轴记此刻为弹幕发送）。"""
     from auto_engine_client.api.appium.automator import click
+    from wechat_channel_live.timeline_daily import note_sent
 
     msg = (text or "").strip()
     if not msg:
@@ -365,6 +370,7 @@ def send_live_comment_text(ui: WeChatLiveUIConfig, device: str, text: str) -> No
     )
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     click(*ui.apply_coordinate_jitter(ui.live_message_send[0], ui.live_message_send[1]))
+    note_sent(text=msg, behavior_kind=behavior_kind)
 
 
 def enter_live_room_from_search(
@@ -397,6 +403,9 @@ def enter_live_room_from_search(
     click(*ui.apply_coordinate_jitter(ui.live_tab_search_text[0], ui.live_tab_search_text[1]))
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     click(*ui.apply_coordinate_jitter(ui.live_room_card_coordinate[0], ui.live_room_card_coordinate[1]))
+    from wechat_channel_live.timeline_daily import note_pool_enter
+
+    note_pool_enter()
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     click(*ui.apply_coordinate_jitter(ui.live_cancel_ads[0], ui.live_cancel_ads[1]))
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
@@ -463,8 +472,14 @@ def bootstrap_appium_for_wechat(
 
 
 
-def click_exit_live_room_ui(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
-    """点击直播间退出坐标（``live_room_outside_coordinate``），不关闭 Appium。"""
+def click_exit_live_room_ui(
+    ui: WeChatLiveUIConfig,
+    *,
+    account_id: str = "",
+    room_id: str = "",
+    device_id: str = "",
+) -> Dict[str, Any]:
+    """点击 ``live_room_outside_coordinate``（时间轴记此刻为退出直播间），不关闭 Appium。"""
     from auto_engine_client.api.appium.automator import click
 
     result: Dict[str, Any] = {"ok": True, "clicked": False}
@@ -473,6 +488,13 @@ def click_exit_live_room_ui(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
         return result
     x, y = ui.live_room_outside_coordinate
     click(*ui.apply_coordinate_jitter(x, y))
+    from wechat_channel_live.timeline_daily import note_room_exit
+
+    note_room_exit(
+        account_id=account_id,
+        room_id=room_id,
+        device_id=device_id,
+    )
     time.sleep(
         random.uniform(
             ui.appium_after_start_app_sleep_first_sec,
@@ -484,13 +506,24 @@ def click_exit_live_room_ui(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
     return result
 
 
-def exit_live_room(ui: WeChatLiveUIConfig) -> Dict[str, Any]:
+def exit_live_room(
+    ui: WeChatLiveUIConfig,
+    *,
+    account_id: str = "",
+    room_id: str = "",
+    device_id: str = "",
+) -> Dict[str, Any]:
     """真机退场：点击 ``live_room_outside_coordinate`` 后关闭 Appium 会话。
 
     仅由退场调度（``exit_scheduler``）在计划到期时调用；RPA 收尾勿用此函数。
     调用前须已通过 ``bootstrap_appium_for_exit`` 建立会话（勿 ``start_app`` 重启微信）。
     """
-    result = click_exit_live_room_ui(ui)
+    result = click_exit_live_room_ui(
+        ui,
+        account_id=account_id,
+        room_id=room_id,
+        device_id=device_id,
+    )
     shutdown_appium_session()
     logger.info(
         "[调度决策][退场] 真机退场完成 ok=%s clicked=%s",
