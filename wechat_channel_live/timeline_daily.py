@@ -8,8 +8,8 @@
 
 - **vertical**：左列 09:00~21:00 分钟刻度，横轴 0~59 秒
 - **horizontal**：24 条小时横线 + 事件纵轴行，横轴精确到秒
-- **gantt**：飞书风格甘特图 HTML（``timeline_YYYY-MM-DD_gantt.html``，仅 HTML、无 txt）
-- API 输出摘要（vertical/horizontal 写入 txt；gantt 写入 HTML 记录块）
+- **gantt**：分钟刻度甘特图 HTML（单日一条时间轴，仅④发送弹幕；``timeline_YYYY-MM-DD_gantt.html``）
+- API 输出摘要（vertical/horizontal 写入 txt；gantt 文案写入发送明细表）
 """
 
 from __future__ import annotations
@@ -260,31 +260,30 @@ class DailyTimelineRecord:
         day = (self.sent_at or self.scheduled_at or _now()).date()
         lay = resolve_timeline_layout()
         if lay == "gantt":
+            if self.sent_at is None:
+                logger.debug("[timeline] 甘特图跳过：无发送时间")
+                return None
             from wechat_channel_live.timeline_gantt import (
-                append_gantt_html_record,
-                render_gantt_html_block,
+                GanttSendRecord,
+                append_send_and_refresh_html,
             )
 
-            path = daily_timeline_path(day, log_dir, layout=lay)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            stamp = self.sent_at or self.water_api_called_at or self.scheduled_at or _now()
-            meta_html = (
-                f"{stamp.strftime('%Y-%m-%d %H:%M:%S')} | device={self.device_id or '-'} "
-                f"account={self.account_id or '-'} room={self.room_id or '-'} "
-                f"path={self.path or '-'}"
-            )
+            timeline_dir = timeline_log_dir(log_dir)
             with _FILE_LOCK:
-                append_gantt_html_record(
-                    path,
-                    render_gantt_html_block(
-                        meta_line=meta_html,
-                        events=self._event_times(),
-                        api_text=self.resolved_text,
-                        api_tag=self.water_tag,
-                        api_response=self.water_api_response,
+                path = append_send_and_refresh_html(
+                    timeline_dir,
+                    day.isoformat(),
+                    GanttSendRecord(
+                        sent_at=self.sent_at,
+                        device_id=self.device_id,
+                        account_id=self.account_id,
+                        room_id=self.room_id,
+                        path=self.path,
+                        text=self.resolved_text,
+                        tag=self.water_tag,
                     ),
                 )
-            logger.debug("[timeline] 甘特图 HTML 已追加 %s", path)
+            logger.debug("[timeline] 甘特图 HTML 已刷新 %s", path)
             return path
 
         path = daily_timeline_path(day, log_dir, layout=lay)
