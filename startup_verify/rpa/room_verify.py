@@ -80,6 +80,69 @@ def detect_player_count(texts: List[str], cfg: GameVerifyConfig) -> tuple[Option
     return detail.count, detail.hint
 
 
+def _normalize_text(text: str) -> str:
+    return text.replace(" ", "")
+
+
+def _joined_texts(texts: List[str]) -> str:
+    return "\n".join(_normalize_text(t) for t in texts)
+
+
+def _detect_in_game_started(texts: List[str], cfg: GameVerifyConfig) -> Optional[str]:
+    joined = _joined_texts(texts)
+    for keyword in cfg.in_game_success_keywords:
+        if keyword and keyword in joined:
+            return keyword
+    for group in cfg.in_game_keyword_groups:
+        if group and all(keyword in joined for keyword in group):
+            return "+".join(group)
+    return None
+
+
+def _count_ready_players(texts: List[str], cfg: GameVerifyConfig) -> int:
+    keyword = cfg.ready_player_keyword
+    if not keyword:
+        return 0
+    return sum(1 for text in texts if keyword in _normalize_text(text))
+
+
+def _count_players_by_name_markers(texts: List[str], cfg: GameVerifyConfig) -> int:
+    markers = cfg.player_name_markers or ["玩家"]
+    joined = _joined_texts(texts)
+    if not any(marker in joined for marker in markers):
+        return 0
+
+    opponent_count = 0
+    for text in texts:
+        normalized = _normalize_text(text)
+        if any(marker in normalized for marker in markers):
+            opponent_count += 1
+
+    if opponent_count <= 0:
+        return 0
+
+    # 对手昵称 + 本机玩家
+    return min(cfg.expected_player_count, opponent_count + 1)
+
+
+def _apply_best_count(
+    *,
+    candidate_count: Optional[int],
+    candidate_hint: str,
+    candidate_by: str,
+    best_count: Optional[int],
+    best_hint: str,
+    best_by: str,
+    match_details: List[str],
+) -> tuple[Optional[int], str, str]:
+    if candidate_count is None:
+        return best_count, best_hint, best_by
+    match_details.append(f"{candidate_by}: {candidate_hint} => {candidate_count}")
+    if candidate_count > (best_count or 0):
+        return candidate_count, candidate_hint, candidate_by
+    return best_count, best_hint, best_by
+
+
 def detect_player_count_detail(texts: List[str], cfg: GameVerifyConfig) -> PlayerCountDetection:
     patterns = compile_player_count_patterns(cfg)
     expected = cfg.expected_player_count
@@ -98,12 +161,23 @@ def detect_player_count_detail(texts: List[str], cfg: GameVerifyConfig) -> Playe
                     match_details=match_details,
                 )
 
+    in_game_hint = _detect_in_game_started(texts, cfg)
+    if in_game_hint:
+        match_details.append(f"检测到牌局进行中 UI: {in_game_hint}")
+        return PlayerCountDetection(
+            count=expected,
+            hint=in_game_hint,
+            matched_by="in_game_ui",
+            player_related_texts=player_related,
+            match_details=match_details,
+        )
+
     best_count: Optional[int] = None
     best_hint = ""
     best_by = "none"
 
     for text in texts:
-        normalized = text.replace(" ", "")
+        normalized = _normalize_text(text)
         for pattern in patterns:
             match = pattern.search(normalized)
             if not match:
@@ -124,6 +198,30 @@ def detect_player_count_detail(texts: List[str], cfg: GameVerifyConfig) -> Playe
                 best_count = expected
                 best_hint = text
                 best_by = "exact_text"
+
+    ready_count = _count_ready_players(texts, cfg)
+    if ready_count > 0:
+        best_count, best_hint, best_by = _apply_best_count(
+            candidate_count=ready_count,
+            candidate_hint=f"{cfg.ready_player_keyword} x{ready_count}",
+            candidate_by="ready_marker",
+            best_count=best_count,
+            best_hint=best_hint,
+            best_by=best_by,
+            match_details=match_details,
+        )
+
+    marker_count = _count_players_by_name_markers(texts, cfg)
+    if marker_count > 0:
+        best_count, best_hint, best_by = _apply_best_count(
+            candidate_count=marker_count,
+            candidate_hint=f"玩家昵称 x{marker_count}",
+            candidate_by="player_name_marker",
+            best_count=best_count,
+            best_hint=best_hint,
+            best_by=best_by,
+            match_details=match_details,
+        )
 
     if best_count is None:
         match_details.append("未从 OCR 文本中解析出有效玩家数")

@@ -40,9 +40,11 @@ class RpaConfig:
     step_wait_sec: float = 2.0
     search_result_wait_sec: float = 4.0
     mode_select_wait_sec: float = 5.0
-    mode_screen_timeout_sec: float = 60.0
+    mode_screen_timeout_sec: float = 120.0
     mode_screen_poll_sec: float = 2.0
+    mode_sync_timeout_sec: float = 180.0
     mode_sync_post_ready_delay_sec: float = 2.0
+    app_launch_retries: int = 3
     max_workers: int = 4
     artifact_subdir: str = "startup_verify_artifacts"
 
@@ -115,9 +117,11 @@ def load_verify_config(path: Optional[str] = None) -> VerifyConfig:
         step_wait_sec=float(rpa_raw.get("step_wait_sec", 2.0)),
         search_result_wait_sec=float(rpa_raw.get("search_result_wait_sec", 4.0)),
         mode_select_wait_sec=float(rpa_raw.get("mode_select_wait_sec", 5.0)),
-        mode_screen_timeout_sec=float(rpa_raw.get("mode_screen_timeout_sec", 60.0)),
+        mode_screen_timeout_sec=float(rpa_raw.get("mode_screen_timeout_sec", 120.0)),
         mode_screen_poll_sec=float(rpa_raw.get("mode_screen_poll_sec", 2.0)),
+        mode_sync_timeout_sec=float(rpa_raw.get("mode_sync_timeout_sec", 180.0)),
         mode_sync_post_ready_delay_sec=float(rpa_raw.get("mode_sync_post_ready_delay_sec", 2.0)),
+        app_launch_retries=int(rpa_raw.get("app_launch_retries", 3)),
         max_workers=int(rpa_raw.get("max_workers", 4)),
         artifact_subdir=str(rpa_raw.get("artifact_subdir", "startup_verify_artifacts")).strip(),
     )

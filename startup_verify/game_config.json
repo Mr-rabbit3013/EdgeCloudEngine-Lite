@@ -6,6 +6,10 @@
       "room_check_timeout_sec": 120.0,
       "room_enter_wait_sec": 8.0,
       "success_keywords": ["满员", "开局", "游戏开始"],
+      "in_game_success_keywords": ["点击取消托管", "头游"],
+      "in_game_keyword_groups": [["理牌", "同花"]],
+      "ready_player_keyword": "准备",
+      "player_name_markers": ["玩家"],
       "player_count_regexes": [
         "(\\d)\\s*/\\s*4",
         "(\\d)\\s*人"

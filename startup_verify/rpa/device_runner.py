@@ -17,6 +17,10 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger(__name__)
 
 
+def make_shared_mode_sync_dir(cfg: VerifyConfig) -> Path:
+    return make_mode_sync_dir(_REPO_ROOT / "tests" / cfg.rpa.artifact_subdir)
+
+
 @dataclass
 class DeviceVerifyJob:
     device_id: str
@@ -39,12 +43,14 @@ class DeviceVerifyJob:
     step_wait_sec: float = 2.0
     search_result_wait_sec: float = 4.0
     mode_select_wait_sec: float = 5.0
-    mode_screen_timeout_sec: float = 60.0
+    mode_screen_timeout_sec: float = 120.0
     mode_screen_poll_sec: float = 2.0
+    mode_sync_timeout_sec: float = 180.0
     game_modes: List[str] = field(default_factory=list)
     all_device_ids: List[str] = field(default_factory=list)
     mode_sync_dir: str = ""
     mode_sync_post_ready_delay_sec: float = 2.0
+    app_launch_retries: int = 3
     appium_auto_start_server: bool = True
     artifact_dir: str = ""
 
@@ -55,6 +61,7 @@ def build_device_verify_jobs(
     execute: bool,
     config_path: Path,
     mode_assignments: Optional[Dict[str, str]] = None,
+    sync_dir: Optional[Path] = None,
 ) -> List[DeviceVerifyJob]:
     if mode_assignments is None:
         mode_assignments = assign_game_modes(
@@ -63,7 +70,8 @@ def build_device_verify_jobs(
         )
     jobs: List[DeviceVerifyJob] = []
     all_device_ids = [d.device_id for d in cfg.devices]
-    sync_dir = make_mode_sync_dir(_REPO_ROOT / "tests" / cfg.rpa.artifact_subdir) if execute else None
+    if execute and sync_dir is None:
+        sync_dir = make_shared_mode_sync_dir(cfg)
     for device in cfg.devices:
         game_mode = mode_assignments.get(device.device_id)
         if not game_mode:
@@ -92,10 +100,12 @@ def build_device_verify_jobs(
                 mode_select_wait_sec=cfg.rpa.mode_select_wait_sec,
                 mode_screen_timeout_sec=cfg.rpa.mode_screen_timeout_sec,
                 mode_screen_poll_sec=cfg.rpa.mode_screen_poll_sec,
+                mode_sync_timeout_sec=cfg.rpa.mode_sync_timeout_sec,
                 game_modes=list(cfg.app.game_modes),
                 all_device_ids=all_device_ids,
                 mode_sync_dir=str(sync_dir) if sync_dir else "",
                 mode_sync_post_ready_delay_sec=cfg.rpa.mode_sync_post_ready_delay_sec,
+                app_launch_retries=cfg.rpa.app_launch_retries,
                 appium_auto_start_server=cfg.rpa.appium_auto_start_server,
                 artifact_dir=str(build_artifact_dir(cfg, device.device_id)),
             )
@@ -147,16 +157,18 @@ def run_device_verify_job(job: DeviceVerifyJob) -> Dict[str, Any]:
             game_name=job.game_name,
             game_config_path=job.game_config_path,
             app_launch_wait_sec=job.app_launch_wait_sec,
+            app_launch_retries=job.app_launch_retries,
             step_wait_sec=job.step_wait_sec,
             search_result_wait_sec=job.search_result_wait_sec,
             mode_select_wait_sec=job.mode_select_wait_sec,
             mode_screen_timeout_sec=job.mode_screen_timeout_sec,
             mode_screen_poll_sec=job.mode_screen_poll_sec,
+            mode_sync_timeout_sec=job.mode_sync_timeout_sec,
+            mode_sync_dir=job.mode_sync_dir,
+            mode_sync_post_ready_delay_sec=job.mode_sync_post_ready_delay_sec,
             game_modes=list(job.game_modes or []),
             all_device_ids=list(job.all_device_ids or []),
             device_id=job.device_id,
-            mode_sync_dir=job.mode_sync_dir,
-            mode_sync_post_ready_delay_sec=job.mode_sync_post_ready_delay_sec,
             device_label=job.label or job.device_id,
             artifact_dir=Path(job.artifact_dir) if job.artifact_dir else None,
         )

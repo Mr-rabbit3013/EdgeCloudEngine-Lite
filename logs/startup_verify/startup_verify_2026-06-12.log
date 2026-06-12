@@ -34,3 +34,345 @@
 2026-06-12 09:49:56 INFO | __main__ | [FAIL] device=127.0.0.1:16480 label=mumu-3 mode=仙人山 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
 2026-06-12 09:49:56 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=响水滩 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
 2026-06-12 09:49:56 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=响水滩 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
+2026-06-12 10:55:47 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-06-12 10:55:47 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-06-12 10:55:48 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.22:5555 -> already connected to 192.168.58.22:5555
+2026-06-12 10:55:48 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.82:5555 -> already connected to 192.168.58.82:5555
+2026-06-12 10:55:48 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781232948060
+2026-06-12 10:55:48 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781232948062
+2026-06-12 10:55:48 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-12 10:55:48 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_12_runtime.log (状态: 加密)
+2026-06-12 10:55:49 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 10:55:50 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-12 10:55:50 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 10:55:50 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-12 10:56:03 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-12 10:56:04 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 10:56:04 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 10:56:05 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-12 10:56:05 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 10:56:05 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-12 10:56:20 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-12 10:56:21 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 10:56:22 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 10:56:22 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-12 10:56:22 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 10:56:22 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-12 10:56:41 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-12 10:56:42 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 10:56:43 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 10:56:43 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-12 10:56:43 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 10:56:43 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-12 10:56:52 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-12 10:56:53 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 10:56:54 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 11:00:03 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-12 11:00:03 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=响水滩 startup=None players=None/None msg=[mumu-0] 超时未进入模式选择页，无法选择「响水滩」
+2026-06-12 11:00:03 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=仙人山 startup=None players=None/None msg=[mumu-2] 超时未进入模式选择页，无法选择「仙人山」
+2026-06-12 11:00:03 INFO | __main__ | [FAIL] device=127.0.0.1:16480 label=mumu-3 mode=仙人山 startup=None players=None/None msg=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 11:00:03 INFO | __main__ | [FAIL] device=127.0.0.1:16416 label=mumu-1 mode=响水滩 startup=None players=None/None msg=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 11:03:34 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-06-12 11:03:34 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-06-12 11:03:34 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.22:5555 -> already connected to 192.168.58.22:5555
+2026-06-12 11:03:34 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.82:5555 -> already connected to 192.168.58.82:5555
+2026-06-12 11:03:34 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781233414951
+2026-06-12 11:03:34 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781233414953
+2026-06-12 11:03:34 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-12 11:03:35 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_12_runtime.log (状态: 加密)
+2026-06-12 11:03:37 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:03:37 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-12 11:03:37 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:03:37 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-12 11:03:47 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-12 11:03:48 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:03:49 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:03:49 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-12 11:03:49 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:03:49 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-12 11:03:57 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-12 11:03:58 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:03:58 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:03:58 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-12 11:03:58 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:03:58 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-12 11:04:09 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-12 11:04:10 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:04:10 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:04:11 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-12 11:04:11 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:04:11 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-12 11:04:24 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-12 11:04:25 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:04:25 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 11:06:59 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-12 11:06:59 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=仙人山 startup=None players=None/None msg=[mumu-0] 超时未进入模式选择页，无法选择「仙人山」
+2026-06-12 11:06:59 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=响水滩 startup=None players=None/None msg=[mumu-2] 超时未进入模式选择页，无法选择「响水滩」
+2026-06-12 11:06:59 INFO | __main__ | [FAIL] device=127.0.0.1:16416 label=mumu-1 mode=仙人山 startup=None players=None/None msg=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 11:06:59 INFO | __main__ | [FAIL] device=127.0.0.1:16480 label=mumu-3 mode=仙人山 startup=None players=None/None msg=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 11:14:55 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-06-12 11:14:55 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-06-12 11:14:55 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.22:5555 -> already connected to 192.168.58.22:5555
+2026-06-12 11:14:56 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.82:5555 -> already connected to 192.168.58.82:5555
+2026-06-12 11:14:56 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781234096027
+2026-06-12 11:14:56 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-12 11:14:56 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_12_runtime.log (状态: 加密)
+2026-06-12 11:14:58 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:14:58 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-12 11:14:58 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:14:58 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-12 11:15:09 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-12 11:15:10 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:15:10 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:15:10 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-12 11:15:10 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:15:10 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-12 11:15:17 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-12 11:15:18 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:15:18 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:15:18 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-12 11:15:18 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:15:18 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-12 11:15:25 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-12 11:15:26 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:15:26 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:15:26 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-12 11:15:26 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:15:26 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-12 11:15:30 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-12 11:15:31 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:15:32 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 11:16:27 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-12 11:16:27 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=仙人山 startup=None players=None/None msg=[mumu-2] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:16:27 INFO | __main__ | [FAIL] device=127.0.0.1:16480 label=mumu-3 mode=响水滩 startup=None players=None/None msg=[mumu-3] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:16:27 INFO | __main__ | [FAIL] device=127.0.0.1:16416 label=mumu-1 mode=仙人山 startup=None players=None/None msg=[mumu-1] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:16:27 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=响水滩 startup=None players=None/None msg=[mumu-0] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:18:34 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-06-12 11:18:34 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-06-12 11:18:34 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.22:5555 -> already connected to 192.168.58.22:5555
+2026-06-12 11:18:34 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.82:5555 -> already connected to 192.168.58.82:5555
+2026-06-12 11:18:34 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781234314822
+2026-06-12 11:18:34 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-12 11:18:35 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_12_runtime.log (状态: 加密)
+2026-06-12 11:18:36 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:18:36 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-12 11:18:36 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:18:36 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-12 11:18:42 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-12 11:18:43 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:18:43 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:18:43 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-12 11:18:43 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:18:43 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-12 11:18:47 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-12 11:18:48 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:18:49 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:18:49 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-12 11:18:49 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:18:49 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-12 11:18:53 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-12 11:18:54 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:18:54 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:18:54 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-12 11:18:54 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:18:54 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-12 11:18:58 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-12 11:18:59 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:19:00 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 11:19:52 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-12 11:19:52 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=响水滩 startup=None players=None/None msg=[mumu-0] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:19:52 INFO | __main__ | [FAIL] device=127.0.0.1:16480 label=mumu-3 mode=响水滩 startup=None players=None/None msg=[mumu-3] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:19:52 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=仙人山 startup=None players=None/None msg=[mumu-2] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:19:52 INFO | __main__ | [FAIL] device=127.0.0.1:16416 label=mumu-1 mode=仙人山 startup=None players=None/None msg=[mumu-1] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:23:34 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-06-12 11:23:34 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-06-12 11:23:34 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.22:5555 -> already connected to 192.168.58.22:5555
+2026-06-12 11:23:34 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.82:5555 -> already connected to 192.168.58.82:5555
+2026-06-12 11:23:34 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781234614135
+2026-06-12 11:23:34 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-12 11:23:34 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_12_runtime.log (状态: 加密)
+2026-06-12 11:23:35 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:23:35 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-12 11:23:35 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:23:35 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-12 11:23:44 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-12 11:23:45 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:23:45 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:23:45 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-12 11:23:45 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:23:45 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-12 11:23:57 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-12 11:23:58 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:23:59 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:23:59 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-12 11:23:59 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:23:59 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-12 11:24:06 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-12 11:24:07 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:24:07 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:24:07 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-12 11:24:07 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:24:07 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-12 11:24:12 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-12 11:24:13 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:24:13 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 11:25:09 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-12 11:25:09 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=仙人山 startup=None players=None/None msg=[mumu-2] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:25:09 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=响水滩 startup=None players=None/None msg=[mumu-0] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:25:09 INFO | __main__ | [FAIL] device=127.0.0.1:16416 label=mumu-1 mode=响水滩 startup=None players=None/None msg=[mumu-1] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:25:09 INFO | __main__ | [FAIL] device=127.0.0.1:16480 label=mumu-3 mode=响水滩 startup=None players=None/None msg=[mumu-3] 同城游未成功启动，当前 Activity=.ui.HallHomeActivity
+2026-06-12 11:27:31 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-06-12 11:27:31 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-06-12 11:27:31 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.22:5555 -> already connected to 192.168.58.22:5555
+2026-06-12 11:27:31 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.82:5555 -> already connected to 192.168.58.82:5555
+2026-06-12 11:27:31 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781234851594
+2026-06-12 11:27:31 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-12 11:27:31 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_12_runtime.log (状态: 加密)
+2026-06-12 11:27:33 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:27:33 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-12 11:27:33 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:27:33 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-12 11:27:38 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-12 11:27:39 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:27:40 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:27:40 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-12 11:27:40 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:27:40 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-12 11:27:44 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-12 11:27:45 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:27:45 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:27:45 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-12 11:27:45 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:27:45 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-12 11:27:49 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-12 11:27:50 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:27:51 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:27:51 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-12 11:27:51 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:27:51 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-12 11:27:54 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-12 11:27:55 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:27:55 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 11:32:38 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-12 11:32:38 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=仙人山 startup=None players=None/None msg=未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标
+2026-06-12 11:32:38 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=响水滩 startup=None players=None/None msg=未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标
+2026-06-12 11:32:38 INFO | __main__ | [FAIL] device=127.0.0.1:16480 label=mumu-3 mode=仙人山 startup=None players=None/None msg=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 11:32:38 INFO | __main__ | [FAIL] device=127.0.0.1:16416 label=mumu-1 mode=响水滩 startup=None players=None/None msg=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 11:38:22 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781235502911
+2026-06-12 11:38:22 INFO | __main__ | mode assignments: {'192.168.58.22:5555': '仙人山', '127.0.0.1:16416': '响水滩', '127.0.0.1:16480': '仙人山', '192.168.58.82:5555': '响水滩'}
+2026-06-12 11:38:22 INFO | __main__ | sync_dir: D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781235502911
+2026-06-12 11:41:46 INFO | __main__ | [FAIL] mumu-0 mode=仙人山 err=[mumu-0] 超时未进入模式选择页，无法选择「仙人山」
+2026-06-12 11:41:46 INFO | __main__ | [FAIL] mumu-2 mode=响水滩 err=[mumu-2] 超时未进入模式选择页，无法选择「响水滩」
+2026-06-12 11:41:46 INFO | __main__ | [FAIL] mumu-1 mode=响水滩 err=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 11:41:46 INFO | __main__ | [FAIL] mumu-3 mode=仙人山 err=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 11:45:57 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-06-12 11:45:57 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-06-12 11:45:57 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.22:5555 -> already connected to 192.168.58.22:5555
+2026-06-12 11:45:57 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.82:5555 -> already connected to 192.168.58.82:5555
+2026-06-12 11:45:57 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781235957361
+2026-06-12 11:45:57 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-12 11:45:57 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_12_runtime.log (状态: 加密)
+2026-06-12 11:45:58 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:45:58 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-12 11:45:58 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:45:58 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-12 11:46:02 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-12 11:46:03 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:46:03 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:46:04 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-12 11:46:04 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:46:04 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-12 11:46:09 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-12 11:46:10 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:46:10 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:46:10 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-12 11:46:10 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:46:10 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-12 11:46:13 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-12 11:46:14 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:46:14 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:46:14 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-12 11:46:14 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 11:46:14 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-12 11:46:18 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-12 11:46:19 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 11:46:19 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 11:50:47 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=2/4
+2026-06-12 11:50:47 INFO | __main__ | [OK] device=127.0.0.1:16416 label=mumu-1 mode=响水滩 startup=True players=4/4 msg=开局成功
+2026-06-12 11:50:47 INFO | __main__ | [OK] device=127.0.0.1:16480 label=mumu-3 mode=仙人山 startup=True players=4/4 msg=开局成功
+2026-06-12 11:50:47 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=仙人山 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
+2026-06-12 11:50:47 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=响水滩 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
+2026-06-12 13:38:26 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-06-12 13:38:26 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-06-12 13:38:26 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.22:5555 -> already connected to 192.168.58.22:5555
+2026-06-12 13:38:26 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.82:5555 -> already connected to 192.168.58.82:5555
+2026-06-12 13:38:26 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781242706422
+2026-06-12 13:38:26 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-12 13:38:26 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_12_runtime.log (状态: 加密)
+2026-06-12 13:38:28 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:38:28 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-12 13:38:28 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:38:28 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-12 13:38:35 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-12 13:38:36 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 13:38:36 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:38:36 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-12 13:38:36 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:38:36 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-12 13:38:42 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-12 13:38:43 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 13:38:43 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:38:43 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-12 13:38:43 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:38:43 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-12 13:38:49 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-12 13:38:50 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 13:38:50 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:38:50 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-12 13:38:50 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:38:50 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-12 13:38:54 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-12 13:38:55 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 13:38:56 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 13:43:24 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-12 13:43:24 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=仙人山 startup=None players=None/None msg=未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标
+2026-06-12 13:43:24 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=响水滩 startup=None players=None/None msg=[mumu-2] 超时未进入模式选择页，无法选择「响水滩」
+2026-06-12 13:43:24 INFO | __main__ | [FAIL] device=127.0.0.1:16416 label=mumu-1 mode=仙人山 startup=None players=None/None msg=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 13:43:24 INFO | __main__ | [FAIL] device=127.0.0.1:16480 label=mumu-3 mode=仙人山 startup=None players=None/None msg=模式选择页同步超时，未就绪设备: ['192.168.58.22:5555', '192.168.58.82:5555']
+2026-06-12 13:44:28 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-06-12 13:44:28 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-06-12 13:44:28 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.22:5555 -> already connected to 192.168.58.22:5555
+2026-06-12 13:44:28 INFO | startup_verify.server.orchestrator | [server] adb connect 192.168.58.82:5555 -> already connected to 192.168.58.82:5555
+2026-06-12 13:44:28 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1781243068838
+2026-06-12 13:44:28 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-12 13:44:28 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_12_runtime.log (状态: 加密)
+2026-06-12 13:44:29 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:44:29 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-12 13:44:29 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:44:29 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-12 13:44:36 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-12 13:44:37 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 13:44:37 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:44:37 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-12 13:44:37 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:44:37 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-12 13:44:45 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-12 13:44:46 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 13:44:47 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:44:47 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-12 13:44:47 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:44:47 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-12 13:44:51 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-12 13:44:52 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 13:44:52 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:44:52 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-12 13:44:52 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-12 13:44:52 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-12 13:44:57 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-12 13:44:58 INFO | engineLog | [Appium] 停止 driver
+2026-06-12 13:44:59 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 13:49:50 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=2/4
+2026-06-12 13:49:50 INFO | __main__ | [OK] device=127.0.0.1:16480 label=mumu-3 mode=响水滩 startup=True players=4/4 msg=开局成功
+2026-06-12 13:49:50 INFO | __main__ | [OK] device=127.0.0.1:16416 label=mumu-1 mode=响水滩 startup=True players=4/4 msg=开局成功
+2026-06-12 13:49:50 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=响水滩 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
+2026-06-12 13:49:50 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=仙人山 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家

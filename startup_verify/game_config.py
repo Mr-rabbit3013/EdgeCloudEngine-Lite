@@ -18,6 +18,10 @@ class GameVerifyConfig:
     room_check_timeout_sec: float = 120.0
     room_enter_wait_sec: float = 8.0
     success_keywords: List[str] = field(default_factory=list)
+    in_game_success_keywords: List[str] = field(default_factory=list)
+    in_game_keyword_groups: List[List[str]] = field(default_factory=list)
+    ready_player_keyword: str = "准备"
+    player_name_markers: List[str] = field(default_factory=lambda: ["玩家"])
     player_count_regexes: List[str] = field(default_factory=list)
 
 
@@ -47,6 +51,18 @@ def load_game_verify_config(game_name: str, path: Optional[str] = None) -> GameV
         room_check_timeout_sec=float(item.get("room_check_timeout_sec", 120.0)),
         room_enter_wait_sec=float(item.get("room_enter_wait_sec", 8.0)),
         success_keywords=[str(x).strip() for x in (item.get("success_keywords") or []) if str(x).strip()],
+        in_game_success_keywords=[
+            str(x).strip() for x in (item.get("in_game_success_keywords") or []) if str(x).strip()
+        ],
+        in_game_keyword_groups=[
+            [str(k).strip() for k in group if str(k).strip()]
+            for group in (item.get("in_game_keyword_groups") or [])
+            if isinstance(group, list) and group
+        ],
+        ready_player_keyword=str(item.get("ready_player_keyword", "准备")).strip() or "准备",
+        player_name_markers=[
+            str(x).strip() for x in (item.get("player_name_markers") or ["玩家"]) if str(x).strip()
+        ],
         player_count_regexes=regexes,
     )
 

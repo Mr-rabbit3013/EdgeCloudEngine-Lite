@@ -47,11 +47,17 @@ def build_verify_plan(cfg: VerifyConfig, *, execute: bool, config_path: Path) ->
         cfg.app.game_modes,
         seed=_resolve_mode_seed(),
     )
+    sync_dir = None
+    if execute:
+        from startup_verify.rpa.device_runner import make_shared_mode_sync_dir
+
+        sync_dir = make_shared_mode_sync_dir(cfg)
     jobs = build_device_verify_jobs(
         cfg,
         execute=execute,
         config_path=config_path,
         mode_assignments=mode_assignments,
+        sync_dir=sync_dir,
     )
     return {
         "execute": execute,
@@ -61,6 +67,7 @@ def build_verify_plan(cfg: VerifyConfig, *, execute: bool, config_path: Path) ->
         "game_modes": cfg.app.game_modes,
         "mode_assignments": mode_assignments,
         "mode_summary": summarize_mode_assignment(mode_assignments),
+        "mode_sync_dir": str(sync_dir) if sync_dir else "",
         "app_package": cfg.app.package,
         "jobs": [asdict(job) for job in jobs],
     }
@@ -86,6 +93,7 @@ def run_verify_cycle(
         execute=execute,
         config_path=config_path,
         mode_assignments=plan["mode_assignments"],
+        sync_dir=Path(plan["mode_sync_dir"]) if plan.get("mode_sync_dir") else None,
     )
     logger.info("[server] mode assignments: %s", plan["mode_summary"])
 
