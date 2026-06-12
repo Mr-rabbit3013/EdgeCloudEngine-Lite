@@ -9,7 +9,10 @@ from typing import Any, Dict, List, Optional
 
 from startup_verify.rpa.appium_bootstrap import bootstrap_appium_session, ensure_desktop_sdk_on_path
 from startup_verify.server.mode_assignment import assign_game_modes
+from startup_verify.server.mode_sync import make_mode_sync_dir
 from startup_verify.verify_config import VerifyConfig, build_artifact_dir, resolve_game_config_path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +42,9 @@ class DeviceVerifyJob:
     mode_screen_timeout_sec: float = 60.0
     mode_screen_poll_sec: float = 2.0
     game_modes: List[str] = field(default_factory=list)
+    all_device_ids: List[str] = field(default_factory=list)
+    mode_sync_dir: str = ""
+    mode_sync_post_ready_delay_sec: float = 2.0
     appium_auto_start_server: bool = True
     artifact_dir: str = ""
 
@@ -56,8 +62,9 @@ def build_device_verify_jobs(
             cfg.app.game_modes,
         )
     jobs: List[DeviceVerifyJob] = []
-    stagger = cfg.rpa.session_bootstrap_interval_sec
-    for index, device in enumerate(cfg.devices):
+    all_device_ids = [d.device_id for d in cfg.devices]
+    sync_dir = make_mode_sync_dir(_REPO_ROOT / "tests" / cfg.rpa.artifact_subdir) if execute else None
+    for device in cfg.devices:
         game_mode = mode_assignments.get(device.device_id)
         if not game_mode:
             raise ValueError(f"设备 {device.device_id} 未分配到游戏模式")
@@ -78,7 +85,7 @@ def build_device_verify_jobs(
                 game_config_path=str(resolve_game_config_path(cfg)),
                 execute=execute,
                 config_path=str(config_path),
-                startup_delay_sec=max(0.0, index * stagger),
+                startup_delay_sec=0.0,
                 app_launch_wait_sec=cfg.rpa.app_launch_wait_sec,
                 step_wait_sec=cfg.rpa.step_wait_sec,
                 search_result_wait_sec=cfg.rpa.search_result_wait_sec,
@@ -86,6 +93,9 @@ def build_device_verify_jobs(
                 mode_screen_timeout_sec=cfg.rpa.mode_screen_timeout_sec,
                 mode_screen_poll_sec=cfg.rpa.mode_screen_poll_sec,
                 game_modes=list(cfg.app.game_modes),
+                all_device_ids=all_device_ids,
+                mode_sync_dir=str(sync_dir) if sync_dir else "",
+                mode_sync_post_ready_delay_sec=cfg.rpa.mode_sync_post_ready_delay_sec,
                 appium_auto_start_server=cfg.rpa.appium_auto_start_server,
                 artifact_dir=str(build_artifact_dir(cfg, device.device_id)),
             )
@@ -143,6 +153,10 @@ def run_device_verify_job(job: DeviceVerifyJob) -> Dict[str, Any]:
             mode_screen_timeout_sec=job.mode_screen_timeout_sec,
             mode_screen_poll_sec=job.mode_screen_poll_sec,
             game_modes=list(job.game_modes or []),
+            all_device_ids=list(job.all_device_ids or []),
+            device_id=job.device_id,
+            mode_sync_dir=job.mode_sync_dir,
+            mode_sync_post_ready_delay_sec=job.mode_sync_post_ready_delay_sec,
             device_label=job.label or job.device_id,
             artifact_dir=Path(job.artifact_dir) if job.artifact_dir else None,
         )

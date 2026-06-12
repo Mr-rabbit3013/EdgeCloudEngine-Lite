@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import Dict, Tuple
 
-# 900x1600 参考分辨率下的模式卡片点击比例（左/中）
+# 900x1600 横屏模式选择页：卡片在屏幕中部，勿点到底部「快速开始」
 MODE_CARD_RATIOS: Dict[str, Tuple[float, float]] = {
-    "仙人山": (0.17, 0.72),
-    "响水滩": (0.50, 0.72),
+    "仙人山": (0.17, 0.45),
+    "响水滩": (0.50, 0.45),
 }
 
 

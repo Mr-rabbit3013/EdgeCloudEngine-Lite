@@ -170,13 +170,18 @@ def click_game_mode(
     mode_name: str,
     *,
     all_modes: list[str],
+    all_device_ids: list[str],
+    device_id: str,
+    mode_sync_dir: str,
+    mode_sync_post_ready_delay_sec: float,
+    device_label: str,
     mode_wait_sec: float,
     step_wait_sec: float,
     mode_screen_timeout_sec: float,
     mode_screen_poll_sec: float,
     artifact_dir: Optional[Path] = None,
 ) -> None:
-    """等待模式选择页加载后，OCR 或坐标点击指定模式。"""
+    """等待全部设备进入模式选择页后，统一点击指定模式（OCR 优先，坐标兜底）。"""
     from auto_engine_client.api.appium.automator import click, get_display_height, get_display_width
     from startup_verify.rpa.mode_ui_config import resolve_mode_click_point
     from startup_verify.rpa.ocr_helper import (
@@ -185,14 +190,24 @@ def click_game_mode(
         ocr_image,
         screen_contains_any_text,
     )
+    from startup_verify.server.mode_sync import (
+        mark_mode_screen_ready,
+        wait_for_synchronized_mode_click,
+    )
 
+    label = device_label or device_id or "device"
     if mode_wait_sec > 0:
         time.sleep(mode_wait_sec)
+
+    sync_path = Path(mode_sync_dir) if mode_sync_dir else None
+    if not sync_path or not all_device_ids or not device_id:
+        raise RuntimeError("模式同步目录或设备列表未配置，无法统一点击模式")
 
     deadline = time.time() + mode_screen_timeout_sec
     attempt = 0
     mode_screen_ready = False
 
+    logger.info("[flow][%s] 等待进入模式选择页 mode=%s ...", label, mode_name)
     while time.time() < deadline:
         attempt += 1
         png = capture_screen_png()
@@ -205,34 +220,59 @@ def click_game_mode(
             results = ocr_image(png)
             if screen_contains_any_text(results, all_modes):
                 mode_screen_ready = True
-                center = find_text_center(results, mode_name)
-                if center:
-                    click(center[0], center[1])
-                    logger.info("[flow] clicked game mode=%s via OCR center=%s", mode_name, center)
-                    time.sleep(step_wait_sec)
-                    return
+                logger.info("[flow][%s] 检测到模式选择页 (attempt=%s)", label, attempt)
+                mark_mode_screen_ready(sync_path, device_id, label)
+                break
         finally:
             try:
                 png.unlink(missing_ok=True)
             except OSError:
                 pass
-
-        if mode_screen_ready:
-            break
         time.sleep(mode_screen_poll_sec)
 
-    width, height = get_display_width(), get_display_height()
-    x, y = resolve_mode_click_point(mode_name, width, height)
-    click(x, y)
-    logger.info(
-        "[flow] clicked game mode=%s via coordinate (%s,%s) screen=%sx%s ready=%s",
-        mode_name,
-        x,
-        y,
-        width,
-        height,
-        mode_screen_ready,
+    if not mode_screen_ready:
+        raise RuntimeError(f"[{label}] 超时未进入模式选择页，无法选择「{mode_name}」")
+
+    wait_for_synchronized_mode_click(
+        sync_path,
+        device_id,
+        all_device_ids,
+        device_label=label,
+        post_ready_delay_sec=mode_sync_post_ready_delay_sec,
+        timeout_sec=mode_screen_timeout_sec,
     )
+
+    png = capture_screen_png()
+    try:
+        results = ocr_image(png)
+        center = find_text_center(results, mode_name)
+        if center:
+            click(center[0], center[1])
+            logger.info(
+                "[flow][%s] synchronized click mode=%s via OCR center=%s",
+                label,
+                mode_name,
+                center,
+            )
+        else:
+            width, height = get_display_width(), get_display_height()
+            x, y = resolve_mode_click_point(mode_name, width, height)
+            click(x, y)
+            logger.info(
+                "[flow][%s] synchronized click mode=%s via coordinate (%s,%s) screen=%sx%s",
+                label,
+                mode_name,
+                x,
+                y,
+                width,
+                height,
+            )
+    finally:
+        try:
+            png.unlink(missing_ok=True)
+        except OSError:
+            pass
+
     time.sleep(step_wait_sec)
 
 
@@ -261,6 +301,10 @@ def run_tongcheng_search_flow(
     mode_screen_timeout_sec: float,
     mode_screen_poll_sec: float,
     game_modes: list[str],
+    all_device_ids: list[str],
+    device_id: str,
+    mode_sync_dir: str,
+    mode_sync_post_ready_delay_sec: float,
     device_label: str = "",
     artifact_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
@@ -286,6 +330,11 @@ def run_tongcheng_search_flow(
     click_game_mode(
         game_mode,
         all_modes=game_modes,
+        all_device_ids=all_device_ids,
+        device_id=device_id,
+        mode_sync_dir=mode_sync_dir,
+        mode_sync_post_ready_delay_sec=mode_sync_post_ready_delay_sec,
+        device_label=device_label,
         mode_wait_sec=mode_select_wait_sec,
         step_wait_sec=step_wait_sec,
         mode_screen_timeout_sec=mode_screen_timeout_sec,

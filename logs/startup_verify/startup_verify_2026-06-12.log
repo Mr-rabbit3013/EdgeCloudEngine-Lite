@@ -29,3 +29,8 @@
 2026-06-12 09:44:04 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
 2026-06-12 09:44:05 INFO | engineLog | [Appium] 停止 driver
 2026-06-12 09:44:06 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-12 09:49:56 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-12 09:49:56 INFO | __main__ | [FAIL] device=127.0.0.1:16416 label=mumu-1 mode=响水滩 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
+2026-06-12 09:49:56 INFO | __main__ | [FAIL] device=127.0.0.1:16480 label=mumu-3 mode=仙人山 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
+2026-06-12 09:49:56 INFO | __main__ | [FAIL] device=192.168.58.22:5555 label=mumu-0 mode=响水滩 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
+2026-06-12 09:49:56 INFO | __main__ | [FAIL] device=192.168.58.82:5555 label=mumu-2 mode=响水滩 startup=False players=0/4 msg=开局不成功：当前识别到 0/4 位玩家
