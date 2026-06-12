@@ -75,6 +75,8 @@ def build_desired_caps(
         "appPackage": app_package,
         "appActivity": app_activity,
         "noReset": True,
+        "autoLaunch": False,
+        "dontStopAppOnReset": True,
         "newCommandTimeout": 300,
         "skipHiddenApiPolicyChecks": True,
     }

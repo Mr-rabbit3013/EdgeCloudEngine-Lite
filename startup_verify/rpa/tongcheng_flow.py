@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import logging
+import subprocess
 import time
 from pathlib import Path
-from typing import Any, Dict, Iterable, Optional
+from typing import Any, Dict, Iterable, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -70,11 +71,94 @@ def _click_by_ocr(keyword: str) -> bool:
 
 
 from startup_verify.rpa.screen_state import (
+    can_mark_mode_screen_ready,
+    is_android_desktop_screen,
     is_game_activity,
     is_home_screen,
-    is_launcher_activity,
-    is_mode_selection_screen,
+    is_tongcheng_hall_screen,
 )
+
+
+def _adb_start_app(device_id: str, app_package: str, app_activity: str) -> None:
+    activity = app_activity.strip()
+    if activity.startswith("."):
+        component = f"{app_package}/{activity}"
+    elif "/" in activity:
+        component = activity
+    else:
+        component = f"{app_package}/{activity}"
+    cmd = ["adb", "-s", device_id, "shell", "am", "start", "-n", component]
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=False)
+    if result.returncode != 0:
+        logger.warning(
+            "[flow][%s] adb start failed rc=%s stderr=%s",
+            device_id,
+            result.returncode,
+            (result.stderr or result.stdout or "").strip(),
+        )
+
+
+def _adb_tap(device_id: str, x: int, y: int) -> None:
+    from startup_verify.rpa.ocr_helper import adb_tap
+
+    adb_tap(device_id, x, y)
+
+
+def _capture_ocr_state(device_id: str = "") -> Tuple[Path, list[Dict[str, Any]], str]:
+    from auto_engine_client.api.appium.automator import get_page
+    from startup_verify.rpa.ocr_helper import capture_screen_png, ocr_image
+
+    png = capture_screen_png(device_id)
+    try:
+        return png, ocr_image(png), get_page() or ""
+    except Exception:
+        try:
+            png.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
+def _release_png(png: Path) -> None:
+    try:
+        png.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _verify_tongcheng_foreground(
+    app_package: str,
+    *,
+    device_label: str = "",
+    device_id: str = "",
+) -> bool:
+    png, results, activity = _capture_ocr_state(device_id)
+    try:
+        if is_android_desktop_screen(results, activity):
+            logger.warning(
+                "[flow][%s] OCR 判定仍在 Android 桌面 activity=%s",
+                device_label or device_id or "device",
+                activity or "(empty)",
+            )
+            return False
+        if is_tongcheng_hall_screen(results):
+            return True
+        if is_game_activity(activity, app_package):
+            return True
+        logger.warning(
+            "[flow][%s] OCR 未识别到大厅页 activity=%s texts=%s",
+            device_label or device_id or "device",
+            activity or "(empty)",
+            _joined_preview(results),
+        )
+        return False
+    finally:
+        _release_png(png)
+
+
+def _joined_preview(results: list[Dict[str, Any]], limit: int = 8) -> str:
+    texts = [str(item.get("text", "")).strip() for item in results if str(item.get("text", "")).strip()]
+    return "|".join(texts[:limit])
 
 
 def open_tongcheng_app(
@@ -84,10 +168,11 @@ def open_tongcheng_app(
     *,
     max_retries: int = 3,
     device_label: str = "",
+    device_id: str = "",
 ) -> None:
     from auto_engine_client.api.appium.automator import get_page, start_app
 
-    label = device_label or "device"
+    label = device_label or device_id or "device"
     last_activity = ""
     retries = max(1, max_retries)
     for attempt in range(1, retries + 1):
@@ -101,8 +186,16 @@ def open_tongcheng_app(
         )
         start_app(app_package, app_activity)
         time.sleep(wait_sec)
+        if device_id and not _verify_tongcheng_foreground(
+            app_package,
+            device_label=label,
+            device_id=device_id,
+        ):
+            logger.warning("[flow][%s] Appium 启动后仍不在大厅，尝试 adb am start", label)
+            _adb_start_app(device_id, app_package, app_activity)
+            time.sleep(wait_sec)
         last_activity = get_page() or ""
-        if is_game_activity(last_activity, app_package):
+        if _verify_tongcheng_foreground(app_package, device_label=label, device_id=device_id):
             logger.info("[flow][%s] app in foreground activity=%s", label, last_activity)
             return
         logger.warning(
@@ -116,13 +209,17 @@ def open_tongcheng_app(
     )
 
 
-def assert_game_foreground(app_package: str, device_label: str = "") -> None:
+def assert_game_foreground(
+    app_package: str,
+    device_label: str = "",
+    device_id: str = "",
+) -> None:
+    label = device_label or device_id or "device"
+    if _verify_tongcheng_foreground(app_package, device_label=label, device_id=device_id):
+        return
     from auto_engine_client.api.appium.automator import get_page
 
     activity = get_page() or ""
-    if is_game_activity(activity, app_package):
-        return
-    label = device_label or "device"
     raise RuntimeError(
         f"[{label}] 当前不在同城游内，Activity={activity or '(empty)'}"
     )
@@ -136,16 +233,40 @@ def navigate_to_mode_screen(
     step_wait_sec: float,
     search_result_wait_sec: float,
     device_label: str = "",
+    device_id: str = "",
+    app_package: str = "",
+    app_activity: str = "",
+    app_launch_wait_sec: float = 10.0,
+    app_launch_retries: int = 3,
 ) -> None:
-    label = device_label or "device"
+    label = device_label or device_id or "device"
     logger.info("[flow][%s] 重新导航：搜索 -> 开始玩 -> 模式选择页", label)
-    open_search_page(step_wait_sec)
+    if app_package and app_activity and device_id:
+        open_tongcheng_app(
+            app_package,
+            app_activity,
+            app_launch_wait_sec,
+            max_retries=app_launch_retries,
+            device_label=label,
+            device_id=device_id,
+        )
+    open_search_page(step_wait_sec, device_label=label, app_package=app_package, device_id=device_id)
     input_search_keyword(search_keyword, step_wait_sec)
     click_first_search_result(search_keyword, game_match_text, search_result_wait_sec, step_wait_sec)
     click_start_play_button(start_play_button_text, search_result_wait_sec, step_wait_sec)
 
 
-def open_search_page(step_wait_sec: float) -> None:
+def open_search_page(
+    step_wait_sec: float,
+    *,
+    device_label: str = "",
+    app_package: str = "",
+    device_id: str = "",
+) -> None:
+    label = device_label or device_id or "device"
+    if app_package and device_id:
+        if not _verify_tongcheng_foreground(app_package, device_label=label, device_id=device_id):
+            raise RuntimeError(f"[{label}] 打开搜索前不在同城游大厅")
     time.sleep(step_wait_sec)
     if _click_first(_get_search_entry_selectors(), timeout=4.0):
         time.sleep(step_wait_sec)
@@ -258,12 +379,18 @@ def click_game_mode(
     mode_screen_poll_sec: float,
     artifact_dir: Optional[Path] = None,
 ) -> None:
-    """等待全部设备进入模式选择页后，统一点击指定模式（OCR 优先，坐标兜底）。"""
-    from auto_engine_client.api.appium.automator import click, get_display_height, get_display_width, get_page
+    """等待全部设备进入模式选择页后，统一点击指定模式（adb 截屏 OCR + adb tap）。"""
     from startup_verify.rpa.mode_ui_config import resolve_mode_click_point
-    from startup_verify.rpa.ocr_helper import capture_screen_png, find_text_center, ocr_image
+    from startup_verify.rpa.ocr_helper import (
+        capture_screen_png,
+        find_text_center,
+        get_device_display_size,
+        ocr_image,
+    )
     from startup_verify.server.mode_sync import (
+        load_mode_click_point,
         mark_mode_screen_ready,
+        save_mode_click_point,
         wait_for_synchronized_mode_click,
     )
 
@@ -278,11 +405,12 @@ def click_game_mode(
     deadline = time.time() + mode_screen_timeout_sec
     attempt = 0
     mode_screen_ready = False
+    saved_click_center: Optional[Tuple[int, int]] = None
 
     logger.info("[flow][%s] 等待进入模式选择页 mode=%s timeout=%ss ...", label, mode_name, mode_screen_timeout_sec)
     while time.time() < deadline:
         attempt += 1
-        png = capture_screen_png()
+        png = capture_screen_png(device_id)
         try:
             if artifact_dir and attempt <= 12:
                 target = artifact_dir / "mode_screen" / f"poll_{attempt:03d}.png"
@@ -290,64 +418,26 @@ def click_game_mode(
                 target.write_bytes(png.read_bytes())
 
             results = ocr_image(png)
-            if is_mode_selection_screen(results, all_modes):
-                mode_screen_ready = True
-                logger.info("[flow][%s] 检测到模式选择页 (attempt=%s)", label, attempt)
-                mark_mode_screen_ready(sync_path, device_id, label)
-                break
-
-            activity = get_page() or ""
-            if (
-                attempt >= 6
-                and activity
-                and not is_launcher_activity(activity)
-                and not is_home_screen(results, activity, all_modes)
-                and is_game_activity(activity, app_package)
-                and "hallhome" not in activity.lower()
-            ):
+            if can_mark_mode_screen_ready(results, all_modes):
+                center = find_text_center(results, mode_name)
+                if center:
+                    saved_click_center = center
+                else:
+                    width, height = get_device_display_size(device_id)
+                    saved_click_center = resolve_mode_click_point(mode_name, width, height)
                 mode_screen_ready = True
                 logger.info(
-                    "[flow][%s] OCR 未命中模式名，按 Activity 判定已在游戏内页 activity=%s (attempt=%s)",
+                    "[flow][%s] adb OCR 检测到模式选择页 (attempt=%s center=%s)",
                     label,
-                    activity,
                     attempt,
+                    saved_click_center,
                 )
                 mark_mode_screen_ready(sync_path, device_id, label)
+                if saved_click_center:
+                    save_mode_click_point(sync_path, device_id, *saved_click_center)
                 break
-
-            if is_home_screen(results, activity, all_modes):
-                logger.warning(
-                    "[flow][%s] 检测到桌面 activity=%s，重新启动并尝试回到模式页",
-                    label,
-                    activity or "(empty)",
-                )
-                open_tongcheng_app(
-                    app_package,
-                    app_activity,
-                    app_launch_wait_sec,
-                    max_retries=app_launch_retries,
-                    device_label=label,
-                )
-                try:
-                    navigate_to_mode_screen(
-                        search_keyword=search_keyword,
-                        game_match_text=game_match_text,
-                        start_play_button_text=start_play_button_text,
-                        step_wait_sec=step_wait_sec,
-                        search_result_wait_sec=search_result_wait_sec,
-                        device_label=label,
-                    )
-                except Exception as exc:
-                    logger.warning(
-                        "[flow][%s] 桌面恢复导航未完成，继续等待模式页 OCR: %s",
-                        label,
-                        exc,
-                    )
         finally:
-            try:
-                png.unlink(missing_ok=True)
-            except OSError:
-                pass
+            _release_png(png)
         time.sleep(mode_screen_poll_sec)
 
     if not mode_screen_ready:
@@ -362,46 +452,69 @@ def click_game_mode(
         timeout_sec=mode_sync_timeout_sec,
     )
 
-    png = capture_screen_png()
+    def _resolve_click_point(results: list[Dict[str, Any]]) -> Tuple[int, int, str]:
+        loaded = load_mode_click_point(sync_path, device_id)
+        if loaded:
+            return loaded[0], loaded[1], "saved"
+        center = find_text_center(results, mode_name) or saved_click_center
+        if center:
+            return center[0], center[1], "ocr"
+        width, height = get_device_display_size(device_id)
+        x, y = resolve_mode_click_point(mode_name, width, height)
+        return x, y, "coordinate"
+
+    png = capture_screen_png(device_id)
     try:
         results = ocr_image(png)
-        center = find_text_center(results, mode_name)
-        if center:
-            click(center[0], center[1])
-            logger.info(
-                "[flow][%s] synchronized click mode=%s via OCR center=%s",
-                label,
-                mode_name,
-                center,
-            )
-        else:
-            width, height = get_display_width(), get_display_height()
-            x, y = resolve_mode_click_point(mode_name, width, height)
-            click(x, y)
-            logger.info(
-                "[flow][%s] synchronized click mode=%s via coordinate (%s,%s) screen=%sx%s",
-                label,
-                mode_name,
-                x,
-                y,
-                width,
-                height,
-            )
+        x, y, via = _resolve_click_point(results)
+        _adb_tap(device_id, x, y)
+        logger.info(
+            "[flow][%s] synchronized adb tap mode=%s via %s (%s,%s)",
+            label,
+            mode_name,
+            via,
+            x,
+            y,
+        )
     finally:
-        try:
-            png.unlink(missing_ok=True)
-        except OSError:
-            pass
+        _release_png(png)
 
     time.sleep(step_wait_sec)
 
+    verify_png = capture_screen_png(device_id)
+    try:
+        verify_results = ocr_image(verify_png)
+        if can_mark_mode_screen_ready(verify_results, all_modes):
+            x, y, via = _resolve_click_point(verify_results)
+            logger.warning(
+                "[flow][%s] 首次 adb tap 后仍在模式页，重试 mode=%s via=%s (%s,%s)",
+                label,
+                mode_name,
+                via,
+                x,
+                y,
+            )
+            _adb_tap(device_id, x, y)
+            time.sleep(step_wait_sec)
+    finally:
+        _release_png(verify_png)
 
-def capture_artifacts(out_dir: Path, tag: str) -> None:
+
+def capture_artifacts(out_dir: Path, tag: str, device_id: str = "") -> None:
     from auto_engine_client.api.appium.automator import dump, snapshot
+    from startup_verify.rpa.ocr_helper import capture_device_png
 
     out_dir.mkdir(parents=True, exist_ok=True)
     dump(str(out_dir / f"{tag}.xml"))
-    snapshot(str(out_dir / f"{tag}.png"))
+    png_path = out_dir / f"{tag}.png"
+    if device_id:
+        png = capture_device_png(device_id)
+        try:
+            png_path.write_bytes(png.read_bytes())
+        finally:
+            _release_png(png)
+    else:
+        snapshot(str(png_path))
 
 
 def run_tongcheng_search_flow(
@@ -440,22 +553,28 @@ def run_tongcheng_search_flow(
         app_launch_wait_sec,
         max_retries=app_launch_retries,
         device_label=device_label,
+        device_id=device_id,
     )
     if artifact_dir:
-        capture_artifacts(artifact_dir, "01_after_launch")
-    assert_game_foreground(app_package, device_label)
-    open_search_page(step_wait_sec)
+        capture_artifacts(artifact_dir, "01_after_launch", device_id)
+    assert_game_foreground(app_package, device_label, device_id)
+    open_search_page(
+        step_wait_sec,
+        device_label=device_label,
+        app_package=app_package,
+        device_id=device_id,
+    )
     if artifact_dir:
-        capture_artifacts(artifact_dir, "02_search_open")
+        capture_artifacts(artifact_dir, "02_search_open", device_id)
     input_search_keyword(search_keyword, step_wait_sec)
     if artifact_dir:
-        capture_artifacts(artifact_dir, "03_after_input")
+        capture_artifacts(artifact_dir, "03_after_input", device_id)
     click_first_search_result(search_keyword, game_match_text, search_result_wait_sec, step_wait_sec)
     if artifact_dir:
-        capture_artifacts(artifact_dir, "04_after_click_result")
+        capture_artifacts(artifact_dir, "04_after_click_result", device_id)
     click_start_play_button(start_play_button_text, search_result_wait_sec, step_wait_sec)
     if artifact_dir:
-        capture_artifacts(artifact_dir, "05_after_start_play")
+        capture_artifacts(artifact_dir, "05_after_start_play", device_id)
     click_game_mode(
         game_mode,
         all_modes=game_modes,
@@ -480,16 +599,17 @@ def run_tongcheng_search_flow(
         artifact_dir=artifact_dir,
     )
     if artifact_dir:
-        capture_artifacts(artifact_dir, "06_after_select_mode")
+        capture_artifacts(artifact_dir, "06_after_select_mode", device_id)
 
     game_cfg = load_game_verify_config(game_name, game_config_path)
     room_result = wait_for_room_ready(
         cfg=game_cfg,
         artifact_dir=artifact_dir,
         device_label=device_label or game_mode,
+        device_id=device_id,
     )
     if artifact_dir:
-        capture_artifacts(artifact_dir, "07_after_room_verify")
+        capture_artifacts(artifact_dir, "07_after_room_verify", device_id)
 
     result = room_result.to_dict()
     result["game_mode"] = game_mode

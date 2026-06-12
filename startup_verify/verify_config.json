@@ -13,26 +13,26 @@
   },
   "devices": [
     {
-      "device_id": "127.0.0.1:16416",
-      "label": "mumu-1",
+      "device_id": "127.0.0.1:16384",
+      "label": "mumu-0",
       "system_port": 8200,
       "appium_port": 4723
     },
     {
-      "device_id": "127.0.0.1:16480",
-      "label": "mumu-3",
+      "device_id": "127.0.0.1:16416",
+      "label": "mumu-1",
       "system_port": 8201,
       "appium_port": 4724
     },
     {
-      "device_id": "192.168.58.22:5555",
-      "label": "mumu-0",
+      "device_id": "127.0.0.1:16448",
+      "label": "mumu-2",
       "system_port": 8202,
       "appium_port": 4725
     },
     {
-      "device_id": "192.168.58.82:5555",
-      "label": "mumu-2",
+      "device_id": "127.0.0.1:16480",
+      "label": "mumu-3",
       "system_port": 8203,
       "appium_port": 4726
     }

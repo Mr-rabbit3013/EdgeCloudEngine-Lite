@@ -9,6 +9,7 @@ logger = logging.getLogger(__name__)
 
 CLICK_AT_FILENAME = "mode_click_at.txt"
 READY_SUFFIX = ".mode_ready"
+CLICK_POINT_SUFFIX = ".mode_click.txt"
 
 
 def safe_device_name(device_id: str) -> str:
@@ -26,6 +27,25 @@ def mark_mode_screen_ready(sync_dir: Path, device_id: str, device_label: str = "
     path = sync_dir / f"{safe_device_name(device_id)}{READY_SUFFIX}"
     path.write_text(str(time.time()), encoding="utf-8")
     logger.info("[mode_sync][%s] 已就绪，等待其他设备 mode_screen ready", device_label or device_id)
+
+
+def save_mode_click_point(sync_dir: Path, device_id: str, x: int, y: int) -> None:
+    path = sync_dir / f"{safe_device_name(device_id)}{CLICK_POINT_SUFFIX}"
+    path.write_text(f"{x},{y}", encoding="utf-8")
+    logger.info("[mode_sync][%s] 保存模式点击坐标 (%s,%s)", device_id, x, y)
+
+
+def load_mode_click_point(sync_dir: Path, device_id: str) -> tuple[int, int] | None:
+    path = sync_dir / f"{safe_device_name(device_id)}{CLICK_POINT_SUFFIX}"
+    if not path.exists():
+        return None
+    parts = path.read_text(encoding="utf-8").strip().split(",")
+    if len(parts) != 2:
+        return None
+    try:
+        return int(parts[0]), int(parts[1])
+    except ValueError:
+        return None
 
 
 def _all_ready(sync_dir: Path, device_ids: List[str]) -> bool:

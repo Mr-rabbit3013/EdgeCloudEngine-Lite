@@ -283,14 +283,16 @@ def wait_for_room_ready(
     cfg: GameVerifyConfig,
     artifact_dir: Optional[Path] = None,
     device_label: str = "",
+    device_id: str = "",
 ) -> RoomVerifyResult:
     """
     进入房间后每隔 check_interval_sec 截图并用 OCR 识别当前玩家数。
     达到 expected_player_count 则判定开局成功，超时仍未达到则开局不成功。
     """
     from auto_engine_client.api.appium.automator import snapshot
+    from startup_verify.rpa.ocr_helper import capture_device_png
 
-    label = device_label or "device"
+    label = device_label or device_id or "device"
     logger.info(
         "[room_verify][%s] 开始轮询玩家数 game=%s expected=%s interval=%ss timeout=%ss",
         label,
@@ -319,7 +321,17 @@ def wait_for_room_ready(
     while time.time() <= deadline:
         check_index += 1
         png_path = (ocr_dir or Path(".")) / f"room_check_{check_index:03d}.png"
-        snapshot(str(png_path))
+        if device_id:
+            png = capture_device_png(device_id)
+            try:
+                png_path.write_bytes(png.read_bytes())
+            finally:
+                try:
+                    png.unlink(missing_ok=True)
+                except OSError:
+                    pass
+        else:
+            snapshot(str(png_path))
 
         ocr_results = _ocr_image(png_path)
         texts = _extract_texts(ocr_results)
