@@ -1,0 +1,5 @@
+{"sent_at": "2026-06-03T14:01:48", "device_id": "emulator-5554", "account_id": "wx_001", "room_id": "sph123", "path": "cold_enter", "text": "主播好，来了来了", "tag": ""}
+{"sent_at": "2026-06-03T14:08:12", "device_id": "emulator-5554", "account_id": "wx_001", "room_id": "sph123", "path": "continuation", "text": "说得对+1", "tag": ""}
+{"sent_at": "2026-06-03T14:16:33", "device_id": "emulator-5554", "account_id": "wx_002", "room_id": "sph456", "path": "cold_enter", "text": "这个产品不错", "tag": ""}
+{"sent_at": "2026-06-03T14:23:01", "device_id": "emulator-5554", "account_id": "wx_001", "room_id": "sph123", "path": "resume", "text": "请问有优惠吗", "tag": ""}
+{"sent_at": "2026-06-03T15:42:18", "device_id": "emulator-5556", "account_id": "wx_003", "room_id": "sph789", "path": "cold_enter", "text": "已下单", "tag": ""}

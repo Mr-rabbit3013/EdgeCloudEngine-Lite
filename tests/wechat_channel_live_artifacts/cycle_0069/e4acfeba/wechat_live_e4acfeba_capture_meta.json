@@ -1,0 +1,8 @@
+{
+  "display_width": 1080,
+  "display_height": 2392,
+  "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0069\\e4acfeba\\wechat_live_e4acfeba_page.xml",
+  "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0069\\e4acfeba\\wechat_live_e4acfeba_screen.png",
+  "device_id": "e4acfeba",
+  "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+}

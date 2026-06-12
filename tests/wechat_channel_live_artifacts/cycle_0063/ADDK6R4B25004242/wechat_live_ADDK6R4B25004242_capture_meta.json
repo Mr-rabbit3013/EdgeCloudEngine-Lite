@@ -1,0 +1,8 @@
+{
+  "display_width": 1200,
+  "display_height": 2652,
+  "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0063\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_page.xml",
+  "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0063\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_screen.png",
+  "device_id": "ADDK6R4B25004242",
+  "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+}

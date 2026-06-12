@@ -1,0 +1,558 @@
+2026-06-11 15:19:32 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-11.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | 启动 auto_live 调度循环，间隔 300s（Ctrl+C 退出）
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis | [auto_live] 发现 3 个在线直播间
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922602930669181 interval=300s first_cycle=True
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=5 → avg_online_users=5.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.2 → like_user_rate=0.200000
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=3 cumulativeCommentUv=1) prev=None → comments_5m=0
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=302 likeUv=47) prev=None → likes_5m=0
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=9538 new_follows(cumulativeNewFollowUv)=6 → heat_total=0.0 exposure_users=9538 new_follows_5m=0
+2026-06-11 15:19:32 WARNING | wechat_channel_live.collector_auto_live_redis | [调度指标] live_id=2042922602930669181 首轮调度无差分基线，comments_5m/likes_5m 为 0；下一轮（间隔 300s）起才会产生近5min增量
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922664776050025 interval=300s first_cycle=True
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=2 → avg_online_users=2.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.0 → like_user_rate=0.000000
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=0 cumulativeCommentUv=0) prev=None → comments_5m=0
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=6 likeUv=1) prev=None → likes_5m=0
+2026-06-11 15:19:32 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=159 new_follows(cumulativeNewFollowUv)=0 → heat_total=0.0 exposure_users=159 new_follows_5m=0
+2026-06-11 15:19:32 WARNING | wechat_channel_live.collector_auto_live_redis | [调度指标] live_id=2042922664776050025 首轮调度无差分基线，comments_5m/likes_5m 为 0；下一轮（间隔 300s）起才会产生近5min增量
+2026-06-11 15:19:32 WARNING | wechat_channel_live.collector_auto_live_redis | [auto_live] live_id=2042917756374582967 无指标数据，使用零值占位
+2026-06-11 15:19:32 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度开始 ===== 配置上限=120min 目标比例=60%~100% 发言上限=10 冷却=10min 退场延迟=0~60s
+2026-06-11 15:19:32 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 扫描在场账号 0 个
+2026-06-11 15:19:32 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度结束 ===== 到期待RPA=0 登记计划=0
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922602930669181 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922602930669181 name=八方来财轩轩 like_user_rate=0.200000 ref(L_avg)=0.001000 rate/L_avg=200.0000 band=>L_avg×2 score=0.00 weight=0.30 weighted=0.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922602930669181 name=八方来财轩轩 onlineWatchUv=5.0 ref(U_avg)=5.0 uv/U_avg=1.0000 band=[U_avg×0.7,6.5) score=35.00 weight=0.20 weighted=7.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922602930669181 name=八方来财轩轩 demand=57.00 (评论率100.00×0.50 + 点赞率0.00×0.30 + 在线35.00×0.20)
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922664776050025 name=棋牌930 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922664776050025 name=棋牌930 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922664776050025 name=棋牌930 onlineWatchUv=2.0 ref(U_avg)=5.0 uv/U_avg=0.4000 band=[U_avg×0.3,3.5) score=70.00 weight=0.20 weighted=14.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922664776050025 name=棋牌930 demand=94.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线70.00×0.20)
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042917756374582967 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042917756374582967 name=八方来财轩轩 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042917756374582967 name=八方来财轩轩 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:19:32 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042917756374582967 name=八方来财轩轩 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step2] 新进房可用=2 同房间续发=0 总账号=2 decision_timeout=60s abnormal_ratio=0.00 alert=False min_gap=90s
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922602930669181 name=八方来财轩轩 demand_score=57.00 band=40–59 评论率得分=100.00 点赞率得分=0.00 在线人数得分=35.00 target=1 P=0.40 active=0 need=1 max_per_room=2
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922664776050025 name=棋牌930 demand_score=94.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=70.00 target=2 P=0.70 active=0 need=2 max_per_room=2
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042917756374582967 name=八方来财轩轩 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=0 need=2 max_per_room=2
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 分配 account=wx_001 → room=2042917756374582967 device=ADDK6R4B25004242 P=0.70
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 分配 account=wx_002 → room=2042922664776050025 device=e4acfeba P=0.70
+2026-06-11 15:19:32 WARNING | wechat_channel_live.scheduling_engine | [调度决策] 部分缺口未满足: missing=3 assigned=2
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduling_engine | [调度决策] 成功: assignments=2
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策] ========== 调度周期 #1 ==========
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策] 在线直播间: 3
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922602930669181 | 八方来财轩轩 | 需求分=57.00 | 在线=5 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.200000
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922664776050025 | 棋牌930 | 需求分=94.00 | 在线=2 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042917756374582967 | 八方来财轩轩 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策] 分配结果: success=True assignments=2
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策]   原因: 可用账号不足，尚缺 3 个新进房名额；已优先保障各直播间至少 1 人后按需求分补足（单房上限 2）
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_001 (南风知我意) → 直播间 2042917756374582967 设备 ADDK6R4B25004242 score=100.00 P=0.70 [新进房]
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_002 (听风说) → 直播间 2042922664776050025 设备 e4acfeba score=94.00 P=0.70 [新进房]
+2026-06-11 15:19:32 INFO | __main__ | [调度决策][RPA] 周期 #1 开始 P 掷骰并执行 RPA（concurrent=True）
+2026-06-11 15:19:32 INFO | wechat_channel_live.scheduler_runner | [调度决策][RPA][参与概率P] 周期 #1 共 2 条分配；进房后行为A→B→C 共用 Step3 的 P 且各自独立掷骰
+2026-06-11 15:19:35 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4723
+2026-06-11 15:19:35 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4724
+2026-06-11 15:19:35 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 串行会话预热 共 2 台（间隔 15.0s）
+2026-06-11 15:19:35 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200
+2026-06-11 15:19:44 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 预建会话完成并已释放
+2026-06-11 15:19:59 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=e4acfeba appium=127.0.0.1:4724 systemPort=8201
+2026-06-11 15:20:05 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=e4acfeba 预建会话完成并已释放
+2026-06-11 15:20:05 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 并发执行 2 台设备（有任务 2），worker=2，dual_appium=True stagger≥15.0s
+2026-06-11 15:20:05 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA]   设备 ADDK6R4B25004242 → Appium 127.0.0.1:4723 systemPort=8200
+2026-06-11 15:20:05 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA]   设备 e4acfeba → Appium 127.0.0.1:4724 systemPort=8201
+2026-06-11 15:20:34 ERROR | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 设备 ADDK6R4B25004242 并发任务失败
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\ctwl\AppData\Local\Programs\Python\Python310\lib\concurrent\futures\process.py", line 246, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\device_runner.py", line 320, in run_device_rpa_job
+    return _run_rpa_on_device_impl(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\device_runner.py", line 624, in _run_rpa_on_device_impl
+    resolved_device = bootstrap_appium_to_live_search(ui, **bootstrap_kwargs)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\appium_bootstrap.py", line 262, in bootstrap_appium_to_live_search
+    click(*ui.apply_coordinate_jitter(ui.live_tab_search[0], ui.live_tab_search[1]))
+  File "auto_engine_client/api/appium/automator.py", line 106, in auto_engine_client.api.appium.automator.click
+  File "auto_engine_client/drivers/appium_impl/appium_impl.py", line 340, in auto_engine_client.drivers.appium_impl.appium_impl.EngineAppiumClient.click_location
+  File "auto_engine_client/drivers/appium_impl/appium_impl.py", line 344, in auto_engine_client.drivers.appium_impl.appium_impl.EngineAppiumClient.click_location
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\appium\webdriver\extensions\action_helpers.py", line 114, in tap
+    actions.perform()
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\selenium\webdriver\common\action_chains.py", line 99, in perform
+    self.w3c_actions.perform()
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\selenium\webdriver\common\actions\action_builder.py", line 148, in perform
+    self.driver.execute(Command.W3C_ACTIONS, enc)
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\selenium\webdriver\remote\webdriver.py", line 450, in execute
+    self.error_handler.check_response(response)
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\appium\webdriver\errorhandler.py", line 125, in check_response
+    raise exception_class(msg=message, stacktrace=format_stacktrace(stacktrace))
+selenium.common.exceptions.WebDriverException: Message: An unknown server-side error occurred while processing the command. Original error: Could not proxy command to the remote server. Original error: read ECONNRESET
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: Could not proxy command to the remote server. Original error: read ECONNRESET
+    at UIA2Proxy.command (C:\Users\ctwl\node_modules\@appium\base-driver\lib\jsonwp-proxy\proxy.js:359:13)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at AndroidUiautomator2Driver.performActions (C:\Users\ctwl\.appium\node_modules\appium-uiautomator2-driver\lib\commands\actions.js:88:3)
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\concurrency.py", line 184, in run_device_jobs
+    report = future.result()
+  File "C:\Users\ctwl\AppData\Local\Programs\Python\Python310\lib\concurrent\futures\_base.py", line 451, in result
+    return self.__get_result()
+  File "C:\Users\ctwl\AppData\Local\Programs\Python\Python310\lib\concurrent\futures\_base.py", line 403, in __get_result
+    raise self._exception
+selenium.common.exceptions.WebDriverException: Message: An unknown server-side error occurred while processing the command. Original error: Could not proxy command to the remote server. Original error: read ECONNRESET
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: Could not proxy command to the remote server. Original error: read ECONNRESET
+    at UIA2Proxy.command (C:\Users\ctwl\node_modules\@appium\base-driver\lib\jsonwp-proxy\proxy.js:359:13)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at AndroidUiautomator2Driver.performActions (C:\Users\ctwl\.appium\node_modules\appium-uiautomator2-driver\lib\commands\actions.js:88:3)
+2026-06-11 15:20:55 ERROR | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 设备 e4acfeba 并发任务失败
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\ctwl\AppData\Local\Programs\Python\Python310\lib\concurrent\futures\process.py", line 246, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\device_runner.py", line 320, in run_device_rpa_job
+    return _run_rpa_on_device_impl(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\device_runner.py", line 624, in _run_rpa_on_device_impl
+    resolved_device = bootstrap_appium_to_live_search(ui, **bootstrap_kwargs)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\appium_bootstrap.py", line 258, in bootstrap_appium_to_live_search
+    click(*ui.apply_coordinate_jitter(ui.discover_coordinate[0], ui.discover_coordinate[1]))
+  File "auto_engine_client/api/appium/automator.py", line 106, in auto_engine_client.api.appium.automator.click
+  File "auto_engine_client/drivers/appium_impl/appium_impl.py", line 340, in auto_engine_client.drivers.appium_impl.appium_impl.EngineAppiumClient.click_location
+  File "auto_engine_client/drivers/appium_impl/appium_impl.py", line 344, in auto_engine_client.drivers.appium_impl.appium_impl.EngineAppiumClient.click_location
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\appium\webdriver\extensions\action_helpers.py", line 114, in tap
+    actions.perform()
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\selenium\webdriver\common\action_chains.py", line 99, in perform
+    self.w3c_actions.perform()
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\selenium\webdriver\common\actions\action_builder.py", line 148, in perform
+    self.driver.execute(Command.W3C_ACTIONS, enc)
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\selenium\webdriver\remote\webdriver.py", line 450, in execute
+    self.error_handler.check_response(response)
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\appium\webdriver\errorhandler.py", line 125, in check_response
+    raise exception_class(msg=message, stacktrace=format_stacktrace(stacktrace))
+selenium.common.exceptions.WebDriverException: Message: An unknown server-side error occurred while processing the command. Original error: 'POST /actions' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: 'POST /actions' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details
+    at UIA2Proxy.command (C:\Users\ctwl\node_modules\@appium\base-driver\lib\jsonwp-proxy\proxy.js:359:13)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at AndroidUiautomator2Driver.performActions (C:\Users\ctwl\.appium\node_modules\appium-uiautomator2-driver\lib\commands\actions.js:88:3)
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\concurrency.py", line 184, in run_device_jobs
+    report = future.result()
+  File "C:\Users\ctwl\AppData\Local\Programs\Python\Python310\lib\concurrent\futures\_base.py", line 451, in result
+    return self.__get_result()
+  File "C:\Users\ctwl\AppData\Local\Programs\Python\Python310\lib\concurrent\futures\_base.py", line 403, in __get_result
+    raise self._exception
+selenium.common.exceptions.WebDriverException: Message: An unknown server-side error occurred while processing the command. Original error: 'POST /actions' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: 'POST /actions' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details
+    at UIA2Proxy.command (C:\Users\ctwl\node_modules\@appium\base-driver\lib\jsonwp-proxy\proxy.js:359:13)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at AndroidUiautomator2Driver.performActions (C:\Users\ctwl\.appium\node_modules\appium-uiautomator2-driver\lib\commands\actions.js:88:3)
+2026-06-11 15:20:55 INFO | wechat_channel_live.behavior_planning | [调度决策][RPA][本轮行为][周期汇总] 设备数=2 行为A=0 行为B=0 行为C=0 无动作=0
+2026-06-11 15:20:55 INFO | __main__ | [调度决策][RPA] 周期 #1 完成 devices=2 assignments=2
+2026-06-11 15:20:55 INFO | wechat_channel_live.scheduler_runner | 调度周期 #1 完成，300s 后进入下一轮（Ctrl+C 退出）
+2026-06-11 15:21:26 INFO | wechat_channel_live.scheduler_runner | 调度循环已停止
+2026-06-11 15:21:30 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-11.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | 启动 auto_live 调度循环，间隔 300s（Ctrl+C 退出）
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis | [auto_live] 发现 3 个在线直播间
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922602930669181 interval=300s first_cycle=True
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=5 → avg_online_users=5.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.2 → like_user_rate=0.200000
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=3 cumulativeCommentUv=1) prev=None → comments_5m=0
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=302 likeUv=47) prev=None → likes_5m=0
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=9538 new_follows(cumulativeNewFollowUv)=6 → heat_total=0.0 exposure_users=9538 new_follows_5m=0
+2026-06-11 15:21:30 WARNING | wechat_channel_live.collector_auto_live_redis | [调度指标] live_id=2042922602930669181 首轮调度无差分基线，comments_5m/likes_5m 为 0；下一轮（间隔 300s）起才会产生近5min增量
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922664776050025 interval=300s first_cycle=True
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=0 → avg_online_users=0.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.0 → like_user_rate=0.000000
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=0 cumulativeCommentUv=0) prev=None → comments_5m=0
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=6 likeUv=1) prev=None → likes_5m=0
+2026-06-11 15:21:30 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=178 new_follows(cumulativeNewFollowUv)=0 → heat_total=0.0 exposure_users=178 new_follows_5m=0
+2026-06-11 15:21:30 WARNING | wechat_channel_live.collector_auto_live_redis | [调度指标] live_id=2042922664776050025 首轮调度无差分基线，comments_5m/likes_5m 为 0；下一轮（间隔 300s）起才会产生近5min增量
+2026-06-11 15:21:30 WARNING | wechat_channel_live.collector_auto_live_redis | [auto_live] live_id=2042917756374582967 无指标数据，使用零值占位
+2026-06-11 15:21:30 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度开始 ===== 配置上限=120min 目标比例=60%~100% 发言上限=10 冷却=10min 退场延迟=0~60s
+2026-06-11 15:21:30 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 扫描在场账号 0 个
+2026-06-11 15:21:30 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度结束 ===== 到期待RPA=0 登记计划=0
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922602930669181 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922602930669181 name=八方来财轩轩 like_user_rate=0.200000 ref(L_avg)=0.001000 rate/L_avg=200.0000 band=>L_avg×2 score=0.00 weight=0.30 weighted=0.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922602930669181 name=八方来财轩轩 onlineWatchUv=5.0 ref(U_avg)=5.0 uv/U_avg=1.0000 band=[U_avg×0.7,6.5) score=35.00 weight=0.20 weighted=7.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922602930669181 name=八方来财轩轩 demand=57.00 (评论率100.00×0.50 + 点赞率0.00×0.30 + 在线35.00×0.20)
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922664776050025 name=棋牌930 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922664776050025 name=棋牌930 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922664776050025 name=棋牌930 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922664776050025 name=棋牌930 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042917756374582967 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042917756374582967 name=八方来财轩轩 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042917756374582967 name=八方来财轩轩 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:21:30 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042917756374582967 name=八方来财轩轩 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step2] 新进房可用=2 同房间续发=0 总账号=2 decision_timeout=60s abnormal_ratio=0.00 alert=False min_gap=90s
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922602930669181 name=八方来财轩轩 demand_score=57.00 band=40–59 评论率得分=100.00 点赞率得分=0.00 在线人数得分=35.00 target=1 P=0.40 active=0 need=1 max_per_room=2
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922664776050025 name=棋牌930 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=0 need=2 max_per_room=2
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042917756374582967 name=八方来财轩轩 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=0 need=2 max_per_room=2
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 分配 account=wx_001 → room=2042922664776050025 device=ADDK6R4B25004242 P=0.70
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 分配 account=wx_002 → room=2042917756374582967 device=e4acfeba P=0.70
+2026-06-11 15:21:30 WARNING | wechat_channel_live.scheduling_engine | [调度决策] 部分缺口未满足: missing=3 assigned=2
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduling_engine | [调度决策] 成功: assignments=2
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策] ========== 调度周期 #1 ==========
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策] 在线直播间: 3
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922602930669181 | 八方来财轩轩 | 需求分=57.00 | 在线=5 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.200000
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922664776050025 | 棋牌930 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042917756374582967 | 八方来财轩轩 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策] 分配结果: success=True assignments=2
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策]   原因: 可用账号不足，尚缺 3 个新进房名额；已优先保障各直播间至少 1 人后按需求分补足（单房上限 2）
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_001 (南风知我意) → 直播间 2042922664776050025 设备 ADDK6R4B25004242 score=100.00 P=0.70 [新进房]
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_002 (听风说) → 直播间 2042917756374582967 设备 e4acfeba score=100.00 P=0.70 [新进房]
+2026-06-11 15:21:30 INFO | __main__ | [调度决策][RPA] 周期 #1 开始 P 掷骰并执行 RPA（concurrent=True）
+2026-06-11 15:21:30 INFO | wechat_channel_live.scheduler_runner | [调度决策][RPA][参与概率P] 周期 #1 共 2 条分配；进房后行为A→B→C 共用 Step3 的 P 且各自独立掷骰
+2026-06-11 15:21:31 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4723
+2026-06-11 15:21:31 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4724
+2026-06-11 15:21:31 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 串行会话预热 共 2 台（间隔 15.0s）
+2026-06-11 15:21:31 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200
+2026-06-11 15:21:39 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 预建会话完成并已释放
+2026-06-11 15:21:54 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=e4acfeba appium=127.0.0.1:4724 systemPort=8201
+2026-06-11 15:22:06 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=e4acfeba 预建会话完成并已释放
+2026-06-11 15:22:06 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 并发执行 2 台设备（有任务 2），worker=2，dual_appium=True stagger≥15.0s
+2026-06-11 15:22:06 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA]   设备 ADDK6R4B25004242 → Appium 127.0.0.1:4723 systemPort=8200
+2026-06-11 15:22:06 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA]   设备 e4acfeba → Appium 127.0.0.1:4724 systemPort=8201
+2026-06-11 15:25:49 INFO | wechat_channel_live.account_policy_enforcement | [调度决策][账号策略] 账号=wx_001 进入直播间=2042922664776050025 demand_score=100.00 在场目标=-
+2026-06-11 15:25:49 INFO | wechat_channel_live.account_policy_enforcement | [调度决策][账号策略] 账号=wx_001 发言计数 session=1/10 daily=1/80
+2026-06-11 15:25:49 INFO | wechat_channel_live.account_policy_enforcement | [调度决策][账号策略] 账号=wx_002 进入直播间=2042917756374582967 demand_score=100.00 在场目标=-
+2026-06-11 15:25:49 INFO | wechat_channel_live.account_policy_enforcement | [调度决策][账号策略] 账号=wx_002 发言计数 session=1/10 daily=1/80
+2026-06-11 15:25:49 INFO | wechat_channel_live.behavior_planning | [调度决策][RPA][本轮行为][周期汇总] 设备数=2 行为A=2 行为B=0 行为C=0 无动作=4
+2026-06-11 15:25:49 INFO | __main__ | [调度决策][RPA] 周期 #1 完成 devices=2 assignments=2
+2026-06-11 15:25:49 INFO | wechat_channel_live.scheduler_runner | 调度周期 #1 完成，300s 后进入下一轮（Ctrl+C 退出）
+2026-06-11 15:28:04 INFO | wechat_channel_live.scheduler_runner | 调度循环已停止
+2026-06-11 15:28:23 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-11.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | 启动 auto_live 调度循环，间隔 300s（Ctrl+C 退出）
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis | [auto_live] 发现 3 个在线直播间
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922602930669181 interval=300s first_cycle=True
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=6 → avg_online_users=6.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.166667 → comment_user_rate=0.166667
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.166667 → like_user_rate=0.166667
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=4 cumulativeCommentUv=2) prev=None → comments_5m=0
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=306 likeUv=48) prev=None → likes_5m=0
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=9629 new_follows(cumulativeNewFollowUv)=6 → heat_total=0.0 exposure_users=9629 new_follows_5m=0
+2026-06-11 15:28:23 WARNING | wechat_channel_live.collector_auto_live_redis | [调度指标] live_id=2042922602930669181 首轮调度无差分基线，comments_5m/likes_5m 为 0；下一轮（间隔 300s）起才会产生近5min增量
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922664776050025 interval=300s first_cycle=True
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=0 → avg_online_users=0.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.0 → like_user_rate=0.000000
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=0 cumulativeCommentUv=0) prev=None → comments_5m=0
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=6 likeUv=1) prev=None → likes_5m=0
+2026-06-11 15:28:23 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=195 new_follows(cumulativeNewFollowUv)=0 → heat_total=0.0 exposure_users=195 new_follows_5m=0
+2026-06-11 15:28:23 WARNING | wechat_channel_live.collector_auto_live_redis | [调度指标] live_id=2042922664776050025 首轮调度无差分基线，comments_5m/likes_5m 为 0；下一轮（间隔 300s）起才会产生近5min增量
+2026-06-11 15:28:23 WARNING | wechat_channel_live.collector_auto_live_redis | [auto_live] live_id=2042917756374582967 无指标数据，使用零值占位
+2026-06-11 15:28:23 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度开始 ===== 配置上限=120min 目标比例=60%~100% 发言上限=10 冷却=10min 退场延迟=0~60s
+2026-06-11 15:28:23 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 扫描在场账号 0 个
+2026-06-11 15:28:23 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度结束 ===== 到期待RPA=0 登记计划=0
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922602930669181 name=八方来财轩轩 comment_user_rate=0.166667 ref(C_avg)=0.001000 rate/C_avg=166.6670 band=>C_avg×2 score=0.00 weight=0.50 weighted=0.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922602930669181 name=八方来财轩轩 like_user_rate=0.166667 ref(L_avg)=0.001000 rate/L_avg=166.6670 band=>L_avg×2 score=0.00 weight=0.30 weighted=0.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922602930669181 name=八方来财轩轩 onlineWatchUv=6.0 ref(U_avg)=5.0 uv/U_avg=1.2000 band=[U_avg×0.7,6.5) score=35.00 weight=0.20 weighted=7.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922602930669181 name=八方来财轩轩 demand=7.00 (评论率0.00×0.50 + 点赞率0.00×0.30 + 在线35.00×0.20)
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922664776050025 name=棋牌930 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922664776050025 name=棋牌930 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922664776050025 name=棋牌930 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922664776050025 name=棋牌930 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042917756374582967 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042917756374582967 name=八方来财轩轩 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042917756374582967 name=八方来财轩轩 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:28:23 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042917756374582967 name=八方来财轩轩 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step2] 新进房可用=2 同房间续发=0 总账号=2 decision_timeout=60s abnormal_ratio=0.00 alert=False min_gap=90s
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922602930669181 name=八方来财轩轩 demand_score=7.00 band=<20 评论率得分=0.00 点赞率得分=0.00 在线人数得分=35.00 target=0 P=0.00 active=0 need=0 max_per_room=2
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922664776050025 name=棋牌930 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=0 need=2 max_per_room=2
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042917756374582967 name=八方来财轩轩 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=0 need=2 max_per_room=2
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 分配 account=wx_001 → room=2042922664776050025 device=ADDK6R4B25004242 P=0.70
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 分配 account=wx_002 → room=2042917756374582967 device=e4acfeba P=0.70
+2026-06-11 15:28:23 WARNING | wechat_channel_live.scheduling_engine | [调度决策] 部分缺口未满足: missing=2 assigned=2
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduling_engine | [调度决策] 成功: assignments=2
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策] ========== 调度周期 #1 ==========
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策] 在线直播间: 3
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922602930669181 | 八方来财轩轩 | 需求分=7.00 | 在线=6 评论5m=0 点赞5m=0 评论率=0.166667 点赞率=0.166667
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922664776050025 | 棋牌930 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042917756374582967 | 八方来财轩轩 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策] 分配结果: success=True assignments=2
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策]   原因: 可用账号不足，尚缺 2 个新进房名额；已优先保障各直播间至少 1 人后按需求分补足（单房上限 2）
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_001 (南风知我意) → 直播间 2042922664776050025 设备 ADDK6R4B25004242 score=100.00 P=0.70 [新进房]
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_002 (听风说) → 直播间 2042917756374582967 设备 e4acfeba score=100.00 P=0.70 [新进房]
+2026-06-11 15:28:23 INFO | __main__ | [调度决策][RPA] 周期 #1 开始 P 掷骰并执行 RPA（concurrent=True）
+2026-06-11 15:28:23 INFO | wechat_channel_live.scheduler_runner | [调度决策][RPA][参与概率P] 周期 #1 共 2 条分配；进房后行为A→B→C 共用 Step3 的 P 且各自独立掷骰
+2026-06-11 15:28:25 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4723
+2026-06-11 15:28:25 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4724
+2026-06-11 15:28:25 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 串行会话预热 共 2 台（间隔 15.0s）
+2026-06-11 15:28:25 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200
+2026-06-11 15:28:32 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 预建会话完成并已释放
+2026-06-11 15:28:39 INFO | wechat_channel_live.scheduler_runner | 调度循环已停止
+2026-06-11 15:28:48 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-11.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | 启动 auto_live 调度循环，间隔 300s（Ctrl+C 退出）
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis | [auto_live] 发现 3 个在线直播间
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922602930669181 interval=300s first_cycle=True
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=6 → avg_online_users=6.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.166667 → comment_user_rate=0.166667
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.166667 → like_user_rate=0.166667
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=4 cumulativeCommentUv=2) prev=None → comments_5m=0
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=306 likeUv=48) prev=None → likes_5m=0
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=9629 new_follows(cumulativeNewFollowUv)=6 → heat_total=0.0 exposure_users=9629 new_follows_5m=0
+2026-06-11 15:28:48 WARNING | wechat_channel_live.collector_auto_live_redis | [调度指标] live_id=2042922602930669181 首轮调度无差分基线，comments_5m/likes_5m 为 0；下一轮（间隔 300s）起才会产生近5min增量
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922664776050025 interval=300s first_cycle=True
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=0 → avg_online_users=0.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.0 → like_user_rate=0.000000
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=0 cumulativeCommentUv=0) prev=None → comments_5m=0
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=6 likeUv=1) prev=None → likes_5m=0
+2026-06-11 15:28:48 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=195 new_follows(cumulativeNewFollowUv)=0 → heat_total=0.0 exposure_users=195 new_follows_5m=0
+2026-06-11 15:28:48 WARNING | wechat_channel_live.collector_auto_live_redis | [调度指标] live_id=2042922664776050025 首轮调度无差分基线，comments_5m/likes_5m 为 0；下一轮（间隔 300s）起才会产生近5min增量
+2026-06-11 15:28:48 WARNING | wechat_channel_live.collector_auto_live_redis | [auto_live] live_id=2042917756374582967 无指标数据，使用零值占位
+2026-06-11 15:28:48 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度开始 ===== 配置上限=120min 目标比例=60%~100% 发言上限=10 冷却=10min 退场延迟=0~60s
+2026-06-11 15:28:48 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 扫描在场账号 0 个
+2026-06-11 15:28:48 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度结束 ===== 到期待RPA=0 登记计划=0
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922602930669181 name=八方来财轩轩 comment_user_rate=0.166667 ref(C_avg)=0.001000 rate/C_avg=166.6670 band=>C_avg×2 score=0.00 weight=0.50 weighted=0.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922602930669181 name=八方来财轩轩 like_user_rate=0.166667 ref(L_avg)=0.001000 rate/L_avg=166.6670 band=>L_avg×2 score=0.00 weight=0.30 weighted=0.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922602930669181 name=八方来财轩轩 onlineWatchUv=6.0 ref(U_avg)=5.0 uv/U_avg=1.2000 band=[U_avg×0.7,6.5) score=35.00 weight=0.20 weighted=7.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922602930669181 name=八方来财轩轩 demand=7.00 (评论率0.00×0.50 + 点赞率0.00×0.30 + 在线35.00×0.20)
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922664776050025 name=棋牌930 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922664776050025 name=棋牌930 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922664776050025 name=棋牌930 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922664776050025 name=棋牌930 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042917756374582967 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042917756374582967 name=八方来财轩轩 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042917756374582967 name=八方来财轩轩 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:28:48 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042917756374582967 name=八方来财轩轩 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step2] 新进房可用=2 同房间续发=0 总账号=2 decision_timeout=60s abnormal_ratio=0.00 alert=False min_gap=90s
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922602930669181 name=八方来财轩轩 demand_score=7.00 band=<20 评论率得分=0.00 点赞率得分=0.00 在线人数得分=35.00 target=0 P=0.00 active=0 need=0 max_per_room=2
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922664776050025 name=棋牌930 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=0 need=2 max_per_room=2
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042917756374582967 name=八方来财轩轩 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=0 need=2 max_per_room=2
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 分配 account=wx_001 → room=2042922664776050025 device=ADDK6R4B25004242 P=0.70
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 分配 account=wx_002 → room=2042917756374582967 device=e4acfeba P=0.70
+2026-06-11 15:28:48 WARNING | wechat_channel_live.scheduling_engine | [调度决策] 部分缺口未满足: missing=2 assigned=2
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduling_engine | [调度决策] 成功: assignments=2
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策] ========== 调度周期 #1 ==========
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策] 在线直播间: 3
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922602930669181 | 八方来财轩轩 | 需求分=7.00 | 在线=6 评论5m=0 点赞5m=0 评论率=0.166667 点赞率=0.166667
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922664776050025 | 棋牌930 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042917756374582967 | 八方来财轩轩 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策] 分配结果: success=True assignments=2
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策]   原因: 可用账号不足，尚缺 2 个新进房名额；已优先保障各直播间至少 1 人后按需求分补足（单房上限 2）
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_001 (南风知我意) → 直播间 2042922664776050025 设备 ADDK6R4B25004242 score=100.00 P=0.70 [新进房]
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_002 (听风说) → 直播间 2042917756374582967 设备 e4acfeba score=100.00 P=0.70 [新进房]
+2026-06-11 15:28:48 INFO | __main__ | [调度决策][RPA] 周期 #1 开始 P 掷骰并执行 RPA（concurrent=True）
+2026-06-11 15:28:48 INFO | wechat_channel_live.scheduler_runner | [调度决策][RPA][参与概率P] 周期 #1 共 2 条分配；进房后行为A→B→C 共用 Step3 的 P 且各自独立掷骰
+2026-06-11 15:28:49 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4723
+2026-06-11 15:28:49 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4724
+2026-06-11 15:28:49 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 串行会话预热 共 2 台（间隔 15.0s）
+2026-06-11 15:28:49 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200
+2026-06-11 15:28:54 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 预建会话完成并已释放
+2026-06-11 15:29:09 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=e4acfeba appium=127.0.0.1:4724 systemPort=8201
+2026-06-11 15:29:15 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=e4acfeba 预建会话完成并已释放
+2026-06-11 15:29:15 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 并发执行 2 台设备（有任务 2），worker=2，dual_appium=True stagger≥15.0s
+2026-06-11 15:29:15 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA]   设备 ADDK6R4B25004242 → Appium 127.0.0.1:4723 systemPort=8200
+2026-06-11 15:29:15 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA]   设备 e4acfeba → Appium 127.0.0.1:4724 systemPort=8201
+2026-06-11 15:29:41 ERROR | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 设备 ADDK6R4B25004242 并发任务失败
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\ctwl\AppData\Local\Programs\Python\Python310\lib\concurrent\futures\process.py", line 246, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\device_runner.py", line 320, in run_device_rpa_job
+    return _run_rpa_on_device_impl(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\device_runner.py", line 624, in _run_rpa_on_device_impl
+    resolved_device = bootstrap_appium_to_live_search(ui, **bootstrap_kwargs)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\appium_bootstrap.py", line 262, in bootstrap_appium_to_live_search
+    click(*ui.apply_coordinate_jitter(ui.live_tab_search[0], ui.live_tab_search[1]))
+  File "auto_engine_client/api/appium/automator.py", line 106, in auto_engine_client.api.appium.automator.click
+  File "auto_engine_client/drivers/appium_impl/appium_impl.py", line 340, in auto_engine_client.drivers.appium_impl.appium_impl.EngineAppiumClient.click_location
+  File "auto_engine_client/drivers/appium_impl/appium_impl.py", line 344, in auto_engine_client.drivers.appium_impl.appium_impl.EngineAppiumClient.click_location
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\appium\webdriver\extensions\action_helpers.py", line 114, in tap
+    actions.perform()
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\selenium\webdriver\common\action_chains.py", line 99, in perform
+    self.w3c_actions.perform()
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\selenium\webdriver\common\actions\action_builder.py", line 148, in perform
+    self.driver.execute(Command.W3C_ACTIONS, enc)
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\selenium\webdriver\remote\webdriver.py", line 450, in execute
+    self.error_handler.check_response(response)
+  File "D:\EdgeCloudEngine-Lite\.venv\lib\site-packages\appium\webdriver\errorhandler.py", line 125, in check_response
+    raise exception_class(msg=message, stacktrace=format_stacktrace(stacktrace))
+selenium.common.exceptions.WebDriverException: Message: An unknown server-side error occurred while processing the command. Original error: Could not proxy command to the remote server. Original error: read ECONNRESET
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: Could not proxy command to the remote server. Original error: read ECONNRESET
+    at UIA2Proxy.command (C:\Users\ctwl\node_modules\@appium\base-driver\lib\jsonwp-proxy\proxy.js:359:13)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at AndroidUiautomator2Driver.performActions (C:\Users\ctwl\.appium\node_modules\appium-uiautomator2-driver\lib\commands\actions.js:88:3)
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\concurrency.py", line 184, in run_device_jobs
+    report = future.result()
+  File "C:\Users\ctwl\AppData\Local\Programs\Python\Python310\lib\concurrent\futures\_base.py", line 451, in result
+    return self.__get_result()
+  File "C:\Users\ctwl\AppData\Local\Programs\Python\Python310\lib\concurrent\futures\_base.py", line 403, in __get_result
+    raise self._exception
+selenium.common.exceptions.WebDriverException: Message: An unknown server-side error occurred while processing the command. Original error: Could not proxy command to the remote server. Original error: read ECONNRESET
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: Could not proxy command to the remote server. Original error: read ECONNRESET
+    at UIA2Proxy.command (C:\Users\ctwl\node_modules\@appium\base-driver\lib\jsonwp-proxy\proxy.js:359:13)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at AndroidUiautomator2Driver.performActions (C:\Users\ctwl\.appium\node_modules\appium-uiautomator2-driver\lib\commands\actions.js:88:3)
+2026-06-11 15:35:17 INFO | wechat_channel_live.account_policy_enforcement | [调度决策][账号策略] 账号=wx_002 进入直播间=2042917756374582967 demand_score=100.00 在场目标=-
+2026-06-11 15:35:17 INFO | wechat_channel_live.account_policy_enforcement | [调度决策][账号策略] 账号=wx_002 发言计数 session=1/10 daily=1/80
+2026-06-11 15:35:17 INFO | wechat_channel_live.behavior_planning | [调度决策][RPA][本轮行为][周期汇总] 设备数=2 行为A=1 行为B=0 行为C=0 无动作=2
+2026-06-11 15:35:17 INFO | __main__ | [调度决策][RPA] 周期 #1 完成 devices=2 assignments=2
+2026-06-11 15:35:17 INFO | wechat_channel_live.scheduler_runner | 调度周期 #1 完成，300s 后进入下一轮（Ctrl+C 退出）
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis | [auto_live] 发现 3 个在线直播间
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922602930669181 interval=300s first_cycle=False
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=5 → avg_online_users=5.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.2 → like_user_rate=0.200000
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=4 cumulativeCommentUv=2) prev=4 → comments_5m=0
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=320 likeUv=50) prev=306 → likes_5m=14
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=9974 new_follows(cumulativeNewFollowUv)=6 → heat_total=0.0 exposure_users=9974 new_follows_5m=0
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922664776050025 interval=300s first_cycle=False
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=0 → avg_online_users=0.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.0 → like_user_rate=0.000000
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=0 cumulativeCommentUv=0) prev=0 → comments_5m=0
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=6 likeUv=1) prev=6 → likes_5m=0
+2026-06-11 15:40:18 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=206 new_follows(cumulativeNewFollowUv)=0 → heat_total=0.0 exposure_users=206 new_follows_5m=0
+2026-06-11 15:40:18 WARNING | wechat_channel_live.collector_auto_live_redis | [auto_live] live_id=2042917756374582967 无指标数据，使用零值占位
+2026-06-11 15:40:18 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度开始 ===== 配置上限=120min 目标比例=60%~100% 发言上限=10 冷却=10min 退场延迟=0~60s
+2026-06-11 15:40:18 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 扫描在场账号 1 个
+2026-06-11 15:40:18 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 监控 账号=wx_002 room=2042917756374582967 在场=300s 上限=120min 剩余=6900s 发言=1/10 计划退场=否
+2026-06-11 15:40:18 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 账号=wx_002 未触达退场条件，继续留在 room=2042917756374582967
+2026-06-11 15:40:18 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度结束 ===== 到期待RPA=0 登记计划=0
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922602930669181 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922602930669181 name=八方来财轩轩 like_user_rate=0.200000 ref(L_avg)=0.001000 rate/L_avg=200.0000 band=>L_avg×2 score=0.00 weight=0.30 weighted=0.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922602930669181 name=八方来财轩轩 onlineWatchUv=5.0 ref(U_avg)=5.0 uv/U_avg=1.0000 band=[U_avg×0.7,6.5) score=35.00 weight=0.20 weighted=7.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922602930669181 name=八方来财轩轩 demand=57.00 (评论率100.00×0.50 + 点赞率0.00×0.30 + 在线35.00×0.20)
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922664776050025 name=棋牌930 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922664776050025 name=棋牌930 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922664776050025 name=棋牌930 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922664776050025 name=棋牌930 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042917756374582967 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042917756374582967 name=八方来财轩轩 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042917756374582967 name=八方来财轩轩 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:40:18 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042917756374582967 name=八方来财轩轩 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step2] 新进房可用=1 同房间续发=1 总账号=2 decision_timeout=60s abnormal_ratio=0.00 alert=False min_gap=90s
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922602930669181 name=八方来财轩轩 demand_score=57.00 band=40–59 评论率得分=100.00 点赞率得分=0.00 在线人数得分=35.00 target=1 P=0.40 active=0 need=1 max_per_room=2
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922664776050025 name=棋牌930 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=0 need=2 max_per_room=2
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042917756374582967 name=八方来财轩轩 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=1 need=1 max_per_room=2
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 分配 account=wx_001 → room=2042922664776050025 device=ADDK6R4B25004242 P=0.70
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 续发 account=wx_002 → room=2042917756374582967 device=e4acfeba P=0.70（已在直播间）
+2026-06-11 15:40:18 WARNING | wechat_channel_live.scheduling_engine | [调度决策] 部分缺口未满足: missing=3 assigned=2
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduling_engine | [调度决策] 成功: assignments=2
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策] ========== 调度周期 #2 ==========
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策] 在线直播间: 3
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922602930669181 | 八方来财轩轩 | 需求分=57.00 | 在线=5 评论5m=0 点赞5m=14 评论率=0.000000 点赞率=0.200000
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922664776050025 | 棋牌930 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042917756374582967 | 八方来财轩轩 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策] 分配结果: success=True assignments=2
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策]   原因: 可用账号不足，尚缺 3 个新进房名额；已优先保障各直播间至少 1 人后按需求分补足（单房上限 2）
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_001 (南风知我意) → 直播间 2042922664776050025 设备 ADDK6R4B25004242 score=100.00 P=0.70 [新进房]
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_002 (听风说) → 直播间 2042917756374582967 设备 e4acfeba score=100.00 P=0.70 [续发]
+2026-06-11 15:40:18 INFO | __main__ | [调度决策][RPA] 周期 #2 开始 P 掷骰并执行 RPA（concurrent=True）
+2026-06-11 15:40:18 INFO | wechat_channel_live.scheduler_runner | [调度决策][RPA][参与概率P] 周期 #2 共 2 条分配；进房后行为A→B→C 共用 Step3 的 P 且各自独立掷骰
+2026-06-11 15:40:18 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4723
+2026-06-11 15:40:19 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4724
+2026-06-11 15:40:19 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 串行会话预热 共 2 台（间隔 15.0s）
+2026-06-11 15:40:19 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200
+2026-06-11 15:40:28 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=ADDK6R4B25004242 预建会话完成并已释放
+2026-06-11 15:40:43 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=e4acfeba appium=127.0.0.1:4724 systemPort=8201
+2026-06-11 15:40:51 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap][warmup] device=e4acfeba 预建会话完成并已释放
+2026-06-11 15:40:51 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 并发执行 2 台设备（有任务 2），worker=2，dual_appium=True stagger≥15.0s
+2026-06-11 15:40:51 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA]   设备 ADDK6R4B25004242 → Appium 127.0.0.1:4723 systemPort=8200
+2026-06-11 15:40:51 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA]   设备 e4acfeba → Appium 127.0.0.1:4724 systemPort=8201
+2026-06-11 15:43:35 INFO | wechat_channel_live.account_policy_enforcement | [调度决策][账号策略] 账号=wx_001 进入直播间=2042922664776050025 demand_score=100.00 在场目标=-
+2026-06-11 15:43:35 INFO | wechat_channel_live.account_policy_enforcement | [调度决策][账号策略] 账号=wx_001 发言计数 session=1/10 daily=1/80
+2026-06-11 15:43:35 INFO | wechat_channel_live.account_policy_enforcement | [调度决策][账号策略] 账号=wx_002 发言计数 session=2/10 daily=2/80
+2026-06-11 15:43:35 INFO | wechat_channel_live.behavior_planning | [调度决策][RPA][本轮行为][周期汇总] 设备数=2 行为A=2 行为B=0 行为C=0 无动作=4
+2026-06-11 15:43:35 INFO | __main__ | [调度决策][RPA] 周期 #2 完成 devices=2 assignments=2
+2026-06-11 15:43:35 INFO | wechat_channel_live.scheduler_runner | 调度周期 #2 完成，300s 后进入下一轮（Ctrl+C 退出）
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis | [auto_live] 发现 3 个在线直播间
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922602930669181 interval=300s first_cycle=False
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=2 → avg_online_users=2.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.5 → like_user_rate=0.500000
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=4 cumulativeCommentUv=2) prev=4 → comments_5m=0
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=321 likeUv=51) prev=320 → likes_5m=1
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=10168 new_follows(cumulativeNewFollowUv)=6 → heat_total=0.0 exposure_users=10168 new_follows_5m=0
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis | [调度指标][Redis→Snapshot] live_id=2042922664776050025 interval=300s first_cycle=False
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   在线人数: field=onlineWatchUv raw=2 → avg_online_users=2.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   评论用户率: field=comment_user_rate raw=0.0 → comment_user_rate=0.000000
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   点赞用户率: field=like_user_rate raw=0.0 → like_user_rate=0.000000
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   评论增量: raw(cumulativeCommentPv=0 cumulativeCommentUv=0) prev=0 → comments_5m=0
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   点赞增量: raw(cumulativeLikePv=6 likeUv=1) prev=6 → likes_5m=0
+2026-06-11 15:48:35 INFO | wechat_channel_live.collector_auto_live_redis |   P1: heat(cumulativeHotQuota)=0 exposure(impressionUv)=232 new_follows(cumulativeNewFollowUv)=0 → heat_total=0.0 exposure_users=232 new_follows_5m=0
+2026-06-11 15:48:35 WARNING | wechat_channel_live.collector_auto_live_redis | [auto_live] live_id=2042917756374582967 无指标数据，使用零值占位
+2026-06-11 15:48:35 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度开始 ===== 配置上限=120min 目标比例=60%~100% 发言上限=10 冷却=10min 退场延迟=0~60s
+2026-06-11 15:48:35 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 扫描在场账号 2 个
+2026-06-11 15:48:35 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 监控 账号=wx_001 room=2042922664776050025 在场=300s 上限=120min 剩余=6900s 发言=1/10 计划退场=否
+2026-06-11 15:48:35 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 账号=wx_001 未触达退场条件，继续留在 room=2042922664776050025
+2026-06-11 15:48:35 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 监控 账号=wx_002 room=2042917756374582967 在场=798s 上限=120min 剩余=6402s 发言=2/10 计划退场=否
+2026-06-11 15:48:35 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] 账号=wx_002 未触达退场条件，继续留在 room=2042917756374582967
+2026-06-11 15:48:35 INFO | wechat_channel_live.exit_scheduler | [调度决策][退场] ===== 退场调度结束 ===== 到期待RPA=0 登记计划=0
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922602930669181 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922602930669181 name=八方来财轩轩 like_user_rate=0.500000 ref(L_avg)=0.001000 rate/L_avg=500.0000 band=>L_avg×2 score=0.00 weight=0.30 weighted=0.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922602930669181 name=八方来财轩轩 onlineWatchUv=2.0 ref(U_avg)=5.0 uv/U_avg=0.4000 band=[U_avg×0.3,3.5) score=70.00 weight=0.20 weighted=14.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922602930669181 name=八方来财轩轩 demand=64.00 (评论率100.00×0.50 + 点赞率0.00×0.30 + 在线70.00×0.20)
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042922664776050025 name=棋牌930 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042922664776050025 name=棋牌930 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042922664776050025 name=棋牌930 onlineWatchUv=2.0 ref(U_avg)=5.0 uv/U_avg=0.4000 band=[U_avg×0.3,3.5) score=70.00 weight=0.20 weighted=14.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042922664776050025 name=棋牌930 demand=94.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线70.00×0.20)
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][评论率得分] live_id=2042917756374582967 name=八方来财轩轩 comment_user_rate=0.000000 ref(C_avg)=0.001000 rate/C_avg=0.0000 band==0 score=100.00 weight=0.50 weighted=50.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][点赞率得分] live_id=2042917756374582967 name=八方来财轩轩 like_user_rate=0.000000 ref(L_avg)=0.001000 rate/L_avg=0.0000 band==0 score=100.00 weight=0.30 weighted=30.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][在线人数得分] live_id=2042917756374582967 name=八方来财轩轩 onlineWatchUv=0.0 ref(U_avg)=5.0 uv/U_avg=0.0000 band=<U_avg×0.3(1.5) score=100.00 weight=0.20 weighted=20.00
+2026-06-11 15:48:35 INFO | wechat_channel_live.demand_scoring | [调度决策][Step1][需求评分] live_id=2042917756374582967 name=八方来财轩轩 demand=100.00 (评论率100.00×0.50 + 点赞率100.00×0.30 + 在线100.00×0.20)
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step2] 新进房可用=0 同房间续发=2 总账号=2 decision_timeout=60s abnormal_ratio=0.00 alert=False min_gap=90s
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922602930669181 name=八方来财轩轩 demand_score=64.00 band=60–79 评论率得分=100.00 点赞率得分=0.00 在线人数得分=70.00 target=2 P=0.55 active=0 need=2 max_per_room=2
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042922664776050025 name=棋牌930 demand_score=94.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=70.00 target=2 P=0.70 active=1 need=1 max_per_room=2
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step1→3] room=2042917756374582967 name=八方来财轩轩 demand_score=100.00 band=≥80 评论率得分=100.00 点赞率得分=100.00 在线人数得分=100.00 target=2 P=0.70 active=1 need=1 max_per_room=2
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 续发 account=wx_002 → room=2042917756374582967 device=e4acfeba P=0.70（已在直播间）
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduling_engine | [调度决策][Step3] 续发 account=wx_001 → room=2042922664776050025 device=ADDK6R4B25004242 P=0.70（已在直播间）
+2026-06-11 15:48:35 WARNING | wechat_channel_live.scheduling_engine | [调度决策] 部分缺口未满足: missing=4 assigned=2
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduling_engine | [调度决策] 成功: assignments=2
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策] ========== 调度周期 #3 ==========
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策] 在线直播间: 3
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922602930669181 | 八方来财轩轩 | 需求分=64.00 | 在线=2 评论5m=0 点赞5m=1 评论率=0.000000 点赞率=0.500000
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042922664776050025 | 棋牌930 | 需求分=94.00 | 在线=2 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策]   - 2042917756374582967 | 八方来财轩轩 | 需求分=100.00 | 在线=0 评论5m=0 点赞5m=0 评论率=0.000000 点赞率=0.000000
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策] 分配结果: success=True assignments=2
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策]   原因: 可用账号不足，尚缺 4 个新进房名额；已优先保障各直播间至少 1 人后按需求分补足（单房上限 2）
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_002 (听风说) → 直播间 2042917756374582967 设备 e4acfeba score=100.00 P=0.70 [续发]
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策]   → 账号 wx_001 (南风知我意) → 直播间 2042922664776050025 设备 ADDK6R4B25004242 score=94.00 P=0.70 [续发]
+2026-06-11 15:48:35 INFO | __main__ | [调度决策][RPA] 周期 #3 开始 P 掷骰并执行 RPA（concurrent=True）
+2026-06-11 15:48:35 INFO | wechat_channel_live.scheduler_runner | [调度决策][RPA][参与概率P] 周期 #3 共 2 条分配；进房后行为A→B→C 共用 Step3 的 P 且各自独立掷骰
+2026-06-11 15:48:35 INFO | wechat_channel_live.rpa.concurrency | [调度决策][RPA] 预启动 Appium Server 127.0.0.1:4723
+2026-06-11 15:48:49 ERROR | wechat_channel_live.scheduler_runner | 调度周期 #3 失败
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\scheduler_runner.py", line 561, in run_scheduler_loop
+    on_cycle_complete(cfg, report, core, cycle_index)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\main.py", line 612, in _after_cycle
+    run_rpa_for_cycle(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\main.py", line 296, in run_rpa_for_cycle
+    device_reports = _execute_rpa_on_devices(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\main.py", line 196, in _execute_rpa_on_devices
+    reports = run_devices_for_cycle(cfg, jobs, rpa_cfg)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\concurrency.py", line 204, in run_devices_for_cycle
+    return run_device_jobs(enabled_jobs, rpa_cfg, scheduling_cfg=cfg)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\concurrency.py", line 149, in run_device_jobs
+    _prepare_appium_servers_for_jobs(jobs_with_work, wait_seconds=10.0)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\concurrency.py", line 56, in _prepare_appium_servers_for_jobs
+    ensure_appium_environment(
+  File "auto_engine_client/drivers/appium_impl/__init__.py", line 232, in auto_engine_client.drivers.appium_impl.ensure_appium_environment
+RuntimeError: 尝试启动 Appium Server 后仍未检测到 http://127.0.0.1:4723/status 存活。
+请检查终端中的 Appium 日志，或手动执行以下命令排查：
+  appium --address 127.0.0.1 --port 4723 --base-path /
+
+2026-06-11 15:48:49 INFO | wechat_channel_live.scheduler_runner | 调度周期 #3 完成，300s 后进入下一轮（Ctrl+C 退出）

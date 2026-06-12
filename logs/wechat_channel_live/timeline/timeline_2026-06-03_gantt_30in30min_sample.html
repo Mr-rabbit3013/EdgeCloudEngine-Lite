@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>水军助手 · 时间画布</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+  margin: 16px; background: #f5f6f7; color: #1f2329; }
+h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; }
+.day-card { background: #fff; border-radius: 8px; padding: 16px 20px 20px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.day-meta { font-size: 13px; color: #646a73; margin-bottom: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #646a73; margin-bottom: 14px; }
+.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  margin-right: 5px; vertical-align: -1px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.legend .enter { background: #f54a45; }
+.legend .exit { background: #f54a45; border-radius: 2px; }
+.legend .send-a { background: #ff8800; }
+.legend .send-b { background: #fadc19; }
+.legend .send-c { background: #34c759; }
+.slot-grid { display: flex; flex-direction: column; gap: 8px; }
+.slot-panel { border: 1px solid #e5e6eb; border-radius: 6px; padding: 8px 12px 10px; background: #fafbfc; }
+.slot-panel.has-events { background: #fff; border-color: #c9cdd4; }
+.slot-title { font-size: 12px; font-weight: 600; color: #1f2329; margin-bottom: 6px; }
+.slot-count { font-size: 11px; font-weight: 500; color: #3370ff; margin-left: 6px; }
+.slot-count.empty { color: #bbbfc4; font-weight: 400; }
+.slot-sub { font-size: 11px; color: #8f959e; margin-left: 8px; font-weight: 400; }
+.slot-body { min-width: 0; }
+.minute-ticks { display: flex; justify-content: space-between; font-size: 10px; color: #8f959e;
+  margin-bottom: 3px; padding: 0 1px; }
+.track { position: relative; border-radius: 4px; border: 1px solid #e5e6eb; }
+.merged-track { height: 28px;
+  background: repeating-linear-gradient(to right,
+    #f2f3f5 0, #f2f3f5 calc(100% / 12 - 1px),
+    #e5e6eb calc(100% / 12 - 1px), #e5e6eb calc(100% / 12));
+  margin-top: 2px; }
+.marker { position: absolute; top: 50%; width: 9px; height: 9px; margin-left: -4.5px; margin-top: -4.5px;
+  border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.1); cursor: default; }
+.marker:hover { transform: scale(1.2); z-index: 2; }
+.marker-enter { background: #f54a45; }
+.marker-exit { background: #f54a45; border-radius: 2px; }
+.marker-send-a { background: #ff8800; }
+.marker-send-b { background: #fadc19; }
+.marker-send-c { background: #34c759; }
+.track-empty { font-size: 11px; color: #c9cdd4; line-height: 22px; padding-left: 6px; }
+.event-list { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 12px; }
+.event-list th, .event-list td { border-bottom: 1px solid #eff0f1; padding: 7px 10px; text-align: left; }
+.event-list th { color: #646a73; font-weight: 500; background: #fafbfc; }
+.event-list tr:hover td { background: #f5f8ff; }
+.outside { margin-top: 12px; font-size: 12px; color: #8f959e; }
+.outside ul { margin: 6px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<!-- gantt-header -->
+<h2>水军助手 · 时间画布</h2>
+
+<div class="day-card">
+  <div class="day-meta">2026-06-03 · 进房 2 次 · 弹幕 30 次 · 退房 0 次 · 12 个小时画布（09:00~21:00）</div>
+  <div class="legend">
+    <span><i class="dot enter"></i>进入直播间</span>
+    <span><i class="dot exit"></i>退出直播间</span>
+    <span><i class="dot send-a"></i>行为A 弹幕</span>
+    <span><i class="dot send-b"></i>行为B 弹幕</span>
+    <span><i class="dot send-c"></i>行为C 弹幕</span>
+  </div>
+  <div class="slot-grid">
+    <div class="slot-panel"><div class="slot-title">09:00 ~ 10:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">10:00 ~ 11:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">11:00 ~ 12:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">12:00 ~ 13:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">13:00 ~ 14:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel has-events"><div class="slot-title">14:00 ~ 15:00 <span class="slot-count">32 次</span><span class="slot-sub">进房 2 · 弹幕 30 · 退房 0</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><div class="marker marker-send-a" style="left:0.0000%" title="14:00:00 | 行为A | wx_001 | sph123 | cold_enter | 弹幕#01" data-idx="0"></div>
+<div class="marker marker-enter" style="left:0.4167%" title="14:00:15 | 进入直播间 | wx_001 | sph123 | cold_enter" data-idx="1"></div>
+<div class="marker marker-send-b" style="left:1.8611%" title="14:01:07 | 行为B | wx_002 | sph123 | continuation | 弹幕#02" data-idx="2"></div>
+<div class="marker marker-send-c" style="left:3.7222%" title="14:02:14 | 行为C | wx_003 | sph123 | continuation | 弹幕#03" data-idx="3"></div>
+<div class="marker marker-send-a" style="left:5.5833%" title="14:03:21 | 行为A | wx_004 | sph123 | continuation | 弹幕#04" data-idx="4"></div>
+<div class="marker marker-send-b" style="left:7.4444%" title="14:04:28 | 行为B | wx_005 | sph123 | continuation | 弹幕#05" data-idx="5"></div>
+<div class="marker marker-send-c" style="left:9.3056%" title="14:05:35 | 行为C | wx_001 | sph123 | continuation | 弹幕#06" data-idx="6"></div>
+<div class="marker marker-send-a" style="left:11.1667%" title="14:06:42 | 行为A | wx_002 | sph123 | continuation | 弹幕#07" data-idx="7"></div>
+<div class="marker marker-send-b" style="left:13.0278%" title="14:07:49 | 行为B | wx_003 | sph123 | continuation | 弹幕#08" data-idx="8"></div>
+<div class="marker marker-send-c" style="left:13.5000%" title="14:08:06 | 行为C | wx_004 | sph123 | continuation | 弹幕#09" data-idx="9"></div>
+<div class="marker marker-send-a" style="left:15.3611%" title="14:09:13 | 行为A | wx_005 | sph123 | continuation | 弹幕#10" data-idx="10"></div>
+<div class="marker marker-send-b" style="left:17.2222%" title="14:10:20 | 行为B | wx_001 | sph123 | continuation | 弹幕#11" data-idx="11"></div>
+<div class="marker marker-send-c" style="left:19.0833%" title="14:11:27 | 行为C | wx_002 | sph123 | continuation | 弹幕#12" data-idx="12"></div>
+<div class="marker marker-enter" style="left:20.5556%" title="14:12:20 | 进入直播间 | wx_003 | sph123 | cold_enter" data-idx="13"></div>
+<div class="marker marker-send-a" style="left:20.9444%" title="14:12:34 | 行为A | wx_003 | sph123 | continuation | 弹幕#13" data-idx="14"></div>
+<div class="marker marker-send-b" style="left:22.8056%" title="14:13:41 | 行为B | wx_004 | sph123 | continuation | 弹幕#14" data-idx="15"></div>
+<div class="marker marker-send-c" style="left:24.6667%" title="14:14:48 | 行为C | wx_005 | sph123 | continuation | 弹幕#15" data-idx="16"></div>
+<div class="marker marker-send-a" style="left:25.1389%" title="14:15:05 | 行为A | wx_001 | sph123 | continuation | 弹幕#16" data-idx="17"></div>
+<div class="marker marker-send-b" style="left:27.0000%" title="14:16:12 | 行为B | wx_002 | sph123 | continuation | 弹幕#17" data-idx="18"></div>
+<div class="marker marker-send-c" style="left:28.8611%" title="14:17:19 | 行为C | wx_003 | sph123 | continuation | 弹幕#18" data-idx="19"></div>
+<div class="marker marker-send-a" style="left:30.7222%" title="14:18:26 | 行为A | wx_004 | sph123 | continuation | 弹幕#19" data-idx="20"></div>
+<div class="marker marker-send-b" style="left:32.5833%" title="14:19:33 | 行为B | wx_005 | sph123 | continuation | 弹幕#20" data-idx="21"></div>
+<div class="marker marker-send-c" style="left:34.4444%" title="14:20:40 | 行为C | wx_001 | sph123 | continuation | 弹幕#21" data-idx="22"></div>
+<div class="marker marker-send-a" style="left:36.3056%" title="14:21:47 | 行为A | wx_002 | sph123 | continuation | 弹幕#22" data-idx="23"></div>
+<div class="marker marker-send-b" style="left:36.7778%" title="14:22:04 | 行为B | wx_003 | sph123 | continuation | 弹幕#23" data-idx="24"></div>
+<div class="marker marker-send-c" style="left:38.6389%" title="14:23:11 | 行为C | wx_004 | sph123 | continuation | 弹幕#24" data-idx="25"></div>
+<div class="marker marker-send-a" style="left:40.5000%" title="14:24:18 | 行为A | wx_005 | sph123 | continuation | 弹幕#25" data-idx="26"></div>
+<div class="marker marker-send-b" style="left:42.3611%" title="14:25:25 | 行为B | wx_001 | sph123 | continuation | 弹幕#26" data-idx="27"></div>
+<div class="marker marker-send-c" style="left:44.2222%" title="14:26:32 | 行为C | wx_002 | sph123 | continuation | 弹幕#27" data-idx="28"></div>
+<div class="marker marker-send-a" style="left:46.0833%" title="14:27:39 | 行为A | wx_003 | sph123 | continuation | 弹幕#28" data-idx="29"></div>
+<div class="marker marker-send-b" style="left:47.9444%" title="14:28:46 | 行为B | wx_004 | sph123 | continuation | 弹幕#29" data-idx="30"></div>
+<div class="marker marker-send-c" style="left:48.4167%" title="14:29:03 | 行为C | wx_005 | sph123 | continuation | 弹幕#30" data-idx="31"></div></div></div></div>
+<div class="slot-panel"><div class="slot-title">15:00 ~ 16:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">16:00 ~ 17:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">17:00 ~ 18:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">18:00 ~ 19:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">19:00 ~ 20:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">20:00 ~ 21:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+  </div>
+  <table class="event-list"><thead><tr><th>时刻</th><th>类型</th><th>行为</th><th>账号</th><th>直播间</th><th>path</th><th>文案</th></tr></thead><tbody><tr><td>14:00:15</td><td>进入直播间</td><td>-</td><td>wx_001</td><td>sph123</td><td>cold_enter</td><td>-</td></tr><tr><td>14:12:20</td><td>进入直播间</td><td>-</td><td>wx_003</td><td>sph123</td><td>cold_enter</td><td>-</td></tr><tr><td>14:00:00</td><td>发送弹幕</td><td>A</td><td>wx_001</td><td>sph123</td><td>cold_enter</td><td>弹幕#01</td></tr><tr><td>14:01:07</td><td>发送弹幕</td><td>B</td><td>wx_002</td><td>sph123</td><td>continuation</td><td>弹幕#02</td></tr><tr><td>14:02:14</td><td>发送弹幕</td><td>C</td><td>wx_003</td><td>sph123</td><td>continuation</td><td>弹幕#03</td></tr><tr><td>14:03:21</td><td>发送弹幕</td><td>A</td><td>wx_004</td><td>sph123</td><td>continuation</td><td>弹幕#04</td></tr><tr><td>14:04:28</td><td>发送弹幕</td><td>B</td><td>wx_005</td><td>sph123</td><td>continuation</td><td>弹幕#05</td></tr><tr><td>14:05:35</td><td>发送弹幕</td><td>C</td><td>wx_001</td><td>sph123</td><td>continuation</td><td>弹幕#06</td></tr><tr><td>14:06:42</td><td>发送弹幕</td><td>A</td><td>wx_002</td><td>sph123</td><td>continuation</td><td>弹幕#07</td></tr><tr><td>14:07:49</td><td>发送弹幕</td><td>B</td><td>wx_003</td><td>sph123</td><td>continuation</td><td>弹幕#08</td></tr><tr><td>14:08:06</td><td>发送弹幕</td><td>C</td><td>wx_004</td><td>sph123</td><td>continuation</td><td>弹幕#09</td></tr><tr><td>14:09:13</td><td>发送弹幕</td><td>A</td><td>wx_005</td><td>sph123</td><td>continuation</td><td>弹幕#10</td></tr><tr><td>14:10:20</td><td>发送弹幕</td><td>B</td><td>wx_001</td><td>sph123</td><td>continuation</td><td>弹幕#11</td></tr><tr><td>14:11:27</td><td>发送弹幕</td><td>C</td><td>wx_002</td><td>sph123</td><td>continuation</td><td>弹幕#12</td></tr><tr><td>14:12:34</td><td>发送弹幕</td><td>A</td><td>wx_003</td><td>sph123</td><td>continuation</td><td>弹幕#13</td></tr><tr><td>14:13:41</td><td>发送弹幕</td><td>B</td><td>wx_004</td><td>sph123</td><td>continuation</td><td>弹幕#14</td></tr><tr><td>14:14:48</td><td>发送弹幕</td><td>C</td><td>wx_005</td><td>sph123</td><td>continuation</td><td>弹幕#15</td></tr><tr><td>14:15:05</td><td>发送弹幕</td><td>A</td><td>wx_001</td><td>sph123</td><td>continuation</td><td>弹幕#16</td></tr><tr><td>14:16:12</td><td>发送弹幕</td><td>B</td><td>wx_002</td><td>sph123</td><td>continuation</td><td>弹幕#17</td></tr><tr><td>14:17:19</td><td>发送弹幕</td><td>C</td><td>wx_003</td><td>sph123</td><td>continuation</td><td>弹幕#18</td></tr><tr><td>14:18:26</td><td>发送弹幕</td><td>A</td><td>wx_004</td><td>sph123</td><td>continuation</td><td>弹幕#19</td></tr><tr><td>14:19:33</td><td>发送弹幕</td><td>B</td><td>wx_005</td><td>sph123</td><td>continuation</td><td>弹幕#20</td></tr><tr><td>14:20:40</td><td>发送弹幕</td><td>C</td><td>wx_001</td><td>sph123</td><td>continuation</td><td>弹幕#21</td></tr><tr><td>14:21:47</td><td>发送弹幕</td><td>A</td><td>wx_002</td><td>sph123</td><td>continuation</td><td>弹幕#22</td></tr><tr><td>14:22:04</td><td>发送弹幕</td><td>B</td><td>wx_003</td><td>sph123</td><td>continuation</td><td>弹幕#23</td></tr><tr><td>14:23:11</td><td>发送弹幕</td><td>C</td><td>wx_004</td><td>sph123</td><td>continuation</td><td>弹幕#24</td></tr><tr><td>14:24:18</td><td>发送弹幕</td><td>A</td><td>wx_005</td><td>sph123</td><td>continuation</td><td>弹幕#25</td></tr><tr><td>14:25:25</td><td>发送弹幕</td><td>B</td><td>wx_001</td><td>sph123</td><td>continuation</td><td>弹幕#26</td></tr><tr><td>14:26:32</td><td>发送弹幕</td><td>C</td><td>wx_002</td><td>sph123</td><td>continuation</td><td>弹幕#27</td></tr><tr><td>14:27:39</td><td>发送弹幕</td><td>A</td><td>wx_003</td><td>sph123</td><td>continuation</td><td>弹幕#28</td></tr><tr><td>14:28:46</td><td>发送弹幕</td><td>B</td><td>wx_004</td><td>sph123</td><td>continuation</td><td>弹幕#29</td></tr><tr><td>14:29:03</td><td>发送弹幕</td><td>C</td><td>wx_005</td><td>sph123</td><td>continuation</td><td>弹幕#30</td></tr></tbody></table>
+
+</div>
+</body></html>

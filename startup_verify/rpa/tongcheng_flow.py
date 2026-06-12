@@ -1,0 +1,317 @@
+from __future__ import annotations
+
+import logging
+import time
+from pathlib import Path
+from typing import Any, Dict, Iterable, Optional
+
+logger = logging.getLogger(__name__)
+
+SEARCH_ENTRY_SELECTORS = None
+SEARCH_INPUT_SELECTORS = None
+
+
+def _ensure_sdk() -> None:
+    from startup_verify.rpa.appium_bootstrap import ensure_desktop_sdk_on_path
+
+    ensure_desktop_sdk_on_path()
+
+
+def _get_search_entry_selectors():
+    global SEARCH_ENTRY_SELECTORS
+    if SEARCH_ENTRY_SELECTORS is None:
+        from auto_engine_client.api.by import By
+
+        SEARCH_ENTRY_SELECTORS = [
+            By.desc_contains("搜索"),
+            By.text("搜索"),
+            By.text_contains("搜索"),
+            By.res("com.uc108.mobile.gamecenter:id/search"),
+            By.res("com.uc108.mobile.gamecenter:id/tv_search"),
+            By.res("com.uc108.mobile.gamecenter:id/ll_search"),
+            By.res("com.uc108.mobile.gamecenter:id/search_layout"),
+        ]
+    return SEARCH_ENTRY_SELECTORS
+
+
+def _get_search_input_selectors():
+    global SEARCH_INPUT_SELECTORS
+    if SEARCH_INPUT_SELECTORS is None:
+        from auto_engine_client.api.by import By
+
+        SEARCH_INPUT_SELECTORS = [
+            By.res("com.uc108.mobile.gamecenter:id/search_et"),
+            By.res("com.uc108.mobile.gamecenter:id/et_search"),
+            By.res("com.uc108.mobile.gamecenter:id/search_edit"),
+            By.clazz("android.widget.EditText"),
+        ]
+    return SEARCH_INPUT_SELECTORS
+
+
+def _click_first(selectors: Iterable, timeout: float = 3.0) -> bool:
+    from auto_engine_client.api.appium.automator import click_by_selector, wait
+
+    for selector in selectors:
+        if wait(selector, timeout=timeout):
+            if click_by_selector(selector, timeout=timeout):
+                logger.info("[flow] clicked selector=%s", selector)
+                return True
+    return False
+
+
+def _click_by_ocr(keyword: str) -> bool:
+    from startup_verify.rpa.ocr_helper import click_text_on_screen
+
+    try:
+        return click_text_on_screen(keyword)
+    except Exception as exc:
+        logger.warning("[flow] OCR click failed keyword=%s err=%s", keyword, exc)
+    return False
+
+
+def open_tongcheng_app(app_package: str, app_activity: str, wait_sec: float) -> None:
+    from auto_engine_client.api.appium.automator import start_app
+
+    logger.info("[flow] start_app package=%s activity=%s", app_package, app_activity)
+    start_app(app_package, app_activity)
+    time.sleep(wait_sec)
+
+
+def open_search_page(step_wait_sec: float) -> None:
+    time.sleep(step_wait_sec)
+    if _click_first(_get_search_entry_selectors(), timeout=4.0):
+        time.sleep(step_wait_sec)
+        return
+    if _click_by_ocr("搜索"):
+        time.sleep(step_wait_sec)
+        return
+    raise RuntimeError("未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标")
+
+
+def input_search_keyword(keyword: str, step_wait_sec: float) -> None:
+    from auto_engine_client.api.appium.automator import text, wait
+
+    for selector in _get_search_input_selectors():
+        if wait(selector, timeout=3.0):
+            if text(selector, keyword, timeout=5.0):
+                logger.info("[flow] input keyword=%s", keyword)
+                time.sleep(step_wait_sec)
+                return
+    raise RuntimeError(f"未找到搜索输入框，无法输入「{keyword}」")
+
+
+def click_first_search_result(
+    search_keyword: str,
+    game_match_text: str,
+    result_wait_sec: float,
+    step_wait_sec: float,
+) -> None:
+    """点击搜索联想列表中的第一条结果（如「独食-独食-android」）。"""
+    from auto_engine_client.api.by import By
+    from auto_engine_client.api.appium.automator import click_by_selector, wait
+
+    time.sleep(result_wait_sec)
+
+    first_result_text = game_match_text or f"{search_keyword}-{search_keyword}-android"
+    result_selectors = [
+        By.xpath(
+            '//android.widget.ListView[@resource-id="com.uc108.mobile.gamecenter:id/search_key_lv"]'
+            "/android.widget.RelativeLayout[1]"
+        ),
+        By.xpath(
+            '//android.widget.ListView[@resource-id="com.uc108.mobile.gamecenter:id/search_key_lv"]/*[1]'
+        ),
+        By.res("com.uc108.mobile.gamecenter:id/search_key_lv").has_child(
+            By.text(first_result_text)
+        ),
+        By.text(first_result_text),
+        By.text_contains(f"{search_keyword}-"),
+    ]
+
+    if _click_first(result_selectors, timeout=5.0):
+        logger.info("[flow] clicked first search result text=%s", first_result_text)
+        time.sleep(step_wait_sec)
+        return
+
+    if _click_by_ocr(first_result_text.split("-")[0]):
+        logger.info("[flow] clicked first search result via OCR keyword=%s", search_keyword)
+        time.sleep(step_wait_sec)
+        return
+
+    raise RuntimeError(f"未能点击第一条搜索结果（期望：{first_result_text}）")
+
+
+def click_start_play_button(button_text: str, result_wait_sec: float, step_wait_sec: float) -> None:
+    """点击游戏详情页右侧的「开始玩」按钮。"""
+    from auto_engine_client.api.by import By
+
+    time.sleep(result_wait_sec)
+    play_selectors = [
+        By.res("com.uc108.mobile.gamecenter:id/btn_open"),
+        By.text(button_text),
+        By.text_contains(button_text),
+        By.desc_contains(button_text),
+    ]
+
+    if _click_first(play_selectors, timeout=8.0):
+        logger.info("[flow] clicked start play button text=%s", button_text)
+        time.sleep(step_wait_sec)
+        return
+
+    if _click_by_ocr(button_text):
+        logger.info("[flow] clicked start play button via OCR text=%s", button_text)
+        time.sleep(step_wait_sec)
+        return
+
+    raise RuntimeError(f"未找到「{button_text}」按钮")
+
+
+def click_game_mode(
+    mode_name: str,
+    *,
+    all_modes: list[str],
+    mode_wait_sec: float,
+    step_wait_sec: float,
+    mode_screen_timeout_sec: float,
+    mode_screen_poll_sec: float,
+    artifact_dir: Optional[Path] = None,
+) -> None:
+    """等待模式选择页加载后，OCR 或坐标点击指定模式。"""
+    from auto_engine_client.api.appium.automator import click, get_display_height, get_display_width
+    from startup_verify.rpa.mode_ui_config import resolve_mode_click_point
+    from startup_verify.rpa.ocr_helper import (
+        capture_screen_png,
+        find_text_center,
+        ocr_image,
+        screen_contains_any_text,
+    )
+
+    if mode_wait_sec > 0:
+        time.sleep(mode_wait_sec)
+
+    deadline = time.time() + mode_screen_timeout_sec
+    attempt = 0
+    mode_screen_ready = False
+
+    while time.time() < deadline:
+        attempt += 1
+        png = capture_screen_png()
+        try:
+            if artifact_dir and attempt <= 8:
+                target = artifact_dir / "mode_screen" / f"poll_{attempt:03d}.png"
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(png.read_bytes())
+
+            results = ocr_image(png)
+            if screen_contains_any_text(results, all_modes):
+                mode_screen_ready = True
+                center = find_text_center(results, mode_name)
+                if center:
+                    click(center[0], center[1])
+                    logger.info("[flow] clicked game mode=%s via OCR center=%s", mode_name, center)
+                    time.sleep(step_wait_sec)
+                    return
+        finally:
+            try:
+                png.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+        if mode_screen_ready:
+            break
+        time.sleep(mode_screen_poll_sec)
+
+    width, height = get_display_width(), get_display_height()
+    x, y = resolve_mode_click_point(mode_name, width, height)
+    click(x, y)
+    logger.info(
+        "[flow] clicked game mode=%s via coordinate (%s,%s) screen=%sx%s ready=%s",
+        mode_name,
+        x,
+        y,
+        width,
+        height,
+        mode_screen_ready,
+    )
+    time.sleep(step_wait_sec)
+
+
+def capture_artifacts(out_dir: Path, tag: str) -> None:
+    from auto_engine_client.api.appium.automator import dump, snapshot
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dump(str(out_dir / f"{tag}.xml"))
+    snapshot(str(out_dir / f"{tag}.png"))
+
+
+def run_tongcheng_search_flow(
+    *,
+    app_package: str,
+    app_activity: str,
+    search_keyword: str,
+    game_match_text: str,
+    start_play_button_text: str,
+    game_mode: str,
+    game_name: str,
+    game_config_path: str,
+    app_launch_wait_sec: float,
+    step_wait_sec: float,
+    search_result_wait_sec: float,
+    mode_select_wait_sec: float,
+    mode_screen_timeout_sec: float,
+    mode_screen_poll_sec: float,
+    game_modes: list[str],
+    device_label: str = "",
+    artifact_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    from startup_verify.game_config import load_game_verify_config
+    from startup_verify.rpa.room_verify import wait_for_room_ready
+
+    _ensure_sdk()
+    open_tongcheng_app(app_package, app_activity, app_launch_wait_sec)
+    if artifact_dir:
+        capture_artifacts(artifact_dir, "01_after_launch")
+    open_search_page(step_wait_sec)
+    if artifact_dir:
+        capture_artifacts(artifact_dir, "02_search_open")
+    input_search_keyword(search_keyword, step_wait_sec)
+    if artifact_dir:
+        capture_artifacts(artifact_dir, "03_after_input")
+    click_first_search_result(search_keyword, game_match_text, search_result_wait_sec, step_wait_sec)
+    if artifact_dir:
+        capture_artifacts(artifact_dir, "04_after_click_result")
+    click_start_play_button(start_play_button_text, search_result_wait_sec, step_wait_sec)
+    if artifact_dir:
+        capture_artifacts(artifact_dir, "05_after_start_play")
+    click_game_mode(
+        game_mode,
+        all_modes=game_modes,
+        mode_wait_sec=mode_select_wait_sec,
+        step_wait_sec=step_wait_sec,
+        mode_screen_timeout_sec=mode_screen_timeout_sec,
+        mode_screen_poll_sec=mode_screen_poll_sec,
+        artifact_dir=artifact_dir,
+    )
+    if artifact_dir:
+        capture_artifacts(artifact_dir, "06_after_select_mode")
+
+    game_cfg = load_game_verify_config(game_name, game_config_path)
+    room_result = wait_for_room_ready(
+        cfg=game_cfg,
+        artifact_dir=artifact_dir,
+        device_label=device_label or game_mode,
+    )
+    if artifact_dir:
+        capture_artifacts(artifact_dir, "07_after_room_verify")
+
+    result = room_result.to_dict()
+    result["game_mode"] = game_mode
+    result["search_keyword"] = search_keyword
+    logger.info(
+        "[flow] finished game=%s mode=%s startup_success=%s message=%s",
+        game_name,
+        game_mode,
+        result.get("startup_success"),
+        result.get("message"),
+    )
+    return result

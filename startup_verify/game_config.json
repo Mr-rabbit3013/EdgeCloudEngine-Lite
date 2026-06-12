@@ -1,0 +1,15 @@
+{
+  "games": {
+    "独食": {
+      "expected_player_count": 4,
+      "room_check_interval_sec": 5.0,
+      "room_check_timeout_sec": 120.0,
+      "room_enter_wait_sec": 8.0,
+      "success_keywords": ["满员", "开局", "游戏开始"],
+      "player_count_regexes": [
+        "(\\d)\\s*/\\s*4",
+        "(\\d)\\s*人"
+      ]
+    }
+  }
+}

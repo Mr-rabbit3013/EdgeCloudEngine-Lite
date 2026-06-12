@@ -1,0 +1,54 @@
+{
+  "app": {
+    "package": "com.uc108.mobile.gamecenter",
+    "activity": "com.uc108.mobile.gamecenter.ui.SplashActivity",
+    "search_keyword": "独食",
+    "game_match_text": "独食-独食-android",
+    "start_play_button_text": "开始玩",
+    "game_modes": ["仙人山", "响水滩"],
+    "game_name": "独食"
+  },
+  "game_verify": {
+    "config_file": "game_config.json"
+  },
+  "devices": [
+    {
+      "device_id": "127.0.0.1:16416",
+      "label": "mumu-1",
+      "system_port": 8200,
+      "appium_port": 4723
+    },
+    {
+      "device_id": "127.0.0.1:16480",
+      "label": "mumu-3",
+      "system_port": 8201,
+      "appium_port": 4724
+    },
+    {
+      "device_id": "192.168.58.22:5555",
+      "label": "mumu-0",
+      "system_port": 8202,
+      "appium_port": 4725
+    },
+    {
+      "device_id": "192.168.58.82:5555",
+      "label": "mumu-2",
+      "system_port": 8203,
+      "appium_port": 4726
+    }
+  ],
+  "rpa": {
+    "appium_host": "127.0.0.1",
+    "dual_appium_server": true,
+    "appium_auto_start_server": true,
+    "session_bootstrap_interval_sec": 5.0,
+    "app_launch_wait_sec": 10.0,
+    "step_wait_sec": 2.0,
+    "search_result_wait_sec": 4.0,
+    "mode_select_wait_sec": 5.0,
+    "mode_screen_timeout_sec": 60.0,
+    "mode_screen_poll_sec": 2.0,
+    "max_workers": 4,
+    "artifact_subdir": "startup_verify_artifacts"
+  }
+}

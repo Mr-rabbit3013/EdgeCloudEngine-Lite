@@ -1,0 +1,5 @@
+{"event": "enter", "at": "2026-06-11T15:33:18.514944+08:00", "device_id": "e4acfeba", "account_id": "wx_002", "room_id": "2042917756374582967", "path": "cold_enter", "text": "第一次看，挺有意思的", "tag": "", "behavior": ""}
+{"event": "send", "at": "2026-06-11T15:34:47.222754+08:00", "device_id": "e4acfeba", "account_id": "wx_002", "room_id": "2042917756374582967", "path": "cold_enter", "text": "第一次看，挺有意思的", "tag": "", "behavior": "behavior_a"}
+{"event": "send", "at": "2026-06-11T15:41:40.247218+08:00", "device_id": "e4acfeba", "account_id": "wx_002", "room_id": "2042917756374582967", "path": "continuation", "text": "路过学习下", "tag": "", "behavior": "behavior_a"}
+{"event": "enter", "at": "2026-06-11T15:42:10.768046+08:00", "device_id": "ADDK6R4B25004242", "account_id": "wx_001", "room_id": "2042922664776050025", "path": "", "text": "", "tag": "", "behavior": ""}
+{"event": "send", "at": "2026-06-11T15:43:20.376070+08:00", "device_id": "ADDK6R4B25004242", "account_id": "wx_001", "room_id": "2042922664776050025", "path": "cold_enter", "text": "第一次看，挺有意思的", "tag": "", "behavior": "behavior_a"}
