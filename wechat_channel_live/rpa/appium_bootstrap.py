@@ -183,16 +183,20 @@ def bootstrap_appium_to_live_search(
     wait_seconds: int = 8,
     navigate_to_live_search: bool = True,
     resume_in_live_room: bool = False,
+    wechat_instance: Optional[Any] = None,
 ) -> str:
     """
     启动 Appium、打开微信；默认再导航到直播搜索输入态。
 
     ``resume_in_live_room=True``：账号已在直播间，不重启微信、不导航（仅重建 Appium 会话）。
     ``navigate_to_live_search=False`` 且 ``resume_in_live_room=False`` 时仍会 ``start_app``（旧兼容行为）。
+    ``wechat_instance``：账号绑定的微信身份（主微信 / 分身）；分身会先 adb 拉起再附着 Appium。
 
     **退场禁止走本函数的上述组合**；到期退场须调用 ``bootstrap_appium_for_exit``（永不 start_app）。
     返回解析后的 ADB 设备序列号。
     """
+    from wechat_channel_live.wechat_identity import apply_instance_to_ui, prepare_wechat_launch
+
     load_sdk_env()
 
     from auto_engine_client.api.appium.automator import click, init_appium, start_app
@@ -204,12 +208,23 @@ def bootstrap_appium_to_live_search(
     port = int(os.environ.get("APPIUM_PORT", "4723")) if port is None else int(port)
     device = resolve_device_serial(device)
 
+    skip_start_app = False
+    if wechat_instance is not None:
+        ui = apply_instance_to_ui(ui, wechat_instance)
+        skip_start_app = prepare_wechat_launch(
+            device,
+            wechat_instance,
+            resume_in_live_room=resume_in_live_room,
+        )
+
+    # resume_in_live_room：已在直播间，跳过 start_app 与导航。
+    # skip_start_app：分身已由 adb 拉起，仅跳过 start_app；导航（发现/直播/搜索）仍应执行。
     if resume_in_live_room:
         navigate_to_live_search = False
 
     logger.info(
         "[bootstrap] device=%s appium=%s:%s systemPort=%s auto_start=%s "
-        "navigate=%s resume_in_live_room=%s",
+        "navigate=%s resume_in_live_room=%s skip_start_app=%s wechat_instance=%s",
         device,
         host,
         port,
@@ -217,6 +232,8 @@ def bootstrap_appium_to_live_search(
         auto_start_server,
         navigate_to_live_search,
         resume_in_live_room,
+        skip_start_app,
+        wechat_instance.to_log_label() if wechat_instance is not None else "main(default)",
     )
 
     ensure_appium_environment(
@@ -232,7 +249,7 @@ def bootstrap_appium_to_live_search(
         ui,
         system_port=system_port,
         extra_caps=extra_caps,
-        force_app_launch=not resume_in_live_room,
+        force_app_launch=not resume_in_live_room and not skip_start_app,
     )
     logger.info(
         "[bootstrap] desired_caps forceAppLaunch=%s skipHiddenApiPolicyChecks=%s systemPort=%s",
@@ -242,10 +259,15 @@ def bootstrap_appium_to_live_search(
     )
     init_appium(remote_url=f"http://{host}:{port}/wd/hub", desired_caps=caps)
     time.sleep(float(ui.appium_stabilize_sleep_sec))
-    if resume_in_live_room:
-        logger.info(
-            "[bootstrap] resume_in_live_room=True，跳过 start_app 与导航（假定微信仍在直播间）"
-        )
+    if resume_in_live_room or skip_start_app:
+        if skip_start_app and not resume_in_live_room:
+            logger.info(
+                "[bootstrap] skip_start_app=True（分身 adb 已拉起），跳过 start_app，继续导航点击"
+            )
+        else:
+            logger.info(
+                "[bootstrap] resume_in_live_room=True，跳过 start_app 与导航（假定微信仍在直播间）"
+            )
     else:
         start_app(ui.wechat_package, ui.main_launcher_activity)
         time.sleep(
@@ -280,6 +302,7 @@ def bootstrap_appium_for_exit(
     auto_start_server: bool = True,
     check_plugin: bool = False,
     wait_seconds: int = 8,
+    wechat_instance: Optional[Any] = None,
 ) -> str:
     """
     退场专用 bootstrap：仅重建 Appium 会话，**禁止** ``start_app`` / 导航。
@@ -304,7 +327,38 @@ def bootstrap_appium_for_exit(
         wait_seconds=wait_seconds,
         navigate_to_live_search=False,
         resume_in_live_room=True,
+        wechat_instance=wechat_instance,
     )
+
+
+def switch_wechat_instance_and_bootstrap(
+    ui: WeChatLiveUIConfig,
+    *,
+    device: str,
+    wechat_instance: Any,
+    navigate_to_live_search: bool = True,
+    resume_in_live_room: bool = False,
+    **bootstrap_kwargs: Any,
+) -> str:
+    """关闭当前 Appium 会话，切换账号微信身份后重新 bootstrap。"""
+    from wechat_channel_live.wechat_identity import WeChatInstanceSpec
+
+    if not isinstance(wechat_instance, WeChatInstanceSpec):
+        raise TypeError("wechat_instance 必须是 WeChatInstanceSpec")
+    logger.info(
+        "[bootstrap][switch] device=%s 切换微信身份 %s navigate=%s resume=%s",
+        device,
+        wechat_instance.to_log_label(),
+        navigate_to_live_search,
+        resume_in_live_room,
+    )
+    shutdown_appium_session()
+    kwargs = dict(bootstrap_kwargs)
+    kwargs["device"] = device
+    kwargs["wechat_instance"] = wechat_instance
+    kwargs["navigate_to_live_search"] = navigate_to_live_search
+    kwargs["resume_in_live_room"] = resume_in_live_room
+    return bootstrap_appium_to_live_search(ui, **kwargs)
 
 
 def send_live_comment_in_room(
@@ -390,9 +444,9 @@ def enter_live_room_from_search(
         logger.warning("[bootstrap] 未配置直播间搜索词，跳过进房")
         return
 
-    click(*ui.apply_coordinate_jitter(ui.live_tab_search[0], ui.live_tab_search[1]))
-    time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
-    click(*ui.apply_coordinate_jitter(ui.live_tab_search_button[0], ui.live_tab_search_button[1]))
+    # click(*ui.apply_coordinate_jitter(ui.live_tab_search[0], ui.live_tab_search[1]))
+    # time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
+    # click(*ui.apply_coordinate_jitter(ui.live_tab_search_button[0], ui.live_tab_search_button[1]))
     time.sleep(random.uniform(ui.appium_after_start_app_sleep_first_sec, ui.appium_after_start_app_sleep_end_sec))
     subprocess.call(
         f"adb -s {device} shell am broadcast -a ADB_INPUT_TEXT --es msg {room}",

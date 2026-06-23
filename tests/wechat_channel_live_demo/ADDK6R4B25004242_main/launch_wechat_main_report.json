@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "instance": "main",
+  "device_id": "ADDK6R4B25004242",
+  "wechat_package": "com.tencent.mm",
+  "main_launcher_activity": "com.tencent.mm.ui.LauncherUI",
+  "android_user": null,
+  "current_activity": ".unihome.UniHomeLauncher",
+  "navigate_to_live_search": false,
+  "adb_first": false,
+  "artifacts": {
+    "dump": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_demo\\ADDK6R4B25004242_main\\launch_wechat_main_dump.xml",
+    "snapshot": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_demo\\ADDK6R4B25004242_main\\launch_wechat_main_snapshot.png"
+  }
+}

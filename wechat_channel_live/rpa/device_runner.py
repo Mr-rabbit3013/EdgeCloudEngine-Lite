@@ -451,10 +451,15 @@ def _run_rpa_on_device_impl(
         bootstrap_appium_for_exit,
         bootstrap_appium_to_live_search,
         enter_live_room_from_search,
+        switch_wechat_instance_and_bootstrap,
     )
     from wechat_channel_live.rpa.ui_capture import capture_screen_and_hierarchy
     from wechat_channel_live.rpa.wechat_channels_nav import WeChatChannelsNav
     from wechat_channel_live.scheduler_runner import build_account_pool
+    from wechat_channel_live.wechat_identity import (
+        apply_instance_to_ui,
+        resolve_account_wechat_instance_by_id,
+    )
 
     ui = build_wechat_live_ui(cfg, device)
     send_initial_message = resolve_send_initial_message(cfg, rpa_cfg=rpa_cfg)
@@ -600,14 +605,37 @@ def _run_rpa_on_device_impl(
             device.device_id,
             ",".join(sorted(due_exit_accounts)),
         )
+        bootstrap_account_id = sorted(due_exit_accounts)[0]
+        active_instance = resolve_account_wechat_instance_by_id(
+            cfg, device, ui, bootstrap_account_id
+        )
+        ui = apply_instance_to_ui(ui, active_instance)
+        bootstrap_kwargs["wechat_instance"] = active_instance
+        logger.info(
+            "[wechat_identity] device=%s 退场 bootstrap account=%s %s",
+            device.device_id,
+            bootstrap_account_id,
+            active_instance.to_log_label(),
+        )
         resolved_device = bootstrap_appium_for_exit(ui, **bootstrap_kwargs)
     else:
+        bootstrap_account_id = (
+            str(rpa_assignments[0]["account_id"])
+            if rpa_assignments
+            else (device.account_ids[0] if device.account_ids else "")
+        )
+        active_instance = resolve_account_wechat_instance_by_id(
+            cfg, device, ui, bootstrap_account_id
+        )
+        ui = apply_instance_to_ui(ui, active_instance)
+        bootstrap_kwargs["wechat_instance"] = active_instance
         resume_in_live_room = bool(rpa_assignments) and not need_full_enter
         logger.info(
-            "[调度决策][RPA] device=%s need_full_enter=%s resume_in_live_room=%s",
+            "[调度决策][RPA] device=%s need_full_enter=%s resume_in_live_room=%s wechat=%s",
             device.device_id,
             need_full_enter,
             resume_in_live_room,
+            active_instance.to_log_label(),
         )
         bootstrap_kwargs["navigate_to_live_search"] = not resume_in_live_room
         bootstrap_kwargs["resume_in_live_room"] = resume_in_live_room
@@ -621,6 +649,12 @@ def _run_rpa_on_device_impl(
                 "[调度决策][RPA] device=%s 本周期分配均已在对应直播间，跳过导航到搜索页",
                 device.device_id,
             )
+        logger.info(
+            "[wechat_identity] device=%s 初始 bootstrap account=%s %s",
+            device.device_id,
+            bootstrap_account_id,
+            active_instance.to_log_label(),
+        )
         resolved_device = bootstrap_appium_to_live_search(ui, **bootstrap_kwargs)
     try:
         exit_releases = execute_due_live_room_exits_for_device(
@@ -659,6 +693,12 @@ def _run_rpa_on_device_impl(
         device_out = out_dir / device.device_id
         device_out.mkdir(parents=True, exist_ok=True)
 
+        switch_bootstrap_kwargs = {
+            k: v
+            for k, v in bootstrap_kwargs.items()
+            if k not in ("navigate_to_live_search", "resume_in_live_room", "wechat_instance")
+        }
+
         rooms_seen: set[str] = set()
         from datetime import datetime as _dt
         from wechat_channel_live.scheduling_config import resolve_timeline_layout
@@ -669,6 +709,33 @@ def _run_rpa_on_device_impl(
         for assignment in rpa_assignments:
             room_id = assignment["room_id"]
             room_name = (assignment.get("room_name") or room_id).strip()
+            assignment_instance = resolve_account_wechat_instance_by_id(
+                cfg, device, ui, assignment["account_id"]
+            )
+            if not active_instance.matches(assignment_instance):
+                snap_switch = pool.get_runtime_snapshot(assignment["account_id"])
+                already_in_for_switch = (
+                    snap_switch is not None and snap_switch.active_room_id == room_id
+                )
+                logger.info(
+                    "[wechat_identity] device=%s 账号=%s 切换 %s -> %s",
+                    device.device_id,
+                    assignment["account_id"],
+                    active_instance.to_log_label(),
+                    assignment_instance.to_log_label(),
+                )
+                resolved_device = switch_wechat_instance_and_bootstrap(
+                    ui,
+                    device=resolved_device,
+                    wechat_instance=assignment_instance,
+                    navigate_to_live_search=not already_in_for_switch,
+                    resume_in_live_room=already_in_for_switch,
+                    **switch_bootstrap_kwargs,
+                )
+                active_instance = assignment_instance
+                ui = apply_instance_to_ui(ui, active_instance)
+                nav = WeChatChannelsNav(ui, engine_appium.driver)
+
             fallback_room = resolve_live_room_search_name(rpa_assignments, cfg)
             search_name = room_name or fallback_room
             if not search_name:

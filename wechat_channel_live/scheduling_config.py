@@ -44,6 +44,10 @@ class AccountConfig:
     max_messages_per_day: Optional[int] = None
     max_messages_per_session: Optional[int] = None
     max_presence_minutes: Optional[int] = None
+    # main=主微信，clone=微信分身（系统双开 / 独立包名）
+    wechat_identity: str = "main"
+    wechat_android_user: Optional[int] = None
+    wechat_package: str = ""
 
 
 @dataclass
@@ -699,9 +703,37 @@ def _parse_accounts(raw: Dict[str, Any]) -> List[AccountConfig]:
                 max_presence_minutes=(
                     int(a["max_presence_minutes"]) if a.get("max_presence_minutes") is not None else None
                 ),
+                wechat_identity=_parse_wechat_identity(a.get("wechat_identity"), index=i),
+                wechat_android_user=(
+                    int(a["wechat_android_user"])
+                    if a.get("wechat_android_user") is not None
+                    else None
+                ),
+                wechat_package=str(a.get("wechat_package") or "").strip(),
             )
         )
     return accounts
+
+
+def _parse_wechat_identity(raw: Any, *, index: int) -> str:
+    from wechat_channel_live.wechat_identity import normalize_wechat_identity
+
+    if raw is None or raw == "":
+        return "main"
+    try:
+        return normalize_wechat_identity(raw)
+    except ValueError as exc:
+        raise ValueError(f"accounts[{index}].wechat_identity: {exc}") from exc
+
+
+def find_account(cfg: SchedulingConfig, account_id: str) -> Optional[AccountConfig]:
+    aid = str(account_id or "").strip()
+    if not aid:
+        return None
+    for account in cfg.accounts:
+        if account.account_id == aid:
+            return account
+    return None
 
 
 def _parse_devices(raw: Dict[str, Any]) -> List[DeviceConfig]:

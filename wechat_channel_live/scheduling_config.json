@@ -122,15 +122,18 @@
   "devices": [
     {
       "device_id": "ADDK6R4B25004242",
-      "account_ids": ["wx_001"],
+      "account_ids": ["wx_001", "wx_003"],
       "enabled": true,
       "system_port": 8200,
-      "appium_port": 4723
+      "appium_port": 4723,
+      "wechat_ui": {
+        "clone_android_user": 128
+      }
     },
     {
       "device_id": "e4acfeba",
       "account_ids": ["wx_002"],
-      "enabled": true,
+      "enabled": false,
       "system_port": 8201,
       "appium_host": "",
       "appium_port": 4724,
@@ -147,13 +150,14 @@
     {
       "account_id": "wx_001",
       "display_nickname": "南风知我意",
-      "enabled": true,
+      "enabled": false,
       "remark": "",
       "imported_at": "2026-02-10T00:00:00",
       "room_enter_count": 6,
       "already_following_anchor": false,
       "seconds_since_last_message_global": 30.0,
-      "device_id": "ADDK6R4B25004242"
+      "device_id": "ADDK6R4B25004242",
+      "wechat_identity": "main"
     },
     {
       "account_id": "wx_002",
@@ -164,7 +168,21 @@
       "room_enter_count": 3,
       "already_following_anchor": false,
       "seconds_since_last_message_global": 45.0,
-      "device_id": "e4acfeba"
+      "device_id": "e4acfeba",
+      "wechat_identity": "main"
+    },
+    {
+      "account_id": "wx_003",
+      "display_nickname": "林总爱打牌",
+      "enabled": true,
+      "remark": "微信分身",
+      "imported_at": "2026-06-11T00:00:00",
+      "room_enter_count": 0,
+      "already_following_anchor": false,
+      "seconds_since_last_message_global": 30.0,
+      "device_id": "ADDK6R4B25004242",
+      "wechat_identity": "clone",
+      "wechat_android_user": 128
     }
   ]
 }
