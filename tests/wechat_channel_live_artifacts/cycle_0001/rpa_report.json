@@ -7,18 +7,90 @@
         "wx_001",
         "wx_003"
       ],
-      "artifacts": null,
-      "navigation_ok": null,
+      "artifacts": {
+        "display_width": 1200,
+        "display_height": 2652,
+        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0001\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_page.xml",
+        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0001\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_screen.png",
+        "device_id": "ADDK6R4B25004242",
+        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+      },
+      "navigation_ok": true,
       "participation_gates": [],
-      "behavior_a": [],
-      "behavior_a_exec": [],
-      "behavior_b": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "wx_003",
+            "room_id": "2042926596821644802",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "路过学习下",
+          "reason": "live_comment:local_fallback",
+          "delay": 17.857786101402024,
+          "p_hit": true,
+          "p_roll": 0.4599,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_003",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_003",
+            "room_id": "2042926596821644802",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "host_topic_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.1194,
+          "participation_prob": 0.7
+        }
+      ],
       "behavior_b_exec": [],
-      "behavior_c": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_003",
+            "room_id": "2042926596821644802",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.1495,
+          "participation_prob": 0.7
+        }
+      ],
       "behavior_c_exec": [],
-      "account_policy_events": [],
+      "account_policy_events": [
+        {
+          "type": "enter",
+          "account_id": "wx_003",
+          "room_id": "2042926596821644802",
+          "demand_score": 94.0
+        },
+        {
+          "type": "message",
+          "account_id": "wx_003"
+        }
+      ],
       "exit_live_room": null,
-      "error": "Message: An unknown server-side error occurred while processing the command. Original error: 'POST /actions' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details\nStacktrace:\nUnknownError: An unknown server-side error occurred while processing the command. Original error: 'POST /actions' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details\n    at UIA2Proxy.command (C:\\Users\\ctwl\\node_modules\\@appium\\base-driver\\lib\\jsonwp-proxy\\proxy.js:359:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at AndroidUiautomator2Driver.performActions (C:\\Users\\ctwl\\.appium\\node_modules\\appium-uiautomator2-driver\\lib\\commands\\actions.js:88:3)",
       "session_kept": true
     }
   ],

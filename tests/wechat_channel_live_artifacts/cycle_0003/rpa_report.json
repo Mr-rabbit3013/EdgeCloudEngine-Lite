@@ -19,11 +19,11 @@
       "account_policy_events": [
         {
           "type": "release",
-          "account_id": "wx_001",
+          "account_id": "wx_003",
           "room_id": "2042926596821644802",
-          "reason": "直播间需求评分回落: 44.0 < 100.0 - 15.0，回收账号",
+          "reason": "直播间需求评分回落: 44.0 < 94.0 - 15.0，回收账号",
           "cooldown_minutes": 10,
-          "released_at": 1782184394.6970422,
+          "released_at": 1782196183.0965178,
           "exit_live_room": {
             "ok": true,
             "clicked": true

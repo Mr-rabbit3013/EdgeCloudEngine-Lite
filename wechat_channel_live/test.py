@@ -7,6 +7,15 @@ wechat_channel_live 本地脚本（微信分身跑通项目 demo）：
   python -m wechat_channel_live.test --run-project --execute-plan
   python -m wechat_channel_live.test --run-project --dry-run
 
+  # 单设备主微信 ↔ 微信分身 调度切换测试（计划 / 真机切换 / 完整 RPA）
+  python -m wechat_channel_live.test --schedule-switch-test
+  python -m wechat_channel_live.test --schedule-switch-test --order round-trip
+
+  # 【推荐】交替任务：主微信发完 → 分身接新任务 → 主微信再接任务
+  python -m wechat_channel_live.test --schedule-handoff-test
+  python -m wechat_channel_live.test --schedule-handoff-test --execute-handoff --room-name 某主播
+  python -m wechat_channel_live.test --schedule-handoff-test --execute-handoff --pause
+
   # 微信分身完整进房 demo：adb 拉起分身 → 搜索进直播间 → 发弹幕 → 退场
   python -m wechat_channel_live.test --full-demo
   python -m wechat_channel_live.test --full-demo --room-name 某主播昵称 --message 测试弹幕
@@ -54,6 +63,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_WECHAT_PACKAGE = "com.tencent.mm"
 DEFAULT_WECHAT_ACTIVITY = "com.tencent.mm.ui.LauncherUI"
 DEFAULT_DEVICE = "ADDK6R4B25004242"
+DEFAULT_MAIN_ACCOUNT = "wx_001"
 DEFAULT_CLONE_ACCOUNT = "wx_003"
 _DEMO_ARTIFACT_ROOT = _REPO_ROOT / "tests" / "wechat_channel_live_demo"
 _CLONE_USER_NAME_HINTS = ("分身", "双开", "dual", "clone")
@@ -720,6 +730,792 @@ def demo_run_project(
     return report
 
 
+def _demo_cfg_for_identity_switch_test(
+    cfg,
+    *,
+    device_id: str = DEFAULT_DEVICE,
+    main_account_id: str = DEFAULT_MAIN_ACCOUNT,
+    clone_account_id: str = DEFAULT_CLONE_ACCOUNT,
+):
+    """单设备双账号（主微信 + 分身）测试配置。"""
+    from dataclasses import replace
+
+    from wechat_channel_live.scheduling_config import find_account
+    from wechat_channel_live.wechat_identity import WECHAT_IDENTITY_CLONE, WECHAT_IDENTITY_MAIN
+
+    keep_ids = {main_account_id, clone_account_id}
+    main_acc = find_account(cfg, main_account_id)
+    clone_acc = find_account(cfg, clone_account_id)
+    if main_acc is None:
+        raise ValueError(f"未找到主微信账号 {main_account_id!r}")
+    if clone_acc is None:
+        raise ValueError(f"未找到分身账号 {clone_account_id!r}")
+    if main_acc.wechat_identity != WECHAT_IDENTITY_MAIN:
+        raise ValueError(
+            f"账号 {main_account_id} 应为 wechat_identity=main，实际={main_acc.wechat_identity!r}"
+        )
+    if clone_acc.wechat_identity != WECHAT_IDENTITY_CLONE:
+        raise ValueError(
+            f"账号 {clone_account_id} 应为 wechat_identity=clone，实际={clone_acc.wechat_identity!r}"
+        )
+
+    new_accounts = []
+    for item in cfg.accounts:
+        if item.account_id in keep_ids:
+            new_accounts.append(replace(item, enabled=True))
+        else:
+            new_accounts.append(replace(item, enabled=False))
+
+    account_order = [main_account_id, clone_account_id]
+    new_devices = []
+    for dev in cfg.devices:
+        if dev.device_id == device_id:
+            new_devices.append(
+                replace(dev, enabled=True, account_ids=account_order)
+            )
+        else:
+            new_devices.append(replace(dev, enabled=False))
+
+    filtered = replace(cfg, accounts=new_accounts, devices=new_devices)
+    logger.info(
+        "[demo][switch] 单设备双账号 device=%s main=%s (%s) clone=%s (%s)",
+        device_id,
+        main_account_id,
+        main_acc.display_nickname,
+        clone_account_id,
+        clone_acc.display_nickname,
+    )
+    return filtered, main_acc, clone_acc, device_id
+
+
+def _assignment_order_for_switch_test(
+    *,
+    main_account_id: str,
+    clone_account_id: str,
+    order: str,
+) -> List[str]:
+    mode = (order or "main-first").strip().lower()
+    if mode == "main-first":
+        return [main_account_id, clone_account_id]
+    if mode == "clone-first":
+        return [clone_account_id, main_account_id]
+    if mode == "round-trip":
+        return [main_account_id, clone_account_id, main_account_id]
+    raise ValueError(f"不支持的 --order={order!r}，可选 main-first / clone-first / round-trip")
+
+
+def _build_switch_test_assignments(
+    *,
+    account_ids: List[str],
+    room_id: str,
+    room_name: str,
+    demand_score: float = 100.0,
+    participation_prob: float = 1.0,
+) -> List[Dict[str, Any]]:
+    assignments: List[Dict[str, Any]] = []
+    for account_id in account_ids:
+        assignments.append(
+            {
+                "account_id": account_id,
+                "room_id": room_id,
+                "room_name": room_name,
+                "room_demand_score": float(demand_score),
+                "participation_prob": float(participation_prob),
+                "continuation": False,
+            }
+        )
+    return assignments
+
+
+def plan_identity_switch_schedule(
+    cfg,
+    device,
+    assignments: List[Dict[str, Any]],
+) -> dict:
+    """解析分配序列中的微信身份，并标注主微信 ↔ 分身切换点。"""
+    from wechat_channel_live.scheduling_config import build_wechat_live_ui, find_account
+    from wechat_channel_live.wechat_identity import resolve_account_wechat_instance
+
+    ui = build_wechat_live_ui(cfg, device)
+    steps: List[dict] = []
+    switch_events: List[dict] = []
+    previous = None
+
+    for index, item in enumerate(assignments):
+        account_id = item["account_id"]
+        account = find_account(cfg, account_id)
+        spec = resolve_account_wechat_instance(
+            account,
+            cfg,
+            device,
+            ui,
+            device_id=device.device_id,
+        )
+        step = {
+            "index": index,
+            "account_id": account_id,
+            "nickname": getattr(account, "display_nickname", "") if account else "",
+            "room_id": item.get("room_id"),
+            "room_name": item.get("room_name"),
+            "wechat_identity": spec.identity,
+            "wechat_instance": spec.to_log_label(),
+            "needs_identity_switch": previous is not None and not previous.matches(spec),
+        }
+        if step["needs_identity_switch"] and previous is not None:
+            switch_events.append(
+                {
+                    "after_assignment_index": index - 1,
+                    "before_account_id": assignments[index - 1]["account_id"],
+                    "after_account_id": account_id,
+                    "from": previous.to_log_label(),
+                    "to": spec.to_log_label(),
+                }
+            )
+        steps.append(step)
+        previous = spec
+
+    report = {
+        "device_id": device.device_id,
+        "device_account_ids": list(device.account_ids),
+        "assignment_count": len(assignments),
+        "identity_switch_count": len(switch_events),
+        "assignments": assignments,
+        "identity_steps": steps,
+        "identity_switches": switch_events,
+    }
+    for event in switch_events:
+        logger.info(
+            "[demo][switch][plan] #%d %s -> %s (%s -> %s)",
+            event["after_assignment_index"] + 1,
+            event["before_account_id"],
+            event["after_account_id"],
+            event["from"],
+            event["to"],
+        )
+    return report
+
+
+def execute_identity_switch_bootstrap(
+    cfg,
+    device,
+    assignments: List[Dict[str, Any]],
+    *,
+    navigate_to_live_search: bool = False,
+    hold_sec: float = 2.0,
+) -> dict:
+    """真机执行分配序列上的微信身份 bootstrap / 切换（不进房、不发弹幕）。"""
+    from wechat_channel_live.rpa.appium_bootstrap import (
+        bootstrap_appium_to_live_search,
+        shutdown_appium_session,
+        switch_wechat_instance_and_bootstrap,
+    )
+    from wechat_channel_live.scheduling_config import (
+        build_rpa_concurrency_config,
+        build_wechat_live_ui,
+        resolve_appium_connect_kwargs,
+    )
+    from wechat_channel_live.wechat_identity import (
+        apply_instance_to_ui,
+        resolve_account_wechat_instance_by_id,
+    )
+
+    ui = build_wechat_live_ui(cfg, device)
+    rpa_cfg = build_rpa_concurrency_config(cfg)
+    connect = resolve_appium_connect_kwargs(
+        device,
+        index=0,
+        rpa_cfg=rpa_cfg,
+        concurrent=False,
+    )
+    bootstrap_kwargs = {
+        "host": connect["host"],
+        "port": connect["port"],
+        "device": device.device_id,
+        "system_port": connect["system_port"],
+        "extra_caps": connect.get("extra_caps"),
+        "auto_start_server": connect.get("auto_start_server", True),
+        "check_plugin": connect.get("check_plugin", False),
+    }
+
+    executions: List[dict] = []
+    active_instance = None
+    resolved_device = device.device_id
+
+    try:
+        for index, item in enumerate(assignments):
+            account_id = item["account_id"]
+            spec = resolve_account_wechat_instance_by_id(
+                cfg, device, ui, account_id
+            )
+            switched = active_instance is not None and not active_instance.matches(spec)
+            if active_instance is None:
+                ui = apply_instance_to_ui(ui, spec)
+                resolved_device = bootstrap_appium_to_live_search(
+                    ui,
+                    navigate_to_live_search=navigate_to_live_search,
+                    wechat_instance=spec,
+                    **bootstrap_kwargs,
+                )
+                action = "bootstrap"
+            elif switched:
+                resolved_device = switch_wechat_instance_and_bootstrap(
+                    ui,
+                    device=resolved_device,
+                    wechat_instance=spec,
+                    navigate_to_live_search=navigate_to_live_search,
+                    resume_in_live_room=False,
+                    **{
+                        k: v
+                        for k, v in bootstrap_kwargs.items()
+                        if k != "device"
+                    },
+                )
+                ui = apply_instance_to_ui(ui, spec)
+                action = "switch"
+            else:
+                action = "keep"
+
+            active_instance = spec
+            executions.append(
+                {
+                    "index": index,
+                    "account_id": account_id,
+                    "action": action,
+                    "wechat_instance": spec.to_log_label(),
+                    "navigate_to_live_search": navigate_to_live_search,
+                }
+            )
+            logger.info(
+                "[demo][switch][exec] #%d account=%s action=%s %s",
+                index,
+                account_id,
+                action,
+                spec.to_log_label(),
+            )
+            if hold_sec > 0:
+                time.sleep(hold_sec)
+    finally:
+        shutdown_appium_session()
+
+    return {
+        "device_id": device.device_id,
+        "executions": executions,
+        "switch_count": sum(1 for x in executions if x["action"] == "switch"),
+    }
+
+
+def demo_schedule_identity_switch(
+    *,
+    config_path: str = "",
+    device_id: str = DEFAULT_DEVICE,
+    main_account_id: str = DEFAULT_MAIN_ACCOUNT,
+    clone_account_id: str = DEFAULT_CLONE_ACCOUNT,
+    order: str = "main-first",
+    room_name: str = "",
+    live_id: str = "",
+    execute_switch: bool = False,
+    execute_plan: bool = False,
+    navigate_live: bool = False,
+    hold_sec: float = 2.0,
+    artifact_dir: str = "",
+) -> dict:
+    """
+    单设备测试调度：同一轮分配中主微信与微信分身切换。
+
+    - 默认：仅输出调度计划（身份解析 + 切换点）
+    - --execute-switch：真机按顺序 bootstrap / switch（不进房）
+    - --execute-plan：走 device_runner 完整 RPA（含进房与行为）
+    """
+    from wechat_channel_live.scheduling_config import (
+        build_rpa_concurrency_config,
+        find_device,
+        load_scheduling_config,
+    )
+    from wechat_channel_live.rpa.device_runner import _run_rpa_on_device_impl
+    from wechat_channel_live.scheduler_runner import build_behavior_engines, build_account_pool
+
+    cfg = load_scheduling_config(config_path or None)
+    filtered, _, _, resolved_device_id = _demo_cfg_for_identity_switch_test(
+        cfg,
+        device_id=device_id,
+        main_account_id=main_account_id,
+        clone_account_id=clone_account_id,
+    )
+    device = find_device(filtered, resolved_device_id)
+    if device is None:
+        raise RuntimeError(f"未找到设备 {resolved_device_id}")
+
+    account_ids = _assignment_order_for_switch_test(
+        main_account_id=main_account_id,
+        clone_account_id=clone_account_id,
+        order=order,
+    )
+    room = _resolve_demo_room_target(
+        filtered,
+        device,
+        account_ids[0],
+        live_id=live_id,
+        room_name=room_name or "switch_test_room",
+    )
+    assignments = _build_switch_test_assignments(
+        account_ids=account_ids,
+        room_id=room.room_id,
+        room_name=room.search_name,
+    )
+
+    out = (
+        Path(artifact_dir).expanduser()
+        if artifact_dir
+        else _DEMO_ARTIFACT_ROOT / "identity_switch_schedule"
+    )
+    out.mkdir(parents=True, exist_ok=True)
+
+    plan = plan_identity_switch_schedule(filtered, device, assignments)
+    plan["order"] = order
+    plan["main_account_id"] = main_account_id
+    plan["clone_account_id"] = clone_account_id
+    plan["mode"] = (
+        "execute_plan"
+        if execute_plan
+        else ("execute_switch" if execute_switch else "plan_only")
+    )
+    plan_path = out / "identity_switch_plan.json"
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    logger.info(
+        "[demo][switch] 计划已写入 %s（分配=%d 切换=%d）",
+        plan_path,
+        plan["assignment_count"],
+        plan["identity_switch_count"],
+    )
+
+    if execute_switch:
+        exec_report = execute_identity_switch_bootstrap(
+            filtered,
+            device,
+            assignments,
+            navigate_to_live_search=navigate_live,
+            hold_sec=hold_sec,
+        )
+        exec_path = out / "identity_switch_exec.json"
+        exec_path.write_text(json.dumps(exec_report, ensure_ascii=False, indent=2), encoding="utf-8")
+        plan["execution"] = exec_report
+        logger.info("[demo][switch] 真机切换完成 switch_count=%d 报告=%s", exec_report["switch_count"], exec_path)
+        return plan
+
+    if execute_plan:
+        pool = build_account_pool(filtered)
+        strategy_cfg = None
+        try:
+            from wechat_channel_live.scheduler_runner import _load_strategy_config
+
+            strategy_cfg = _load_strategy_config(filtered)
+        except Exception:
+            pass
+        a_engine, b_engine, c_engine, *_ = build_behavior_engines(filtered, strategy_cfg)
+        room_scores = {room.room_id: 100.0}
+        rpa_cfg = build_rpa_concurrency_config(filtered)
+        rpa_cfg = replace(rpa_cfg, concurrent_devices=False)
+        device_report = _run_rpa_on_device_impl(
+            device,
+            filtered,
+            assignments,
+            room_scores,
+            out,
+            execute_plan=True,
+            rpa_cfg=rpa_cfg,
+            engine=a_engine,
+            b_engine=b_engine,
+            c_engine=c_engine,
+            pool=pool,
+            appium_auto_start_server=True,
+        )
+        rpa_path = out / "identity_switch_rpa_report.json"
+        rpa_path.write_text(json.dumps(device_report, ensure_ascii=False, indent=2), encoding="utf-8")
+        plan["rpa_report"] = device_report
+        logger.info("[demo][switch] 完整 RPA 完成 报告=%s", rpa_path)
+        return plan
+
+    return plan
+
+
+def _build_handoff_task_sequence(
+    *,
+    main_account_id: str,
+    clone_account_id: str,
+    main_nickname: str,
+    clone_nickname: str,
+    room_id: str,
+    room_name: str,
+    message_main: str,
+    message_clone: str,
+    message_main_again: str,
+) -> List[Dict[str, Any]]:
+    """三阶段交替任务：主微信完成 → 分身新任务 → 主微信新任务。"""
+    return [
+        {
+            "phase": 1,
+            "task_id": "T1",
+            "title": "主微信执行首发任务并发送消息",
+            "trigger": "调度器首轮分配",
+            "account_id": main_account_id,
+            "nickname": main_nickname,
+            "wechat_role": "主微信",
+            "room_id": room_id,
+            "room_name": room_name,
+            "message": message_main,
+            "identity_switch_before": False,
+            "expected_action": "bootstrap → 进房 → 发弹幕 → 任务完成",
+        },
+        {
+            "phase": 2,
+            "task_id": "T2",
+            "title": "新任务进入，微信分身接手",
+            "trigger": f"T1（{main_nickname}）发完消息后，调度器分配新任务",
+            "account_id": clone_account_id,
+            "nickname": clone_nickname,
+            "wechat_role": "微信分身",
+            "room_id": room_id,
+            "room_name": room_name,
+            "message": message_clone,
+            "identity_switch_before": True,
+            "expected_action": "切换分身 → 进房 → 发弹幕 → 任务完成",
+        },
+        {
+            "phase": 3,
+            "task_id": "T3",
+            "title": "新任务进入，主微信再次接手",
+            "trigger": f"T2（{clone_nickname}）完成后，调度器再次分配给主微信",
+            "account_id": main_account_id,
+            "nickname": main_nickname,
+            "wechat_role": "主微信",
+            "room_id": room_id,
+            "room_name": room_name,
+            "message": message_main_again,
+            "identity_switch_before": True,
+            "expected_action": "切换主微信 → 进房 → 发弹幕 → 任务完成",
+        },
+    ]
+
+
+def _enrich_handoff_plan(cfg, device, tasks: List[Dict[str, Any]]) -> dict:
+    from wechat_channel_live.scheduling_config import build_wechat_live_ui, find_account
+    from wechat_channel_live.wechat_identity import resolve_account_wechat_instance
+
+    ui = build_wechat_live_ui(cfg, device)
+    timeline: List[dict] = []
+    switches: List[dict] = []
+    previous_spec = None
+
+    for task in tasks:
+        account = find_account(cfg, task["account_id"])
+        spec = resolve_account_wechat_instance(
+            account,
+            cfg,
+            device,
+            ui,
+            device_id=device.device_id,
+        )
+        needs_switch = bool(task.get("identity_switch_before")) and (
+            previous_spec is not None and not previous_spec.matches(spec)
+        )
+        entry = {
+            **task,
+            "wechat_identity": spec.identity,
+            "wechat_instance": spec.to_log_label(),
+            "needs_identity_switch": needs_switch,
+        }
+        if needs_switch and previous_spec is not None:
+            switch = {
+                "after_phase": task["phase"] - 1,
+                "before_task_id": f"T{task['phase'] - 1}",
+                "after_task_id": task["task_id"],
+                "from_account": tasks[task["phase"] - 2]["account_id"],
+                "to_account": task["account_id"],
+                "from": previous_spec.to_log_label(),
+                "to": spec.to_log_label(),
+            }
+            switches.append(switch)
+            entry["identity_switch"] = switch
+        timeline.append(entry)
+        previous_spec = spec
+
+    return {
+        "scenario": "main_send_then_clone_then_main",
+        "device_id": device.device_id,
+        "task_count": len(tasks),
+        "identity_switch_count": len(switches),
+        "task_timeline": timeline,
+        "identity_switches": switches,
+    }
+
+
+def _log_handoff_timeline(plan: dict) -> None:
+    logger.info("[demo][handoff] ========== 交替任务时间线 ==========")
+    for task in plan.get("task_timeline", []):
+        logger.info(
+            "[demo][handoff] 阶段 %s %s | %s (%s) | 触发: %s",
+            task.get("phase"),
+            task.get("task_id"),
+            task.get("title"),
+            task.get("wechat_role"),
+            task.get("trigger"),
+        )
+        logger.info(
+            "[demo][handoff]   账号=%s 身份=%s 弹幕=%r 步骤=%s",
+            task.get("account_id"),
+            task.get("wechat_instance"),
+            task.get("message"),
+            task.get("expected_action"),
+        )
+        if task.get("needs_identity_switch"):
+            sw = task.get("identity_switch") or {}
+            logger.info(
+                "[demo][handoff]   >>> 身份切换: %s -> %s",
+                sw.get("from"),
+                sw.get("to"),
+            )
+    logger.info("[demo][handoff] =====================================")
+
+
+def execute_handoff_tasks(
+    cfg,
+    device,
+    tasks: List[Dict[str, Any]],
+    *,
+    pause: bool = False,
+    exit_between_tasks: bool = True,
+) -> dict:
+    """按三阶段交替执行任务：每阶段进房发弹幕，阶段间切换微信身份。"""
+    from wechat_channel_live.rpa.appium_bootstrap import (
+        bootstrap_appium_to_live_search,
+        enter_live_room_from_search,
+        exit_live_room,
+        send_live_comment_in_room,
+        shutdown_appium_session,
+        switch_wechat_instance_and_bootstrap,
+    )
+    from wechat_channel_live.scheduling_config import (
+        build_rpa_concurrency_config,
+        build_wechat_live_ui,
+        resolve_appium_connect_kwargs,
+        with_live_room_search,
+    )
+    from wechat_channel_live.wechat_identity import (
+        apply_instance_to_ui,
+        resolve_account_wechat_instance_by_id,
+    )
+
+    ui = build_wechat_live_ui(cfg, device)
+    rpa_cfg = build_rpa_concurrency_config(cfg)
+    connect = resolve_appium_connect_kwargs(device, index=0, rpa_cfg=rpa_cfg, concurrent=False)
+    bootstrap_kwargs = {
+        "host": connect["host"],
+        "port": connect["port"],
+        "device": device.device_id,
+        "system_port": connect["system_port"],
+        "extra_caps": connect.get("extra_caps"),
+        "auto_start_server": connect.get("auto_start_server", True),
+        "check_plugin": connect.get("check_plugin", False),
+    }
+
+    results: List[dict] = []
+    active_instance = None
+    resolved_device = device.device_id
+
+    try:
+        for task in tasks:
+            phase = int(task["phase"])
+            account_id = str(task["account_id"])
+            search_name = str(task["room_name"])
+            message = str(task.get("message") or "").strip()
+            spec = resolve_account_wechat_instance_by_id(cfg, device, ui, account_id)
+
+            logger.info(
+                "[demo][handoff][exec] ===== 阶段 %s %s 开始: %s (%s) =====",
+                phase,
+                task.get("task_id"),
+                task.get("title"),
+                task.get("wechat_role"),
+            )
+            _maybe_pause_demo(pause, stage=f"阶段 {phase} 即将开始：{task.get('title')}")
+
+            if active_instance is None:
+                ui = apply_instance_to_ui(ui, spec)
+                resolved_device = bootstrap_appium_to_live_search(
+                    ui,
+                    navigate_to_live_search=True,
+                    wechat_instance=spec,
+                    **bootstrap_kwargs,
+                )
+                action = "bootstrap"
+            elif not active_instance.matches(spec):
+                logger.info(
+                    "[demo][handoff][exec] 阶段 %s 身份切换 %s -> %s",
+                    phase,
+                    active_instance.to_log_label(),
+                    spec.to_log_label(),
+                )
+                resolved_device = switch_wechat_instance_and_bootstrap(
+                    ui,
+                    device=resolved_device,
+                    wechat_instance=spec,
+                    navigate_to_live_search=True,
+                    resume_in_live_room=False,
+                    **{
+                        k: v
+                        for k, v in bootstrap_kwargs.items()
+                        if k != "device"
+                    },
+                )
+                ui = apply_instance_to_ui(ui, spec)
+                action = "switch"
+            else:
+                action = "keep"
+
+            assignment_ui = with_live_room_search(ui, search_name)
+            enter_live_room_from_search(
+                assignment_ui,
+                resolved_device,
+                search_name,
+                send_initial_message=False,
+            )
+            _maybe_pause_demo(pause, stage=f"阶段 {phase} 已进房，即将发弹幕")
+
+            sent_ok = False
+            if message:
+                sent_ok = send_live_comment_in_room(
+                    assignment_ui,
+                    resolved_device,
+                    text=message,
+                )
+            logger.info(
+                "[demo][handoff][exec] 阶段 %s 发弹幕 ok=%s text=%r",
+                phase,
+                sent_ok,
+                message,
+            )
+
+            exit_result = None
+            if exit_between_tasks:
+                exit_result = exit_live_room(assignment_ui)
+                logger.info(
+                    "[demo][handoff][exec] 阶段 %s 任务完成，已退场 ok=%s",
+                    phase,
+                    (exit_result or {}).get("ok"),
+                )
+
+            active_instance = spec
+            results.append(
+                {
+                    "phase": phase,
+                    "task_id": task.get("task_id"),
+                    "account_id": account_id,
+                    "wechat_role": task.get("wechat_role"),
+                    "action": action,
+                    "message": message,
+                    "message_sent": sent_ok,
+                    "task_completed": True,
+                    "exit_live_room": exit_result,
+                    "wechat_instance": spec.to_log_label(),
+                }
+            )
+            _maybe_pause_demo(pause, stage=f"阶段 {phase} 已完成，等待下一阶段")
+    finally:
+        shutdown_appium_session()
+
+    return {
+        "device_id": device.device_id,
+        "phases": results,
+        "identity_switch_count": sum(1 for x in results if x["action"] == "switch"),
+    }
+
+
+def demo_schedule_handoff(
+    *,
+    config_path: str = "",
+    device_id: str = DEFAULT_DEVICE,
+    main_account_id: str = DEFAULT_MAIN_ACCOUNT,
+    clone_account_id: str = DEFAULT_CLONE_ACCOUNT,
+    room_name: str = "",
+    live_id: str = "",
+    message_main: str = "",
+    message_clone: str = "",
+    message_main_again: str = "",
+    execute_handoff: bool = False,
+    pause: bool = False,
+    artifact_dir: str = "",
+) -> dict:
+    """
+    交替任务调度演示：
+
+    1. 主微信发完消息，任务完成
+    2. 新任务分配给微信分身，切换身份后处理
+    3. 分身完成后，新任务再分配给主微信
+    """
+    from wechat_channel_live.scheduling_config import find_device, load_scheduling_config
+
+    cfg = load_scheduling_config(config_path or None)
+    filtered, main_acc, clone_acc, resolved_device_id = _demo_cfg_for_identity_switch_test(
+        cfg,
+        device_id=device_id,
+        main_account_id=main_account_id,
+        clone_account_id=clone_account_id,
+    )
+    device = find_device(filtered, resolved_device_id)
+    if device is None:
+        raise RuntimeError(f"未找到设备 {resolved_device_id}")
+
+    room = _resolve_demo_room_target(
+        filtered,
+        device,
+        main_account_id,
+        live_id=live_id,
+        room_name=room_name or "handoff_test_room",
+    )
+    tasks = _build_handoff_task_sequence(
+        main_account_id=main_account_id,
+        clone_account_id=clone_account_id,
+        main_nickname=main_acc.display_nickname or main_account_id,
+        clone_nickname=clone_acc.display_nickname or clone_account_id,
+        room_id=room.room_id,
+        room_name=room.search_name,
+        message_main=message_main or f"[{main_acc.display_nickname or main_account_id}] 主微信任务1完成",
+        message_clone=message_clone or f"[{clone_acc.display_nickname or clone_account_id}] 分身任务2完成",
+        message_main_again=message_main_again or f"[{main_acc.display_nickname or main_account_id}] 主微信任务3完成",
+    )
+
+    out = (
+        Path(artifact_dir).expanduser()
+        if artifact_dir
+        else _DEMO_ARTIFACT_ROOT / "handoff_schedule"
+    )
+    out.mkdir(parents=True, exist_ok=True)
+
+    plan = _enrich_handoff_plan(filtered, device, tasks)
+    plan["main_account_id"] = main_account_id
+    plan["clone_account_id"] = clone_account_id
+    plan["mode"] = "execute_handoff" if execute_handoff else "plan_only"
+    _log_handoff_timeline(plan)
+
+    plan_path = out / "handoff_plan.json"
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    logger.info("[demo][handoff] 计划已写入 %s", plan_path)
+
+    if execute_handoff:
+        exec_report = execute_handoff_tasks(filtered, device, tasks, pause=pause)
+        exec_path = out / "handoff_exec.json"
+        exec_path.write_text(json.dumps(exec_report, ensure_ascii=False, indent=2), encoding="utf-8")
+        plan["execution"] = exec_report
+        logger.info(
+            "[demo][handoff] 三阶段交替任务执行完成 phases=%d switches=%d 报告=%s",
+            len(exec_report.get("phases") or []),
+            exec_report.get("identity_switch_count"),
+            exec_path,
+        )
+
+    return plan
+
+
 def demo_list_wechat_packages(*, device_index: int = 0) -> None:
     from wechat_channel_live.scheduling_config import load_scheduling_config, require_devices
 
@@ -752,6 +1548,68 @@ def demo_list_wechat_packages(*, device_index: int = 0) -> None:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="wechat_channel_live 本地 demo（微信分身跑通项目）",
+    )
+    parser.add_argument(
+        "--schedule-handoff-test",
+        action="store_true",
+        help="交替任务：主微信发完→分身接任务→主微信再接任务（默认仅计划）",
+    )
+    parser.add_argument(
+        "--execute-handoff",
+        action="store_true",
+        help="与 --schedule-handoff-test 联用：真机三阶段进房发弹幕并切换身份",
+    )
+    parser.add_argument(
+        "--message-main",
+        default="",
+        help="主微信任务弹幕（T1/T3，可分别用 --message-main-again 覆盖 T3）",
+    )
+    parser.add_argument(
+        "--message-clone",
+        default="",
+        help="微信分身任务弹幕（T2）",
+    )
+    parser.add_argument(
+        "--message-main-again",
+        default="",
+        help="主微信第二次任务弹幕（T3）",
+    )
+    parser.add_argument(
+        "--schedule-switch-test",
+        action="store_true",
+        help="单设备主微信↔分身调度切换测试（默认仅输出计划）",
+    )
+    parser.add_argument(
+        "--execute-switch",
+        action="store_true",
+        help="与 --schedule-switch-test 联用：真机按分配顺序 bootstrap/切换身份",
+    )
+    parser.add_argument(
+        "--order",
+        choices=("main-first", "clone-first", "round-trip"),
+        default="main-first",
+        help="切换测试的账号顺序（默认 main-first）",
+    )
+    parser.add_argument(
+        "--main-account",
+        default=DEFAULT_MAIN_ACCOUNT,
+        help=f"主微信账号 ID（默认 {DEFAULT_MAIN_ACCOUNT}）",
+    )
+    parser.add_argument(
+        "--clone-account",
+        default=DEFAULT_CLONE_ACCOUNT,
+        help=f"微信分身账号 ID（默认 {DEFAULT_CLONE_ACCOUNT}）",
+    )
+    parser.add_argument(
+        "--device",
+        default=DEFAULT_DEVICE,
+        help=f"测试设备 ID（默认 {DEFAULT_DEVICE}）",
+    )
+    parser.add_argument(
+        "--switch-hold-sec",
+        type=float,
+        default=2.0,
+        help="--execute-switch 每步停留秒数（默认 2）",
     )
     parser.add_argument(
         "--run-project",
@@ -855,7 +1713,7 @@ def main(argv: list[str] | None = None) -> None:
         "--hold-sec",
         type=int,
         default=30,
-        help="启动后保持 Appium 会话秒数，便于查看（默认 30，0 表示立即关闭）",
+        help="--launch-wechat 启动后保持 Appium 会话秒数（默认 30，0 表示立即关闭）",
     )
     parser.add_argument(
         "--no-artifacts",
@@ -895,10 +1753,46 @@ def main(argv: list[str] | None = None) -> None:
         )
         return
 
+    if args.schedule_handoff_test:
+        demo_schedule_handoff(
+            config_path=args.config.strip(),
+            device_id=args.device.strip(),
+            main_account_id=args.main_account.strip(),
+            clone_account_id=args.clone_account.strip(),
+            room_name=args.room_name.strip(),
+            live_id=args.live_id.strip(),
+            message_main=args.message_main.strip(),
+            message_clone=args.message_clone.strip(),
+            message_main_again=args.message_main_again.strip(),
+            execute_handoff=args.execute_handoff,
+            pause=args.pause,
+            artifact_dir=args.artifact_dir.strip(),
+        )
+        return
+
+    if args.schedule_switch_test:
+        demo_schedule_identity_switch(
+            config_path=args.config.strip(),
+            device_id=args.device.strip(),
+            main_account_id=args.main_account.strip(),
+            clone_account_id=args.clone_account.strip(),
+            order=args.order,
+            room_name=args.room_name.strip(),
+            live_id=args.live_id.strip(),
+            execute_switch=args.execute_switch,
+            execute_plan=args.execute_plan,
+            navigate_live=args.navigate_live,
+            hold_sec=float(args.switch_hold_sec),
+            artifact_dir=args.artifact_dir.strip(),
+        )
+        return
+
     if args.launch_wechat or (
         not args.register
         and not args.run_project
         and not args.full_demo
+        and not args.schedule_switch_test
+        and not args.schedule_handoff_test
     ):
         demo_launch_wechat(
             device_index=args.device_index,

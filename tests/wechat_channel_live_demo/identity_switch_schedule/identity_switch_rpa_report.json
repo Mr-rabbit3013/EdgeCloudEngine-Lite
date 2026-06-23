@@ -1,0 +1,93 @@
+{
+  "device_id": "ADDK6R4B25004242",
+  "account_ids": [
+    "wx_001",
+    "wx_003"
+  ],
+  "artifacts": {
+    "display_width": 1200,
+    "display_height": 2652,
+    "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_demo\\identity_switch_schedule\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_page.xml",
+    "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_demo\\identity_switch_schedule\\ADDK6R4B25004242\\wechat_live_ADDK6R4B25004242_screen.png",
+    "device_id": "ADDK6R4B25004242",
+    "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+  },
+  "navigation_ok": true,
+  "participation_gates": [],
+  "behavior_a": [
+    {
+      "assignment": {
+        "account_id": "wx_001",
+        "room_id": "八方来财轩轩",
+        "participation_prob": 1.0
+      },
+      "behavior": "behavior_a",
+      "action": "text_comment",
+      "text": "路过学习下",
+      "reason": "live_comment:local_fallback",
+      "delay": 45.790333636372814,
+      "p_hit": true,
+      "p_roll": 0.7625,
+      "participation_prob": 1.0
+    }
+  ],
+  "behavior_a_exec": [
+    {
+      "account_id": "wx_001",
+      "ok": true,
+      "plan_action": "text_comment",
+      "behavior": "behavior_a"
+    }
+  ],
+  "behavior_b": [
+    {
+      "assignment": {
+        "account_id": "wx_001",
+        "room_id": "八方来财轩轩",
+        "participation_prob": 1.0
+      },
+      "behavior": "behavior_b",
+      "action": "none",
+      "text": null,
+      "reason": "no_host_topic_content",
+      "delay": 0.0,
+      "p_hit": true,
+      "p_roll": 0.2109,
+      "participation_prob": 1.0
+    }
+  ],
+  "behavior_b_exec": [],
+  "behavior_c": [
+    {
+      "assignment": {
+        "account_id": "wx_001",
+        "room_id": "八方来财轩轩",
+        "participation_prob": 1.0
+      },
+      "behavior": "behavior_c",
+      "action": "none",
+      "text": null,
+      "reason": "no_natural_comment_content",
+      "delay": 0.0,
+      "p_hit": true,
+      "p_roll": 0.3332,
+      "participation_prob": 1.0
+    }
+  ],
+  "behavior_c_exec": [],
+  "account_policy_events": [
+    {
+      "type": "enter",
+      "account_id": "wx_001",
+      "room_id": "八方来财轩轩",
+      "demand_score": 100.0
+    },
+    {
+      "type": "message",
+      "account_id": "wx_001"
+    }
+  ],
+  "exit_live_room": null,
+  "error": "wechat_channel_live.rpa.appium_bootstrap.switch_wechat_instance_and_bootstrap() got multiple values for keyword argument 'device'",
+  "session_kept": true
+}

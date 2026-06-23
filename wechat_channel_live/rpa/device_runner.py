@@ -696,7 +696,7 @@ def _run_rpa_on_device_impl(
         switch_bootstrap_kwargs = {
             k: v
             for k, v in bootstrap_kwargs.items()
-            if k not in ("navigate_to_live_search", "resume_in_live_room", "wechat_instance")
+            if k not in ("navigate_to_live_search", "resume_in_live_room", "wechat_instance", "device")
         }
 
         rooms_seen: set[str] = set()

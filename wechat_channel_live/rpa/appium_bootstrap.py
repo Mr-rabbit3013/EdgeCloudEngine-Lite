@@ -354,6 +354,10 @@ def switch_wechat_instance_and_bootstrap(
     )
     shutdown_appium_session()
     kwargs = dict(bootstrap_kwargs)
+    kwargs.pop("device", None)
+    kwargs.pop("wechat_instance", None)
+    kwargs.pop("navigate_to_live_search", None)
+    kwargs.pop("resume_in_live_room", None)
     kwargs["device"] = device
     kwargs["wechat_instance"] = wechat_instance
     kwargs["navigate_to_live_search"] = navigate_to_live_search
