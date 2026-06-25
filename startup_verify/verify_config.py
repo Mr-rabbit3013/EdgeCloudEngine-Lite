@@ -33,7 +33,7 @@ class DeviceConfig:
 @dataclass
 class RpaConfig:
     appium_host: str = "127.0.0.1"
-    dual_appium_server: bool = True
+    dual_appium_server: bool = False
     appium_auto_start_server: bool = True
     session_bootstrap_interval_sec: float = 5.0
     app_launch_wait_sec: float = 10.0
@@ -110,7 +110,7 @@ def load_verify_config(path: Optional[str] = None) -> VerifyConfig:
     rpa_raw = raw.get("rpa") or {}
     rpa = RpaConfig(
         appium_host=str(rpa_raw.get("appium_host", "127.0.0.1")).strip(),
-        dual_appium_server=bool(rpa_raw.get("dual_appium_server", True)),
+        dual_appium_server=bool(rpa_raw.get("dual_appium_server", False)),
         appium_auto_start_server=bool(rpa_raw.get("appium_auto_start_server", True)),
         session_bootstrap_interval_sec=float(rpa_raw.get("session_bootstrap_interval_sec", 5.0)),
         app_launch_wait_sec=float(rpa_raw.get("app_launch_wait_sec", 10.0)),

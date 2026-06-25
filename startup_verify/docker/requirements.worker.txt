@@ -1,0 +1,2 @@
+# Minimal deps for benchmark worker probe; full project uses repo root requirements
+psutil>=5.9.0

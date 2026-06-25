@@ -1,0 +1,314 @@
+2026-06-24 14:18:33 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E0 baseline ===
+2026-06-24 14:18:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 14:18:42 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #1 elapsed_ms=1.1
+2026-06-24 14:18:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 14:18:42 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #2 elapsed_ms=0.7
+2026-06-24 14:18:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 14:18:42 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #3 elapsed_ms=0.8
+2026-06-24 14:18:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 14:18:42 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #4 elapsed_ms=0.6
+2026-06-24 14:18:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 14:18:42 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #5 elapsed_ms=0.6
+2026-06-24 14:18:42 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e0_20260624_141842.json
+2026-06-24 14:18:42 INFO | __main__ | [lab] 完成 suite=device_scale_lab_e0
+2026-06-24 14:18:42 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-24 14:18:42 INFO | __main__ | [lab] summary={'experiment_count': 7, 'matched_device_count': 0, 'configured_device_count': 4}
+2026-06-24 14:18:42 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e0_20260624_141842.json
+2026-06-24 14:18:54 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-24 14:18:54 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:18:54 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 14:18:54 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 14:18:54 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 14:18:54 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:18:54 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e1_20260624_141854.json
+2026-06-24 14:18:54 INFO | __main__ | [lab] 完成 suite=device_scale_lab_e1
+2026-06-24 14:18:54 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-24 14:18:54 INFO | __main__ | [lab] summary={'experiment_count': 2}
+2026-06-24 14:18:54 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e1_20260624_141854.json
+2026-06-24 14:48:47 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E0 baseline ===
+2026-06-24 14:48:47 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 14:48:47 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #1 elapsed_ms=1.4
+2026-06-24 14:48:47 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:48:47 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #2 elapsed_ms=1.0
+2026-06-24 14:48:47 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 14:48:47 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #3 elapsed_ms=0.9
+2026-06-24 14:48:47 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:48:47 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #4 elapsed_ms=0.8
+2026-06-24 14:48:47 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 14:48:47 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #5 elapsed_ms=0.6
+2026-06-24 14:48:47 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-24 14:49:19 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=770.32
+2026-06-24 14:49:23 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=863.99
+2026-06-24 14:49:28 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=891.75
+2026-06-24 14:49:42 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=1 p95=5551.21
+2026-06-24 14:50:01 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=2 p95=6602.72
+2026-06-24 14:50:42 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=4 p95=13688.67
+2026-06-24 14:50:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:50:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:50:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 14:50:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 14:50:42 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:50:42 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E2 docker worker ===
+2026-06-24 14:50:42 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_all_20260624_145042.json
+2026-06-24 14:50:42 INFO | __main__ | [lab] 完成 suite=device_scale_lab_all
+2026-06-24 14:50:42 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-24 14:50:42 INFO | __main__ | [lab] summary={'experiment_count': 12, 'matched_device_count': 4, 'configured_device_count': 4, 'screencap_concurrency_p95_ms': {'1': 770.32, '2': 863.99, '4': 891.75}, 'ocr_concurrency_p95_ms': {'1': 5551.21, '2': 6602.72, '4': 13688.67}}
+2026-06-24 14:50:42 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_all_20260624_145042.json
+2026-06-24 14:55:02 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-24 14:55:31 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=706.92
+2026-06-24 14:55:35 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=793.64
+2026-06-24 14:55:39 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=862.29
+2026-06-24 14:55:52 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=1 p95=4861.03
+2026-06-24 14:56:11 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=2 p95=6482.06
+2026-06-24 14:56:51 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=4 p95=14075.44
+2026-06-24 14:56:52 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:56:52 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:56:52 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 14:56:52 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 14:56:52 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 14:56:52 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_24_runtime.log (状态: 加密)
+2026-06-24 14:56:53 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:56:53 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-24 14:56:53 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:56:53 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-24 14:56:59 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-24 14:57:00 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 14:57:00 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:01 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-24 14:57:01 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:01 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-24 14:57:06 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-24 14:57:07 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 14:57:07 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:07 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-24 14:57:07 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:07 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-24 14:57:12 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-24 14:57:13 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 14:57:13 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:13 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-24 14:57:13 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:13 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-24 14:57:18 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-24 14:57:19 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 14:57:19 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1782284239778
+2026-06-24 14:57:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 14:57:19 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:19 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-24 14:57:19 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:19 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-24 14:57:21 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-24 14:57:22 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 14:57:23 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:23 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-24 14:57:23 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:23 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-24 14:57:25 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-24 14:57:26 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 14:57:26 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:26 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-24 14:57:26 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:26 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-24 14:57:28 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-24 14:57:29 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 14:57:29 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:29 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-24 14:57:29 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 14:57:29 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-24 14:57:31 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-24 14:57:32 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 14:57:32 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-24 15:04:36 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-24 15:04:36 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e1_20260624_150436.json
+2026-06-24 15:04:36 INFO | __main__ | [lab] 完成 suite=device_scale_lab_e1
+2026-06-24 15:04:36 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-24 15:04:36 INFO | __main__ | [lab] summary={'experiment_count': 6, 'screencap_concurrency_p95_ms': {'1': 706.92, '2': 793.64, '4': 862.29}, 'ocr_concurrency_p95_ms': {'1': 4861.03, '2': 6482.06, '4': 14075.44}}
+2026-06-24 15:04:36 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e1_20260624_150436.json
+2026-06-24 15:06:19 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-24 15:06:51 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=830.18
+2026-06-24 15:06:55 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=856.78
+2026-06-24 15:07:00 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=893.24
+2026-06-24 15:07:16 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=1 p95=5654.37
+2026-06-24 15:07:36 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=2 p95=7174.67
+2026-06-24 15:08:20 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=4 p95=16298.65
+2026-06-24 15:08:20 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:08:20 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:08:20 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:08:20 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:08:20 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:08:20 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_24_runtime.log (状态: 加密)
+2026-06-24 15:08:21 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:21 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-24 15:08:21 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:21 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-24 15:08:26 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-24 15:08:27 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 15:08:27 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-24 15:08:27 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:27 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-24 15:08:27 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:27 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-24 15:08:32 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-24 15:08:33 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 15:08:34 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4724
+2026-06-24 15:08:34 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:34 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-24 15:08:34 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:34 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-24 15:08:38 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-24 15:08:39 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 15:08:40 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4725
+2026-06-24 15:08:40 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:40 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-24 15:08:40 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:40 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-24 15:08:45 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-24 15:08:46 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 15:08:46 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16480 port=4726
+2026-06-24 15:08:46 INFO | startup_verify.server.mode_sync | [mode_sync] sync_dir=D:\EdgeCloudEngine-Lite\tests\startup_verify_artifacts\_mode_sync\1782284926983
+2026-06-24 15:08:46 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:08:46 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:46 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-24 15:08:46 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:46 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-24 15:08:49 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-24 15:08:50 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 15:08:50 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:50 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4724/status 监听。
+2026-06-24 15:08:50 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:50 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4724/
+2026-06-24 15:08:52 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4724/ 创建会话失败，已自动切换到: http://127.0.0.1:4724
+2026-06-24 15:08:53 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 15:08:53 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:53 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4725/status 监听。
+2026-06-24 15:08:53 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:53 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4725/
+2026-06-24 15:08:55 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4725/ 创建会话失败，已自动切换到: http://127.0.0.1:4725
+2026-06-24 15:08:56 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 15:08:56 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:56 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4726/status 监听。
+2026-06-24 15:08:56 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 15:08:56 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4726/
+2026-06-24 15:08:59 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4726/ 创建会话失败，已自动切换到: http://127.0.0.1:4726
+2026-06-24 15:09:00 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 15:09:00 INFO | startup_verify.rpa.concurrency | [RPA] 并行执行 4 台设备，worker=4
+2026-06-24 15:12:23 INFO | startup_verify.server.orchestrator | [server] verify cycle finished ok=False success=0/4
+2026-06-24 15:12:23 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=False success=0/4 elapsed_ms=217025.19
+2026-06-24 15:12:24 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e1_20260624_151224.json
+2026-06-24 15:12:24 INFO | __main__ | [lab] 完成 suite=device_scale_lab_e1
+2026-06-24 15:12:24 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-24 15:12:24 INFO | __main__ | [lab] summary={'experiment_count': 6, 'screencap_concurrency_p95_ms': {'1': 830.18, '2': 856.78, '4': 893.24}, 'ocr_concurrency_p95_ms': {'1': 5654.37, '2': 7174.67, '4': 16298.65}}
+2026-06-24 15:12:24 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e1_20260624_151224.json
+2026-06-24 15:26:21 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E0 baseline ===
+2026-06-24 15:26:32 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 15:26:32 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #1 elapsed_ms=0.9
+2026-06-24 15:26:32 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:26:32 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #2 elapsed_ms=0.6
+2026-06-24 15:26:32 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:26:32 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #3 elapsed_ms=0.5
+2026-06-24 15:26:32 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:26:32 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #4 elapsed_ms=0.6
+2026-06-24 15:26:32 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 15:26:32 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #5 elapsed_ms=0.5
+2026-06-24 15:26:33 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e0_20260624_152633.json
+2026-06-24 15:26:33 INFO | __main__ | [lab] 完成 suite=device_scale_lab_e0
+2026-06-24 15:26:33 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-24 15:26:33 INFO | __main__ | [lab] summary={'experiment_count': 8, 'host_suite_delta': {'available': True, 'cpu_percent_delta': -6.2, 'memory_available_gb_delta': -0.02, 'memory_used_gb_delta': 0.03, 'memory_percent_delta': 0.1}, 'matched_device_count': 0, 'configured_device_count': 4, 'host_delta_by_experiment': {'E0-1-host': {'available': True, 'cpu_percent_delta': -3.7, 'memory_available_gb_delta': 0.01, 'memory_used_gb_delta': -0.01, 'memory_percent_delta': 0.0}}}
+2026-06-24 15:26:33 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e0_20260624_152633.json
+2026-06-24 15:30:04 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E0 baseline ===
+2026-06-24 15:30:13 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 15:30:13 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #1 elapsed_ms=1.0
+2026-06-24 15:30:13 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 15:30:13 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #2 elapsed_ms=0.6
+2026-06-24 15:30:13 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 15:30:13 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #3 elapsed_ms=0.5
+2026-06-24 15:30:13 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:30:13 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #4 elapsed_ms=0.6
+2026-06-24 15:30:13 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:30:13 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #5 elapsed_ms=0.5
+2026-06-24 15:30:14 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e0_20260624_153014.json
+2026-06-24 15:30:14 INFO | __main__ | [lab] 完成 suite=device_scale_lab_e0
+2026-06-24 15:30:14 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-24 15:30:14 INFO | __main__ | [lab] summary={'experiment_count': 8, 'host_suite_delta': {'available': True, 'cpu_percent_delta': 0.8, 'memory_available_gb_delta': 0.02, 'memory_used_gb_delta': -0.02, 'memory_percent_delta': -0.2}, 'matched_device_count': 0, 'configured_device_count': 4, 'host_delta_by_experiment': {'E0-1-host': {'available': True, 'cpu_percent_delta': -0.6, 'memory_available_gb_delta': 0.01, 'memory_used_gb_delta': -0.01, 'memory_percent_delta': -0.1}}, 'resource_analysis': {'concurrency_resource_matrix': [], 'container_worker_scale': [], 'capacity_estimate': {'memory_total_gb': 13.73, 'memory_available_at_start_gb': 4.49, 'min_memory_available_gb_target': 2.0, 'max_memory_percent_target': 90, 'estimated_extra_devices_by_memory': None, 'note': 'need E1-2 concurrency=1 with host_delta to estimate per-device memory', 'bottlenecks': [], 'primary_bottleneck': 'none_observed'}}, 'primary_resource_bottleneck': 'none_observed'}
+2026-06-24 15:30:14 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e0_20260624_153014.json
+2026-06-24 15:50:07 INFO | startup_verify.benchmark.isolation | [lab] 测量宿主机空闲基线 20s（用于扣除 Windows 背景噪声）
+2026-06-24 15:51:38 INFO | startup_verify.benchmark.isolation | [lab] 测量宿主机空闲基线 20s（用于扣除 Windows 背景噪声）
+2026-06-24 15:51:58 INFO | startup_verify.benchmark.isolation | [lab] 测量宿主机空闲基线 20s（用于扣除 Windows 背景噪声）
+2026-06-24 15:58:24 INFO | startup_verify.benchmark.isolation | [lab] 测量宿主机空闲基线 20s（用于扣除 Windows 背景噪声）
+2026-06-24 15:58:45 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E0 baseline ===
+2026-06-24 15:58:46 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:58:46 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #1 elapsed_ms=1.4
+2026-06-24 15:58:46 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 15:58:46 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #2 elapsed_ms=0.6
+2026-06-24 15:58:46 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:58:46 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #3 elapsed_ms=0.5
+2026-06-24 15:58:46 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 15:58:46 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #4 elapsed_ms=0.6
+2026-06-24 15:58:46 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 15:58:46 INFO | startup_verify.benchmark.experiments.e0_baseline | [E0-2] dry-run #5 elapsed_ms=0.5
+2026-06-24 15:58:57 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-24 15:59:28 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=720.62 cpu_peak=21.2 mem_used_peak_gb=12.58
+2026-06-24 15:59:33 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=755.62 cpu_peak=28.9 mem_used_peak_gb=12.59
+2026-06-24 15:59:38 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=856.41 cpu_peak=57.8 mem_used_peak_gb=12.38
+2026-06-24 15:59:52 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=1 p95=5581.32 cpu_peak=100.0 mem_used_peak_gb=12.49
+2026-06-24 16:00:12 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=2 p95=6501.92 cpu_peak=100.0 mem_used_peak_gb=12.6
+2026-06-24 16:00:50 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap_ocr concurrency=4 p95=13118.55 cpu_peak=100.0 mem_used_peak_gb=12.83
+2026-06-24 16:00:50 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-24 16:00:50 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 16:00:50 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 16:00:50 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-24 16:00:50 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-24 16:00:51 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_24_runtime.log (状态: 加密)
+2026-06-24 16:00:51 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 16:00:51 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-24 16:00:51 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 16:00:51 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-24 16:00:55 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-24 16:00:56 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 16:00:56 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-24 16:00:56 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 16:00:56 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-24 16:00:56 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 16:00:56 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-24 16:00:59 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-24 16:01:00 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 16:01:00 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-24 16:01:00 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 16:01:00 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-24 16:01:00 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 16:01:00 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-24 16:01:02 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-24 16:01:03 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 16:01:03 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-24 16:01:03 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 16:01:03 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-24 16:01:03 WARNING | engineLog | [Appium] 配置的 Android SDK 路径不存在: /Users/lingzhi/Applications/Android/sdk
+2026-06-24 16:01:03 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-24 16:01:06 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-24 16:01:07 INFO | engineLog | [Appium] 停止 driver
+2026-06-24 16:01:07 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16480 port=4723
+2026-06-24 16:01:08 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行打开同城游 4 台 worker=4
+2026-06-24 16:01:52 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=True success=4/4 elapsed_ms=44337.1
+2026-06-24 16:01:52 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E2 docker worker ===
+2026-06-24 16:01:52 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-24 16:01:52 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_all_20260624_160152.json
+2026-06-24 16:01:52 INFO | __main__ | [lab] 完成 suite=device_scale_lab_all
+2026-06-24 16:01:52 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-24 16:01:52 INFO | __main__ | [lab] summary={'experiment_count': 15, 'host_suite_delta': {'available': True, 'cpu_percent_delta': 87.5, 'memory_available_gb_delta': 0.43, 'memory_used_gb_delta': -0.44, 'memory_percent_delta': -3.2}, 'matched_device_count': 4, 'configured_device_count': 4, 'screencap_concurrency_p95_ms': {'1': 720.62, '2': 755.62, '4': 856.41}, 'ocr_concurrency_p95_ms': {'1': 5581.32, '2': 6501.92, '4': 13118.55}, 'host_delta_by_experiment': {'E0-1-host': {'available': True, 'cpu_percent_delta': -3.7, 'memory_available_gb_delta': 0.0, 'memory_used_gb_delta': 0.0, 'memory_percent_delta': 0.0}, 'E1-4': {'available': True, 'cpu_percent_delta': -2.2, 'memory_available_gb_delta': -0.02, 'memory_used_gb_delta': 0.02, 'memory_percent_delta': 0.1}, 'E1-3': {'available': True, 'cpu_percent_delta': 3.0, 'memory_available_gb_delta': -0.81, 'memory_used_gb_delta': 0.82, 'memory_percent_delta': 5.9}, 'E1-1': {'available': True, 'cpu_percent_delta': 86.9, 'memory_available_gb_delta': 0.51, 'memory_used_gb_delta': -0.51, 'memory_percent_delta': -3.7}}, 'resource_analysis': {'concurrency_resource_matrix': [{'workload': 'screencap', 'concurrency': 1, 'latency_p95_ms': 720.62, 'wall_ms': 4542.74, 'memory_used_gb_delta': 0.0, 'cpu_percent_peak': 21.2, 'cpu_percent_avg': 14.71, 'memory_used_gb_peak': 12.58, 'memory_available_gb_min': 1.15, 'memory_percent_peak': 91.6, 'net_resource_cost': {'available': True, 'idle_cpu_percent_avg': 9.97, 'idle_memory_used_gb_avg': 12.51, 'cpu_net': {'peak_net': 11.23}, 'memory_used_gb_peak_net': 0.07, 'method_zh': '净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）'}, 'errors': 0}, {'workload': 'screencap', 'concurrency': 2, 'latency_p95_ms': 755.62, 'wall_ms': 4736.76, 'memory_used_gb_delta': -0.01, 'cpu_percent_peak': 28.9, 'cpu_percent_avg': 22.29, 'memory_used_gb_peak': 12.59, 'memory_available_gb_min': 1.13, 'memory_percent_peak': 91.7, 'net_resource_cost': {'available': True, 'idle_cpu_percent_avg': 9.97, 'idle_memory_used_gb_avg': 12.51, 'cpu_net': {'peak_net': 18.93}, 'memory_used_gb_peak_net': 0.08, 'method_zh': '净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）'}, 'errors': 0}, {'workload': 'screencap', 'concurrency': 4, 'latency_p95_ms': 856.41, 'wall_ms': 5278.95, 'memory_used_gb_delta': -0.22, 'cpu_percent_peak': 57.8, 'cpu_percent_avg': 39.06, 'memory_used_gb_peak': 12.38, 'memory_available_gb_min': 1.34, 'memory_percent_peak': 90.2, 'net_resource_cost': {'available': True, 'idle_cpu_percent_avg': 9.97, 'idle_memory_used_gb_avg': 12.51, 'cpu_net': {'peak_net': 47.83}, 'memory_used_gb_peak_net': 0.0, 'method_zh': '净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）'}, 'errors': 0}, {'workload': 'screencap_ocr', 'concurrency': 1, 'latency_p95_ms': 5581.32, 'wall_ms': 13640.26, 'memory_used_gb_delta': 0.12, 'cpu_percent_peak': 100.0, 'cpu_percent_avg': 57.71, 'memory_used_gb_peak': 12.49, 'memory_available_gb_min': 1.24, 'memory_percent_peak': 91.0, 'net_resource_cost': {'available': True, 'idle_cpu_percent_avg': 9.97, 'idle_memory_used_gb_avg': 12.51, 'cpu_net': {'peak_net': 90.03}, 'memory_used_gb_peak_net': 0.0, 'method_zh': '净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）'}, 'errors': 0}, {'workload': 'screencap_ocr', 'concurrency': 2, 'latency_p95_ms': 6501.92, 'wall_ms': 20342.45, 'memory_used_gb_delta': 0.01, 'cpu_percent_peak': 100.0, 'cpu_percent_avg': 75.74, 'memory_used_gb_peak': 12.6, 'memory_available_gb_min': 1.13, 'memory_percent_peak': 91.8, 'net_resource_cost': {'available': True, 'idle_cpu_percent_avg': 9.97, 'idle_memory_used_gb_avg': 12.51, 'cpu_net': {'peak_net': 90.03}, 'memory_used_gb_peak_net': 0.09, 'method_zh': '净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）'}, 'errors': 0}, {'workload': 'screencap_ocr', 'concurrency': 4, 'latency_p95_ms': 13118.55, 'wall_ms': 38112.03, 'memory_used_gb_delta': -0.52, 'cpu_percent_peak': 100.0, 'cpu_percent_avg': 80.47, 'memory_used_gb_peak': 12.83, 'memory_available_gb_min': 0.89, 'memory_percent_peak': 93.5, 'net_resource_cost': {'available': True, 'idle_cpu_percent_avg': 9.97, 'idle_memory_used_gb_avg': 12.51, 'cpu_net': {'peak_net': 90.03}, 'memory_used_gb_peak_net': 0.32, 'method_zh': '净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）'}, 'errors': 0}], 'container_worker_scale': [], 'capacity_estimate': {'memory_total_gb': 13.73, 'memory_available_at_start_gb': 1.17, 'min_memory_available_gb_target': 2.0, 'max_memory_percent_target': 90, 'incremental_memory_per_device_gb_ocr_c1': 0.01, 'estimated_extra_devices_by_memory': 0, 'hottest_workload': 'screencap_ocr', 'hottest_concurrency': 1, 'cpu_percent_peak_observed': 100.0, 'bottlenecks': ['memory_headroom_low_at_start', 'memory_percent_peak>=90_at_screencap_c1', 'memory_percent_peak>=90_at_screencap_c2', 'memory_percent_peak>=90_at_screencap_c4', 'memory_percent_peak>=90_at_screencap_ocr_c1', 'cpu_peak>=85_at_screencap_ocr_c1', 'memory_percent_peak>=90_at_screencap_ocr_c2', 'cpu_peak>=85_at_screencap_ocr_c2', 'memory_percent_peak>=90_at_screencap_ocr_c4', 'cpu_peak>=85_at_screencap_ocr_c4'], 'primary_bottleneck': 'memory_headroom_low_at_start'}}, 'primary_resource_bottleneck': 'memory_headroom_low_at_start', 'performance_vs_resources': [{'workload': 'screencap', 'concurrency': 1, 'latency_p95_ms': 720.62, 'cpu_percent_peak': 21.2, 'memory_used_gb_peak': 12.58}, {'workload': 'screencap', 'concurrency': 2, 'latency_p95_ms': 755.62, 'cpu_percent_peak': 28.9, 'memory_used_gb_peak': 12.59}, {'workload': 'screencap', 'concurrency': 4, 'latency_p95_ms': 856.41, 'cpu_percent_peak': 57.8, 'memory_used_gb_peak': 12.38}, {'workload': 'screencap_ocr', 'concurrency': 1, 'latency_p95_ms': 5581.32, 'cpu_percent_peak': 100.0, 'memory_used_gb_peak': 12.49}, {'workload': 'screencap_ocr', 'concurrency': 2, 'latency_p95_ms': 6501.92, 'cpu_percent_peak': 100.0, 'memory_used_gb_peak': 12.6}, {'workload': 'screencap_ocr', 'concurrency': 4, 'latency_p95_ms': 13118.55, 'cpu_percent_peak': 100.0, 'memory_used_gb_peak': 12.83}]}
+2026-06-24 16:01:53 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_all_20260624_160152.json
+2026-06-24 16:01:53 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-24 16:19:48 INFO | startup_verify.benchmark.isolation | [lab] 测量宿主机空闲基线 20s（用于扣除 Windows 背景噪声）
+2026-06-24 16:20:09 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E2 docker worker ===
+2026-06-24 16:20:29 INFO | startup_verify.benchmark.isolation | [lab] 测量宿主机空闲基线 20s（用于扣除 Windows 背景噪声）
+2026-06-24 16:20:50 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 27.7% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-24 16:20:50 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E2 docker worker ===
+2026-06-24 16:21:06 INFO | startup_verify.benchmark.isolation | [lab] 测量宿主机空闲基线 20s（用于扣除 Windows 背景噪声）
+2026-06-24 16:21:26 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 44.3% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-24 16:21:27 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E2 docker worker ===
+2026-06-24 16:21:28 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-24 16:21:28 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e2_20260624_162127.json
+2026-06-24 16:21:28 INFO | __main__ | [lab] 完成 suite=device_scale_lab_e2
+2026-06-24 16:21:28 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-24 16:21:28 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'resource_analysis', 'primary_resource_bottleneck']
+2026-06-24 16:21:28 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e2_20260624_162127.json
+2026-06-24 16:21:28 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md

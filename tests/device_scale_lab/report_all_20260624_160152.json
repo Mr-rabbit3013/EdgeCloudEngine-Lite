@@ -1,0 +1,1628 @@
+{
+  "suite": "device_scale_lab_all",
+  "generated_at": "2026-06-24T07:58:24.625525+00:00",
+  "research_scope": {
+    "platform": "windows",
+    "device_types_in_scope": [
+      "commercial_emulator_mumu"
+    ],
+    "cost_driven_exclusions": [
+      "physical_device_usb",
+      "linux_host_farm",
+      "google_avd_docker_kvm",
+      "redroid_cuttlefish",
+      "kubernetes_device_pool",
+      "cloud_physical_device_farm"
+    ],
+    "container_scope": "worker_and_appium_only_not_android_runtime",
+    "notes_zh": "未纳入项因现有硬件/运维/POC成本未投入，不代表技术不可行"
+  },
+  "cost_constraint_notice_zh": "本报告结论仅在 research_scope 范围内有效。cost_driven_exclusions 所列方案因现有成本未投入而未实测，不可解读为技术不可行。",
+  "verify_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\verify_config.json",
+  "output_dir": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab",
+  "host": {
+    "collected_at": "2026-06-24T07:58:45.226710+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 1.17,
+    "memory_used_gb": 12.56,
+    "memory_percent": 91.5,
+    "cpu_percent": 10.6
+  },
+  "experiments": [
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16384",
+      "ok": true,
+      "message": "already connected to 127.0.0.1:16384",
+      "elapsed_ms": 29.26
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16416",
+      "ok": true,
+      "message": "already connected to 127.0.0.1:16416",
+      "elapsed_ms": 20.9
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16448",
+      "ok": true,
+      "message": "already connected to 127.0.0.1:16448",
+      "elapsed_ms": 22.51
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16480",
+      "ok": true,
+      "message": "already connected to 127.0.0.1:16480",
+      "elapsed_ms": 21.17
+    },
+    {
+      "id": "E0-1-host",
+      "name": "adb_connect_host_resources",
+      "host_before": {
+        "collected_at": "2026-06-24T07:58:45.728742+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.17,
+        "memory_used_gb": 12.56,
+        "memory_percent": 91.5,
+        "cpu_percent": 11.6
+      },
+      "host_after": {
+        "collected_at": "2026-06-24T07:58:46.323772+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.17,
+        "memory_used_gb": 12.56,
+        "memory_percent": 91.5,
+        "cpu_percent": 7.9
+      },
+      "host_delta": {
+        "available": true,
+        "cpu_percent_delta": -3.7,
+        "memory_available_gb_delta": 0.0,
+        "memory_used_gb_delta": 0.0,
+        "memory_percent_delta": 0.0
+      },
+      "resource_cost": {
+        "memory_used_gb_increase": 0.0,
+        "memory_available_gb_decrease": -0.0,
+        "cpu_percent_increase": -3.7,
+        "memory_percent_increase": 0.0
+      }
+    },
+    {
+      "id": "E0-1b",
+      "name": "adb_devices_snapshot",
+      "configured_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "127.0.0.1:16480"
+      ],
+      "online_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "127.0.0.1:16480"
+      ],
+      "matched_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "127.0.0.1:16480"
+      ],
+      "matched_count": 4,
+      "configured_count": 4
+    },
+    {
+      "id": "E0-2",
+      "name": "startup_verify_dry_run",
+      "repeat": 5,
+      "latency_ms": {
+        "count": 5,
+        "p50_ms": 0.6,
+        "p95_ms": 1.27,
+        "mean_ms": 0.75,
+        "min_ms": 0.52,
+        "max_ms": 1.42
+      },
+      "plan_device_count": 4,
+      "mode_summary": {
+        "仙人山": 2,
+        "响水滩": 2
+      }
+    },
+    {
+      "id": "E0-3",
+      "name": "host_snapshot_end",
+      "host": {
+        "collected_at": "2026-06-24T07:58:46.852281+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.16,
+        "memory_used_gb": 12.57,
+        "memory_percent": 91.6,
+        "cpu_percent": 12.3,
+        "collect_ms": 500.69
+      }
+    },
+    {
+      "id": "E1-4",
+      "name": "adb_screencap_serial",
+      "rounds": 10,
+      "devices": [
+        {
+          "device_id": "127.0.0.1:16384",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 719.4,
+            "p95_ms": 826.19,
+            "mean_ms": 736.48,
+            "min_ms": 704.78,
+            "max_ms": 883.88
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 591.43,
+            "p95_ms": 648.52,
+            "mean_ms": 598.1,
+            "min_ms": 568.24,
+            "max_ms": 677.17
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 601.07,
+            "p95_ms": 666.09,
+            "mean_ms": 610.66,
+            "min_ms": 576.76,
+            "max_ms": 690.19
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16480",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 594.47,
+            "p95_ms": 674.56,
+            "mean_ms": 607.41,
+            "min_ms": 570.99,
+            "max_ms": 709.57
+          }
+        }
+      ],
+      "host_before": {
+        "collected_at": "2026-06-24T07:58:57.379704+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.18,
+        "memory_used_gb": 12.55,
+        "memory_percent": 91.4,
+        "cpu_percent": 7.1
+      },
+      "host_after": {
+        "collected_at": "2026-06-24T07:59:23.418131+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.16,
+        "memory_used_gb": 12.57,
+        "memory_percent": 91.5,
+        "cpu_percent": 4.9
+      },
+      "host_delta": {
+        "available": true,
+        "cpu_percent_delta": -2.2,
+        "memory_available_gb_delta": -0.02,
+        "memory_used_gb_delta": 0.02,
+        "memory_percent_delta": 0.1
+      },
+      "resource_cost": {
+        "memory_used_gb_increase": 0.02,
+        "memory_available_gb_decrease": 0.02,
+        "cpu_percent_increase": -2.2,
+        "memory_percent_increase": 0.1,
+        "cpu_percent_peak_during": 35.2,
+        "memory_used_gb_peak_during": 12.58,
+        "memory_available_gb_min_during": 1.14,
+        "memory_percent_peak_during": 91.7
+      },
+      "host_during": {
+        "available": true,
+        "sample_count": 102,
+        "cpu_percent_peak": 35.2,
+        "cpu_percent_avg": 19.48,
+        "memory_used_gb_peak": 12.58,
+        "memory_used_gb_avg": 12.56,
+        "memory_available_gb_min": 1.14,
+        "memory_percent_peak": 91.7
+      }
+    },
+    {
+      "id": "E1-4b",
+      "name": "adb_screencap_concurrent",
+      "skipped": false,
+      "label": "screencap",
+      "levels": [
+        {
+          "concurrency": 1,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384"
+          ],
+          "wall_ms": 4542.74,
+          "latency_ms": {
+            "count": 5,
+            "p50_ms": 713.04,
+            "p95_ms": 720.62,
+            "mean_ms": 707.7,
+            "min_ms": 688.59,
+            "max_ms": 721.03
+          },
+          "errors": 0,
+          "host_before": {
+            "collected_at": "2026-06-24T07:59:23.918870+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.16,
+            "memory_used_gb": 12.57,
+            "memory_percent": 91.6,
+            "cpu_percent": 6.5
+          },
+          "host_after": {
+            "collected_at": "2026-06-24T07:59:27.960786+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.16,
+            "memory_used_gb": 12.57,
+            "memory_percent": 91.6,
+            "cpu_percent": 8.1
+          },
+          "host_delta": {
+            "available": true,
+            "cpu_percent_delta": 1.6,
+            "memory_available_gb_delta": 0.0,
+            "memory_used_gb_delta": 0.0,
+            "memory_percent_delta": 0.0
+          },
+          "resource_cost": {
+            "memory_used_gb_increase": 0.0,
+            "memory_available_gb_decrease": -0.0,
+            "cpu_percent_increase": 1.6,
+            "memory_percent_increase": 0.0,
+            "cpu_percent_peak_during": 21.2,
+            "memory_used_gb_peak_during": 12.58,
+            "memory_available_gb_min_during": 1.15,
+            "memory_percent_peak_during": 91.6
+          },
+          "host_during": {
+            "available": true,
+            "sample_count": 15,
+            "cpu_percent_peak": 21.2,
+            "cpu_percent_avg": 14.71,
+            "memory_used_gb_peak": 12.58,
+            "memory_used_gb_avg": 12.57,
+            "memory_available_gb_min": 1.15,
+            "memory_percent_peak": 91.6
+          }
+        },
+        {
+          "concurrency": 2,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416"
+          ],
+          "wall_ms": 4736.76,
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 678.73,
+            "p95_ms": 755.62,
+            "mean_ms": 681.4,
+            "min_ms": 611.4,
+            "max_ms": 760.54
+          },
+          "errors": 0,
+          "host_before": {
+            "collected_at": "2026-06-24T07:59:28.461842+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.16,
+            "memory_used_gb": 12.56,
+            "memory_percent": 91.5,
+            "cpu_percent": 10.4
+          },
+          "host_after": {
+            "collected_at": "2026-06-24T07:59:32.697457+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.17,
+            "memory_used_gb": 12.55,
+            "memory_percent": 91.4,
+            "cpu_percent": 24.9
+          },
+          "host_delta": {
+            "available": true,
+            "cpu_percent_delta": 14.5,
+            "memory_available_gb_delta": 0.01,
+            "memory_used_gb_delta": -0.01,
+            "memory_percent_delta": -0.1
+          },
+          "resource_cost": {
+            "memory_used_gb_increase": -0.01,
+            "memory_available_gb_decrease": -0.01,
+            "cpu_percent_increase": 14.5,
+            "memory_percent_increase": -0.1,
+            "cpu_percent_peak_during": 28.9,
+            "memory_used_gb_peak_during": 12.59,
+            "memory_available_gb_min_during": 1.13,
+            "memory_percent_peak_during": 91.7
+          },
+          "host_during": {
+            "available": true,
+            "sample_count": 15,
+            "cpu_percent_peak": 28.9,
+            "cpu_percent_avg": 22.29,
+            "memory_used_gb_peak": 12.59,
+            "memory_used_gb_avg": 12.58,
+            "memory_available_gb_min": 1.13,
+            "memory_percent_peak": 91.7
+          }
+        },
+        {
+          "concurrency": 4,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416",
+            "127.0.0.1:16448",
+            "127.0.0.1:16480"
+          ],
+          "wall_ms": 5278.95,
+          "latency_ms": {
+            "count": 20,
+            "p50_ms": 728.04,
+            "p95_ms": 856.41,
+            "mean_ms": 753.86,
+            "min_ms": 685.6,
+            "max_ms": 871.31
+          },
+          "errors": 0,
+          "host_before": {
+            "collected_at": "2026-06-24T07:59:33.198940+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.34,
+            "memory_used_gb": 12.38,
+            "memory_percent": 90.2,
+            "cpu_percent": 9.4
+          },
+          "host_after": {
+            "collected_at": "2026-06-24T07:59:37.976775+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.56,
+            "memory_used_gb": 12.16,
+            "memory_percent": 88.6,
+            "cpu_percent": 12.8
+          },
+          "host_delta": {
+            "available": true,
+            "cpu_percent_delta": 3.4,
+            "memory_available_gb_delta": 0.22,
+            "memory_used_gb_delta": -0.22,
+            "memory_percent_delta": -1.6
+          },
+          "resource_cost": {
+            "memory_used_gb_increase": -0.22,
+            "memory_available_gb_decrease": -0.22,
+            "cpu_percent_increase": 3.4,
+            "memory_percent_increase": -1.6,
+            "cpu_percent_peak_during": 57.8,
+            "memory_used_gb_peak_during": 12.38,
+            "memory_available_gb_min_during": 1.34,
+            "memory_percent_peak_during": 90.2
+          },
+          "host_during": {
+            "available": true,
+            "sample_count": 18,
+            "cpu_percent_peak": 57.8,
+            "cpu_percent_avg": 39.06,
+            "memory_used_gb_peak": 12.38,
+            "memory_used_gb_avg": 12.22,
+            "memory_available_gb_min": 1.34,
+            "memory_percent_peak": 90.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "E1-2",
+      "name": "ocr_concurrency",
+      "skipped": false,
+      "label": "screencap_ocr",
+      "levels": [
+        {
+          "concurrency": 1,
+          "rounds": 3,
+          "devices_used": [
+            "127.0.0.1:16384"
+          ],
+          "wall_ms": 13640.26,
+          "latency_ms": {
+            "count": 3,
+            "p50_ms": 3455.84,
+            "p95_ms": 5581.32,
+            "mean_ms": 4211.88,
+            "min_ms": 3362.3,
+            "max_ms": 5817.49
+          },
+          "errors": 0,
+          "host_before": {
+            "collected_at": "2026-06-24T07:59:38.478255+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.56,
+            "memory_used_gb": 12.16,
+            "memory_percent": 88.6,
+            "cpu_percent": 10.7
+          },
+          "host_after": {
+            "collected_at": "2026-06-24T07:59:51.618136+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.44,
+            "memory_used_gb": 12.28,
+            "memory_percent": 89.5,
+            "cpu_percent": 7.2
+          },
+          "host_delta": {
+            "available": true,
+            "cpu_percent_delta": -3.5,
+            "memory_available_gb_delta": -0.12,
+            "memory_used_gb_delta": 0.12,
+            "memory_percent_delta": 0.9
+          },
+          "resource_cost": {
+            "memory_used_gb_increase": 0.12,
+            "memory_available_gb_decrease": 0.12,
+            "cpu_percent_increase": -3.5,
+            "memory_percent_increase": 0.9,
+            "cpu_percent_peak_during": 100.0,
+            "memory_used_gb_peak_during": 12.49,
+            "memory_available_gb_min_during": 1.24,
+            "memory_percent_peak_during": 91.0
+          },
+          "host_during": {
+            "available": true,
+            "sample_count": 50,
+            "cpu_percent_peak": 100.0,
+            "cpu_percent_avg": 57.71,
+            "memory_used_gb_peak": 12.49,
+            "memory_used_gb_avg": 12.31,
+            "memory_available_gb_min": 1.24,
+            "memory_percent_peak": 91.0
+          }
+        },
+        {
+          "concurrency": 2,
+          "rounds": 3,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416"
+          ],
+          "wall_ms": 20342.45,
+          "latency_ms": {
+            "count": 6,
+            "p50_ms": 6380.49,
+            "p95_ms": 6501.92,
+            "mean_ms": 6336.77,
+            "min_ms": 6018.5,
+            "max_ms": 6529.72
+          },
+          "errors": 0,
+          "host_before": {
+            "collected_at": "2026-06-24T07:59:52.118662+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.44,
+            "memory_used_gb": 12.29,
+            "memory_percent": 89.5,
+            "cpu_percent": 7.4
+          },
+          "host_after": {
+            "collected_at": "2026-06-24T08:00:11.960911+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.43,
+            "memory_used_gb": 12.3,
+            "memory_percent": 89.6,
+            "cpu_percent": 6.4
+          },
+          "host_delta": {
+            "available": true,
+            "cpu_percent_delta": -1.0,
+            "memory_available_gb_delta": -0.01,
+            "memory_used_gb_delta": 0.01,
+            "memory_percent_delta": 0.1
+          },
+          "resource_cost": {
+            "memory_used_gb_increase": 0.01,
+            "memory_available_gb_decrease": 0.01,
+            "cpu_percent_increase": -1.0,
+            "memory_percent_increase": 0.1,
+            "cpu_percent_peak_during": 100.0,
+            "memory_used_gb_peak_during": 12.6,
+            "memory_available_gb_min_during": 1.13,
+            "memory_percent_peak_during": 91.8
+          },
+          "host_during": {
+            "available": true,
+            "sample_count": 48,
+            "cpu_percent_peak": 100.0,
+            "cpu_percent_avg": 75.74,
+            "memory_used_gb_peak": 12.6,
+            "memory_used_gb_avg": 12.41,
+            "memory_available_gb_min": 1.13,
+            "memory_percent_peak": 91.8
+          }
+        },
+        {
+          "concurrency": 4,
+          "rounds": 3,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416",
+            "127.0.0.1:16448",
+            "127.0.0.1:16480"
+          ],
+          "wall_ms": 38112.03,
+          "latency_ms": {
+            "count": 12,
+            "p50_ms": 10869.11,
+            "p95_ms": 13118.55,
+            "mean_ms": 11163.83,
+            "min_ms": 8976.14,
+            "max_ms": 13118.61
+          },
+          "errors": 0,
+          "host_before": {
+            "collected_at": "2026-06-24T08:00:12.461408+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.43,
+            "memory_used_gb": 12.29,
+            "memory_percent": 89.6,
+            "cpu_percent": 8.6
+          },
+          "host_after": {
+            "collected_at": "2026-06-24T08:00:50.071919+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.95,
+            "memory_used_gb": 11.77,
+            "memory_percent": 85.8,
+            "cpu_percent": 9.8
+          },
+          "host_delta": {
+            "available": true,
+            "cpu_percent_delta": 1.2,
+            "memory_available_gb_delta": 0.52,
+            "memory_used_gb_delta": -0.52,
+            "memory_percent_delta": -3.8
+          },
+          "resource_cost": {
+            "memory_used_gb_increase": -0.52,
+            "memory_available_gb_decrease": -0.52,
+            "cpu_percent_increase": 1.2,
+            "memory_percent_increase": -3.8,
+            "cpu_percent_peak_during": 100.0,
+            "memory_used_gb_peak_during": 12.83,
+            "memory_available_gb_min_during": 0.89,
+            "memory_percent_peak_during": 93.5
+          },
+          "host_during": {
+            "available": true,
+            "sample_count": 68,
+            "cpu_percent_peak": 100.0,
+            "cpu_percent_avg": 80.47,
+            "memory_used_gb_peak": 12.83,
+            "memory_used_gb_avg": 12.32,
+            "memory_available_gb_min": 0.89,
+            "memory_percent_peak": 93.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "E1-dry",
+      "name": "dry_run_repeat",
+      "repeat": 5,
+      "latency_ms": {
+        "count": 5,
+        "p50_ms": 0.55,
+        "p95_ms": 0.84,
+        "mean_ms": 0.65,
+        "min_ms": 0.5,
+        "max_ms": 0.85
+      }
+    },
+    {
+      "id": "E1-3",
+      "name": "appium_serial_warmup",
+      "ok": true,
+      "partial_ok": false,
+      "success_count": 4,
+      "device_count": 4,
+      "devices": [
+        {
+          "device_id": "127.0.0.1:16384",
+          "label": "mumu-0",
+          "appium_port": 4723,
+          "system_port": 8200,
+          "ok": true,
+          "elapsed_ms": 5761.81
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "label": "mumu-1",
+          "appium_port": 4723,
+          "system_port": 8201,
+          "ok": true,
+          "elapsed_ms": 3619.41
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "label": "mumu-2",
+          "appium_port": 4723,
+          "system_port": 8202,
+          "ok": true,
+          "elapsed_ms": 3503.76
+        },
+        {
+          "device_id": "127.0.0.1:16480",
+          "label": "mumu-3",
+          "appium_port": 4723,
+          "system_port": 8203,
+          "ok": true,
+          "elapsed_ms": 3588.14
+        }
+      ],
+      "elapsed_ms": 17477.42,
+      "timeout_sec": 45,
+      "dual_appium_server": false,
+      "shared_appium_port": 4723,
+      "note": "single shared Appium server",
+      "host_before": {
+        "collected_at": "2026-06-24T08:00:50.577034+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.95,
+        "memory_used_gb": 11.77,
+        "memory_percent": 85.8,
+        "cpu_percent": 12.1
+      },
+      "host_after": {
+        "collected_at": "2026-06-24T08:01:07.552735+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.14,
+        "memory_used_gb": 12.59,
+        "memory_percent": 91.7,
+        "cpu_percent": 15.1
+      },
+      "host_delta": {
+        "available": true,
+        "cpu_percent_delta": 3.0,
+        "memory_available_gb_delta": -0.81,
+        "memory_used_gb_delta": 0.82,
+        "memory_percent_delta": 5.9
+      },
+      "resource_cost": {
+        "memory_used_gb_increase": 0.82,
+        "memory_available_gb_decrease": 0.81,
+        "cpu_percent_increase": 3.0,
+        "memory_percent_increase": 5.9,
+        "cpu_percent_peak_during": 51.1,
+        "memory_used_gb_peak_during": 12.59,
+        "memory_available_gb_min_during": 1.13,
+        "memory_percent_peak_during": 91.7
+      },
+      "host_during": {
+        "available": true,
+        "sample_count": 66,
+        "cpu_percent_peak": 51.1,
+        "cpu_percent_avg": 24.43,
+        "memory_used_gb_peak": 12.59,
+        "memory_used_gb_avg": 12.21,
+        "memory_available_gb_min": 1.13,
+        "memory_percent_peak": 91.7
+      }
+    },
+    {
+      "id": "E1-1",
+      "name": "startup_verify_execute_plan_lite",
+      "ok": true,
+      "partial_ok": false,
+      "success_count": 4,
+      "device_count": 4,
+      "elapsed_ms": 44337.1,
+      "device_limit": 0,
+      "timeout_sec": 180,
+      "short_timeouts": true,
+      "lite_rpa": true,
+      "flow_note": "仅打开同城游大厅，不进入搜索/选模式（实验专用）",
+      "verify_config_used": "C:\\Users\\ctwl\\AppData\\Local\\Temp\\tmp2m8kbvos_benchmark_verify.json",
+      "reports": [
+        {
+          "device_id": "127.0.0.1:16448",
+          "label": "mumu-2",
+          "ok": true,
+          "flow": "lite_open_tongcheng_only",
+          "error": "",
+          "activity": ".ui.SplashActivity"
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "label": "mumu-1",
+          "ok": true,
+          "flow": "lite_open_tongcheng_only",
+          "error": "",
+          "activity": ".ui.SplashActivity"
+        },
+        {
+          "device_id": "127.0.0.1:16480",
+          "label": "mumu-3",
+          "ok": true,
+          "flow": "lite_open_tongcheng_only",
+          "error": "",
+          "activity": ".ui.SplashActivity"
+        },
+        {
+          "device_id": "127.0.0.1:16384",
+          "label": "mumu-0",
+          "ok": true,
+          "flow": "lite_open_tongcheng_only",
+          "error": "",
+          "activity": ".ui.SplashActivity"
+        }
+      ],
+      "host_before": {
+        "collected_at": "2026-06-24T08:01:08.058087+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.14,
+        "memory_used_gb": 12.59,
+        "memory_percent": 91.7,
+        "cpu_percent": 11.8
+      },
+      "host_after": {
+        "collected_at": "2026-06-24T08:01:51.884914+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.65,
+        "memory_used_gb": 12.08,
+        "memory_percent": 88.0,
+        "cpu_percent": 98.7
+      },
+      "host_delta": {
+        "available": true,
+        "cpu_percent_delta": 86.9,
+        "memory_available_gb_delta": 0.51,
+        "memory_used_gb_delta": -0.51,
+        "memory_percent_delta": -3.7
+      },
+      "resource_cost": {
+        "memory_used_gb_increase": -0.51,
+        "memory_available_gb_decrease": -0.51,
+        "cpu_percent_increase": 86.9,
+        "memory_percent_increase": -3.7,
+        "cpu_percent_peak_during": 100.0,
+        "memory_used_gb_peak_during": 13.17,
+        "memory_available_gb_min_during": 0.55,
+        "memory_percent_peak_during": 96.0
+      },
+      "host_during": {
+        "available": true,
+        "sample_count": 97,
+        "cpu_percent_peak": 100.0,
+        "cpu_percent_avg": 89.7,
+        "memory_used_gb_peak": 13.17,
+        "memory_used_gb_avg": 12.75,
+        "memory_available_gb_min": 0.55,
+        "memory_percent_peak": 96.0
+      }
+    },
+    {
+      "id": "E2-docker",
+      "name": "docker_worker_scale",
+      "enabled": true,
+      "compose_file": "D:\\EdgeCloudEngine-Lite\\startup_verify\\docker\\docker-compose.worker.yml",
+      "adb_target": "host.docker.internal:5037",
+      "replica_levels_planned": [
+        1,
+        2,
+        4
+      ],
+      "scale_levels": [],
+      "docker_daemon_ok": false,
+      "skipped": true,
+      "reason": "docker daemon not running",
+      "docker_daemon_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+      "recommendation_zh": "请启动 Docker Desktop 后执行: python -m startup_verify.benchmark --phase e2"
+    }
+  ],
+  "summary": {
+    "experiment_count": 15,
+    "host_suite_delta": {
+      "available": true,
+      "cpu_percent_delta": 87.5,
+      "memory_available_gb_delta": 0.43,
+      "memory_used_gb_delta": -0.44,
+      "memory_percent_delta": -3.2
+    },
+    "matched_device_count": 4,
+    "configured_device_count": 4,
+    "screencap_concurrency_p95_ms": {
+      "1": 720.62,
+      "2": 755.62,
+      "4": 856.41
+    },
+    "ocr_concurrency_p95_ms": {
+      "1": 5581.32,
+      "2": 6501.92,
+      "4": 13118.55
+    },
+    "host_delta_by_experiment": {
+      "E0-1-host": {
+        "available": true,
+        "cpu_percent_delta": -3.7,
+        "memory_available_gb_delta": 0.0,
+        "memory_used_gb_delta": 0.0,
+        "memory_percent_delta": 0.0
+      },
+      "E1-4": {
+        "available": true,
+        "cpu_percent_delta": -2.2,
+        "memory_available_gb_delta": -0.02,
+        "memory_used_gb_delta": 0.02,
+        "memory_percent_delta": 0.1
+      },
+      "E1-3": {
+        "available": true,
+        "cpu_percent_delta": 3.0,
+        "memory_available_gb_delta": -0.81,
+        "memory_used_gb_delta": 0.82,
+        "memory_percent_delta": 5.9
+      },
+      "E1-1": {
+        "available": true,
+        "cpu_percent_delta": 86.9,
+        "memory_available_gb_delta": 0.51,
+        "memory_used_gb_delta": -0.51,
+        "memory_percent_delta": -3.7
+      }
+    },
+    "resource_analysis": {
+      "concurrency_resource_matrix": [
+        {
+          "workload": "screencap",
+          "concurrency": 1,
+          "latency_p95_ms": 720.62,
+          "wall_ms": 4542.74,
+          "memory_used_gb_delta": 0.0,
+          "cpu_percent_peak": 21.2,
+          "cpu_percent_avg": 14.71,
+          "memory_used_gb_peak": 12.58,
+          "memory_available_gb_min": 1.15,
+          "memory_percent_peak": 91.6,
+          "net_resource_cost": {
+            "available": true,
+            "idle_cpu_percent_avg": 9.97,
+            "idle_memory_used_gb_avg": 12.51,
+            "cpu_net": {
+              "peak_net": 11.23
+            },
+            "memory_used_gb_peak_net": 0.07,
+            "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+          },
+          "errors": 0
+        },
+        {
+          "workload": "screencap",
+          "concurrency": 2,
+          "latency_p95_ms": 755.62,
+          "wall_ms": 4736.76,
+          "memory_used_gb_delta": -0.01,
+          "cpu_percent_peak": 28.9,
+          "cpu_percent_avg": 22.29,
+          "memory_used_gb_peak": 12.59,
+          "memory_available_gb_min": 1.13,
+          "memory_percent_peak": 91.7,
+          "net_resource_cost": {
+            "available": true,
+            "idle_cpu_percent_avg": 9.97,
+            "idle_memory_used_gb_avg": 12.51,
+            "cpu_net": {
+              "peak_net": 18.93
+            },
+            "memory_used_gb_peak_net": 0.08,
+            "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+          },
+          "errors": 0
+        },
+        {
+          "workload": "screencap",
+          "concurrency": 4,
+          "latency_p95_ms": 856.41,
+          "wall_ms": 5278.95,
+          "memory_used_gb_delta": -0.22,
+          "cpu_percent_peak": 57.8,
+          "cpu_percent_avg": 39.06,
+          "memory_used_gb_peak": 12.38,
+          "memory_available_gb_min": 1.34,
+          "memory_percent_peak": 90.2,
+          "net_resource_cost": {
+            "available": true,
+            "idle_cpu_percent_avg": 9.97,
+            "idle_memory_used_gb_avg": 12.51,
+            "cpu_net": {
+              "peak_net": 47.83
+            },
+            "memory_used_gb_peak_net": 0.0,
+            "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+          },
+          "errors": 0
+        },
+        {
+          "workload": "screencap_ocr",
+          "concurrency": 1,
+          "latency_p95_ms": 5581.32,
+          "wall_ms": 13640.26,
+          "memory_used_gb_delta": 0.12,
+          "cpu_percent_peak": 100.0,
+          "cpu_percent_avg": 57.71,
+          "memory_used_gb_peak": 12.49,
+          "memory_available_gb_min": 1.24,
+          "memory_percent_peak": 91.0,
+          "net_resource_cost": {
+            "available": true,
+            "idle_cpu_percent_avg": 9.97,
+            "idle_memory_used_gb_avg": 12.51,
+            "cpu_net": {
+              "peak_net": 90.03
+            },
+            "memory_used_gb_peak_net": 0.0,
+            "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+          },
+          "errors": 0
+        },
+        {
+          "workload": "screencap_ocr",
+          "concurrency": 2,
+          "latency_p95_ms": 6501.92,
+          "wall_ms": 20342.45,
+          "memory_used_gb_delta": 0.01,
+          "cpu_percent_peak": 100.0,
+          "cpu_percent_avg": 75.74,
+          "memory_used_gb_peak": 12.6,
+          "memory_available_gb_min": 1.13,
+          "memory_percent_peak": 91.8,
+          "net_resource_cost": {
+            "available": true,
+            "idle_cpu_percent_avg": 9.97,
+            "idle_memory_used_gb_avg": 12.51,
+            "cpu_net": {
+              "peak_net": 90.03
+            },
+            "memory_used_gb_peak_net": 0.09,
+            "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+          },
+          "errors": 0
+        },
+        {
+          "workload": "screencap_ocr",
+          "concurrency": 4,
+          "latency_p95_ms": 13118.55,
+          "wall_ms": 38112.03,
+          "memory_used_gb_delta": -0.52,
+          "cpu_percent_peak": 100.0,
+          "cpu_percent_avg": 80.47,
+          "memory_used_gb_peak": 12.83,
+          "memory_available_gb_min": 0.89,
+          "memory_percent_peak": 93.5,
+          "net_resource_cost": {
+            "available": true,
+            "idle_cpu_percent_avg": 9.97,
+            "idle_memory_used_gb_avg": 12.51,
+            "cpu_net": {
+              "peak_net": 90.03
+            },
+            "memory_used_gb_peak_net": 0.32,
+            "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+          },
+          "errors": 0
+        }
+      ],
+      "container_worker_scale": [],
+      "capacity_estimate": {
+        "memory_total_gb": 13.73,
+        "memory_available_at_start_gb": 1.17,
+        "min_memory_available_gb_target": 2.0,
+        "max_memory_percent_target": 90,
+        "incremental_memory_per_device_gb_ocr_c1": 0.01,
+        "estimated_extra_devices_by_memory": 0,
+        "hottest_workload": "screencap_ocr",
+        "hottest_concurrency": 1,
+        "cpu_percent_peak_observed": 100.0,
+        "bottlenecks": [
+          "memory_headroom_low_at_start",
+          "memory_percent_peak>=90_at_screencap_c1",
+          "memory_percent_peak>=90_at_screencap_c2",
+          "memory_percent_peak>=90_at_screencap_c4",
+          "memory_percent_peak>=90_at_screencap_ocr_c1",
+          "cpu_peak>=85_at_screencap_ocr_c1",
+          "memory_percent_peak>=90_at_screencap_ocr_c2",
+          "cpu_peak>=85_at_screencap_ocr_c2",
+          "memory_percent_peak>=90_at_screencap_ocr_c4",
+          "cpu_peak>=85_at_screencap_ocr_c4"
+        ],
+        "primary_bottleneck": "memory_headroom_low_at_start"
+      }
+    },
+    "primary_resource_bottleneck": "memory_headroom_low_at_start",
+    "performance_vs_resources": [
+      {
+        "workload": "screencap",
+        "concurrency": 1,
+        "latency_p95_ms": 720.62,
+        "cpu_percent_peak": 21.2,
+        "memory_used_gb_peak": 12.58
+      },
+      {
+        "workload": "screencap",
+        "concurrency": 2,
+        "latency_p95_ms": 755.62,
+        "cpu_percent_peak": 28.9,
+        "memory_used_gb_peak": 12.59
+      },
+      {
+        "workload": "screencap",
+        "concurrency": 4,
+        "latency_p95_ms": 856.41,
+        "cpu_percent_peak": 57.8,
+        "memory_used_gb_peak": 12.38
+      },
+      {
+        "workload": "screencap_ocr",
+        "concurrency": 1,
+        "latency_p95_ms": 5581.32,
+        "cpu_percent_peak": 100.0,
+        "memory_used_gb_peak": 12.49
+      },
+      {
+        "workload": "screencap_ocr",
+        "concurrency": 2,
+        "latency_p95_ms": 6501.92,
+        "cpu_percent_peak": 100.0,
+        "memory_used_gb_peak": 12.6
+      },
+      {
+        "workload": "screencap_ocr",
+        "concurrency": 4,
+        "latency_p95_ms": 13118.55,
+        "cpu_percent_peak": 100.0,
+        "memory_used_gb_peak": 12.83
+      }
+    ]
+  },
+  "isolation": {
+    "duration_sec": 20.0,
+    "max_background_cpu_percent": 20.0,
+    "host_at_idle_end": {
+      "collected_at": "2026-06-24T07:58:44.645921+00:00",
+      "platform": "Windows-11-10.0.26100-SP0",
+      "python": "3.12.4",
+      "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+      "machine": "AMD64",
+      "cpu_count_logical": 16,
+      "cpu_count_physical": 8,
+      "memory_total_gb": 13.73,
+      "memory_available_gb": 1.17,
+      "memory_used_gb": 12.56,
+      "memory_percent": 91.5,
+      "cpu_percent": 10.8
+    },
+    "idle_during": {
+      "available": true,
+      "sample_count": 80,
+      "cpu_percent_peak": 19.4,
+      "cpu_percent_avg": 9.97,
+      "memory_used_gb_peak": 12.55,
+      "memory_used_gb_avg": 12.51,
+      "memory_available_gb_min": 1.18,
+      "memory_percent_peak": 91.4
+    },
+    "host_too_noisy": false
+  },
+  "host_end": {
+    "collected_at": "2026-06-24T08:01:52.398416+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 1.6,
+    "memory_used_gb": 12.12,
+    "memory_percent": 88.3,
+    "cpu_percent": 98.1
+  },
+  "host_suite_delta": {
+    "available": true,
+    "cpu_percent_delta": 87.5,
+    "memory_available_gb_delta": 0.43,
+    "memory_used_gb_delta": -0.44,
+    "memory_percent_delta": -3.2
+  },
+  "resource_analysis": {
+    "purpose_zh": "容器数量与性能调研的核心维度：宿主机 CPU/内存损耗与并发/容器副本关系",
+    "resource_limits": {
+      "min_memory_available_gb": 2.0,
+      "max_memory_percent": 90,
+      "max_cpu_percent_sustained": 85,
+      "host_sample_interval_sec": 0.25
+    },
+    "isolation_idle": {
+      "duration_sec": 20.0,
+      "max_background_cpu_percent": 20.0,
+      "host_at_idle_end": {
+        "collected_at": "2026-06-24T07:58:44.645921+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.17,
+        "memory_used_gb": 12.56,
+        "memory_percent": 91.5,
+        "cpu_percent": 10.8
+      },
+      "idle_during": {
+        "available": true,
+        "sample_count": 80,
+        "cpu_percent_peak": 19.4,
+        "cpu_percent_avg": 9.97,
+        "memory_used_gb_peak": 12.55,
+        "memory_used_gb_avg": 12.51,
+        "memory_available_gb_min": 1.18,
+        "memory_percent_peak": 91.4
+      },
+      "host_too_noisy": false
+    },
+    "baseline_host": {
+      "collected_at": "2026-06-24T07:58:45.226710+00:00",
+      "platform": "Windows-11-10.0.26100-SP0",
+      "python": "3.12.4",
+      "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+      "machine": "AMD64",
+      "cpu_count_logical": 16,
+      "cpu_count_physical": 8,
+      "memory_total_gb": 13.73,
+      "memory_available_gb": 1.17,
+      "memory_used_gb": 12.56,
+      "memory_percent": 91.5,
+      "cpu_percent": 10.6
+    },
+    "suite_host_delta": {
+      "available": true,
+      "cpu_percent_delta": 87.5,
+      "memory_available_gb_delta": 0.43,
+      "memory_used_gb_delta": -0.44,
+      "memory_percent_delta": -3.2
+    },
+    "concurrency_resource_matrix": [
+      {
+        "workload": "screencap",
+        "concurrency": 1,
+        "latency_p95_ms": 720.62,
+        "wall_ms": 4542.74,
+        "memory_used_gb_delta": 0.0,
+        "cpu_percent_peak": 21.2,
+        "cpu_percent_avg": 14.71,
+        "memory_used_gb_peak": 12.58,
+        "memory_available_gb_min": 1.15,
+        "memory_percent_peak": 91.6,
+        "net_resource_cost": {
+          "available": true,
+          "idle_cpu_percent_avg": 9.97,
+          "idle_memory_used_gb_avg": 12.51,
+          "cpu_net": {
+            "peak_net": 11.23
+          },
+          "memory_used_gb_peak_net": 0.07,
+          "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+        },
+        "errors": 0
+      },
+      {
+        "workload": "screencap",
+        "concurrency": 2,
+        "latency_p95_ms": 755.62,
+        "wall_ms": 4736.76,
+        "memory_used_gb_delta": -0.01,
+        "cpu_percent_peak": 28.9,
+        "cpu_percent_avg": 22.29,
+        "memory_used_gb_peak": 12.59,
+        "memory_available_gb_min": 1.13,
+        "memory_percent_peak": 91.7,
+        "net_resource_cost": {
+          "available": true,
+          "idle_cpu_percent_avg": 9.97,
+          "idle_memory_used_gb_avg": 12.51,
+          "cpu_net": {
+            "peak_net": 18.93
+          },
+          "memory_used_gb_peak_net": 0.08,
+          "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+        },
+        "errors": 0
+      },
+      {
+        "workload": "screencap",
+        "concurrency": 4,
+        "latency_p95_ms": 856.41,
+        "wall_ms": 5278.95,
+        "memory_used_gb_delta": -0.22,
+        "cpu_percent_peak": 57.8,
+        "cpu_percent_avg": 39.06,
+        "memory_used_gb_peak": 12.38,
+        "memory_available_gb_min": 1.34,
+        "memory_percent_peak": 90.2,
+        "net_resource_cost": {
+          "available": true,
+          "idle_cpu_percent_avg": 9.97,
+          "idle_memory_used_gb_avg": 12.51,
+          "cpu_net": {
+            "peak_net": 47.83
+          },
+          "memory_used_gb_peak_net": 0.0,
+          "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+        },
+        "errors": 0
+      },
+      {
+        "workload": "screencap_ocr",
+        "concurrency": 1,
+        "latency_p95_ms": 5581.32,
+        "wall_ms": 13640.26,
+        "memory_used_gb_delta": 0.12,
+        "cpu_percent_peak": 100.0,
+        "cpu_percent_avg": 57.71,
+        "memory_used_gb_peak": 12.49,
+        "memory_available_gb_min": 1.24,
+        "memory_percent_peak": 91.0,
+        "net_resource_cost": {
+          "available": true,
+          "idle_cpu_percent_avg": 9.97,
+          "idle_memory_used_gb_avg": 12.51,
+          "cpu_net": {
+            "peak_net": 90.03
+          },
+          "memory_used_gb_peak_net": 0.0,
+          "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+        },
+        "errors": 0
+      },
+      {
+        "workload": "screencap_ocr",
+        "concurrency": 2,
+        "latency_p95_ms": 6501.92,
+        "wall_ms": 20342.45,
+        "memory_used_gb_delta": 0.01,
+        "cpu_percent_peak": 100.0,
+        "cpu_percent_avg": 75.74,
+        "memory_used_gb_peak": 12.6,
+        "memory_available_gb_min": 1.13,
+        "memory_percent_peak": 91.8,
+        "net_resource_cost": {
+          "available": true,
+          "idle_cpu_percent_avg": 9.97,
+          "idle_memory_used_gb_avg": 12.51,
+          "cpu_net": {
+            "peak_net": 90.03
+          },
+          "memory_used_gb_peak_net": 0.09,
+          "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+        },
+        "errors": 0
+      },
+      {
+        "workload": "screencap_ocr",
+        "concurrency": 4,
+        "latency_p95_ms": 13118.55,
+        "wall_ms": 38112.03,
+        "memory_used_gb_delta": -0.52,
+        "cpu_percent_peak": 100.0,
+        "cpu_percent_avg": 80.47,
+        "memory_used_gb_peak": 12.83,
+        "memory_available_gb_min": 0.89,
+        "memory_percent_peak": 93.5,
+        "net_resource_cost": {
+          "available": true,
+          "idle_cpu_percent_avg": 9.97,
+          "idle_memory_used_gb_avg": 12.51,
+          "cpu_net": {
+            "peak_net": 90.03
+          },
+          "memory_used_gb_peak_net": 0.32,
+          "method_zh": "净损耗 = 实验期间峰值 − 同长度空闲基线（削弱本机无关服务影响）"
+        },
+        "errors": 0
+      }
+    ],
+    "container_worker_scale": [],
+    "per_experiment_resources": [
+      {
+        "id": "E0-1-host",
+        "name": "adb_connect_host_resources",
+        "resource_cost": {
+          "memory_used_gb_increase": 0.0,
+          "memory_available_gb_decrease": -0.0,
+          "cpu_percent_increase": -3.7,
+          "memory_percent_increase": 0.0
+        },
+        "host_delta": {
+          "available": true,
+          "cpu_percent_delta": -3.7,
+          "memory_available_gb_delta": 0.0,
+          "memory_used_gb_delta": 0.0,
+          "memory_percent_delta": 0.0
+        },
+        "host_during": null
+      },
+      {
+        "id": "E1-4",
+        "name": "adb_screencap_serial",
+        "resource_cost": {
+          "memory_used_gb_increase": 0.02,
+          "memory_available_gb_decrease": 0.02,
+          "cpu_percent_increase": -2.2,
+          "memory_percent_increase": 0.1,
+          "cpu_percent_peak_during": 35.2,
+          "memory_used_gb_peak_during": 12.58,
+          "memory_available_gb_min_during": 1.14,
+          "memory_percent_peak_during": 91.7
+        },
+        "host_delta": {
+          "available": true,
+          "cpu_percent_delta": -2.2,
+          "memory_available_gb_delta": -0.02,
+          "memory_used_gb_delta": 0.02,
+          "memory_percent_delta": 0.1
+        },
+        "host_during": {
+          "available": true,
+          "sample_count": 102,
+          "cpu_percent_peak": 35.2,
+          "cpu_percent_avg": 19.48,
+          "memory_used_gb_peak": 12.58,
+          "memory_used_gb_avg": 12.56,
+          "memory_available_gb_min": 1.14,
+          "memory_percent_peak": 91.7
+        }
+      },
+      {
+        "id": "E1-3",
+        "name": "appium_serial_warmup",
+        "resource_cost": {
+          "memory_used_gb_increase": 0.82,
+          "memory_available_gb_decrease": 0.81,
+          "cpu_percent_increase": 3.0,
+          "memory_percent_increase": 5.9,
+          "cpu_percent_peak_during": 51.1,
+          "memory_used_gb_peak_during": 12.59,
+          "memory_available_gb_min_during": 1.13,
+          "memory_percent_peak_during": 91.7
+        },
+        "host_delta": {
+          "available": true,
+          "cpu_percent_delta": 3.0,
+          "memory_available_gb_delta": -0.81,
+          "memory_used_gb_delta": 0.82,
+          "memory_percent_delta": 5.9
+        },
+        "host_during": {
+          "available": true,
+          "sample_count": 66,
+          "cpu_percent_peak": 51.1,
+          "cpu_percent_avg": 24.43,
+          "memory_used_gb_peak": 12.59,
+          "memory_used_gb_avg": 12.21,
+          "memory_available_gb_min": 1.13,
+          "memory_percent_peak": 91.7
+        }
+      },
+      {
+        "id": "E1-1",
+        "name": "startup_verify_execute_plan_lite",
+        "resource_cost": {
+          "memory_used_gb_increase": -0.51,
+          "memory_available_gb_decrease": -0.51,
+          "cpu_percent_increase": 86.9,
+          "memory_percent_increase": -3.7,
+          "cpu_percent_peak_during": 100.0,
+          "memory_used_gb_peak_during": 13.17,
+          "memory_available_gb_min_during": 0.55,
+          "memory_percent_peak_during": 96.0
+        },
+        "host_delta": {
+          "available": true,
+          "cpu_percent_delta": 86.9,
+          "memory_available_gb_delta": 0.51,
+          "memory_used_gb_delta": -0.51,
+          "memory_percent_delta": -3.7
+        },
+        "host_during": {
+          "available": true,
+          "sample_count": 97,
+          "cpu_percent_peak": 100.0,
+          "cpu_percent_avg": 89.7,
+          "memory_used_gb_peak": 13.17,
+          "memory_used_gb_avg": 12.75,
+          "memory_available_gb_min": 0.55,
+          "memory_percent_peak": 96.0
+        }
+      }
+    ],
+    "capacity_estimate": {
+      "memory_total_gb": 13.73,
+      "memory_available_at_start_gb": 1.17,
+      "min_memory_available_gb_target": 2.0,
+      "max_memory_percent_target": 90,
+      "incremental_memory_per_device_gb_ocr_c1": 0.01,
+      "estimated_extra_devices_by_memory": 0,
+      "hottest_workload": "screencap_ocr",
+      "hottest_concurrency": 1,
+      "cpu_percent_peak_observed": 100.0,
+      "bottlenecks": [
+        "memory_headroom_low_at_start",
+        "memory_percent_peak>=90_at_screencap_c1",
+        "memory_percent_peak>=90_at_screencap_c2",
+        "memory_percent_peak>=90_at_screencap_c4",
+        "memory_percent_peak>=90_at_screencap_ocr_c1",
+        "cpu_peak>=85_at_screencap_ocr_c1",
+        "memory_percent_peak>=90_at_screencap_ocr_c2",
+        "cpu_peak>=85_at_screencap_ocr_c2",
+        "memory_percent_peak>=90_at_screencap_ocr_c4",
+        "cpu_peak>=85_at_screencap_ocr_c4"
+      ],
+      "primary_bottleneck": "memory_headroom_low_at_start"
+    }
+  },
+  "benchmark_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\benchmark_config.json"
+}

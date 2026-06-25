@@ -1,0 +1,31 @@
+# 实验 Worker 容器：连接宿主机 adb server，不容器化 Android 模拟器本身。
+# 使用前在宿主机启动 adb server 与 MuMu，并 adb connect 各端口。
+#
+# 启动:
+#   docker compose -f startup_verify/docker/docker-compose.worker.yml up -d --build
+# 探测:
+#   docker compose -f startup_verify/docker/docker-compose.worker.yml run --rm worker
+
+services:
+  worker:
+    build:
+      context: ../..
+      dockerfile: startup_verify/docker/Dockerfile.worker
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      ADB_SERVER_HOST: host.docker.internal
+      ADB_SERVER_PORT: "5037"
+      PYTHONPATH: /app:/app/DesktopClientSdk
+    volumes:
+      - ../..:/app:ro
+    working_dir: /app
+    network_mode: bridge
+
+  # 可选：本地 Redis，供后续多 Windows 机队列实验 (Phase 3)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    profiles:
+      - queue

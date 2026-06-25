@@ -1,0 +1,362 @@
+{
+  "suite": "device_scale_lab_all",
+  "generated_at": "2026-06-24T06:48:46.581066+00:00",
+  "research_scope": {
+    "platform": "windows",
+    "device_types_in_scope": [
+      "commercial_emulator_mumu"
+    ],
+    "cost_driven_exclusions": [
+      "physical_device_usb",
+      "linux_host_farm",
+      "google_avd_docker_kvm",
+      "redroid_cuttlefish",
+      "kubernetes_device_pool",
+      "cloud_physical_device_farm"
+    ],
+    "container_scope": "worker_and_appium_only_not_android_runtime",
+    "notes_zh": "未纳入项因现有硬件/运维/POC成本未投入，不代表技术不可行"
+  },
+  "cost_constraint_notice_zh": "本报告结论仅在 research_scope 范围内有效。cost_driven_exclusions 所列方案因现有成本未投入而未实测，不可解读为技术不可行。",
+  "verify_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\verify_config.json",
+  "output_dir": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab",
+  "host": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 1.87,
+    "cpu_percent": 10.2
+  },
+  "experiments": [
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16384",
+      "ok": true,
+      "message": "already connected to 127.0.0.1:16384",
+      "elapsed_ms": 30.84
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16416",
+      "ok": true,
+      "message": "already connected to 127.0.0.1:16416",
+      "elapsed_ms": 26.02
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16448",
+      "ok": true,
+      "message": "already connected to 127.0.0.1:16448",
+      "elapsed_ms": 24.77
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16480",
+      "ok": true,
+      "message": "already connected to 127.0.0.1:16480",
+      "elapsed_ms": 24.62
+    },
+    {
+      "id": "E0-1b",
+      "name": "adb_devices_snapshot",
+      "configured_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "127.0.0.1:16480"
+      ],
+      "online_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "127.0.0.1:16480"
+      ],
+      "matched_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "127.0.0.1:16480"
+      ],
+      "matched_count": 4,
+      "configured_count": 4
+    },
+    {
+      "id": "E0-2",
+      "name": "startup_verify_dry_run",
+      "repeat": 5,
+      "latency_ms": {
+        "count": 5,
+        "p50_ms": 0.92,
+        "p95_ms": 1.35,
+        "mean_ms": 0.95,
+        "min_ms": 0.59,
+        "max_ms": 1.44
+      },
+      "plan_device_count": 4,
+      "mode_summary": {
+        "仙人山": 1,
+        "响水滩": 3
+      }
+    },
+    {
+      "id": "E0-3",
+      "name": "host_snapshot",
+      "host": {
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.88,
+        "cpu_percent": 12.6,
+        "collect_ms": 501.1
+      }
+    },
+    {
+      "id": "E1-4",
+      "name": "adb_screencap_serial",
+      "rounds": 10,
+      "devices": [
+        {
+          "device_id": "127.0.0.1:16384",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 767.48,
+            "p95_ms": 977.14,
+            "mean_ms": 808.9,
+            "min_ms": 729.18,
+            "max_ms": 1067.01
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 621.14,
+            "p95_ms": 882.47,
+            "mean_ms": 666.61,
+            "min_ms": 597.01,
+            "max_ms": 1068.6
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 590.91,
+            "p95_ms": 944.46,
+            "mean_ms": 656.28,
+            "min_ms": 574.76,
+            "max_ms": 1202.57
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16480",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 614.96,
+            "p95_ms": 997.13,
+            "mean_ms": 679.75,
+            "min_ms": 585.84,
+            "max_ms": 1255.41
+          }
+        }
+      ]
+    },
+    {
+      "id": "E1-4b",
+      "name": "adb_screencap_concurrent",
+      "skipped": false,
+      "label": "screencap",
+      "levels": [
+        {
+          "concurrency": 1,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384"
+          ],
+          "wall_ms": 3764.85,
+          "latency_ms": {
+            "count": 5,
+            "p50_ms": 747.13,
+            "p95_ms": 770.32,
+            "mean_ms": 752.38,
+            "min_ms": 733.27,
+            "max_ms": 771.77
+          },
+          "errors": 0
+        },
+        {
+          "concurrency": 2,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416"
+          ],
+          "wall_ms": 4114.01,
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 727.98,
+            "p95_ms": 863.99,
+            "mean_ms": 743.44,
+            "min_ms": 633.48,
+            "max_ms": 880.71
+          },
+          "errors": 0
+        },
+        {
+          "concurrency": 4,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416",
+            "127.0.0.1:16448",
+            "127.0.0.1:16480"
+          ],
+          "wall_ms": 4340.65,
+          "latency_ms": {
+            "count": 20,
+            "p50_ms": 738.51,
+            "p95_ms": 891.75,
+            "mean_ms": 763.43,
+            "min_ms": 688.06,
+            "max_ms": 897.02
+          },
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "E1-2",
+      "name": "ocr_concurrency",
+      "skipped": false,
+      "label": "screencap_ocr",
+      "levels": [
+        {
+          "concurrency": 1,
+          "rounds": 3,
+          "devices_used": [
+            "127.0.0.1:16384"
+          ],
+          "wall_ms": 13812.87,
+          "latency_ms": {
+            "count": 3,
+            "p50_ms": 4083.83,
+            "p95_ms": 5551.21,
+            "mean_ms": 4603.34,
+            "min_ms": 4011.95,
+            "max_ms": 5714.25
+          },
+          "errors": 0
+        },
+        {
+          "concurrency": 2,
+          "rounds": 3,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416"
+          ],
+          "wall_ms": 18692.69,
+          "latency_ms": {
+            "count": 6,
+            "p50_ms": 6231.07,
+            "p95_ms": 6602.72,
+            "mean_ms": 6165.5,
+            "min_ms": 5645.26,
+            "max_ms": 6635.72
+          },
+          "errors": 0
+        },
+        {
+          "concurrency": 4,
+          "rounds": 3,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416",
+            "127.0.0.1:16448",
+            "127.0.0.1:16480"
+          ],
+          "wall_ms": 40865.1,
+          "latency_ms": {
+            "count": 12,
+            "p50_ms": 13263.12,
+            "p95_ms": 13688.67,
+            "mean_ms": 13072.47,
+            "min_ms": 11681.71,
+            "max_ms": 13809.6
+          },
+          "errors": 0
+        }
+      ],
+      "host_before": {
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.67,
+        "cpu_percent": 7.8
+      },
+      "host_after": {
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.58,
+        "cpu_percent": 17.9
+      }
+    },
+    {
+      "id": "E1-dry",
+      "name": "dry_run_repeat",
+      "repeat": 5,
+      "latency_ms": {
+        "count": 5,
+        "p50_ms": 0.67,
+        "p95_ms": 1.12,
+        "mean_ms": 0.8,
+        "min_ms": 0.67,
+        "max_ms": 1.21
+      }
+    },
+    {
+      "id": "E2-docker",
+      "name": "docker_worker_deploy",
+      "enabled": false,
+      "compose_file": "D:\\EdgeCloudEngine-Lite\\startup_verify\\docker\\docker-compose.worker.yml",
+      "adb_target": "host.docker.internal:5037",
+      "skipped": true,
+      "reason": "docker_worker.enabled=false in benchmark_config.json"
+    }
+  ],
+  "summary": {
+    "experiment_count": 12,
+    "matched_device_count": 4,
+    "configured_device_count": 4,
+    "screencap_concurrency_p95_ms": {
+      "1": 770.32,
+      "2": 863.99,
+      "4": 891.75
+    },
+    "ocr_concurrency_p95_ms": {
+      "1": 5551.21,
+      "2": 6602.72,
+      "4": 13688.67
+    }
+  }
+}

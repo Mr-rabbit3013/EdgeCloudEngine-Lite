@@ -1,0 +1,59 @@
+# 本机 Windows Docker 容器方案对比实验（MuMu 在宿主机，容器仅编排层）
+#
+# 用法:
+#   docker compose -f startup_verify/docker/docker-compose.lab.yml up -d --build --scale worker=1
+#   docker compose -f startup_verify/docker/docker-compose.lab.yml --profile queue up -d
+#
+services:
+  worker:
+    build:
+      context: ../..
+      dockerfile: startup_verify/docker/Dockerfile.worker
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      ADB_SERVER_HOST: host.docker.internal
+      ADB_SERVER_PORT: "5037"
+      PYTHONPATH: /app:/app/DesktopClientSdk
+    volumes:
+      - ../..:/app:ro
+    working_dir: /app
+    networks:
+      - lab
+
+  appium:
+    image: appium/appium:2.11.4
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APPIUM_HOST: "0.0.0.0"
+      APPIUM_PORT: "4723"
+      ANDROID_ADB_SERVER_HOST: host.docker.internal
+      ANDROID_ADB_SERVER_PORT: "5037"
+    ports:
+      - "127.0.0.1:4724:4723"
+    command:
+      - sh
+      - -c
+      - |
+        adb -H "$$ANDROID_ADB_SERVER_HOST" -P "$$ANDROID_ADB_SERVER_PORT" devices || true
+        exec appium --address 0.0.0.0 --port 4723 --allow-insecure adb_shell
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4723/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    profiles:
+      - queue
+    networks:
+      - lab
+
+networks:
+  lab:
+    driver: bridge

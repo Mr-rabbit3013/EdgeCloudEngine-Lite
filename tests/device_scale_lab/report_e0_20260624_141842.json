@@ -1,0 +1,123 @@
+{
+  "suite": "device_scale_lab_e0",
+  "generated_at": "2026-06-24T06:18:33.310444+00:00",
+  "research_scope": {
+    "platform": "windows",
+    "device_types_in_scope": [
+      "commercial_emulator_mumu"
+    ],
+    "cost_driven_exclusions": [
+      "physical_device_usb",
+      "linux_host_farm",
+      "google_avd_docker_kvm",
+      "redroid_cuttlefish",
+      "kubernetes_device_pool",
+      "cloud_physical_device_farm"
+    ],
+    "container_scope": "worker_and_appium_only_not_android_runtime",
+    "notes_zh": "未纳入项因现有硬件/运维/POC成本未投入，不代表技术不可行"
+  },
+  "cost_constraint_notice_zh": "本报告结论仅在 research_scope 范围内有效。cost_driven_exclusions 所列方案因现有成本未投入而未实测，不可解读为技术不可行。",
+  "verify_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\verify_config.json",
+  "output_dir": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab",
+  "host": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 1.55,
+    "cpu_percent": 4.9
+  },
+  "experiments": [
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16384",
+      "ok": false,
+      "message": "cannot connect to 127.0.0.1:16384: 由于目标计算机积极拒绝，无法连接。 (10061)",
+      "elapsed_ms": 2221.28
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16416",
+      "ok": false,
+      "message": "cannot connect to 127.0.0.1:16416: 由于目标计算机积极拒绝，无法连接。 (10061)",
+      "elapsed_ms": 2078.62
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16448",
+      "ok": false,
+      "message": "cannot connect to 127.0.0.1:16448: 由于目标计算机积极拒绝，无法连接。 (10061)",
+      "elapsed_ms": 2073.19
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16480",
+      "ok": false,
+      "message": "cannot connect to 127.0.0.1:16480: 由于目标计算机积极拒绝，无法连接。 (10061)",
+      "elapsed_ms": 2051.69
+    },
+    {
+      "id": "E0-1b",
+      "name": "adb_devices_snapshot",
+      "configured_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "127.0.0.1:16480"
+      ],
+      "online_devices": [
+        "ADDK6R4B25004242"
+      ],
+      "matched_devices": [],
+      "matched_count": 0,
+      "configured_count": 4
+    },
+    {
+      "id": "E0-2",
+      "name": "startup_verify_dry_run",
+      "repeat": 5,
+      "latency_ms": {
+        "count": 5,
+        "p50_ms": 0.7,
+        "p95_ms": 1.04,
+        "mean_ms": 0.75,
+        "min_ms": 0.58,
+        "max_ms": 1.1
+      },
+      "plan_device_count": 4,
+      "mode_summary": {
+        "仙人山": 1,
+        "响水滩": 3
+      }
+    },
+    {
+      "id": "E0-3",
+      "name": "host_snapshot",
+      "host": {
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.74,
+        "cpu_percent": 12.1,
+        "collect_ms": 501.26
+      }
+    }
+  ],
+  "summary": {
+    "experiment_count": 7,
+    "matched_device_count": 0,
+    "configured_device_count": 4
+  }
+}

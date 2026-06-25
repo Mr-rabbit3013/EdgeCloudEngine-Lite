@@ -1,0 +1,139 @@
+2026-06-18 17:11:21 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:11:22 INFO | __main__ | [demo] 启动微信 device=ADDK6R4B25004242 package=com.tencent.mm activity=com.tencent.mm.ui.LauncherUI appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:11:22 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200 auto_start=True navigate=False resume_in_live_room=False
+2026-06-18 17:11:33 ERROR | __main__ | test.py failed: 尝试启动 Appium Server 后仍未检测到 http://127.0.0.1:4723/status 存活。
+请检查终端中的 Appium 日志，或手动执行以下命令排查：
+  appium --address 127.0.0.1 --port 4723 --base-path /
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 216, in <module>
+    main()
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 200, in main
+    demo_launch_wechat(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 115, in demo_launch_wechat
+    resolved_device = bootstrap_appium_to_live_search(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\rpa\appium_bootstrap.py", line 222, in bootstrap_appium_to_live_search
+    ensure_appium_environment(
+  File "auto_engine_client/drivers/appium_impl/__init__.py", line 232, in auto_engine_client.drivers.appium_impl.ensure_appium_environment
+RuntimeError: 尝试启动 Appium Server 后仍未检测到 http://127.0.0.1:4723/status 存活。
+请检查终端中的 Appium 日志，或手动执行以下命令排查：
+  appium --address 127.0.0.1 --port 4723 --base-path /
+
+2026-06-18 17:13:26 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:13:26 INFO | __main__ | [demo] 启动微信 device=ADDK6R4B25004242 package=com.tencent.mm activity=com.tencent.mm.ui.LauncherUI appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:13:26 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200 auto_start=True navigate=False resume_in_live_room=False
+2026-06-18 17:13:26 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] desired_caps forceAppLaunch=True skipHiddenApiPolicyChecks=True systemPort=8200
+2026-06-18 17:13:40 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] navigate_to_live_search=False，跳过导航点击
+2026-06-18 17:13:41 INFO | __main__ | [demo] 微信已启动 device=ADDK6R4B25004242 current_activity=.unihome.UniHomeLauncher
+2026-06-18 17:13:45 INFO | __main__ | [demo] 截图/层级已保存 dir=D:\EdgeCloudEngine-Lite\tests\wechat_channel_live_demo\ADDK6R4B25004242
+2026-06-18 17:13:45 INFO | __main__ | [demo] 保持会话 30s，便于肉眼确认微信界面 ...
+2026-06-18 17:14:16 INFO | __main__ | [demo] Appium 会话已关闭
+2026-06-18 17:25:26 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:25:27 INFO | __main__ | [demo] 启动微信分身 device=ADDK6R4B25004242 package=com.tencent.mm.clone activity=com.tencent.mm.ui.LauncherUI android_user=default appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:25:27 ERROR | __main__ | test.py failed: adb 启动微信失败 device=ADDK6R4B25004242 component=com.tencent.mm.clone/com.tencent.mm.ui.LauncherUI user=None stderr=Error type 3
+Error: Activity class {com.tencent.mm.clone/com.tencent.mm.ui.LauncherUI} does not exist.
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 492, in <module>
+    main()
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 471, in main
+    demo_launch_wechat(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 312, in demo_launch_wechat
+    adb_launch_wechat(device.device_id, spec)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 165, in adb_launch_wechat
+    raise RuntimeError(
+RuntimeError: adb 启动微信失败 device=ADDK6R4B25004242 component=com.tencent.mm.clone/com.tencent.mm.ui.LauncherUI user=None stderr=Error type 3
+Error: Activity class {com.tencent.mm.clone/com.tencent.mm.ui.LauncherUI} does not exist.
+2026-06-18 17:25:52 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:25:53 INFO | __main__ | [demo] 启动微信分身 device=ADDK6R4B25004242 package=com.tencent.mm activity=com.tencent.mm.ui.LauncherUI android_user=999 appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:25:53 ERROR | __main__ | test.py failed: adb 启动微信失败 device=ADDK6R4B25004242 component=com.tencent.mm/com.tencent.mm.ui.LauncherUI user=999 stderr=Error type 3
+Error: Activity class {com.tencent.mm/com.tencent.mm.ui.LauncherUI} does not exist.
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 492, in <module>
+    main()
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 471, in main
+    demo_launch_wechat(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 312, in demo_launch_wechat
+    adb_launch_wechat(device.device_id, spec)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 165, in adb_launch_wechat
+    raise RuntimeError(
+RuntimeError: adb 启动微信失败 device=ADDK6R4B25004242 component=com.tencent.mm/com.tencent.mm.ui.LauncherUI user=999 stderr=Error type 3
+Error: Activity class {com.tencent.mm/com.tencent.mm.ui.LauncherUI} does not exist.
+2026-06-18 17:26:02 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:26:37 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:26:38 INFO | __main__ | [demo] 启动主微信 device=ADDK6R4B25004242 package=com.tencent.mm activity=com.tencent.mm.ui.LauncherUI android_user=default appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:26:38 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200 auto_start=True navigate=False resume_in_live_room=False
+2026-06-18 17:26:38 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] desired_caps forceAppLaunch=True skipHiddenApiPolicyChecks=True systemPort=8200
+2026-06-18 17:26:53 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:26:53 INFO | __main__ | [demo] 启动主微信 device=ADDK6R4B25004242 package=com.tencent.mm activity=com.tencent.mm.ui.LauncherUI android_user=default appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:26:53 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200 auto_start=True navigate=False resume_in_live_room=False
+2026-06-18 17:26:53 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] desired_caps forceAppLaunch=True skipHiddenApiPolicyChecks=True systemPort=8200
+2026-06-18 17:27:06 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] navigate_to_live_search=False，跳过导航点击
+2026-06-18 17:27:06 INFO | __main__ | [demo] 主微信 已启动 device=ADDK6R4B25004242 current_activity=.unihome.UniHomeLauncher
+2026-06-18 17:27:07 INFO | __main__ | [demo] 截图/层级已保存 dir=D:\EdgeCloudEngine-Lite\tests\wechat_channel_live_demo\ADDK6R4B25004242_main
+2026-06-18 17:27:07 INFO | __main__ | [demo] 保持会话 30s，便于肉眼确认界面 ...
+2026-06-18 17:27:13 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:27:21 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:27:21 INFO | __main__ | [demo] 启动微信分身 device=ADDK6R4B25004242 package=com.tencent.mm activity=com.tencent.mm.ui.LauncherUI android_user=999 appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:27:21 ERROR | __main__ | test.py failed: adb 启动微信失败 device=ADDK6R4B25004242 component=com.tencent.mm/com.tencent.mm.ui.LauncherUI user=999 stderr=Error type 3
+Error: Activity class {com.tencent.mm/com.tencent.mm.ui.LauncherUI} does not exist.
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 492, in <module>
+    main()
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 471, in main
+    demo_launch_wechat(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 312, in demo_launch_wechat
+    adb_launch_wechat(device.device_id, spec)
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 165, in adb_launch_wechat
+    raise RuntimeError(
+RuntimeError: adb 启动微信失败 device=ADDK6R4B25004242 component=com.tencent.mm/com.tencent.mm.ui.LauncherUI user=999 stderr=Error type 3
+Error: Activity class {com.tencent.mm/com.tencent.mm.ui.LauncherUI} does not exist.
+2026-06-18 17:29:56 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:30:00 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:30:00 ERROR | __main__ | test.py failed: No module named 'auto_engine_client'
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 492, in <module>
+    main()
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 471, in main
+    demo_launch_wechat(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 252, in demo_launch_wechat
+    from auto_engine_client.api.appium.automator import get_page
+ModuleNotFoundError: No module named 'auto_engine_client'
+2026-06-18 17:42:49 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:42:49 ERROR | __main__ | test.py failed: No module named 'auto_engine_client'
+Traceback (most recent call last):
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 492, in <module>
+    main()
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 471, in main
+    demo_launch_wechat(
+  File "D:\EdgeCloudEngine-Lite\wechat_channel_live\test.py", line 252, in demo_launch_wechat
+    from auto_engine_client.api.appium.automator import get_page
+ModuleNotFoundError: No module named 'auto_engine_client'
+2026-06-18 17:45:34 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:45:34 INFO | __main__ | [demo] 自动识别分身 user=100 name=平行空间
+2026-06-18 17:46:00 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:46:00 INFO | __main__ | [demo] 自动识别分身 user=128 name=分身应用
+2026-06-18 17:46:10 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:46:12 INFO | __main__ | [demo] 自动识别分身 user=128 name=分身应用
+2026-06-18 17:46:12 INFO | __main__ | [demo] 启动微信分身 device=ADDK6R4B25004242 package=com.tencent.mm activity=com.tencent.mm.ui.LauncherUI android_user=128 appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:46:12 INFO | __main__ | [demo] adb 已启动 clone package=com.tencent.mm user=128 component=com.tencent.mm/com.tencent.mm.ui.LauncherUI
+2026-06-18 17:46:14 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200 auto_start=True navigate=False resume_in_live_room=True
+2026-06-18 17:46:14 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] desired_caps forceAppLaunch=False skipHiddenApiPolicyChecks=True systemPort=8200
+2026-06-18 17:46:23 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] resume_in_live_room=True，跳过 start_app 与导航（假定微信仍在直播间）
+2026-06-18 17:46:23 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] navigate_to_live_search=False，跳过导航点击
+2026-06-18 17:46:23 INFO | __main__ | [demo] 分身已通过 adb 拉起，Appium 仅附着会话（未再次 start_app）
+2026-06-18 17:46:23 INFO | __main__ | [demo] 微信分身 已启动 device=ADDK6R4B25004242 current_activity=.ui.LauncherUI
+2026-06-18 17:46:23 INFO | __main__ | [demo] 保持会话 5s，便于肉眼确认界面 ...
+2026-06-18 17:46:29 INFO | __main__ | [demo] Appium 会话已关闭
+2026-06-18 17:46:41 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:46:41 INFO | __main__ | [demo] 启动主微信 device=ADDK6R4B25004242 package=com.tencent.mm activity=com.tencent.mm.ui.LauncherUI android_user=default appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:46:41 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200 auto_start=True navigate=False resume_in_live_room=False
+2026-06-18 17:46:41 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] desired_caps forceAppLaunch=True skipHiddenApiPolicyChecks=True systemPort=8200
+2026-06-18 17:46:54 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] navigate_to_live_search=False，跳过导航点击
+2026-06-18 17:46:54 INFO | __main__ | [demo] 主微信 已启动 device=ADDK6R4B25004242 current_activity=.ui.LauncherUI
+2026-06-18 17:46:54 INFO | __main__ | [demo] 保持会话 3s，便于肉眼确认界面 ...
+2026-06-18 17:46:57 INFO | __main__ | [demo] Appium 会话已关闭
+2026-06-18 17:47:25 INFO | wechat_channel_live.log_setup | [日志] 本地按天文件已启用 path=D:\EdgeCloudEngine-Lite\logs\wechat_channel_live\wechat_channel_live_2026-06-18.log（可用环境变量 WECHAT_CHANNEL_LIVE_LOG_DIR 改目录）
+2026-06-18 17:47:25 INFO | __main__ | [demo] 自动识别分身 user=128 name=分身应用
+2026-06-18 17:47:25 INFO | __main__ | [demo] 启动微信分身 device=ADDK6R4B25004242 package=com.tencent.mm activity=com.tencent.mm.ui.LauncherUI android_user=128 appium=127.0.0.1:4723 navigate=False
+2026-06-18 17:47:25 INFO | __main__ | [demo] adb 已启动 clone package=com.tencent.mm user=128 component=com.tencent.mm/com.tencent.mm.ui.LauncherUI
+2026-06-18 17:47:27 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] device=ADDK6R4B25004242 appium=127.0.0.1:4723 systemPort=8200 auto_start=True navigate=False resume_in_live_room=True
+2026-06-18 17:47:27 INFO | wechat_channel_live.rpa.appium_bootstrap | [bootstrap] desired_caps forceAppLaunch=False skipHiddenApiPolicyChecks=True systemPort=8200

@@ -1,0 +1,248 @@
+{
+  "suite": "device_scale_lab_e2",
+  "generated_at": "2026-06-24T08:21:06.055411+00:00",
+  "research_scope": {
+    "platform": "windows",
+    "device_types_in_scope": [
+      "commercial_emulator_mumu"
+    ],
+    "cost_driven_exclusions": [
+      "physical_device_usb",
+      "linux_host_farm",
+      "google_avd_docker_kvm",
+      "redroid_cuttlefish",
+      "kubernetes_device_pool",
+      "cloud_physical_device_farm"
+    ],
+    "container_scope": "worker_and_appium_only_not_android_runtime",
+    "notes_zh": "未纳入项因现有硬件/运维/POC成本未投入，不代表技术不可行"
+  },
+  "cost_constraint_notice_zh": "本报告结论仅在 research_scope 范围内有效。cost_driven_exclusions 所列方案因现有成本未投入而未实测，不可解读为技术不可行。",
+  "verify_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\verify_config.json",
+  "benchmark_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\benchmark_config.json",
+  "output_dir": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab",
+  "host": {
+    "collected_at": "2026-06-24T08:21:26.644918+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 1.98,
+    "memory_used_gb": 11.74,
+    "memory_percent": 85.6,
+    "cpu_percent": 12.4
+  },
+  "experiments": [
+    {
+      "id": "E2-docker",
+      "name": "docker_worker_scale",
+      "enabled": true,
+      "compose_file": "D:\\EdgeCloudEngine-Lite\\startup_verify\\docker\\docker-compose.worker.yml",
+      "adb_target": "host.docker.internal:5037",
+      "replica_levels_planned": [
+        1,
+        2,
+        4
+      ],
+      "scale_levels": [],
+      "docker_daemon_ok": false,
+      "skipped": true,
+      "reason": "docker daemon not running",
+      "docker_daemon_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+      "recommendation_zh": "请启动 Docker Desktop 后执行: python -m startup_verify.benchmark --phase e2"
+    }
+  ],
+  "summary": {
+    "experiment_count": 1,
+    "host_suite_delta": {
+      "available": true,
+      "cpu_percent_delta": 9.9,
+      "memory_available_gb_delta": -0.03,
+      "memory_used_gb_delta": 0.04,
+      "memory_percent_delta": 0.2
+    },
+    "resource_analysis": {
+      "concurrency_resource_matrix": [],
+      "container_worker_scale": [],
+      "capacity_estimate": {
+        "memory_total_gb": 13.73,
+        "memory_available_at_start_gb": 1.98,
+        "min_memory_available_gb_target": 2.0,
+        "max_memory_percent_target": 90,
+        "os_reserve_memory_gb": 6.0,
+        "per_mumu_memory_gb_estimated": null,
+        "matched_devices_at_measure": 0,
+        "cpu_analysis": {
+          "idle_cpu_percent_avg": 15.44,
+          "idle_cpu_percent_peak": 44.3,
+          "max_cpu_percent_sustained_target": 85.0,
+          "cpu_headroom_vs_idle_avg": 69.56,
+          "per_workload": [],
+          "cpu_net_increment_per_device": {
+            "screencap": null,
+            "screencap_ocr": null
+          },
+          "estimated_max_concurrency_by_cpu": {
+            "screencap": null,
+            "screencap_ocr": null
+          }
+        },
+        "estimated_extra_devices_by_memory": null,
+        "note": "need host memory snapshot with matched devices",
+        "bottlenecks": [
+          "memory_headroom_low_at_start"
+        ],
+        "primary_bottleneck": "memory_headroom_low_at_start"
+      }
+    },
+    "primary_resource_bottleneck": "memory_headroom_low_at_start"
+  },
+  "isolation": {
+    "duration_sec": 20.0,
+    "max_background_cpu_percent": 20.0,
+    "host_at_idle_end": {
+      "collected_at": "2026-06-24T08:21:26.069930+00:00",
+      "platform": "Windows-11-10.0.26100-SP0",
+      "python": "3.12.4",
+      "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+      "machine": "AMD64",
+      "cpu_count_logical": 16,
+      "cpu_count_physical": 8,
+      "memory_total_gb": 13.73,
+      "memory_available_gb": 1.61,
+      "memory_used_gb": 12.12,
+      "memory_percent": 88.3,
+      "cpu_percent": 32.2
+    },
+    "idle_during": {
+      "available": true,
+      "sample_count": 80,
+      "cpu_percent_peak": 44.3,
+      "cpu_percent_avg": 15.44,
+      "memory_used_gb_peak": 12.57,
+      "memory_used_gb_avg": 12.51,
+      "memory_available_gb_min": 1.15,
+      "memory_percent_peak": 91.6
+    },
+    "host_too_noisy": true,
+    "warning_zh": "空闲期间 CPU 峰值 44.3% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。"
+  },
+  "host_end": {
+    "collected_at": "2026-06-24T08:21:27.491090+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 1.95,
+    "memory_used_gb": 11.78,
+    "memory_percent": 85.8,
+    "cpu_percent": 22.3
+  },
+  "host_suite_delta": {
+    "available": true,
+    "cpu_percent_delta": 9.9,
+    "memory_available_gb_delta": -0.03,
+    "memory_used_gb_delta": 0.04,
+    "memory_percent_delta": 0.2
+  },
+  "resource_analysis": {
+    "purpose_zh": "容器数量与性能调研的核心维度：宿主机 CPU/内存损耗与并发/容器副本关系",
+    "resource_limits": {
+      "min_memory_available_gb": 2.0,
+      "max_memory_percent": 90,
+      "max_cpu_percent_sustained": 85,
+      "host_sample_interval_sec": 0.25,
+      "os_reserve_memory_gb": 6.0
+    },
+    "isolation_idle": {
+      "duration_sec": 20.0,
+      "max_background_cpu_percent": 20.0,
+      "host_at_idle_end": {
+        "collected_at": "2026-06-24T08:21:26.069930+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.61,
+        "memory_used_gb": 12.12,
+        "memory_percent": 88.3,
+        "cpu_percent": 32.2
+      },
+      "idle_during": {
+        "available": true,
+        "sample_count": 80,
+        "cpu_percent_peak": 44.3,
+        "cpu_percent_avg": 15.44,
+        "memory_used_gb_peak": 12.57,
+        "memory_used_gb_avg": 12.51,
+        "memory_available_gb_min": 1.15,
+        "memory_percent_peak": 91.6
+      },
+      "host_too_noisy": true,
+      "warning_zh": "空闲期间 CPU 峰值 44.3% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。"
+    },
+    "baseline_host": {
+      "collected_at": "2026-06-24T08:21:26.644918+00:00",
+      "platform": "Windows-11-10.0.26100-SP0",
+      "python": "3.12.4",
+      "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+      "machine": "AMD64",
+      "cpu_count_logical": 16,
+      "cpu_count_physical": 8,
+      "memory_total_gb": 13.73,
+      "memory_available_gb": 1.98,
+      "memory_used_gb": 11.74,
+      "memory_percent": 85.6,
+      "cpu_percent": 12.4
+    },
+    "suite_host_delta": {
+      "available": true,
+      "cpu_percent_delta": 9.9,
+      "memory_available_gb_delta": -0.03,
+      "memory_used_gb_delta": 0.04,
+      "memory_percent_delta": 0.2
+    },
+    "concurrency_resource_matrix": [],
+    "container_worker_scale": [],
+    "per_experiment_resources": [],
+    "capacity_estimate": {
+      "memory_total_gb": 13.73,
+      "memory_available_at_start_gb": 1.98,
+      "min_memory_available_gb_target": 2.0,
+      "max_memory_percent_target": 90,
+      "os_reserve_memory_gb": 6.0,
+      "per_mumu_memory_gb_estimated": null,
+      "matched_devices_at_measure": 0,
+      "cpu_analysis": {
+        "idle_cpu_percent_avg": 15.44,
+        "idle_cpu_percent_peak": 44.3,
+        "max_cpu_percent_sustained_target": 85.0,
+        "cpu_headroom_vs_idle_avg": 69.56,
+        "per_workload": [],
+        "cpu_net_increment_per_device": {
+          "screencap": null,
+          "screencap_ocr": null
+        },
+        "estimated_max_concurrency_by_cpu": {
+          "screencap": null,
+          "screencap_ocr": null
+        }
+      },
+      "estimated_extra_devices_by_memory": null,
+      "note": "need host memory snapshot with matched devices",
+      "bottlenecks": [
+        "memory_headroom_low_at_start"
+      ],
+      "primary_bottleneck": "memory_headroom_low_at_start"
+    }
+  }
+}

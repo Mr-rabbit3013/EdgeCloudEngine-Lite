@@ -1,0 +1,67 @@
+{
+  "suite": "device_scale_lab_e1",
+  "generated_at": "2026-06-24T06:18:54.244222+00:00",
+  "research_scope": {
+    "platform": "windows",
+    "device_types_in_scope": [
+      "commercial_emulator_mumu"
+    ],
+    "cost_driven_exclusions": [
+      "physical_device_usb",
+      "linux_host_farm",
+      "google_avd_docker_kvm",
+      "redroid_cuttlefish",
+      "kubernetes_device_pool",
+      "cloud_physical_device_farm"
+    ],
+    "container_scope": "worker_and_appium_only_not_android_runtime",
+    "notes_zh": "未纳入项因现有硬件/运维/POC成本未投入，不代表技术不可行"
+  },
+  "cost_constraint_notice_zh": "本报告结论仅在 research_scope 范围内有效。cost_driven_exclusions 所列方案因现有成本未投入而未实测，不可解读为技术不可行。",
+  "verify_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\verify_config.json",
+  "output_dir": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab",
+  "host": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 1.69,
+    "cpu_percent": 10.7
+  },
+  "experiments": [
+    {
+      "id": "E1-0",
+      "name": "device_availability",
+      "skipped": true,
+      "reason": "configured MuMu/emulator not online; start emulators and adb connect",
+      "configured_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "127.0.0.1:16480"
+      ],
+      "online_devices": [
+        "ADDK6R4B25004242"
+      ]
+    },
+    {
+      "id": "E1-dry",
+      "name": "dry_run_repeat",
+      "repeat": 5,
+      "latency_ms": {
+        "count": 5,
+        "p50_ms": 0.79,
+        "p95_ms": 1.01,
+        "mean_ms": 0.79,
+        "min_ms": 0.62,
+        "max_ms": 1.05
+      }
+    }
+  ],
+  "summary": {
+    "experiment_count": 2
+  }
+}

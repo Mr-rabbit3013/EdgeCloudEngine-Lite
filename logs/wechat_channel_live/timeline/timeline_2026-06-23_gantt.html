@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>水军助手 · 时间画布</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+  margin: 16px; background: #f5f6f7; color: #1f2329; }
+h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; }
+.day-card { background: #fff; border-radius: 8px; padding: 16px 20px 20px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.day-meta { font-size: 13px; color: #646a73; margin-bottom: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #646a73; margin-bottom: 14px; }
+.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  margin-right: 5px; vertical-align: -1px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.legend .enter { background: #f54a45; }
+.legend .exit { background: #f54a45; border-radius: 2px; }
+.legend .send-a { background: #ff8800; }
+.legend .send-b { background: #fadc19; }
+.legend .send-c { background: #34c759; }
+.slot-grid { display: flex; flex-direction: column; gap: 8px; }
+.slot-panel { border: 1px solid #e5e6eb; border-radius: 6px; padding: 8px 12px 10px; background: #fafbfc; }
+.slot-panel.has-events { background: #fff; border-color: #c9cdd4; }
+.slot-title { font-size: 12px; font-weight: 600; color: #1f2329; margin-bottom: 6px; }
+.slot-count { font-size: 11px; font-weight: 500; color: #3370ff; margin-left: 6px; }
+.slot-count.empty { color: #bbbfc4; font-weight: 400; }
+.slot-sub { font-size: 11px; color: #8f959e; margin-left: 8px; font-weight: 400; }
+.slot-body { min-width: 0; }
+.minute-ticks { display: flex; justify-content: space-between; font-size: 10px; color: #8f959e;
+  margin-bottom: 3px; padding: 0 1px; }
+.track { position: relative; border-radius: 4px; border: 1px solid #e5e6eb; }
+.merged-track { height: 28px;
+  background: repeating-linear-gradient(to right,
+    #f2f3f5 0, #f2f3f5 calc(100% / 12 - 1px),
+    #e5e6eb calc(100% / 12 - 1px), #e5e6eb calc(100% / 12));
+  margin-top: 2px; }
+.marker { position: absolute; top: 50%; width: 9px; height: 9px; margin-left: -4.5px; margin-top: -4.5px;
+  border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.1); cursor: default; }
+.marker:hover { transform: scale(1.2); z-index: 2; }
+.marker-enter { background: #f54a45; }
+.marker-exit { background: #f54a45; border-radius: 2px; }
+.marker-send-a { background: #ff8800; }
+.marker-send-b { background: #fadc19; }
+.marker-send-c { background: #34c759; }
+.track-empty { font-size: 11px; color: #c9cdd4; line-height: 22px; padding-left: 6px; }
+.event-list { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 12px; }
+.event-list th, .event-list td { border-bottom: 1px solid #eff0f1; padding: 7px 10px; text-align: left; }
+.event-list th { color: #646a73; font-weight: 500; background: #fafbfc; }
+.event-list tr:hover td { background: #f5f8ff; }
+.outside { margin-top: 12px; font-size: 12px; color: #8f959e; }
+.outside ul { margin: 6px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<!-- gantt-header -->
+<h2>水军助手 · 时间画布</h2>
+
+<div class="day-card">
+  <div class="day-meta">2026-06-23 · 进房 12 次 · 弹幕 5 次 · 退房 0 次 · 12 个小时画布（09:00~21:00）</div>
+  <div class="legend">
+    <span><i class="dot enter"></i>进入直播间</span>
+    <span><i class="dot exit"></i>退出直播间</span>
+    <span><i class="dot send-a"></i>行为A 弹幕</span>
+    <span><i class="dot send-b"></i>行为B 弹幕</span>
+    <span><i class="dot send-c"></i>行为C 弹幕</span>
+  </div>
+  <div class="slot-grid">
+    <div class="slot-panel"><div class="slot-title">09:00 ~ 10:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel has-events"><div class="slot-title">10:00 ~ 11:00 <span class="slot-count">4 次</span><span class="slot-sub">进房 3 · 弹幕 1 · 退房 0</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><div class="marker marker-enter" style="left:66.6389%" title="10:39:59 | 进入直播间 | wx_001 | 2042926596821644802" data-idx="0"></div>
+<div class="marker marker-enter" style="left:74.1667%" title="10:44:30 | 进入直播间 | wx_001 | 2042926596821644802" data-idx="1"></div>
+<div class="marker marker-enter" style="left:89.7500%" title="10:53:51 | 进入直播间 | wx_001 | 2042926596821644802" data-idx="2"></div>
+<div class="marker marker-send-a" style="left:92.6944%" title="10:55:37 | 行为A | wx_001 | 2042926596821644802 | cold_enter | 刚进来围观下" data-idx="3"></div></div></div></div>
+<div class="slot-panel has-events"><div class="slot-title">11:00 ~ 12:00 <span class="slot-count">3 次</span><span class="slot-sub">进房 2 · 弹幕 1 · 退房 0</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><div class="marker marker-enter" style="left:3.3889%" title="11:02:02 | 进入直播间 | wx_001 | 2042926596821644802" data-idx="0"></div>
+<div class="marker marker-send-a" style="left:4.5556%" title="11:02:44 | 行为A | wx_001 | 2042926596821644802 | cold_enter | 刚进来围观下" data-idx="1"></div>
+<div class="marker marker-enter" style="left:33.8333%" title="11:20:18 | 进入直播间 | wx_003 | 2042926596821644802" data-idx="2"></div></div></div></div>
+<div class="slot-panel"><div class="slot-title">12:00 ~ 13:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">13:00 ~ 14:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel has-events"><div class="slot-title">14:00 ~ 15:00 <span class="slot-count">6 次</span><span class="slot-sub">进房 5 · 弹幕 1 · 退房 0</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><div class="marker marker-enter" style="left:4.0278%" title="14:02:25 | 进入直播间 | wx_003 | 2042926596821644802" data-idx="0"></div>
+<div class="marker marker-enter" style="left:7.1389%" title="14:04:17 | 进入直播间 | wx_001 | 2042926596821644802" data-idx="1"></div>
+<div class="marker marker-enter" style="left:15.1111%" title="14:09:04 | 进入直播间 | wx_001 | 2042926596821644802" data-idx="2"></div>
+<div class="marker marker-enter" style="left:18.8611%" title="14:11:19 | 进入直播间 | wx_001 | 2042926596821644802" data-idx="3"></div>
+<div class="marker marker-enter" style="left:29.3889%" title="14:17:38 | 进入直播间 | wx_003 | 2042926596821644802" data-idx="4"></div>
+<div class="marker marker-send-a" style="left:31.6111%" title="14:18:58 | 行为A | wx_003 | 2042926596821644802 | cold_enter | 刚进来围观下" data-idx="5"></div></div></div></div>
+<div class="slot-panel has-events"><div class="slot-title">15:00 ~ 16:00 <span class="slot-count">4 次</span><span class="slot-sub">进房 2 · 弹幕 2 · 退房 0</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><div class="marker marker-enter" style="left:33.4444%" title="15:20:04 | 进入直播间 | wx_003 | 2042926596821644802" data-idx="0"></div>
+<div class="marker marker-send-a" style="left:34.8889%" title="15:20:56 | 行为A | wx_003 | 2042926596821644802 | cold_enter | 路过学习下" data-idx="1"></div>
+<div class="marker marker-enter" style="left:46.2500%" title="15:27:45 | 进入直播间 | wx_001 | 八方来财轩轩" data-idx="2"></div>
+<div class="marker marker-send-a" style="left:48.6389%" title="15:29:11 | 行为A | wx_001 | 八方来财轩轩 | cold_enter | 路过学习下" data-idx="3"></div></div></div></div>
+<div class="slot-panel"><div class="slot-title">16:00 ~ 17:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">17:00 ~ 18:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">18:00 ~ 19:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">19:00 ~ 20:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+<div class="slot-panel"><div class="slot-title">20:00 ~ 21:00 <span class="slot-count empty">0 次</span></div><div class="slot-body"><div class="minute-ticks"><span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span></div><div class="track merged-track"><span class="track-empty">—</span></div></div></div>
+  </div>
+  <table class="event-list"><thead><tr><th>时刻</th><th>类型</th><th>行为</th><th>账号</th><th>直播间</th><th>path</th><th>文案</th></tr></thead><tbody><tr><td>10:39:59</td><td>进入直播间</td><td>-</td><td>wx_001</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>10:44:30</td><td>进入直播间</td><td>-</td><td>wx_001</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>10:53:51</td><td>进入直播间</td><td>-</td><td>wx_001</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>10:55:37</td><td>发送弹幕</td><td>A</td><td>wx_001</td><td>2042926596821644802</td><td>cold_enter</td><td>刚进来围观下</td></tr><tr><td>11:02:02</td><td>进入直播间</td><td>-</td><td>wx_001</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>11:02:44</td><td>发送弹幕</td><td>A</td><td>wx_001</td><td>2042926596821644802</td><td>cold_enter</td><td>刚进来围观下</td></tr><tr><td>11:20:18</td><td>进入直播间</td><td>-</td><td>wx_003</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>14:02:25</td><td>进入直播间</td><td>-</td><td>wx_003</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>14:04:17</td><td>进入直播间</td><td>-</td><td>wx_001</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>14:09:04</td><td>进入直播间</td><td>-</td><td>wx_001</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>14:11:19</td><td>进入直播间</td><td>-</td><td>wx_001</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>14:17:38</td><td>进入直播间</td><td>-</td><td>wx_003</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>14:18:58</td><td>发送弹幕</td><td>A</td><td>wx_003</td><td>2042926596821644802</td><td>cold_enter</td><td>刚进来围观下</td></tr><tr><td>15:20:04</td><td>进入直播间</td><td>-</td><td>wx_003</td><td>2042926596821644802</td><td>-</td><td>-</td></tr><tr><td>15:20:56</td><td>发送弹幕</td><td>A</td><td>wx_003</td><td>2042926596821644802</td><td>cold_enter</td><td>路过学习下</td></tr><tr><td>15:27:45</td><td>进入直播间</td><td>-</td><td>wx_001</td><td>八方来财轩轩</td><td>-</td><td>-</td></tr><tr><td>15:29:11</td><td>发送弹幕</td><td>A</td><td>wx_001</td><td>八方来财轩轩</td><td>cold_enter</td><td>路过学习下</td></tr></tbody></table>
+
+</div>
+</body></html>

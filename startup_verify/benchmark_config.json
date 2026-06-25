@@ -1,0 +1,164 @@
+{
+
+  "_comment": "设备量级与性能调研实验配置（本机 Windows + MuMu + Docker 编排层对比）",
+
+  "research_scope": {
+
+    "platform": "windows",
+
+    "device_types_in_scope": [
+      "commercial_emulator_mumu",
+      "redroid",
+      "waydroid",
+      "aliyun_cloud_device",
+      "wetest_cloud_device"
+    ],
+
+    "measured_device_types": ["commercial_emulator_mumu"],
+
+    "architecture_only_device_types": [
+      "redroid",
+      "waydroid",
+      "aliyun_cloud_device",
+      "wetest_cloud_device"
+    ],
+
+    "cost_driven_exclusions": [
+
+      "physical_device_usb",
+
+      "linux_host_farm",
+
+      "google_avd_docker_kvm",
+
+      "kubernetes_device_pool"
+
+    ],
+
+    "container_scope": "windows_docker_worker_appium_redis_muMu_on_host",
+
+    "notes_zh": "报告以组合架构 A0-C3 为主线；MuMu 有 E1/E2 实测；Redroid/Waydroid/阿里云/WeTest 为架构位待 E3/E4"
+
+  },
+
+  "verify_config_path": "",
+
+  "output_dir": "tests/device_scale_lab",
+
+  "adb_connect_on_start": true,
+
+  "isolation": {
+
+    "idle_baseline_sec": 20,
+
+    "cooldown_between_phases_sec": 10,
+
+    "max_background_cpu_percent": 20
+
+  },
+
+  "resource_limits": {
+
+    "min_memory_available_gb": 2.0,
+
+    "max_memory_percent": 90,
+
+    "max_cpu_percent_sustained": 85,
+
+    "host_sample_interval_sec": 0.25,
+
+    "os_reserve_memory_gb": 6.0,
+
+    "appium_server_memory_gb": 0.35,
+
+    "docker_worker_memory_gb_per_replica": 0.2
+
+  },
+
+  "experiments": {
+
+    "e0_adb_connect": true,
+
+    "e0_dry_run_repeat": 5,
+
+    "e1_screencap_rounds": 10,
+
+    "e1_screencap_concurrency_levels": [1, 2, 4],
+
+    "e1_ocr_concurrency_levels": [1, 2, 4],
+
+    "e1_ocr_concurrency_enabled": true,
+
+    "e1_dry_run_repeat": 5,
+
+    "e1_appium_warmup": true,
+
+    "e1_appium_warmup_timeout_sec": 45,
+
+    "e1_execute_plan": true,
+
+    "e1_execute_plan_device_limit": 0,
+
+    "e1_execute_plan_timeout_sec": 180,
+
+    "e1_execute_plan_short_timeouts": true,
+
+    "e1_execute_plan_lite_rpa": true
+
+  },
+
+  "docker_worker": {
+
+    "enabled": true,
+
+    "compose_file": "startup_verify/docker/docker-compose.lab.yml",
+
+    "adb_host": "host.docker.internal",
+
+    "adb_port": 5037,
+
+    "replica_levels": [1, 2, 4]
+
+  },
+
+  "container_experiments": {
+
+    "enabled": true,
+
+    "compose_file": "startup_verify/docker/docker-compose.lab.yml",
+
+    "adb_host": "host.docker.internal",
+
+    "adb_port": 5037,
+
+    "appium_container_port": 4724,
+
+    "appium_probe_host": "127.0.0.1",
+
+    "cooldown_between_schemes_sec": 5,
+
+    "schemes": [
+
+      "host_baseline",
+
+      "worker_x1",
+
+      "worker_x2",
+
+      "worker_x4",
+
+      "worker_redis",
+
+      "appium_container",
+
+      "stack_worker_appium",
+
+      "stack_full"
+
+    ]
+
+  }
+
+}
+
+

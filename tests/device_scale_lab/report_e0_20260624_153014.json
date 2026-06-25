@@ -1,0 +1,286 @@
+{
+  "suite": "device_scale_lab_e0",
+  "generated_at": "2026-06-24T07:30:03.528459+00:00",
+  "research_scope": {
+    "platform": "windows",
+    "device_types_in_scope": [
+      "commercial_emulator_mumu"
+    ],
+    "cost_driven_exclusions": [
+      "physical_device_usb",
+      "linux_host_farm",
+      "google_avd_docker_kvm",
+      "redroid_cuttlefish",
+      "kubernetes_device_pool",
+      "cloud_physical_device_farm"
+    ],
+    "container_scope": "worker_and_appium_only_not_android_runtime",
+    "notes_zh": "未纳入项因现有硬件/运维/POC成本未投入，不代表技术不可行"
+  },
+  "cost_constraint_notice_zh": "本报告结论仅在 research_scope 范围内有效。cost_driven_exclusions 所列方案因现有成本未投入而未实测，不可解读为技术不可行。",
+  "verify_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\verify_config.json",
+  "output_dir": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab",
+  "host": {
+    "collected_at": "2026-06-24T07:30:03.528459+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 4.49,
+    "memory_used_gb": 9.23,
+    "memory_percent": 67.3,
+    "cpu_percent": 6.2
+  },
+  "experiments": [
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16384",
+      "ok": false,
+      "message": "cannot connect to 127.0.0.1:16384: 由于目标计算机积极拒绝，无法连接。 (10061)",
+      "elapsed_ms": 2071.77
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16416",
+      "ok": false,
+      "message": "cannot connect to 127.0.0.1:16416: 由于目标计算机积极拒绝，无法连接。 (10061)",
+      "elapsed_ms": 2068.26
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16448",
+      "ok": false,
+      "message": "cannot connect to 127.0.0.1:16448: 由于目标计算机积极拒绝，无法连接。 (10061)",
+      "elapsed_ms": 2054.59
+    },
+    {
+      "id": "E0-1",
+      "name": "adb_connect",
+      "device_id": "127.0.0.1:16480",
+      "ok": false,
+      "message": "cannot connect to 127.0.0.1:16480: 由于目标计算机积极拒绝，无法连接。 (10061)",
+      "elapsed_ms": 2075.42
+    },
+    {
+      "id": "E0-1-host",
+      "name": "adb_connect_host_resources",
+      "host_before": {
+        "collected_at": "2026-06-24T07:30:04.109115+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 4.5,
+        "memory_used_gb": 9.22,
+        "memory_percent": 67.2,
+        "cpu_percent": 4.1
+      },
+      "host_after": {
+        "collected_at": "2026-06-24T07:30:12.877559+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 4.51,
+        "memory_used_gb": 9.21,
+        "memory_percent": 67.1,
+        "cpu_percent": 3.5
+      },
+      "host_delta": {
+        "available": true,
+        "cpu_percent_delta": -0.6,
+        "memory_available_gb_delta": 0.01,
+        "memory_used_gb_delta": -0.01,
+        "memory_percent_delta": -0.1
+      },
+      "resource_cost": {
+        "memory_used_gb_increase": -0.01,
+        "memory_available_gb_decrease": -0.01,
+        "cpu_percent_increase": -0.6,
+        "memory_percent_increase": -0.1
+      }
+    },
+    {
+      "id": "E0-1b",
+      "name": "adb_devices_snapshot",
+      "configured_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "127.0.0.1:16480"
+      ],
+      "online_devices": [],
+      "matched_devices": [],
+      "matched_count": 0,
+      "configured_count": 4
+    },
+    {
+      "id": "E0-2",
+      "name": "startup_verify_dry_run",
+      "repeat": 5,
+      "latency_ms": {
+        "count": 5,
+        "p50_ms": 0.55,
+        "p95_ms": 0.87,
+        "mean_ms": 0.62,
+        "min_ms": 0.5,
+        "max_ms": 0.95
+      },
+      "plan_device_count": 4,
+      "mode_summary": {
+        "仙人山": 2,
+        "响水滩": 2
+      }
+    },
+    {
+      "id": "E0-3",
+      "name": "host_snapshot_end",
+      "host": {
+        "collected_at": "2026-06-24T07:30:13.404439+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 4.52,
+        "memory_used_gb": 9.2,
+        "memory_percent": 67.0,
+        "cpu_percent": 4.7,
+        "collect_ms": 500.9
+      }
+    }
+  ],
+  "summary": {
+    "experiment_count": 8,
+    "host_suite_delta": {
+      "available": true,
+      "cpu_percent_delta": 0.8,
+      "memory_available_gb_delta": 0.02,
+      "memory_used_gb_delta": -0.02,
+      "memory_percent_delta": -0.2
+    },
+    "matched_device_count": 0,
+    "configured_device_count": 4,
+    "host_delta_by_experiment": {
+      "E0-1-host": {
+        "available": true,
+        "cpu_percent_delta": -0.6,
+        "memory_available_gb_delta": 0.01,
+        "memory_used_gb_delta": -0.01,
+        "memory_percent_delta": -0.1
+      }
+    },
+    "resource_analysis": {
+      "concurrency_resource_matrix": [],
+      "container_worker_scale": [],
+      "capacity_estimate": {
+        "memory_total_gb": 13.73,
+        "memory_available_at_start_gb": 4.49,
+        "min_memory_available_gb_target": 2.0,
+        "max_memory_percent_target": 90,
+        "estimated_extra_devices_by_memory": null,
+        "note": "need E1-2 concurrency=1 with host_delta to estimate per-device memory",
+        "bottlenecks": [],
+        "primary_bottleneck": "none_observed"
+      }
+    },
+    "primary_resource_bottleneck": "none_observed"
+  },
+  "host_end": {
+    "collected_at": "2026-06-24T07:30:13.905862+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 4.51,
+    "memory_used_gb": 9.21,
+    "memory_percent": 67.1,
+    "cpu_percent": 7.0
+  },
+  "host_suite_delta": {
+    "available": true,
+    "cpu_percent_delta": 0.8,
+    "memory_available_gb_delta": 0.02,
+    "memory_used_gb_delta": -0.02,
+    "memory_percent_delta": -0.2
+  },
+  "resource_analysis": {
+    "purpose_zh": "容器数量与性能调研的核心维度：宿主机 CPU/内存损耗与并发/容器副本关系",
+    "resource_limits": {
+      "min_memory_available_gb": 2.0,
+      "max_memory_percent": 90,
+      "max_cpu_percent_sustained": 85,
+      "host_sample_interval_sec": 0.25
+    },
+    "baseline_host": {
+      "collected_at": "2026-06-24T07:30:03.528459+00:00",
+      "platform": "Windows-11-10.0.26100-SP0",
+      "python": "3.12.4",
+      "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+      "machine": "AMD64",
+      "cpu_count_logical": 16,
+      "cpu_count_physical": 8,
+      "memory_total_gb": 13.73,
+      "memory_available_gb": 4.49,
+      "memory_used_gb": 9.23,
+      "memory_percent": 67.3,
+      "cpu_percent": 6.2
+    },
+    "suite_host_delta": {
+      "available": true,
+      "cpu_percent_delta": 0.8,
+      "memory_available_gb_delta": 0.02,
+      "memory_used_gb_delta": -0.02,
+      "memory_percent_delta": -0.2
+    },
+    "concurrency_resource_matrix": [],
+    "container_worker_scale": [],
+    "per_experiment_resources": [
+      {
+        "id": "E0-1-host",
+        "name": "adb_connect_host_resources",
+        "resource_cost": {
+          "memory_used_gb_increase": -0.01,
+          "memory_available_gb_decrease": -0.01,
+          "cpu_percent_increase": -0.6,
+          "memory_percent_increase": -0.1
+        },
+        "host_delta": {
+          "available": true,
+          "cpu_percent_delta": -0.6,
+          "memory_available_gb_delta": 0.01,
+          "memory_used_gb_delta": -0.01,
+          "memory_percent_delta": -0.1
+        },
+        "host_during": null
+      }
+    ],
+    "capacity_estimate": {
+      "memory_total_gb": 13.73,
+      "memory_available_at_start_gb": 4.49,
+      "min_memory_available_gb_target": 2.0,
+      "max_memory_percent_target": 90,
+      "estimated_extra_devices_by_memory": null,
+      "note": "need E1-2 concurrency=1 with host_delta to estimate per-device memory",
+      "bottlenecks": [],
+      "primary_bottleneck": "none_observed"
+    }
+  }
+}

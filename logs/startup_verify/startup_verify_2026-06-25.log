@@ -1,0 +1,10 @@
+2026-06-25 09:37:50 INFO | startup_verify.benchmark.isolation | [lab] 测量宿主机空闲基线 20s（用于扣除 Windows 背景噪声）
+2026-06-25 09:38:11 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 54.4% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-25 09:38:11 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E2 docker worker ===
+2026-06-25 09:38:12 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-25 09:38:12 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e2_20260625_093812.json
+2026-06-25 09:38:12 INFO | __main__ | [lab] 完成 suite=device_scale_lab_e2
+2026-06-25 09:38:12 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'redroid_cuttlefish', 'kubernetes_device_pool', 'cloud_physical_device_farm']
+2026-06-25 09:38:12 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'resource_analysis', 'primary_resource_bottleneck']
+2026-06-25 09:38:12 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_e2_20260625_093812.json
+2026-06-25 09:38:12 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md

@@ -1,0 +1,377 @@
+{
+  "suite": "device_scale_lab_e1",
+  "generated_at": "2026-06-24T07:06:18.460336+00:00",
+  "research_scope": {
+    "platform": "windows",
+    "device_types_in_scope": [
+      "commercial_emulator_mumu"
+    ],
+    "cost_driven_exclusions": [
+      "physical_device_usb",
+      "linux_host_farm",
+      "google_avd_docker_kvm",
+      "redroid_cuttlefish",
+      "kubernetes_device_pool",
+      "cloud_physical_device_farm"
+    ],
+    "container_scope": "worker_and_appium_only_not_android_runtime",
+    "notes_zh": "未纳入项因现有硬件/运维/POC成本未投入，不代表技术不可行"
+  },
+  "cost_constraint_notice_zh": "本报告结论仅在 research_scope 范围内有效。cost_driven_exclusions 所列方案因现有成本未投入而未实测，不可解读为技术不可行。",
+  "verify_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\verify_config.json",
+  "output_dir": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab",
+  "host": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 0.92,
+    "cpu_percent": 20.3
+  },
+  "experiments": [
+    {
+      "id": "E1-4",
+      "name": "adb_screencap_serial",
+      "rounds": 10,
+      "devices": [
+        {
+          "device_id": "127.0.0.1:16384",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 828.59,
+            "p95_ms": 1199.0,
+            "mean_ms": 879.45,
+            "min_ms": 750.56,
+            "max_ms": 1449.28
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 598.77,
+            "p95_ms": 876.26,
+            "mean_ms": 648.57,
+            "min_ms": 564.22,
+            "max_ms": 1071.19
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 597.96,
+            "p95_ms": 974.1,
+            "mean_ms": 666.07,
+            "min_ms": 567.49,
+            "max_ms": 1220.34
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16480",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 626.23,
+            "p95_ms": 944.33,
+            "mean_ms": 676.17,
+            "min_ms": 578.26,
+            "max_ms": 1156.57
+          }
+        }
+      ]
+    },
+    {
+      "id": "E1-4b",
+      "name": "adb_screencap_concurrent",
+      "skipped": false,
+      "label": "screencap",
+      "levels": [
+        {
+          "concurrency": 1,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384"
+          ],
+          "wall_ms": 3877.43,
+          "latency_ms": {
+            "count": 5,
+            "p50_ms": 753.62,
+            "p95_ms": 830.18,
+            "mean_ms": 774.71,
+            "min_ms": 743.09,
+            "max_ms": 842.16
+          },
+          "errors": 0
+        },
+        {
+          "concurrency": 2,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416"
+          ],
+          "wall_ms": 4065.94,
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 711.11,
+            "p95_ms": 856.78,
+            "mean_ms": 731.65,
+            "min_ms": 627.42,
+            "max_ms": 870.42
+          },
+          "errors": 0
+        },
+        {
+          "concurrency": 4,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416",
+            "127.0.0.1:16448",
+            "127.0.0.1:16480"
+          ],
+          "wall_ms": 4378.1,
+          "latency_ms": {
+            "count": 20,
+            "p50_ms": 745.21,
+            "p95_ms": 893.24,
+            "mean_ms": 771.74,
+            "min_ms": 705.37,
+            "max_ms": 897.11
+          },
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "id": "E1-2",
+      "name": "ocr_concurrency",
+      "skipped": false,
+      "label": "screencap_ocr",
+      "levels": [
+        {
+          "concurrency": 1,
+          "rounds": 3,
+          "devices_used": [
+            "127.0.0.1:16384"
+          ],
+          "wall_ms": 15311.22,
+          "latency_ms": {
+            "count": 3,
+            "p50_ms": 4874.9,
+            "p95_ms": 5654.37,
+            "mean_ms": 5103.01,
+            "min_ms": 4693.16,
+            "max_ms": 5740.98
+          },
+          "errors": 0
+        },
+        {
+          "concurrency": 2,
+          "rounds": 3,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416"
+          ],
+          "wall_ms": 20354.81,
+          "latency_ms": {
+            "count": 6,
+            "p50_ms": 6366.59,
+            "p95_ms": 7174.67,
+            "mean_ms": 6399.7,
+            "min_ms": 5461.39,
+            "max_ms": 7289.66
+          },
+          "errors": 0
+        },
+        {
+          "concurrency": 4,
+          "rounds": 3,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416",
+            "127.0.0.1:16448",
+            "127.0.0.1:16480"
+          ],
+          "wall_ms": 43732.86,
+          "latency_ms": {
+            "count": 12,
+            "p50_ms": 13201.8,
+            "p95_ms": 16298.65,
+            "mean_ms": 13417.01,
+            "min_ms": 7623.43,
+            "max_ms": 16483.36
+          },
+          "errors": 0
+        }
+      ],
+      "host_before": {
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 0.77,
+        "cpu_percent": 15.2
+      },
+      "host_after": {
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 3.46,
+        "cpu_percent": 21.6
+      }
+    },
+    {
+      "id": "E1-dry",
+      "name": "dry_run_repeat",
+      "repeat": 5,
+      "latency_ms": {
+        "count": 5,
+        "p50_ms": 0.58,
+        "p95_ms": 4.86,
+        "mean_ms": 1.67,
+        "min_ms": 0.56,
+        "max_ms": 5.89
+      }
+    },
+    {
+      "id": "E1-3",
+      "name": "appium_serial_warmup",
+      "ok": true,
+      "partial_ok": false,
+      "success_count": 4,
+      "device_count": 4,
+      "devices": [
+        {
+          "device_id": "127.0.0.1:16384",
+          "label": "mumu-0",
+          "appium_port": 4723,
+          "ok": true,
+          "elapsed_ms": 6871.52
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "label": "mumu-1",
+          "appium_port": 4724,
+          "ok": true,
+          "elapsed_ms": 6717.7
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "label": "mumu-2",
+          "appium_port": 4725,
+          "ok": true,
+          "elapsed_ms": 5991.25
+        },
+        {
+          "device_id": "127.0.0.1:16480",
+          "label": "mumu-3",
+          "appium_port": 4726,
+          "ok": true,
+          "elapsed_ms": 6733.66
+        }
+      ],
+      "elapsed_ms": 26315.0,
+      "timeout_sec": 45,
+      "note": "per-device warmup; failures are recorded and skipped"
+    },
+    {
+      "id": "E1-1",
+      "name": "startup_verify_execute_plan",
+      "ok": false,
+      "partial_ok": false,
+      "success_count": 0,
+      "device_count": 4,
+      "elapsed_ms": 217025.19,
+      "device_limit": 0,
+      "timeout_sec": 300,
+      "short_timeouts": true,
+      "verify_config_used": "C:\\Users\\ctwl\\AppData\\Local\\Temp\\tmpydjbwo08_benchmark_verify.json",
+      "reports": [
+        {
+          "device_id": "127.0.0.1:16480",
+          "label": "mumu-3",
+          "ok": false,
+          "error": "[mumu-3] 超时未进入模式选择页，无法选择「仙人山」",
+          "steps": [],
+          "game_mode": "仙人山",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\device_runner.py\", line 150, in run_device_verify_job\n    flow_result = run_tongcheng_search_flow(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 578, in run_tongcheng_search_flow\n    click_game_mode(\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 444, in click_game_mode\n    raise RuntimeError(f\"[{label}] 超时未进入模式选择页，无法选择「{mode_name}」\")\nRuntimeError: [mumu-3] 超时未进入模式选择页，无法选择「仙人山」\n"
+        },
+        {
+          "device_id": "127.0.0.1:16384",
+          "label": "mumu-0",
+          "ok": false,
+          "error": "[mumu-0] 超时未进入模式选择页，无法选择「仙人山」",
+          "steps": [],
+          "game_mode": "仙人山",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\device_runner.py\", line 150, in run_device_verify_job\n    flow_result = run_tongcheng_search_flow(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 578, in run_tongcheng_search_flow\n    click_game_mode(\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 444, in click_game_mode\n    raise RuntimeError(f\"[{label}] 超时未进入模式选择页，无法选择「{mode_name}」\")\nRuntimeError: [mumu-0] 超时未进入模式选择页，无法选择「仙人山」\n"
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "label": "mumu-1",
+          "ok": false,
+          "error": "[mumu-1] 超时未进入模式选择页，无法选择「响水滩」",
+          "steps": [],
+          "game_mode": "响水滩",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\device_runner.py\", line 150, in run_device_verify_job\n    flow_result = run_tongcheng_search_flow(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 578, in run_tongcheng_search_flow\n    click_game_mode(\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 444, in click_game_mode\n    raise RuntimeError(f\"[{label}] 超时未进入模式选择页，无法选择「{mode_name}」\")\nRuntimeError: [mumu-1] 超时未进入模式选择页，无法选择「响水滩」\n"
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "label": "mumu-2",
+          "ok": false,
+          "error": "[mumu-2] 超时未进入模式选择页，无法选择「响水滩」",
+          "steps": [],
+          "game_mode": "响水滩",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\device_runner.py\", line 150, in run_device_verify_job\n    flow_result = run_tongcheng_search_flow(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 578, in run_tongcheng_search_flow\n    click_game_mode(\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 444, in click_game_mode\n    raise RuntimeError(f\"[{label}] 超时未进入模式选择页，无法选择「{mode_name}」\")\nRuntimeError: [mumu-2] 超时未进入模式选择页，无法选择「响水滩」\n"
+        }
+      ],
+      "skipped": false,
+      "reason": "one or more devices failed RPA flow; benchmark continued",
+      "failed_devices": [
+        {
+          "device_id": "127.0.0.1:16480",
+          "label": "mumu-3",
+          "error": "[mumu-3] 超时未进入模式选择页，无法选择「仙人山」"
+        },
+        {
+          "device_id": "127.0.0.1:16384",
+          "label": "mumu-0",
+          "error": "[mumu-0] 超时未进入模式选择页，无法选择「仙人山」"
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "label": "mumu-1",
+          "error": "[mumu-1] 超时未进入模式选择页，无法选择「响水滩」"
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "label": "mumu-2",
+          "error": "[mumu-2] 超时未进入模式选择页，无法选择「响水滩」"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "experiment_count": 6,
+    "screencap_concurrency_p95_ms": {
+      "1": 830.18,
+      "2": 856.78,
+      "4": 893.24
+    },
+    "ocr_concurrency_p95_ms": {
+      "1": 5654.37,
+      "2": 7174.67,
+      "4": 16298.65
+    }
+  }
+}
