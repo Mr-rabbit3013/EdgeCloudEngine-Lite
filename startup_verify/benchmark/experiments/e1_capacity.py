@@ -9,7 +9,11 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from startup_verify.benchmark.config import BenchmarkConfig
-from startup_verify.benchmark.experiments.adb_utils import adb_devices, filter_configured_devices
+from startup_verify.benchmark.experiments.adb_utils import (
+    adb_devices,
+    make_temp_verify_config,
+    resolve_benchmark_devices,
+)
 from startup_verify.benchmark.metrics import (
     HostResourceSampler,
     Timer,
@@ -114,19 +118,26 @@ def _run_appium_warmup_benchmark(verify_cfg: VerifyConfig, *, timeout_sec: int) 
     return result
 
 
-def _run_execute_plan_benchmark(cfg: BenchmarkConfig) -> Dict[str, Any]:
-    limit = cfg.experiments.e1_execute_plan_device_limit
+def _run_execute_plan_benchmark(cfg: BenchmarkConfig, *, matched_devices: List[str]) -> Dict[str, Any]:
+    from startup_verify.benchmark.experiments.rpa_lite import FLOW_NOTE_ZH, run_benchmark_lite_rpa
+
     timeout_sec = max(30, cfg.experiments.e1_execute_plan_timeout_sec)
     short_timeouts = cfg.experiments.e1_execute_plan_short_timeouts
     lite_rpa = cfg.experiments.e1_execute_plan_lite_rpa
-    verify_path = _make_benchmark_verify_config_path(cfg, device_limit=limit, short_timeouts=short_timeouts)
+    verify_path = make_temp_verify_config(
+        cfg.verify_config_path,
+        matched_devices,
+        short_timeouts=short_timeouts,
+    )
     timer = Timer()
 
     def _execute() -> Dict[str, Any]:
         if lite_rpa:
-            from startup_verify.benchmark.experiments.rpa_lite import run_benchmark_lite_rpa
-
-            return run_benchmark_lite_rpa(str(verify_path), device_limit=limit)
+            return run_benchmark_lite_rpa(
+                str(verify_path),
+                device_limit=0,
+                expected_devices=len(matched_devices),
+            )
         from startup_verify.runner import run_execute_plan
 
         return run_execute_plan(verify_path, connect_adb=False)
@@ -148,7 +159,8 @@ def _run_execute_plan_benchmark(cfg: BenchmarkConfig) -> Dict[str, Any]:
             "skipped": True,
             "reason": err,
             "elapsed_ms": elapsed_ms,
-            "device_limit": limit,
+            "device_limit": len(matched_devices),
+            "matched_devices": matched_devices,
             "timeout_sec": timeout_sec,
             "short_timeouts": short_timeouts,
             "lite_rpa": lite_rpa,
@@ -168,11 +180,12 @@ def _run_execute_plan_benchmark(cfg: BenchmarkConfig) -> Dict[str, Any]:
         "success_count": success,
         "device_count": total,
         "elapsed_ms": elapsed_ms,
-        "device_limit": limit,
+        "device_limit": len(matched_devices),
+        "matched_devices": matched_devices,
         "timeout_sec": timeout_sec,
         "short_timeouts": short_timeouts,
         "lite_rpa": lite_rpa,
-        "flow_note": "仅打开同城游大厅，不进入搜索/选模式（实验专用）" if lite_rpa else "",
+        "flow_note": (exec_result or {}).get("flow_note_zh") or (FLOW_NOTE_ZH if lite_rpa else ""),
         "verify_config_used": str(verify_path),
         "reports": reports,
         **host_payload,
@@ -297,8 +310,11 @@ def run_e1_capacity(cfg: BenchmarkConfig) -> List[Dict[str, Any]]:
     results: List[Dict[str, Any]] = []
     verify_cfg = load_verify_config(str(cfg.verify_config_path))
     configured = [d.device_id for d in require_devices(verify_cfg)]
+    matched = resolve_benchmark_devices(
+        configured,
+        use_adb_online_only=cfg.experiments.e1_use_adb_online_devices,
+    )
     online = adb_devices()
-    matched = filter_configured_devices(configured, online)
 
     rounds = max(1, cfg.experiments.e1_screencap_rounds)
     scap_levels = cfg.experiments.e1_screencap_concurrency_levels or [1]
@@ -314,6 +330,7 @@ def run_e1_capacity(cfg: BenchmarkConfig) -> List[Dict[str, Any]]:
                 "reason": "configured MuMu/emulator not online; start emulators and adb connect",
                 "configured_devices": configured,
                 "online_devices": online,
+                "matched_devices": matched,
             }
         )
     else:
@@ -400,7 +417,13 @@ def run_e1_capacity(cfg: BenchmarkConfig) -> List[Dict[str, Any]]:
 
     if cfg.experiments.e1_appium_warmup and matched:
         try:
-            results.append(_run_appium_warmup_benchmark(verify_cfg, timeout_sec=cfg.experiments.e1_appium_warmup_timeout_sec))
+            scale_verify = load_verify_config(str(make_temp_verify_config(cfg.verify_config_path, matched)))
+            results.append(
+                _run_appium_warmup_benchmark(
+                    scale_verify,
+                    timeout_sec=cfg.experiments.e1_appium_warmup_timeout_sec,
+                )
+            )
         except Exception as exc:
             logger.warning("[E1-3] Appium warmup block skipped: %s", exc)
             results.append(
@@ -415,7 +438,7 @@ def run_e1_capacity(cfg: BenchmarkConfig) -> List[Dict[str, Any]]:
 
     if cfg.experiments.e1_execute_plan and matched:
         try:
-            results.append(_run_execute_plan_benchmark(cfg))
+            results.append(_run_execute_plan_benchmark(cfg, matched_devices=matched))
         except Exception as exc:
             logger.warning("[E1-1] execute_plan block skipped: %s", exc)
             results.append(

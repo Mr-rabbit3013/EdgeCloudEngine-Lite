@@ -5,7 +5,14 @@ import logging
 from typing import Any, Dict, List
 
 from startup_verify.benchmark.config import BenchmarkConfig
-from startup_verify.benchmark.experiments.adb_utils import adb_connect, adb_devices, filter_configured_devices
+from startup_verify.benchmark.experiments.adb_utils import (
+    adb_connect,
+    adb_devices,
+    discover_online_devices,
+    filter_configured_devices,
+    make_temp_verify_config,
+    resolve_benchmark_devices,
+)
 from startup_verify.benchmark.metrics import Timer, host_snapshot, measure_host_resources, merge_resource_payload
 from startup_verify.runner import run_logic_only
 from startup_verify.verify_config import load_verify_config, require_devices
@@ -19,16 +26,21 @@ def run_e0_baseline(cfg: BenchmarkConfig) -> List[Dict[str, Any]]:
     configured = [d.device_id for d in require_devices(verify_cfg)]
 
     if cfg.experiments.e0_adb_connect and cfg.adb_connect_on_start:
+        online_for_connect = discover_online_devices()
+        targets = online_for_connect if cfg.experiments.e1_use_adb_online_devices else configured
         with measure_host_resources() as host:
-            for device_id in configured:
+            for device_id in targets:
                 timer = Timer()
                 conn = adb_connect(device_id)
                 conn["elapsed_ms"] = round(timer.elapsed_ms(), 2)
                 results.append({"id": "E0-1", "name": "adb_connect", **conn})
         results.append({"id": "E0-1-host", "name": "adb_connect_host_resources", **host.as_dict()})
 
-    online = adb_devices()
-    matched = filter_configured_devices(configured, online)
+    online = discover_online_devices()
+    matched = resolve_benchmark_devices(
+        configured,
+        use_adb_online_only=cfg.experiments.e1_use_adb_online_devices,
+    )
     results.append(
         {
             "id": "E0-1b",
@@ -38,6 +50,7 @@ def run_e0_baseline(cfg: BenchmarkConfig) -> List[Dict[str, Any]]:
             "matched_devices": matched,
             "matched_count": len(matched),
             "configured_count": len(configured),
+            "device_discovery": "adb_online_only" if cfg.experiments.e1_use_adb_online_devices else "verify_config_intersection",
         }
     )
 

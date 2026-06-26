@@ -32,6 +32,7 @@ def _level_resource_rows(
                 "cpu_percent_peak": during.get("cpu_percent_peak"),
                 "cpu_percent_avg": during.get("cpu_percent_avg"),
                 "memory_used_gb_peak": during.get("memory_used_gb_peak"),
+                "memory_used_gb_avg": during.get("memory_used_gb_avg"),
                 "memory_available_gb_min": during.get("memory_available_gb_min"),
                 "memory_percent_peak": during.get("memory_percent_peak"),
                 "net_resource_cost": net_resource_cost(cost, idle_during) if cost else None,
@@ -322,8 +323,7 @@ def _derive_pre_experiment_baseline(
     return {
         "method_zh": (
             "实验前基线 = 正式压测前 20s 空闲采样（已含当时在线的 MuMu）；"
-            "内存拆分：OS+桌面固定预留 + 每台 MuMu 待机内存；"
-            "负载期 CPU 在基线之上叠加净增量"
+            "容量对比统一用 **峰值**：负载峰值 − 空闲峰值"
         ),
         "measured_with_mumu_count": matched_devices,
         "idle_cpu_percent_avg": round(idle_cpu_avg, 2),
@@ -652,8 +652,16 @@ def _build_measured_concurrency_levels(
     """仅输出 E1 实测：宿主机固定 matched_devices 台 MuMu 在线，并发度 c∈{1,2,4}。"""
     if matched_devices <= 0:
         return []
-    idle_mem = float(pre_baseline.get("idle_memory_used_gb_avg") or 0)
-    idle_cpu = float(pre_baseline.get("idle_cpu_percent_avg") or 0)
+    idle_mem_peak = float(
+        pre_baseline.get("idle_memory_used_gb_peak")
+        or pre_baseline.get("idle_memory_used_gb_avg")
+        or 0
+    )
+    idle_cpu_peak = float(
+        pre_baseline.get("idle_cpu_percent_peak")
+        or pre_baseline.get("idle_cpu_percent_avg")
+        or 0
+    )
     rows: List[Dict[str, Any]] = []
     workloads = ["screencap"]
     if include_ocr:
@@ -674,13 +682,19 @@ def _build_measured_concurrency_levels(
                     "cpu_percent_peak": row.get("cpu_percent_peak"),
                     "cpu_percent_avg": row.get("cpu_percent_avg"),
                     "memory_used_gb_peak": peak_mem,
+                    "memory_used_gb_avg": row.get("memory_used_gb_avg"),
                     "memory_increment_gb": (
-                        round(float(peak_mem) - idle_mem, 3)
+                        round(float(peak_mem) - idle_mem_peak, 3)
                         if isinstance(peak_mem, (int, float))
                         else None
                     ),
+                    "cpu_increment_vs_idle_peak": (
+                        round(float(row["cpu_percent_peak"]) - idle_cpu_peak, 1)
+                        if isinstance(row.get("cpu_percent_peak"), (int, float))
+                        else None
+                    ),
                     "cpu_increment_vs_idle": (
-                        round(float(row["cpu_percent_peak"]) - idle_cpu, 1)
+                        round(float(row["cpu_percent_peak"]) - idle_cpu_peak, 1)
                         if isinstance(row.get("cpu_percent_peak"), (int, float))
                         else None
                     ),
@@ -702,11 +716,17 @@ def _build_measured_concurrency_levels(
                 "cpu_percent_peak": during.get("cpu_percent_peak"),
                 "cpu_percent_avg": during.get("cpu_percent_avg"),
                 "memory_used_gb_peak": peak_mem,
+                "memory_used_gb_avg": during.get("memory_used_gb_avg"),
                 "memory_increment_gb": (
-                    round(float(peak_mem) - idle_mem, 3) if isinstance(peak_mem, (int, float)) else None
+                    round(float(peak_mem) - idle_mem_peak, 3) if isinstance(peak_mem, (int, float)) else None
+                ),
+                "cpu_increment_vs_idle_peak": (
+                    round(float(during["cpu_percent_peak"]) - idle_cpu_peak, 1)
+                    if isinstance(during.get("cpu_percent_peak"), (int, float))
+                    else None
                 ),
                 "data_source": "measured_e1_1",
-                "note_zh": "精简 RPA：并行打开同城游（仅实测本并发度）",
+                "note_zh": f"精简 RPA：{matched_devices} 台设备并行（搜索 → 打开游戏）",
             }
         )
     return rows
@@ -1116,6 +1136,55 @@ def build_resource_analysis(report: Dict[str, Any], cfg: BenchmarkConfig) -> Dic
         experiments=experiments,
     )
 
+    measured_levels: List[Dict[str, Any]] = []
+    scopes = capacity.get("result_scopes") or {}
+    if isinstance(scopes, dict):
+        for scope in scopes.values():
+            if isinstance(scope, dict):
+                measured_levels.extend(scope.get("measured_concurrency_levels") or [])
+
+    peak_summary = {
+        "method_zh": "净增量 = 各 workload 宿主机峰值 − 压测前 20s 空闲峰值",
+        "idle_baseline_peak": {
+            "cpu_percent_peak": idle_during.get("cpu_percent_peak"),
+            "memory_used_gb_peak": idle_during.get("memory_used_gb_peak"),
+            "memory_percent_peak": idle_during.get("memory_percent_peak"),
+            "memory_available_gb_min": idle_during.get("memory_available_gb_min"),
+        },
+        "workloads": [
+            {
+                "workload": row.get("workload"),
+                "concurrency": row.get("concurrency"),
+                "cpu_percent_peak": row.get("cpu_percent_peak"),
+                "cpu_percent_avg": row.get("cpu_percent_avg"),
+                "memory_used_gb_peak": row.get("memory_used_gb_peak"),
+                "memory_used_gb_avg": row.get("memory_used_gb_avg"),
+                "cpu_increment_vs_idle_peak": row.get("cpu_increment_vs_idle_peak"),
+                "memory_increment_gb": row.get("memory_increment_gb"),
+                "latency_p95_ms": row.get("latency_p95_ms"),
+                "wall_sec": row.get("wall_sec"),
+            }
+            for row in measured_levels
+        ],
+    }
+
+    vs_desktop_summary: Dict[str, Any] | None = None
+    try:
+        from startup_verify.benchmark.desktop_baseline import build_vs_desktop_summary, load_desktop_baseline
+
+        desktop = load_desktop_baseline()
+        vs_desktop_summary = build_vs_desktop_summary(
+            desktop=desktop,
+            isolation=report.get("isolation") or {},
+            measured_levels=measured_levels,
+            scale_round=report.get("scale_round"),
+        )
+    except FileNotFoundError:
+        vs_desktop_summary = {
+            "available": False,
+            "reason": "host_baseline_desktop.json 未找到，请先运行 collect_desktop_baseline.py",
+        }
+
     from startup_verify.benchmark.scheme_reports import build_scheme_reports
 
     scheme_reports = build_scheme_reports(
@@ -1124,6 +1193,7 @@ def build_resource_analysis(report: Dict[str, Any], cfg: BenchmarkConfig) -> Dic
         capacity=capacity,
         matrix=matrix,
         scheme_rows=container_scheme_comparison,
+        vs_desktop=vs_desktop_summary,
     )
 
     return {
@@ -1138,4 +1208,6 @@ def build_resource_analysis(report: Dict[str, Any], cfg: BenchmarkConfig) -> Dic
         "per_experiment_resources": per_experiment,
         "capacity_estimate": capacity,
         "scheme_reports": scheme_reports,
+        "peak_increment_summary": peak_summary,
+        "vs_desktop_baseline": vs_desktop_summary,
     }

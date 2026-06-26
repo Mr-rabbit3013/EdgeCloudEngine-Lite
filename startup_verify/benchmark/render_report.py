@@ -194,10 +194,12 @@ def _pre_baseline_section(pre: Dict[str, Any]) -> str:
     return f"""| 项目 | 实验前占用（压测未开始） | 说明 |
 |------|--------------------------|------|
 | 采样条件 | {n} 台 MuMu 已在线 | 正式 E1 前的 20s 空闲基线 |
-| CPU 均值 / 峰值 | **{pre.get('idle_cpu_percent_avg', '—')}%** / {pre.get('idle_cpu_percent_peak', '—')}% | Windows + MuMu 待机 |
-| 内存已用 均值 / 峰值 | **{pre.get('idle_memory_used_gb_avg', '—')} GB** / {pre.get('idle_memory_used_gb_peak', '—')} GB | 含模拟器待机占用 |
+| **CPU 峰值** | **{pre.get('idle_cpu_percent_peak', '—')}%** | 容量规划基线（非均值） |
+| **内存已用 峰值** | **{pre.get('idle_memory_used_gb_peak', '—')} GB** | 含模拟器待机占用 |
+| CPU 均值（参考） | {pre.get('idle_cpu_percent_avg', '—')}% | 仅作背景噪声参考 |
+| 内存已用 均值（参考） | {pre.get('idle_memory_used_gb_avg', '—')} GB | 仅作背景噪声参考 |
 | OS+桌面 固定预留 | **{os_gb} GB** | 配置 `os_reserve_memory_gb` |
-| 单台 MuMu 待机内存 | **{per} GB** | (空闲内存均值 − OS预留) / {n} |
+| 单台 MuMu 待机内存 | **{per} GB** | (空闲内存峰值 − OS预留) / {n}，可算时 |
 | 单 Appium Server | **{pre.get('appium_server_memory_gb', '—')} GB** | 估算，计入总需求 |
 | Docker Worker / 副本 | **{pre.get('docker_worker_memory_gb_per_replica', '—')} GB** | 估算，按设备数选副本 |
 
@@ -216,63 +218,18 @@ def _fleet_memory_breakdown_example(row: Optional[Dict[str, Any]]) -> str:
     )
 
 
-def _memory_planning_guide_section(guide: Dict[str, Any], limits: Dict[str, Any]) -> str:
-    if not guide:
-        return "（需完整实验 JSON 生成 memory_planning_guide）"
-    walk = guide.get("n1_production_walkthrough") or {}
-    comps = walk.get("idle_components_gb") or {}
-    alts = guide.get("alternatives_gb") or {}
-    lines = [
-        guide.get("meaning_zh", ""),
-        "",
-        "**为何 N=1 生产建议约 11.3 GB？**（不是 MuMu 单机占 11 GB）",
-        "",
-        "| 构成项 | GB | 来源 |",
-        "|--------|-----|------|",
-        f"| Windows + 桌面/服务（固定预留） | **{comps.get('os_and_services', '—')}** | 配置 `os_reserve_memory_gb` |",
-        f"| 1× MuMu 待机 | **{comps.get('mumu_idle', '—')}** | 实测拆分（4 台在线时空闲基线） |",
-        f"| Appium Server | **{comps.get('appium', '—')}** | 规划估算 |",
-        f"| Docker Worker ×1 | **{comps.get('docker_worker', '—')}** | 规划估算（C1 架构） |",
-        f"| **待机合计** | **{walk.get('idle_total_gb', '—')}** | 上表相加 |",
-        f"| + 最少保留可用内存 | **{walk.get('min_avail_gb', '—')}** | 配置 `min_memory_available_gb` |",
-        f"| ÷ 利用率上限 | **{walk.get('max_memory_percent', '—')}%** | 配置 `max_memory_percent` |",
-        f"| **→ 建议主机总内存（生产）** | **{walk.get('recommended_host_gb', '—')} GB** | `{walk.get('formula_zh', '')}` |",
-        "",
-        "> 单台 MuMu 本体约 **"
-        f"{comps.get('mumu_idle', '—')} GB**；"
-        "其余主要是 Windows 预留、编排组件和 **安全余量**。"
-        "N=1 数值为公式推演（实验在 4 台在线条件下完成），非「只开 1 台 MuMu」独立实测。",
-        "",
-        "### 压缩建议内存的方案",
-        "",
-        "| 方案 | N=1 建议主机 | 约可少占 | 代价 / 说明 |",
-        "|------|-------------|----------|-------------|",
-    ]
-    for item in guide.get("reduction_strategies") or []:
-        saves = item.get("saves_approx_gb")
-        saves_s = f"~{saves} GB" if isinstance(saves, (int, float)) else str(saves)
-        result = item.get("result_n1_gb")
-        result_s = f"**{result} GB**" if isinstance(result, (int, float)) else "—"
-        lines.append(
-            f"| {item.get('action_zh', '—')} | {result_s} | {saves_s} | {item.get('tradeoff_zh', '—')} |"
-        )
-    lines.extend(
-        [
-            "",
-            "**三档对照（N=1，同一实测 MuMu 拆分）**",
-            "",
-            f"| 档位 | 假设 | 建议主机 |",
-            f"|------|------|----------|",
-            f"| 生产（默认） | Worker + Appium + 2GB 余量 + 90% 上限 | **{alts.get('production', '—')} GB** |",
-            f"| POC · lite RPA | 无 Worker，1GB 余量 + 95% 上限，仍含 Appium | **{alts.get('poc_lite', '—')} GB** |",
-            f"| POC · 仅 ADB | 无 Appium/Worker，1GB 余量 + 95% 上限 | **{alts.get('poc_adb_only', '—')} GB** |",
-            "",
-            f"当前配置见 `benchmark_config.json` → `resource_limits`（`os_reserve_memory_gb={limits.get('os_reserve_memory_gb', '—')}`, "
-            f"`min_memory_available_gb={limits.get('min_memory_available_gb', '—')}`, "
-            f"`max_memory_percent={limits.get('max_memory_percent', '—')}`）。",
-        ]
-    )
-    return "\n".join(lines)
+def _s1_capacity_formula_section() -> str:
+    return """**统一口径（全员方案适用）**
+
+| 步骤 | 说明 |
+|------|------|
+| 1. 初始基线 | 固定引用 `tests/device_scale_lab/host_baseline_desktop.json`（`collect_desktop_baseline.py` 一次采集；未开 MuMu/实验服务；扣 Cursor+钉钉） |
+| 2. 净增峰 | 方案在线内存峰 − 初始内存峰（扣 Cursor+钉钉） |
+| 3. 净增均 | 方案在线内存均 − **初始内存峰**（与净增峰同锚点，保证净增峰 ≥ 净增均） |
+| 4. CPU 换算 | **8 物理核** 固定；核数 = CPU% ÷ 100 × 8（保留 1 位小数） |
+| 5. 建议 | **建议内存GB = 初始内存峰 + 净增内存峰**；**建议CPU核 = 初始CPU核(峰) + 净增CPU核(峰)** |
+
+> 未独立实测的方案，净增/建议列填 **—**。N 大于已测最大台数时，仅允许按已测最大 N 的净增线性外推。"""
 
 
 def _e1_lite_section(exp: Optional[Dict[str, Any]]) -> str:
@@ -287,7 +244,7 @@ def _e1_lite_section(exp: Optional[Dict[str, Any]]) -> str:
     )
     return f"""| 指标 | 数值 |
 |------|------|
-| 流程 | `{exp.get('flow_note', 'lite_open_tongcheng_only')}` |
+| 流程 | `{exp.get('flow_note', 'benchmark_search_and_open_game')}` |
 | 成功率 | **{exp.get('success_count')}/{exp.get('device_count')}** |
 | 总耗时 | **{round(float(exp.get('elapsed_ms') or 0) / 1000, 1)} s** |
 | CPU 峰值 / 均值 | **{during.get('cpu_percent_peak', '—')}%** / {during.get('cpu_percent_avg', '—')}% |
@@ -393,9 +350,49 @@ def _docker_section(
     return "\n".join([header, sep, *body])
 
 
+def _fmt_inc_pair(peak: Any, avg: Any, *, suffix: str = "") -> str:
+    def _one(v: Any) -> str:
+        if v is None or v == "None":
+            return "—"
+        if isinstance(v, (int, float)):
+            sign = "+" if float(v) >= 0 else ""
+            return f"{sign}{v}{suffix}"
+        return str(v)
+
+    return f"{_one(peak)} / {_one(avg)}"
+
+
+def _host_cpu_cores(host: Optional[Dict[str, Any]] = None, *, cfg_raw: Optional[Dict[str, Any]] = None) -> int:
+    from startup_verify.benchmark.desktop_baseline import host_cpu_physical_cores
+
+    return host_cpu_physical_cores(cfg_raw)
+
+
+def _pct_to_cpu_cores(percent: Any, cpu_cores: int) -> Optional[float]:
+    if not isinstance(percent, (int, float)):
+        return None
+    return round(float(percent) / 100.0 * cpu_cores, 1)
+
+
+def _fmt_cpu_cores_pair(peak_pct: Any, avg_pct: Any, *, cpu_cores: int) -> str:
+    return _fmt_peak_avg(
+        _pct_to_cpu_cores(peak_pct, cpu_cores),
+        _pct_to_cpu_cores(avg_pct, cpu_cores),
+    )
+
+
+def _fmt_cpu_cores_inc(peak_pct: Any, avg_pct: Any, *, cpu_cores: int) -> str:
+    return _fmt_inc_pair(
+        _pct_to_cpu_cores(peak_pct, cpu_cores),
+        _pct_to_cpu_cores(avg_pct, cpu_cores),
+    )
+
+
 def _scheme_experiment_table(rows: List[Dict[str, Any]]) -> str:
     if not rows:
-        return "| — | 无实验数据 | — | — | — | — | — |"
+        return "| — | 无实验数据 | — | — | — | — | — | — | — | — |"
+
+    use_vs_desktop = any(r.get("data_basis") == "vs_desktop_net" for r in rows)
 
     def _cell(v: Any) -> str:
         if v is None or v == "None":
@@ -407,11 +404,99 @@ def _scheme_experiment_table(rows: List[Dict[str, Any]]) -> str:
         lat = r.get("latency_p95_ms")
         wall = r.get("wall_sec")
         perf = f"{wall}s" if wall is not None else (_fmt_latency(lat) if lat is not None else "—")
+        if use_vs_desktop:
+            lines.append(
+                f"| {_cell(r.get('workload'))} | {_cell(r.get('concurrency'))} | "
+                f"{_cell(r.get('cpu_peak_pct'))} | {_cell(r.get('cpu_avg_pct'))} | "
+                f"{_cell(r.get('memory_peak_gb'))} | {_cell(r.get('memory_avg_gb'))} | "
+                f"{_fmt_inc_pair(r.get('net_cpu_increment_peak_pct'), r.get('net_cpu_increment_avg_pct'), suffix='%')} | "
+                f"{_fmt_inc_pair(r.get('net_memory_increment_peak_gb'), r.get('net_memory_increment_avg_gb'), suffix=' GB')} | "
+                f"{perf} | {_cell(r.get('source'))} |"
+            )
+        else:
+            lines.append(
+                f"| {_cell(r.get('workload'))} | {_cell(r.get('concurrency'))} | "
+                f"{_cell(r.get('cpu_peak_pct'))} | {_cell(r.get('cpu_increment_peak_pct'))} | "
+                f"{_cell(r.get('memory_peak_gb'))} | {_cell(r.get('memory_increment_gb'))} | "
+                f"{perf} | {_cell(r.get('source'))} |"
+            )
+    return "\n".join(lines)
+
+
+def _parse_measured_by_n(raw: Any) -> Dict[int, Dict[str, Any]]:
+    if not isinstance(raw, dict):
+        return {}
+    out: Dict[int, Dict[str, Any]] = {}
+    for key, val in raw.items():
+        if not isinstance(val, dict):
+            continue
+        try:
+            out[int(key)] = val
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def _scheme_unified_device_table(
+    cap_rows: List[Dict[str, Any]],
+    *,
+    desktop_net: Optional[Dict[str, Any]],
+    data_tier: str,
+    cpu_cores: int = 8,
+) -> str:
+    if not cap_rows:
+        return "| — | 无数据 | — | — | — | — | — | — |"
+
+    has_baseline = bool(desktop_net and desktop_net.get("memory_used_gb_peak") is not None)
+
+    def _cell(v: Any) -> str:
+        if v is None or v == "None":
+            return "—"
+        return str(v)
+
+    lines: List[str] = []
+    for r in cap_rows:
+        n = int(r.get("device_count") or 0)
+        row_inc = r.get("row_increment")
+        is_row_measured = bool(r.get("is_row_measured"))
+        if is_row_measured:
+            source = "实测"
+        elif row_inc:
+            source = "推演"
+        elif data_tier == "reference_only":
+            source = "待实测"
+        else:
+            source = "—"
+
+        if has_baseline:
+            init_mem = _fmt_peak_avg(
+                desktop_net.get("memory_used_gb_peak"),
+                desktop_net.get("memory_used_gb_avg"),
+            )
+            init_cpu = _fmt_cpu_cores_pair(
+                desktop_net.get("cpu_percent_peak"),
+                desktop_net.get("cpu_percent_avg"),
+                cpu_cores=cpu_cores,
+            )
+        else:
+            init_mem = init_cpu = "—"
+
+        if isinstance(row_inc, dict):
+            inc_mem = _fmt_inc_pair(
+                row_inc.get("memory_used_gb_peak"),
+                row_inc.get("memory_used_gb_avg"),
+            )
+            inc_cpu = _fmt_cpu_cores_inc(
+                row_inc.get("cpu_percent_peak"),
+                row_inc.get("cpu_percent_avg"),
+                cpu_cores=cpu_cores,
+            )
+        else:
+            inc_mem = inc_cpu = "—"
+
         lines.append(
-            f"| {_cell(r.get('workload'))} | {_cell(r.get('concurrency'))} | "
-            f"{_cell(r.get('cpu_peak_pct'))} | {_cell(r.get('cpu_avg_pct'))} | "
-            f"{_cell(r.get('memory_peak_gb'))} | {_cell(r.get('memory_delta_gb'))} | "
-            f"{perf} | {_cell(r.get('source'))} |"
+            f"| **{n}** | {source} | {init_mem} | {inc_mem} | {init_cpu} | {inc_cpu} | "
+            f"**{_cell(r.get('recommended_memory_gb'))}** | {_cell(r.get('recommended_cpu_cores'))} |"
         )
     return "\n".join(lines)
 
@@ -426,7 +511,7 @@ def _scheme_capacity_table(rows: List[Dict[str, Any]], *, data_tier: str) -> str
         load_mem_s = load_mem if load_mem is not None else "—"
         cpu_peak = r.get("cpu_peak_pct_estimated")
         cpu_peak_s = cpu_peak if cpu_peak is not None else "—"
-        rec_cpu = r.get("recommended_cpu_logical")
+        rec_cpu = r.get("recommended_cpu_cores")
         rec_cpu_s = rec_cpu if rec_cpu is not None else "—"
         lines.append(
             f"| **{r.get('device_count')}** | {r.get('memory_idle_gb', '—')} | {load_mem_s} | "
@@ -440,17 +525,16 @@ def _held_constant_section(held: Dict[str, Any]) -> str:
     if not held:
         return "（无固定量定义）"
     hw = held.get("host_hardware") or {}
-    limits = held.get("resource_limits") or {}
+    formula = held.get("capacity_formula_zh") or "建议 = 初始峰值 + 净增峰值"
     return f"""{held.get('method_zh', '')}
 
 | 固定量 | 本轮取值 | 说明 |
 |--------|----------|------|
-| 宿主机硬件 | {hw.get('platform', '—')} · **{hw.get('cpu_logical', '?')}** 逻辑核 · **{hw.get('memory_total_gb', '?')} GB** | {hw.get('note_zh', '')} |
+| 宿主机硬件 | {hw.get('platform', '—')} · **{hw.get('cpu_physical', 8)}** 物理核（换算固定） · **{hw.get('memory_total_gb', '?')} GB** 可见 | {hw.get('note_zh', '')} |
+| 初始桌面基线 | **`host_baseline_desktop.json`** | 一次采集，全员引用，不随轮次重采 |
 | 标准 workload | 见下表 | 各方案必须用同一套压测 |
 | 设备规模 N | **1～10 台** | 容量建议表统一维度 |
-| OS 内存预留 | **{limits.get('os_reserve_memory_gb', '—')} GB** | `resource_limits` |
-| 内存利用率上限 | **{limits.get('max_memory_percent', '—')}%** | 建议主机总内存公式 |
-| 最少保留可用内存 | **{limits.get('min_memory_available_gb', '—')} GB** | 安全余量 |
+| 容量公式 | **{formula}** | S1 实测流程，全员统一 |
 | 采样隔离 | {held.get('isolation_zh', '—')} | 每方案独立一轮 |
 
 **标准 workload（各方案不变）**
@@ -520,6 +604,19 @@ def _scheme_conditions_block(conditions: Dict[str, Any]) -> str:
         return "（待该方案首轮实验前记录）"
     recorded = conditions.get("recorded")
     tag = "已记录" if recorded else "**待实验**"
+    if conditions.get("desktop_baseline_net_zh"):
+        return f"""| 实验条件项 | {tag} |
+|------------|------|
+| 宿主机硬件 | {conditions.get('host_hardware_zh', '—')} |
+| 设备层状态 | {conditions.get('device_layer_state_zh', '—')} |
+| 互斥运行时 | {conditions.get('other_android_runtime_zh', '—')} |
+| **初始基线（未启动方案）** | {conditions.get('desktop_baseline_net_zh', '—')} |
+| **启动 N 台 · 相对初始净增量** | **{conditions.get('scheme_increment_vs_desktop_zh', '—')}** |
+| （参考）压测前 20s | {conditions.get('idle_baseline_zh', '—')} |
+| 单台净内存增量（估算） | {conditions.get('per_device_idle_gb', '—')} GB |
+| 实测设备数 | {conditions.get('measured_device_count', '—')} |
+
+> {conditions.get('note_zh', '')}"""
     return f"""| 实验条件项 | {tag} |
 |------------|------|
 | 宿主机硬件 | {conditions.get('host_hardware_zh', '—')} |
@@ -553,20 +650,88 @@ def _scheme_evaluation_block(evaluation: Dict[str, Any]) -> str:
 {cons_s}"""
 
 
-def _render_scheme_sections(scheme_reports: List[Dict[str, Any]]) -> str:
+def _fmt_peak_avg(peak: Any, avg: Any) -> str:
+    if peak is None and avg is None:
+        return "—"
+    p = "—" if peak is None else str(peak)
+    a = "—" if avg is None else str(avg)
+    return f"{p}/{a}"
+
+
+def _vs_desktop_baseline_section(
+    vs_desktop: Dict[str, Any],
+    scale_round: Optional[Dict[str, Any]],
+    *,
+    cpu_cores: int = 8,
+) -> str:
+    if not vs_desktop or vs_desktop.get("available") is False:
+        reason = vs_desktop.get("reason") if vs_desktop else "无 vs_desktop_baseline 数据"
+        return f"> ⚠️ 桌面净基线对比未生成：{reason}\n"
+    desktop_net = vs_desktop.get("desktop_baseline_net") or {}
+    label = vs_desktop.get("desktop_baseline_label") or "host_baseline_desktop.json"
+    method = str(vs_desktop.get("method_zh") or "").strip()
+    if method.startswith("主对比："):
+        method_line = f"> {method}"
+    else:
+        method_line = f"> **主对比口径**：{method}" if method else ""
+    return f"""{method_line}
+
+| 初始状态 | 初始内存GB(峰/均) | 初始CPU核(峰/均) |
+|----------|-------------------|------------------|
+| Windows 未启动方案（`{label}`） | **{_fmt_peak_avg(desktop_net.get('memory_used_gb_peak'), desktop_net.get('memory_used_gb_avg'))}** | **{_fmt_cpu_cores_pair(desktop_net.get('cpu_percent_peak'), desktop_net.get('cpu_percent_avg'), cpu_cores=cpu_cores)}** |
+
+> **初始** = `collect_desktop_baseline.py` 采集：未开 MuMu / Appium / 实验服务，已扣 Cursor+钉钉。各方案 1～10 表中的 **净增** 列为启动 N 台设备相对该初始基线的增量（有独立 JSON 的为实测，否则为 — 或按已测最大 N 外推）。
+
+"""
+
+
+def _render_scheme_sections(
+    scheme_reports: List[Dict[str, Any]],
+    *,
+    vs_desktop: Optional[Dict[str, Any]] = None,
+    matched_devices: int = 0,
+    cpu_cores: int = 8,
+    report_scheme_id: str = "",
+) -> str:
     if not scheme_reports:
         return "> 未生成 scheme_reports（需重跑 `--report-only` 或完整 benchmark）。"
     parts: List[str] = []
     for idx, scheme in enumerate(scheme_reports, start=1):
         tier = scheme.get("data_tier", "")
         tier_label = scheme.get("data_tier_label_zh", tier)
-        exp_table = _scheme_experiment_table(scheme.get("experiment_measurements") or [])
-        cap_table = _scheme_capacity_table(scheme.get("capacity_1_to_10") or [], data_tier=tier)
+        exp_rows = scheme.get("experiment_measurements") or []
+        cap_rows = scheme.get("capacity_1_to_10") or []
+        desktop_net = scheme.get("desktop_baseline_net") or (vs_desktop or {}).get("desktop_baseline_net")
+        capacity_measured = bool(scheme.get("capacity_measured"))
+        measured_by_n = scheme.get("measured_increments_by_n")
+        max_measured_n = int(scheme.get("max_measured_n") or 0)
+        unified_table = _scheme_unified_device_table(
+            cap_rows,
+            desktop_net=desktop_net,
+            data_tier=tier,
+            cpu_cores=cpu_cores,
+        )
         prereq = "\n".join(
             f"{i + 1}. {step}" for i, step in enumerate(scheme.get("prerequisites_zh") or [])
         )
-        conditions_block = _scheme_conditions_block(scheme.get("experiment_conditions") or {})
         eval_block = _scheme_evaluation_block(scheme.get("evaluation") or {})
+        measured_note = ""
+        parsed_measured = _parse_measured_by_n(measured_by_n)
+        if parsed_measured and desktop_net:
+            ns = "、".join(f"N={k}" for k in sorted(parsed_measured))
+            measured_note = (
+                f"> 已合并多轮实测：**{ns}**（各对应 `report_s1_n*.json`）。"
+                f"**初始** 列全员固定引用 `host_baseline_desktop.json`。\n"
+                f"> 内存**净增均**相对初始**峰值**相减；CPU 按 **{cpu_cores} 物理核** 换算。\n"
+                f"> **建议 = 初始峰值 + 净增峰值**（S1 流程，保留 1 位小数）。"
+            )
+            if max_measured_n:
+                measured_note += f" N>{max_measured_n} 由 N={max_measured_n} 线性外推。"
+            measured_note += "\n\n"
+        elif desktop_net:
+            measured_note = (
+                f"> **初始** 列引用 `host_baseline_desktop.json`；本方案尚未独立实测，净增/建议为 **—**。\n\n"
+            )
         parts.append(
             f"""### 方案 {idx} · {scheme.get('title_zh', '—')}
 
@@ -583,21 +748,11 @@ def _render_scheme_sections(scheme_reports: List[Dict[str, Any]]) -> str:
 
 {prereq}
 
-#### 本轮实验条件
+#### 1～10 台设备 · CPU / 内存（实测 + 建议）
 
-{conditions_block}
-
-#### 实验 CPU / 内存（标准 workload）
-
-| workload | 并发/副本 | CPU峰值% | CPU均值% | 内存峰值GB | 内存增量GB | 性能 | 来源 |
-|----------|-----------|---------|---------|-----------|-----------|------|------|
-{exp_table}
-
-#### 1～10 台设备 · CPU / 内存建议
-
-| N | 待机GB | 负载GB | **建议内存GB** | CPU峰值% | 建议CPU核 | CPU依据 | 内存依据 |
-|---|--------|--------|---------------|---------|----------|--------|---------|
-{cap_table}
+{measured_note}| N | 来源 | 初始内存GB(峰/均) | 净增vs初始GB(峰/均) | 初始CPU核(峰/均) | 净增vs初始核(峰/均) | **建议内存GB** | 建议CPU核 |
+|---|------|---------------------|----------------------|-------------------|-------------------|---------------|---------|
+{unified_table}
 
 #### 优缺点评估（实验后填写）
 
@@ -625,7 +780,7 @@ def _conclusion_section(conclusion: Dict[str, Any]) -> str:
 
 {conclusion.get('summary_zh', '')}
 
-> 全部 9 个方案完成实测、优缺点与 §5 评分后，在此给出最终选型结论与业务场景推荐。"""
+> 全部方案完成实测、优缺点与 §5 评分后，在此给出最终选型结论与业务场景推荐。"""
 
 
 def _data_status_badge(status: str) -> str:
@@ -729,7 +884,8 @@ def _recommendation_section(landscape: Dict[str, Any], summary: Dict[str, Any]) 
 | 本机 Windows 生产 | **{rec.get('production_windows', 'A1')}** | 本轮 E1 实测 {matched} 台 MuMu |
 | 编排全容器化 | **{rec.get('full_container_orchestration', 'A2')}** | E2 对比 Worker/Appium/Redis |
 | 设备 >8 台 | **{rec.get('scale_out', 'A3')}** | 多 Windows + Redis |
-| Android 进容器 | **{rec.get('android_in_docker', 'B1/B2')}** | 需 Linux；**本报告无 Redroid/Waydroid 压测** |
+| Android 进容器 | **{rec.get('android_in_docker', 'B1/B2')}** | 需 Linux；Redroid/Waydroid 待 E3 |
+| 官方 AVD 对照 | **A4 / S4** | Google Emulator vs MuMu；**待 E3-google-avd** |
 | 弹性 / 免运维硬件 | **{rec.get('cloud_elastic', 'C1/C2')}** | 阿里云 / WeTest；**待 E4** |
 | 大规模混合 | **{rec.get('hybrid_scale', 'C3')}** | Win 调度 + Linux Redroid 农场 |
 
@@ -743,13 +899,14 @@ def _pending_experiments_section(landscape: Dict[str, Any]) -> str:
 |------|----------|------|
 | E0/E1 | A0、A1 | MuMu 连通 / 并发 / RPA（见 §5） |
 | E2 | A1、A2 | 本机 Docker 编排对比（见 §4） — {e2_line} |
-| **E3-wsl2-redroid** | B0 | WSL2 定制内核 + Redroid POC — **待建** |
+| **E3-google-avd** | A4 / S4 | Google AVD 官方模拟器 + 同 workload 压测 — **待建** |
+| **E3-wsl2-redroid** | B0 / S5 | WSL2 定制内核 + Redroid POC — **待建** |
 | **E3-redroid** | B1、C3 | Linux 裸机 Redroid 密度 — **待建** |
 | **E3-waydroid** | B2 | Waydroid 会话稳定性 — **待建** |
 | **E4-aliyun** | C1 | 云真机 API 建连 + RPA — **待建** |
 | **E4-wetest** | C2 | WeTest 设备池 + 延迟 — **待建** |
 
-> 下表 Redroid / Waydroid / 阿里云 / WeTest **已纳入组合架构选型**，但性能数字须等 E3/E4 补测后填入，**不可用 MuMu 数据替代**。"""
+> 下表 Google AVD / Redroid / Waydroid / 阿里云 / WeTest **已纳入组合架构选型**，性能数字须等 E3/E4 补测，**不可用 MuMu 数据替代**。"""
 
 
 def _tier_recommendations(report: Dict[str, Any]) -> str:
@@ -828,76 +985,13 @@ def render_technical_report(report: Dict[str, Any]) -> str:
     ocr_rows = _levels_table(ocr_exp, include_cpu_avg=True)
 
     capacity = analysis.get("capacity_estimate") or {}
-    cpu_analysis = capacity.get("cpu_analysis") or {}
-    profiles = capacity.get("configuration_profiles") or []
-    container_scale = analysis.get("container_worker_scale") or []
-    scheme_rows = analysis.get("container_scheme_comparison") or []
-    rpa_lite = capacity.get("rpa_lite_measured") or {}
-
-    matrix = analysis.get("concurrency_resource_matrix") or summary.get("performance_vs_resources") or []
-    matrix_section = ""
-    if matrix:
-        matrix_section = "\n".join(
-            f"| {r.get('workload')} | {r.get('concurrency')} | {r.get('latency_p95_ms')} | "
-            f"{r.get('cpu_percent_peak', '—')} | {r.get('memory_used_gb_peak', '—')} |"
-            for r in matrix
-        )
-    else:
-        matrix_section = "| screencap | 见上表 | — | 需重跑含 host_during 的实验 | — |\n| screencap_ocr | 见上表 | — | 需重跑 | — |"
+    e2_section = _docker_section(e2, analysis.get("container_worker_scale") or [], analysis.get("container_scheme_comparison") or [])
+    lite_section = _e1_lite_section(lite_exp)
+    memory_guide_section = _s1_capacity_formula_section()
 
     idle_warn = ""
     if idle.get("host_too_noisy"):
         idle_warn = f"\n> ⚠️ **环境噪声**: {idle.get('warning_zh', '空闲 CPU 偏高')}\n"
-
-    e2_section = _docker_section(e2, container_scale, scheme_rows)
-    lite_section = _e1_lite_section(lite_exp)
-    cpu_matrix_section = _cpu_matrix_rows(matrix)
-    profiles_section = _configuration_profiles_table(profiles)
-    pre_baseline = capacity.get("pre_experiment_baseline") or {}
-    result_scopes = capacity.get("result_scopes") or {}
-    scope_no_ocr = result_scopes.get("no_ocr") or {}
-    scope_with_ocr = result_scopes.get("with_ocr") or {}
-    fleet_rows_no = scope_no_ocr.get("device_memory_plan_1_to_10") or scope_no_ocr.get("fleet_capacity_1_to_10") or capacity.get("fleet_capacity_1_to_10") or []
-    fleet_rows_ocr = scope_with_ocr.get("device_memory_plan_1_to_10") or scope_with_ocr.get("fleet_capacity_1_to_10") or []
-    measured_no = scope_no_ocr.get("measured_concurrency_levels") or []
-    measured_ocr = scope_with_ocr.get("measured_concurrency_levels") or []
-    methodology_no = scope_no_ocr.get("data_methodology_zh", "")
-    methodology_ocr = scope_with_ocr.get("data_methodology_zh", "")
-    pre_baseline_section = _pre_baseline_section(pre_baseline)
-    memory_guide = capacity.get("memory_planning_guide") or {}
-    resource_limits = {
-        "os_reserve_memory_gb": pre_baseline.get("os_and_services_memory_gb", 6.0),
-        "min_memory_available_gb": capacity.get("min_memory_available_gb_target", 2.0),
-        "max_memory_percent": capacity.get("max_memory_percent_target", 90),
-    }
-    memory_guide_section = _memory_planning_guide_section(memory_guide, resource_limits)
-    fleet_section_no_ocr = _device_memory_plan_table(fleet_rows_no, show_poc=True)
-    fleet_section_with_ocr = _device_memory_plan_table(fleet_rows_ocr)
-    measured_section_no_ocr = _measured_concurrency_table(measured_no, include_ocr=False)
-    measured_section_with_ocr = _measured_concurrency_table(measured_ocr, include_ocr=True)
-    scope_summary_no = _scope_path_summary(scope_no_ocr, summary, rpa_lite)
-    scope_summary_ocr = _scope_path_summary(scope_with_ocr, summary, rpa_lite)
-    ocr_exp_skipped = ocr_exp and ocr_exp.get("skipped")
-    ocr_exp_note = ""
-    if ocr_exp_skipped:
-        ocr_exp_note = f"\n> E1-2 OCR 压测未执行：`{ocr_exp.get('reason', 'skipped')}`\n"
-
-    sc_slope = (cpu_analysis.get("cpu_net_increment_per_device") or {}).get("screencap")
-    ocr_slope = (cpu_analysis.get("cpu_net_increment_per_device") or {}).get("screencap_ocr")
-    per_mumu = capacity.get("per_mumu_memory_gb_estimated", "?")
-    max_mumu_mem = capacity.get("max_mumu_on_current_host_by_memory", "?")
-    scap_c4_cpu = next(
-        (r.get("cpu_percent_peak") for r in matrix if r.get("workload") == "screencap" and r.get("concurrency") == 4),
-        "—",
-    )
-    ocr_max_c = (cpu_analysis.get("estimated_max_concurrency_by_cpu") or {}).get("screencap_ocr", 1)
-    ocr_slope_display = "饱和(c=1 即 100%)" if ocr_slope is None else f"{ocr_slope} %/台"
-    exclusions = scope.get("cost_driven_exclusions") or []
-    ex_list = "\n".join(f"- {x}（成本未投入，**非技术不可行**）" for x in exclusions)
-
-    fleet_ex_4 = _fleet_memory_breakdown_example(next((r for r in fleet_rows_no if r.get("device_count") == 4), None))
-    fleet_ex_8 = _fleet_memory_breakdown_example(next((r for r in fleet_rows_no if r.get("device_count") == 8), None))
-    sc_p95_4_fmt = _fmt_latency((summary.get("screencap_concurrency_p95_ms") or {}).get("4"))
 
     landscape = build_architecture_landscape(report, analysis)
     sr_raw = analysis.get("scheme_reports") or {}
@@ -906,13 +1000,43 @@ def render_technical_report(report: Dict[str, Any]) -> str:
     else:
         sr_data = sr_raw
     scheme_list = sr_data.get("schemes") or []
+    vs_desktop = summary.get("vs_desktop_baseline") or analysis.get("vs_desktop_baseline")
+    if isinstance(vs_desktop, dict) and vs_desktop.get("workloads"):
+        vs_desktop = {
+            **vs_desktop,
+            "workloads": [
+                w for w in vs_desktop["workloads"] if w.get("workload") != "screencap_ocr"
+            ],
+        }
+    scale_round = report.get("scale_round") or {}
+    matched_devices = int(summary.get("matched_device_count") or 0)
+    from startup_verify.benchmark.scheme_reports import _normalize_report_scheme_id
+
+    report_scheme_id = _normalize_report_scheme_id(scale_round.get("scheme_id"))
+    cfg_raw = (report.get("benchmark_config_path") and None) or None
+    try:
+        from startup_verify.benchmark.config import load_benchmark_config
+
+        cfg_for_report = load_benchmark_config(report.get("benchmark_config_path"))
+        cfg_raw = cfg_for_report.raw
+    except Exception:
+        cfg_raw = None
+
+    cpu_cores = _host_cpu_cores(host, cfg_raw=cfg_raw)
+    vs_desktop_section = _vs_desktop_baseline_section(vs_desktop or {}, scale_round, cpu_cores=cpu_cores)
     held_constant = sr_data.get("held_constant") or {}
     variable_matrix = sr_data.get("variable_matrix") or []
     comparison_criteria = sr_data.get("comparison_criteria") or []
     comparison_matrix = sr_data.get("comparison_matrix") or []
     conclusion = sr_data.get("conclusion") or {}
 
-    scheme_sections = _render_scheme_sections(scheme_list)
+    scheme_sections = _render_scheme_sections(
+        scheme_list,
+        vs_desktop=vs_desktop,
+        matched_devices=matched_devices,
+        cpu_cores=cpu_cores,
+        report_scheme_id=report_scheme_id,
+    )
     held_section = _held_constant_section(held_constant)
     var_matrix_section = _variable_matrix_table(variable_matrix)
     criteria_section = _comparison_criteria_table(comparison_criteria)
@@ -930,9 +1054,9 @@ def render_technical_report(report: Dict[str, Any]) -> str:
 
 ## 1. 控制变量法说明
 
-**自变量（每方案不同）**: 宿主层 · 设备层（MuMu / Redroid / Waydroid / 云） · 编排层（Appium / Worker / Docker 栈）
+**自变量（每方案不同）**: 宿主层 · 设备层（MuMu / **Google AVD** / Redroid / Waydroid / 云） · 编排层（Appium / Worker / Docker 栈）
 
-**因变量（每方案必测）**: CPU 峰值/均值 · 内存待机/负载 · 截屏/OCR/RPA 延迟 · 1～10 台容量建议
+**因变量（每方案必测）**: 初始/净增 CPU·内存（峰/均，扣 Cursor+钉钉）· 1～10 台建议主机配置
 
 **铁律**: MuMu 轮次数据 **不得** 写入 Waydroid/Redroid/云方案；每方案独立开一轮，互斥关闭其他 Android 运行时。
 
@@ -946,7 +1070,7 @@ def render_technical_report(report: Dict[str, Any]) -> str:
 
 ---
 
-## 3. 变量矩阵（9 方案对照）
+## 3. 变量矩阵（{len(scheme_list)} 方案对照）
 
 | # | 宿主层 | 设备层（变量） | 编排层（变量） | 实验状态 |
 |---|--------|---------------|---------------|----------|
@@ -955,6 +1079,8 @@ def render_technical_report(report: Dict[str, Any]) -> str:
 ---
 
 ## 4. 逐方案实验记录
+
+{vs_desktop_section}
 
 {scheme_sections}
 
@@ -991,8 +1117,9 @@ def render_technical_report(report: Dict[str, Any]) -> str:
 python -m startup_verify.benchmark --phase e1
 python -m startup_verify.benchmark --phase e2   # 方案 2～3 容器对比
 
-# 方案 4～7（Redroid/Waydroid）— 待建 E3
-# 方案 8～9（阿里云/WeTest）— 待建 E4
+# 方案 4（Google AVD）— 待建 E3-google-avd
+# 方案 5～8（Redroid/Waydroid）— 待建 E3
+# 方案 9～10（阿里云/WeTest）— 待建 E4
 ```
 
 ---
@@ -1007,11 +1134,7 @@ python -m startup_verify.benchmark --phase e2   # 方案 2～3 容器对比
 
 ### A.2 OCR E1-2
 
-{ocr_exp_note if ocr_exp_skipped else "> E1-2 已执行"}
-
-| 并发 | p95 | CPU峰值% | CPU均值% | 内存GB |
-|------|-----|---------|---------|--------|
-{chr(10).join(ocr_rows) if not ocr_exp_skipped else "| — | 未执行 | — | — | — |"}
+> 已全局禁用（`benchmark_config.json` → `e1_ocr_concurrency_enabled: false`）。
 
 ### A.3 精简 RPA E1-1
 

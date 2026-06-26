@@ -59,7 +59,40 @@ def main(argv: list[str] | None = None) -> int:
         metavar="JSON",
         help="仅从已有 JSON 生成技术方案报告 Markdown，不跑实验",
     )
+    parser.add_argument(
+        "--scale-n",
+        type=int,
+        default=0,
+        help="规模子轮：期望 adb 在线设备数 N（1/2/3…），从 adb devices 自动发现",
+    )
+    parser.add_argument(
+        "--scheme",
+        default="S1",
+        help="方案 ID，与 --scale-n 联用时写入报告名（默认 S1）",
+    )
+    parser.add_argument(
+        "--deploy-lab",
+        action="store_true",
+        help="部署实验缺失服务（WSL/Ubuntu、Google AVD、Redroid、Waydroid）",
+    )
+    parser.add_argument(
+        "--preflight",
+        action="store_true",
+        help="仅检查实验环境（MuMu/Docker/ADB/Appium/WSL/AVD/Redroid）",
+    )
     args = parser.parse_args(argv)
+
+    if args.preflight or args.deploy_lab:
+        import subprocess
+        from pathlib import Path as _Path
+
+        ps1 = _Path(__file__).resolve().parents[1] / "lab_deploy" / "deploy_lab_stack.ps1"
+        ps_args = ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ps1)]
+        if args.preflight and not args.deploy_lab:
+            ps_args.append("-PreflightOnly")
+        if args.deploy_lab:
+            ps_args.append("-SkipWaydroid")
+        return subprocess.call(ps_args)
 
     if args.report_only:
         from startup_verify.benchmark.render_report import main as render_main
@@ -67,7 +100,12 @@ def main(argv: list[str] | None = None) -> int:
         return render_main([args.report_only, "-o", str(Path(load_benchmark_config(args.config).output_dir) / "技术方案报告.md")])
 
     setup_logging()
-    report = load_and_run(args.config, phase=args.phase)
+    report = load_and_run(
+        args.config,
+        phase=args.phase,
+        scale_n=max(0, int(args.scale_n or 0)),
+        scheme_id=str(args.scheme or "S1"),
+    )
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

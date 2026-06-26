@@ -1,0 +1,26 @@
+# Redroid — 需在 Linux/WSL2 且内核支持 binder（见 setup_wsl_redroid.sh）
+# Windows Docker Desktop 下若启动失败，请改用 WSL Ubuntu 内执行同一 compose。
+services:
+  redroid:
+    image: redroid/redroid:11.0.0-latest
+    container_name: lab_redroid
+    privileged: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5555:5555"
+    command:
+      - androidboot.redroid_width=720
+      - androidboot.redroid_height=1280
+      - androidboot.redroid_dpi=320
+      - androidboot.redroid_gpu_mode=guest
+    volumes:
+      - redroid_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "getprop sys.boot_completed 2>/dev/null | grep -q 1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+
+volumes:
+  redroid_data:

@@ -8,6 +8,7 @@
 
     "device_types_in_scope": [
       "commercial_emulator_mumu",
+      "google_avd",
       "redroid",
       "waydroid",
       "aliyun_cloud_device",
@@ -17,6 +18,7 @@
     "measured_device_types": ["commercial_emulator_mumu"],
 
     "architecture_only_device_types": [
+      "google_avd",
       "redroid",
       "waydroid",
       "aliyun_cloud_device",
@@ -37,7 +39,7 @@
 
     "container_scope": "windows_docker_worker_appium_redis_muMu_on_host",
 
-    "notes_zh": "报告以组合架构 A0-C3 为主线；MuMu 有 E1/E2 实测；Redroid/Waydroid/阿里云/WeTest 为架构位待 E3/E4"
+    "notes_zh": "报告以组合架构 A0-C3 + A4(Google AVD) 为主线；MuMu 有 E1/E2 实测；Google AVD/Redroid/Waydroid/云 待 E3/E4"
 
   },
 
@@ -57,6 +59,16 @@
 
   },
 
+  "device_scale_lab": {
+
+    "host_cpu_physical_cores": 8,
+
+    "desktop_baseline_filename": "host_baseline_desktop.json",
+
+    "capacity_formula_zh": "建议 = 初始峰值 + 净增峰值（S1 实测流程，全员统一；初始固定引用 host_baseline_desktop.json）"
+
+  },
+
   "resource_limits": {
 
     "min_memory_available_gb": 2.0,
@@ -67,7 +79,7 @@
 
     "host_sample_interval_sec": 0.25,
 
-    "os_reserve_memory_gb": 6.0,
+    "os_reserve_memory_gb": 9.0,
 
     "appium_server_memory_gb": 0.35,
 
@@ -87,7 +99,7 @@
 
     "e1_ocr_concurrency_levels": [1, 2, 4],
 
-    "e1_ocr_concurrency_enabled": true,
+    "e1_ocr_concurrency_enabled": false,
 
     "e1_dry_run_repeat": 5,
 
@@ -103,7 +115,9 @@
 
     "e1_execute_plan_short_timeouts": true,
 
-    "e1_execute_plan_lite_rpa": true
+    "e1_execute_plan_lite_rpa": true,
+
+    "e1_use_adb_online_devices": true
 
   },
 

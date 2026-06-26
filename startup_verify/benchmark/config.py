@@ -19,7 +19,7 @@ class ExperimentFlags:
     e1_screencap_rounds: int = 10
     e1_screencap_concurrency_levels: List[int] = field(default_factory=lambda: [1, 2, 4])
     e1_ocr_concurrency_levels: List[int] = field(default_factory=lambda: [1, 2, 4])
-    e1_ocr_concurrency_enabled: bool = True
+    e1_ocr_concurrency_enabled: bool = False
     e1_dry_run_repeat: int = 5
     e1_appium_warmup: bool = False
     e1_appium_warmup_timeout_sec: int = 45
@@ -28,6 +28,7 @@ class ExperimentFlags:
     e1_execute_plan_timeout_sec: int = 300
     e1_execute_plan_short_timeouts: bool = True
     e1_execute_plan_lite_rpa: bool = True
+    e1_use_adb_online_devices: bool = True
 
 
 @dataclass
@@ -104,6 +105,7 @@ def load_benchmark_config(path: str | Path | None = None) -> BenchmarkConfig:
         e1_execute_plan_timeout_sec=int(exp_raw.get("e1_execute_plan_timeout_sec", 300)),
         e1_execute_plan_short_timeouts=bool(exp_raw.get("e1_execute_plan_short_timeouts", True)),
         e1_execute_plan_lite_rpa=bool(exp_raw.get("e1_execute_plan_lite_rpa", True)),
+        e1_use_adb_online_devices=bool(exp_raw.get("e1_use_adb_online_devices", True)),
     )
     docker_raw = raw.get("docker_worker") or {}
     docker_worker = DockerWorkerConfig(

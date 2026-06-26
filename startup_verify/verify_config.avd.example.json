@@ -1,0 +1,40 @@
+{
+  "app": {
+    "package": "com.uc108.mobile.gamecenter",
+    "activity": "com.uc108.mobile.gamecenter.ui.SplashActivity",
+    "search_keyword": "独食",
+    "game_match_text": "独食-独食-android",
+    "start_play_button_text": "开始玩",
+    "game_modes": ["仙人山", "响水滩"],
+    "game_name": "独食"
+  },
+  "game_verify": {
+    "config_file": "game_config.json"
+  },
+  "devices": [
+    {
+      "device_id": "emulator-5554",
+      "label": "google-avd-0",
+      "system_port": 8200,
+      "appium_port": 4723
+    }
+  ],
+  "rpa": {
+    "appium_host": "127.0.0.1",
+    "dual_appium_server": false,
+    "appium_auto_start_server": true,
+    "session_bootstrap_interval_sec": 5.0,
+    "app_launch_wait_sec": 15.0,
+    "app_launch_retries": 3,
+    "step_wait_sec": 2.0,
+    "search_result_wait_sec": 4.0,
+    "mode_select_wait_sec": 5.0,
+    "mode_screen_timeout_sec": 120.0,
+    "mode_screen_poll_sec": 2.0,
+    "mode_sync_timeout_sec": 180.0,
+    "mode_sync_post_ready_delay_sec": 2.0,
+    "max_workers": 4,
+    "artifact_subdir": "startup_verify_artifacts_avd"
+  },
+  "_comment": "方案 S4 Google AVD 专用；跑 E3-google-avd 时复制为 verify_config.json 并关闭 MuMu"
+}

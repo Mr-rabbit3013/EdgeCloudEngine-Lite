@@ -67,7 +67,11 @@ def _apply_resource_summary(summary: Dict[str, Any], analysis: Dict[str, Any]) -
         "container_scheme_comparison": analysis.get("container_scheme_comparison"),
         "capacity_estimate": analysis.get("capacity_estimate"),
         "result_scopes": (analysis.get("capacity_estimate") or {}).get("result_scopes"),
+        "peak_increment_summary": analysis.get("peak_increment_summary"),
+        "vs_desktop_baseline": analysis.get("vs_desktop_baseline"),
     }
+    summary["peak_increment_summary"] = analysis.get("peak_increment_summary")
+    summary["vs_desktop_baseline"] = analysis.get("vs_desktop_baseline")
     capacity = analysis.get("capacity_estimate") or {}
     if capacity.get("primary_bottleneck"):
         summary["primary_resource_bottleneck"] = capacity.get("primary_bottleneck")
@@ -89,10 +93,49 @@ def run_benchmark_suite(
     cfg: BenchmarkConfig,
     *,
     phase: str = "all",
+    scale_n: int = 0,
+    scheme_id: str = "S1",
 ) -> Dict[str, Any]:
     phase = (phase or "all").strip().lower()
-    report = new_report(cfg, suite=f"device_scale_lab_{phase}")
+    suite_name = f"device_scale_lab_{phase}"
+    if scale_n > 0:
+        suite_name = f"device_scale_lab_{scheme_id.lower()}_n{scale_n}"
+    report = new_report(cfg, suite=suite_name)
+    if scale_n > 0:
+        from startup_verify.benchmark.experiments.adb_utils import discover_online_devices
+
+        online = discover_online_devices()
+        report["scale_round"] = {
+            "scheme_id": scheme_id,
+            "expected_device_count": scale_n,
+            "adb_online_devices": online,
+            "adb_online_count": len(online),
+            "device_discovery": "adb_devices",
+        }
+        if len(online) != scale_n:
+            report["scale_round"]["count_mismatch"] = True
+            logger.warning(
+                "[lab] scale N=%d but adb shows %d device(s): %s",
+                scale_n,
+                len(online),
+                online,
+            )
     report["isolation"] = measure_idle_baseline(cfg)
+    try:
+        from startup_verify.benchmark.desktop_baseline import default_desktop_baseline_path, load_desktop_baseline
+
+        desktop_path = default_desktop_baseline_path()
+        desktop = load_desktop_baseline(desktop_path)
+        report["desktop_baseline_ref"] = {
+            "path": str(desktop_path),
+            "label": desktop.get("label"),
+            "collected_at": desktop.get("collected_at"),
+            "host_net_of_cursor_dingtalk": desktop.get("host_net_of_cursor_dingtalk"),
+            "host_total": desktop.get("host_total") or desktop.get("idle_20s"),
+        }
+    except FileNotFoundError as exc:
+        logger.warning("[lab] %s", exc)
+        report["desktop_baseline_ref"] = {"available": False, "reason": str(exc)}
     host_start = host_snapshot()
     report["host"] = host_start
 
@@ -125,10 +168,20 @@ def run_benchmark_suite(
     _apply_resource_summary(report["summary"], report["resource_analysis"])
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir = cfg.output_dir
-    report_path = write_report(report, out_dir, name=f"report_{phase}_{ts}.json")
+    report_name = f"report_{phase}_{ts}.json"
+    if scale_n > 0:
+        report_name = f"report_{scheme_id.lower()}_n{scale_n}_{ts}.json"
+    report_path = write_report(report, out_dir, name=report_name)
     latest = write_latest_symlink_copy(report_path, out_dir)
     report["report_path"] = str(report_path)
     report["latest_path"] = str(latest)
+
+    # JSON 落盘后再重算 scheme 合并（_discover 读目录内各轮 report_s*_n*.json）
+    if scale_n > 0:
+        report["resource_analysis"] = build_resource_analysis(report, cfg)
+        report["summary"] = _summarize(report)
+        _apply_resource_summary(report["summary"], report["resource_analysis"])
+        write_report(report, out_dir, name=report_name)
 
     md_path = out_dir / "技术方案报告.md"
     md_path.write_text(render_technical_report(report), encoding="utf-8")
@@ -142,6 +195,8 @@ def load_and_run(
     config_path: Optional[str] = None,
     *,
     phase: str = "all",
+    scale_n: int = 0,
+    scheme_id: str = "S1",
 ) -> Dict[str, Any]:
     cfg = load_benchmark_config(config_path)
-    return run_benchmark_suite(cfg, phase=phase)
+    return run_benchmark_suite(cfg, phase=phase, scale_n=scale_n, scheme_id=scheme_id)

@@ -30,6 +30,7 @@ App 端（手机）自动化驱动入口。
 import json
 import shutil
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -130,8 +131,12 @@ def _start_appium_server(
     - 为避免阻塞当前进程，使用 Popen 启动，不做强制守护；
     - 仅做简单的启动命令：appium --address host --port port --base-path base_path
     """
+    appium_bin = shutil.which("appium")
+    if not appium_bin:
+        logger.error("启动 Appium Server 失败: appium 不在 PATH 中")
+        return
     cmd = [
-        "appium",
+        appium_bin,
         "--address",
         host,
         "--port",
@@ -141,12 +146,20 @@ def _start_appium_server(
     ]
     logger.info(f"尝试启动本地 Appium Server: {' '.join(cmd)}")
     try:
-        # 不阻塞当前进程
-        subprocess.Popen(
-            cmd,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        # Windows 上 appium 多为 .cmd，需 shell=True 才能被 Popen 正确执行
+        if sys.platform == "win32":
+            subprocess.Popen(
+                subprocess.list2cmdline(cmd),
+                shell=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        else:
+            subprocess.Popen(
+                cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
     except Exception as e:  # pragma: no cover - 环境相关错误
         logger.error(f"启动 Appium Server 失败: {e}")
 

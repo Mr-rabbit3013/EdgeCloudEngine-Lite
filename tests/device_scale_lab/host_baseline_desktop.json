@@ -1,0 +1,87 @@
+{
+  "label": "windows_desktop_baseline_v2",
+  "note_zh": "方案1服务已关闭；Cursor+钉钉单独统计并从总量扣除，供后续实验对比",
+  "collected_at": "2026-06-26T01:56:23.436547+00:00",
+  "experiment_services": {
+    "adb_devices": [],
+    "docker_running": false
+  },
+  "instant": {
+    "collected_at": "2026-06-26T01:56:22.548446+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 4.73,
+    "memory_used_gb": 8.99,
+    "memory_percent": 65.5,
+    "cpu_percent": 3.6
+  },
+  "idle_20s": {
+    "available": true,
+    "sample_count": 80,
+    "cpu_percent_peak": 15.3,
+    "cpu_percent_avg": 7.59,
+    "memory_used_gb_peak": 9.03,
+    "memory_used_gb_avg": 9.01,
+    "memory_available_gb_min": 4.7,
+    "memory_percent_peak": 65.8
+  },
+  "host_total": {
+    "cpu_percent_avg": 7.59,
+    "cpu_percent_peak": 15.3,
+    "memory_used_gb_avg": 9.01,
+    "memory_used_gb_peak": 9.03,
+    "memory_available_gb_min": 4.7,
+    "memory_percent_peak": 65.8,
+    "memory_total_gb": 13.73
+  },
+  "cursor_dingtalk": {
+    "processes": {
+      "Cursor": {
+        "count": 17,
+        "memory_mb_peak": 3300.9,
+        "memory_mb_avg": 3278.5,
+        "cpu_percent_peak_raw": 163.6,
+        "cpu_percent_avg_raw": 36.16
+      },
+      "DingTalk": {
+        "count": 6,
+        "memory_mb_peak": 1142.1,
+        "memory_mb_avg": 1134.4,
+        "cpu_percent_peak_raw": 43.5,
+        "cpu_percent_avg_raw": 5.49
+      }
+    },
+    "combined": {
+      "memory_mb_peak": 4443.0,
+      "memory_mb_avg": 4412.9,
+      "cpu_percent_peak_system": 10.22,
+      "cpu_percent_avg_system": 2.6,
+      "cpu_percent_peak_raw_sum": 163.6,
+      "cpu_percent_avg_raw_sum": 41.66
+    },
+    "combined_memory_gb_avg": 4.309,
+    "combined_memory_gb_peak": 4.339
+  },
+  "host_net_of_cursor_dingtalk": {
+    "method_zh": "净占用 = 每个采样点 (宿主机 − Cursor − 钉钉)，再汇总峰值/均值；CPU 按进程 cpu_percent 之和 ÷ 逻辑核数 换算为系统占比",
+    "cpu_percent_peak": 9.34,
+    "cpu_percent_avg": 4.98,
+    "memory_used_gb_peak": 4.723,
+    "memory_used_gb_avg": 4.704
+  },
+  "recommended_baseline_for_experiments": {
+    "os_and_desktop_apps_memory_gb_peak": 4.339,
+    "os_and_desktop_apps_memory_gb_avg": 4.309,
+    "os_and_desktop_apps_cpu_percent_peak": 10.22,
+    "os_and_desktop_apps_cpu_percent_avg": 2.6,
+    "windows_system_memory_gb_peak": 4.723,
+    "windows_system_memory_gb_avg": 4.704,
+    "windows_system_cpu_percent_peak": 9.34,
+    "windows_system_cpu_percent_avg": 4.98
+  }
+}

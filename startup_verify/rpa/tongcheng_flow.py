@@ -355,6 +355,46 @@ def click_start_play_button(button_text: str, result_wait_sec: float, step_wait_
     raise RuntimeError(f"未找到「{button_text}」按钮")
 
 
+def run_search_and_open_game(
+    *,
+    app_package: str,
+    app_activity: str,
+    search_keyword: str,
+    game_match_text: str,
+    start_play_button_text: str,
+    app_launch_wait_sec: float,
+    app_launch_retries: int = 3,
+    step_wait_sec: float,
+    search_result_wait_sec: float,
+    device_label: str = "",
+    device_id: str = "",
+) -> str:
+    """打开同城游 → 搜索 → 选首条结果 → 点击「开始玩」；进入游戏加载即视为完成。"""
+    label = device_label or device_id or "device"
+    open_tongcheng_app(
+        app_package,
+        app_activity,
+        app_launch_wait_sec,
+        max_retries=app_launch_retries,
+        device_label=label,
+        device_id=device_id,
+    )
+    open_search_page(
+        step_wait_sec,
+        device_label=label,
+        app_package=app_package,
+        device_id=device_id,
+    )
+    input_search_keyword(search_keyword, step_wait_sec)
+    click_first_search_result(search_keyword, game_match_text, search_result_wait_sec, step_wait_sec)
+    click_start_play_button(start_play_button_text, search_result_wait_sec, step_wait_sec)
+    from auto_engine_client.api.appium.automator import get_page
+
+    activity = get_page() or ""
+    logger.info("[flow][%s] search+open_game done activity=%s", label, activity or "(empty)")
+    return activity
+
+
 def click_game_mode(
     mode_name: str,
     *,
