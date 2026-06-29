@@ -223,13 +223,14 @@ def _s1_capacity_formula_section() -> str:
 
 | 步骤 | 说明 |
 |------|------|
-| 1. 初始基线 | 固定引用 `tests/device_scale_lab/host_baseline_desktop.json`（`collect_desktop_baseline.py` 一次采集；未开 MuMu/实验服务；扣 Cursor+钉钉） |
-| 2. 净增峰 | 方案在线内存峰 − 初始内存峰（扣 Cursor+钉钉） |
-| 3. 净增均 | 方案在线内存均 − **初始内存峰**（与净增峰同锚点，保证净增峰 ≥ 净增均） |
-| 4. CPU 换算 | **8 物理核** 固定；核数 = CPU% ÷ 100 × 8（保留 1 位小数） |
-| 5. 建议 | **建议内存GB = 初始内存峰 + 净增内存峰**；**建议CPU核 = 初始CPU核(峰) + 净增CPU核(峰)** |
+| 1. 初始基线 | 固定引用 `tests/device_scale_lab/host_baseline_desktop.json`（`collect_desktop_baseline.py` 一次采集；未开 MuMu/实验服务；**逐采样动态扣 Cursor+钉钉**） |
+| 2. 规模重复 | 每个 **S×N** 须压测 **F1～F5 五次**（`report_*_n*_f*_*.json`）；表中净增/建议 = 有效次数**算术平均** |
+| 3. 净增峰 | 方案在线内存峰 − 初始内存峰（扣 Cursor+钉钉） |
+| 4. 净增均 | 方案在线内存均 − **初始内存峰**（与净增峰同锚点，保证净增峰 ≥ 净增均） |
+| 5. CPU 换算 | **8 物理核** 固定；核数 = CPU% ÷ 100 × 8（保留 1 位小数） |
+| 6. 建议 | **建议内存GB = 初始内存峰 + 净增内存峰**；**建议CPU核 = 初始CPU核(峰) + 净增CPU核(峰)** |
 
-> 未独立实测的方案，净增/建议列填 **—**。N 大于已测最大台数时，仅允许按已测最大 N 的净增线性外推。"""
+> 未独立实测的方案，净增/建议列填 **—**。N 大于已测最大台数时，仅允许按已测最大 N 的净增线性外推。来源列 **部分(k/5)** 表示 F1～F5 尚未跑满。"""
 
 
 def _e1_lite_section(exp: Optional[Dict[str, Any]]) -> str:
@@ -437,6 +438,28 @@ def _parse_measured_by_n(raw: Any) -> Dict[int, Dict[str, Any]]:
     return out
 
 
+def _fold_source_label(
+    *,
+    is_row_measured: bool,
+    is_row_fully_measured: bool,
+    fold_count: int,
+    fold_total: int,
+    has_extrapolation: bool,
+    data_tier: str,
+) -> str:
+    if is_row_measured:
+        if is_row_fully_measured:
+            return f"实测({fold_total}/{fold_total})"
+        if fold_count > 0:
+            return f"部分({fold_count}/{fold_total})"
+        return "实测"
+    if has_extrapolation:
+        return "推演"
+    if data_tier == "reference_only":
+        return "待实测"
+    return "—"
+
+
 def _scheme_unified_device_table(
     cap_rows: List[Dict[str, Any]],
     *,
@@ -459,14 +482,18 @@ def _scheme_unified_device_table(
         n = int(r.get("device_count") or 0)
         row_inc = r.get("row_increment")
         is_row_measured = bool(r.get("is_row_measured"))
-        if is_row_measured:
-            source = "实测"
-        elif row_inc:
-            source = "推演"
-        elif data_tier == "reference_only":
-            source = "待实测"
-        else:
-            source = "—"
+        is_row_fully_measured = bool(r.get("is_row_fully_measured"))
+        fold_count = int(r.get("fold_count") or 0)
+        fold_total = int(r.get("fold_total") or 5)
+        has_extrapolation = bool(row_inc) and not is_row_measured
+        source = _fold_source_label(
+            is_row_measured=is_row_measured,
+            is_row_fully_measured=is_row_fully_measured,
+            fold_count=fold_count,
+            fold_total=fold_total,
+            has_extrapolation=has_extrapolation,
+            data_tier=data_tier,
+        )
 
         if has_baseline:
             init_mem = _fmt_peak_avg(
@@ -526,6 +553,7 @@ def _held_constant_section(held: Dict[str, Any]) -> str:
         return "（无固定量定义）"
     hw = held.get("host_hardware") or {}
     formula = held.get("capacity_formula_zh") or "建议 = 初始峰值 + 净增峰值"
+    scale_repeats = held.get("scale_repeats_zh") or "每个 N 须完成 F1～F5 五次压测，净增/建议取算术平均"
     return f"""{held.get('method_zh', '')}
 
 | 固定量 | 本轮取值 | 说明 |
@@ -534,8 +562,9 @@ def _held_constant_section(held: Dict[str, Any]) -> str:
 | 初始桌面基线 | **`host_baseline_desktop.json`** | 一次采集，全员引用，不随轮次重采 |
 | 标准 workload | 见下表 | 各方案必须用同一套压测 |
 | 设备规模 N | **1～10 台** | 容量建议表统一维度 |
+| 规模重复 | **F1～F5 五次** | {scale_repeats} |
 | 容量公式 | **{formula}** | S1 实测流程，全员统一 |
-| 采样隔离 | {held.get('isolation_zh', '—')} | 每方案独立一轮 |
+| 采样隔离 | {held.get('isolation_zh', '—')} | 每方案每个 N 独立压测 |
 
 **标准 workload（各方案不变）**
 
@@ -680,7 +709,7 @@ def _vs_desktop_baseline_section(
 |----------|-------------------|------------------|
 | Windows 未启动方案（`{label}`） | **{_fmt_peak_avg(desktop_net.get('memory_used_gb_peak'), desktop_net.get('memory_used_gb_avg'))}** | **{_fmt_cpu_cores_pair(desktop_net.get('cpu_percent_peak'), desktop_net.get('cpu_percent_avg'), cpu_cores=cpu_cores)}** |
 
-> **初始** = `collect_desktop_baseline.py` 采集：未开 MuMu / Appium / 实验服务，已扣 Cursor+钉钉。各方案 1～10 表中的 **净增** 列为启动 N 台设备相对该初始基线的增量（有独立 JSON 的为实测，否则为 — 或按已测最大 N 外推）。
+> **初始** = `collect_desktop_baseline.py` 采集：未开 MuMu / Appium / 实验服务，**每个采样点动态扣除当时 Cursor+钉钉 RSS**（非固定 MB）。各方案 1～10 表中的 **净增** 列为启动 N 台设备相对该初始基线的增量（每个 N 需 **F1～F5 五次**压测取平均；否则为 — 或按已测最大 N 外推）。
 
 """
 
@@ -718,12 +747,23 @@ def _render_scheme_sections(
         measured_note = ""
         parsed_measured = _parse_measured_by_n(measured_by_n)
         if parsed_measured and desktop_net:
-            ns = "、".join(f"N={k}" for k in sorted(parsed_measured))
+            fold_bits = []
+            for k in sorted(parsed_measured):
+                entry = parsed_measured[k]
+                fc = int(entry.get("fold_count") or 0)
+                ft = int(entry.get("fold_total") or 5)
+                if fc >= ft:
+                    fold_bits.append(f"N={k} ({ft}/{ft})")
+                elif fc > 0:
+                    fold_bits.append(f"N={k} ({fc}/{ft})")
+                else:
+                    fold_bits.append(f"N={k}")
+            ns = "、".join(fold_bits)
             measured_note = (
-                f"> 已合并多轮实测：**{ns}**（各对应 `report_s1_n*.json`）。"
+                f"> 已合并规模压测：**{ns}**（`report_*_n*_f*_*.json`；净增/建议 = F1～F5 **算术平均**）。"
                 f"**初始** 列全员固定引用 `host_baseline_desktop.json`。\n"
                 f"> 内存**净增均**相对初始**峰值**相减；CPU 按 **{cpu_cores} 物理核** 换算。\n"
-                f"> **建议 = 初始峰值 + 净增峰值**（S1 流程，保留 1 位小数）。"
+                f"> **建议 = 初始峰值 + 净增峰值**（保留 1 位小数）。"
             )
             if max_measured_n:
                 measured_note += f" N>{max_measured_n} 由 N={max_measured_n} 线性外推。"

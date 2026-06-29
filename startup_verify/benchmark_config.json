@@ -65,7 +65,9 @@
 
     "desktop_baseline_filename": "host_baseline_desktop.json",
 
-    "capacity_formula_zh": "建议 = 初始峰值 + 净增峰值（S1 实测流程，全员统一；初始固定引用 host_baseline_desktop.json）"
+    "scale_fold_count": 5,
+
+    "capacity_formula_zh": "净增 = F1～F5 五次压测算术平均；建议 = 初始峰值 + 净增峰值（全员统一；初始固定引用 host_baseline_desktop.json）"
 
   },
 

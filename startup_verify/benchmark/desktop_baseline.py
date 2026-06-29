@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import statistics
+import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -158,6 +159,75 @@ def sample_host_with_desktop_procs(
     }
 
 
+class HostResourceSamplerNetOfDesktop:
+    """压测期间后台采样；每个 tick 动态扣除 Cursor/钉钉后再汇总 peak/avg。"""
+
+    def __init__(self, *, interval_sec: float = 0.25) -> None:
+        self._interval_sec = max(0.1, interval_sec)
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._host_samples: List[Dict[str, Any]] = []
+        self._proc_samples: List[Dict[str, Dict[str, float]]] = []
+        self._logical_cpus = 1
+
+    def start(self) -> None:
+        _warm_process_cpu_counters()
+        self._logical_cpus = int(psutil.cpu_count(logical=True) or 1)
+        self._stop.clear()
+        self._host_samples = []
+        self._proc_samples = []
+        self._thread = threading.Thread(
+            target=self._loop,
+            name="host-resource-sampler-net-desktop",
+            daemon=True,
+        )
+        self._thread.start()
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            self._host_samples.append(host_snapshot_quick())
+            self._proc_samples.append(_desktop_proc_sample())
+            self._stop.wait(self._interval_sec)
+
+    def stop(self) -> Dict[str, Any]:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=2.0)
+        host = summarize_resource_samples(self._host_samples)
+        if not host.get("available"):
+            return host
+        desktop = _summarize_proc_samples(self._proc_samples, logical_cpus=self._logical_cpus)
+        net = _summarize_net_samples(
+            self._host_samples,
+            self._proc_samples,
+            logical_cpus=self._logical_cpus,
+        )
+        return {
+            "available": True,
+            "sample_count": len(self._host_samples),
+            "cpu_percent_avg": host.get("cpu_percent_avg"),
+            "cpu_percent_peak": host.get("cpu_percent_peak"),
+            "memory_used_gb_avg": host.get("memory_used_gb_avg"),
+            "memory_used_gb_peak": host.get("memory_used_gb_peak"),
+            "memory_percent_peak": host.get("memory_percent_peak"),
+            "memory_available_gb_min": host.get("memory_available_gb_min"),
+            "host_total": {
+                "cpu_percent_avg": host.get("cpu_percent_avg"),
+                "cpu_percent_peak": host.get("cpu_percent_peak"),
+                "memory_used_gb_avg": host.get("memory_used_gb_avg"),
+                "memory_used_gb_peak": host.get("memory_used_gb_peak"),
+                "memory_percent_peak": host.get("memory_percent_peak"),
+                "memory_available_gb_min": host.get("memory_available_gb_min"),
+            },
+            "cursor_dingtalk": desktop,
+            "host_net_of_cursor_dingtalk": net,
+            "cursor_deduction_method_zh": (
+                "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；"
+                "再对 net 序列取 peak/avg（非固定 MB）"
+            ),
+        }
+
+
 def net_from_gross_using_cursor_ding(
     *,
     cpu_percent_peak: Optional[float],
@@ -282,7 +352,12 @@ def build_vs_desktop_summary(
             "memory_used_gb_peak": row.get("memory_used_gb_peak"),
             "memory_used_gb_avg": row.get("memory_used_gb_avg"),
         }
-        net = net_from_gross_using_cursor_ding(**gross, cursor_ding=cursor_ding)
+        row_net = row.get("host_net_of_cursor_dingtalk")
+        if isinstance(row_net, dict) and row_net.get("memory_used_gb_peak") is not None:
+            net = dict(row_net)
+        else:
+            row_cursor = row.get("cursor_dingtalk") or cursor_ding
+            net = net_from_gross_using_cursor_ding(**gross, cursor_ding=row_cursor)
         workload_rows.append(
             {
                 "workload": row.get("workload"),
@@ -297,12 +372,27 @@ def build_vs_desktop_summary(
         )
 
     n_devices = (scale_round or {}).get("adb_online_count")
+    cd_combined = (cursor_ding or {}).get("combined") or {}
     return {
         "method_zh": (
             "主对比：启动 N 台设备后的净增 CPU/内存（峰值+均值）− 初始桌面净基线。"
-            "初始 = Windows 未开 MuMu/实验服务（host_baseline_desktop.json，扣 Cursor+钉钉）。"
+            "初始 = Windows 未开 MuMu/实验服务（host_baseline_desktop.json，逐采样扣 Cursor+钉钉）。"
             "内存净增均 = 方案内存均 − 初始内存峰（与净增峰同锚点，保证净增峰≥净增均）。"
+            "Cursor/钉钉扣除为**动态**：每个采样点按当时进程 RSS 求和扣除，非固定 MB。"
             "次对比 increment_vs_scheme_online_net 仅看 workload 在设备已在线之上的增量。"
+        ),
+        "cursor_deduction_method_zh": (
+            "每个采样点 (宿主机 − 当时 Cursor/钉钉 RSS)，再汇总 peak/avg；"
+            "初始基线、每次压测 isolation、各 workload 采样均同口径"
+        ),
+        "cursor_dingtalk_at_scheme_online": cursor_ding,
+        "cursor_memory_gb_peak_at_scheme_online": round(
+            float(cd_combined.get("memory_mb_peak") or 0) / 1024.0,
+            3,
+        ),
+        "cursor_memory_gb_avg_at_scheme_online": round(
+            float(cd_combined.get("memory_mb_avg") or 0) / 1024.0,
+            3,
         ),
         "desktop_baseline_label": desktop.get("label"),
         "desktop_baseline_collected_at": desktop.get("collected_at"),

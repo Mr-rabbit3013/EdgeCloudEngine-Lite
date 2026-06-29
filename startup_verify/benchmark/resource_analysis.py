@@ -35,6 +35,8 @@ def _level_resource_rows(
                 "memory_used_gb_avg": during.get("memory_used_gb_avg"),
                 "memory_available_gb_min": during.get("memory_available_gb_min"),
                 "memory_percent_peak": during.get("memory_percent_peak"),
+                "cursor_dingtalk": during.get("cursor_dingtalk"),
+                "host_net_of_cursor_dingtalk": during.get("host_net_of_cursor_dingtalk"),
                 "net_resource_cost": net_resource_cost(cost, idle_during) if cost else None,
                 "errors": level.get("errors"),
             }
@@ -683,6 +685,8 @@ def _build_measured_concurrency_levels(
                     "cpu_percent_avg": row.get("cpu_percent_avg"),
                     "memory_used_gb_peak": peak_mem,
                     "memory_used_gb_avg": row.get("memory_used_gb_avg"),
+                    "cursor_dingtalk": row.get("cursor_dingtalk"),
+                    "host_net_of_cursor_dingtalk": row.get("host_net_of_cursor_dingtalk"),
                     "memory_increment_gb": (
                         round(float(peak_mem) - idle_mem_peak, 3)
                         if isinstance(peak_mem, (int, float))
@@ -717,6 +721,8 @@ def _build_measured_concurrency_levels(
                 "cpu_percent_avg": during.get("cpu_percent_avg"),
                 "memory_used_gb_peak": peak_mem,
                 "memory_used_gb_avg": during.get("memory_used_gb_avg"),
+                "cursor_dingtalk": during.get("cursor_dingtalk"),
+                "host_net_of_cursor_dingtalk": during.get("host_net_of_cursor_dingtalk"),
                 "memory_increment_gb": (
                     round(float(peak_mem) - idle_mem_peak, 3) if isinstance(peak_mem, (int, float)) else None
                 ),
@@ -1157,9 +1163,11 @@ def build_resource_analysis(report: Dict[str, Any], cfg: BenchmarkConfig) -> Dic
                 "concurrency": row.get("concurrency"),
                 "cpu_percent_peak": row.get("cpu_percent_peak"),
                 "cpu_percent_avg": row.get("cpu_percent_avg"),
-                "memory_used_gb_peak": row.get("memory_used_gb_peak"),
-                "memory_used_gb_avg": row.get("memory_used_gb_avg"),
-                "cpu_increment_vs_idle_peak": row.get("cpu_increment_vs_idle_peak"),
+                    "memory_used_gb_peak": row.get("memory_used_gb_peak"),
+                    "memory_used_gb_avg": row.get("memory_used_gb_avg"),
+                    "cursor_dingtalk": row.get("cursor_dingtalk"),
+                    "host_net_of_cursor_dingtalk": row.get("host_net_of_cursor_dingtalk"),
+                    "cpu_increment_vs_idle_peak": row.get("cpu_increment_vs_idle_peak"),
                 "memory_increment_gb": row.get("memory_increment_gb"),
                 "latency_p95_ms": row.get("latency_p95_ms"),
                 "wall_sec": row.get("wall_sec"),

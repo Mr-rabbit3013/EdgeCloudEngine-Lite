@@ -9,8 +9,13 @@ from typing import Any, Dict, List, Optional
 
 
 def adb_devices() -> List[str]:
+    return [entry["serial"] for entry in adb_device_entries()]
+
+
+def adb_device_entries() -> List[Dict[str, str]]:
+    """Parse ``adb devices -l``; each entry has serial + optional product/model/device attrs."""
     proc = subprocess.run(
-        ["adb", "devices"],
+        ["adb", "devices", "-l"],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -18,15 +23,67 @@ def adb_devices() -> List[str]:
         timeout=30,
         check=False,
     )
-    ids: List[str] = []
+    entries: List[Dict[str, str]] = []
     for line in (proc.stdout or "").splitlines()[1:]:
         line = line.strip()
-        if not line or "\t" not in line:
+        if not line:
             continue
-        serial, state = line.split("\t", 1)
-        if state.strip() == "device":
-            ids.append(serial.strip())
-    return ids
+        if "\t" in line:
+            head, state_part = line.split("\t", 1)
+            tokens = head.split() + state_part.split()
+        else:
+            tokens = line.split()
+        if len(tokens) < 2 or tokens[1] != "device":
+            continue
+        serial = tokens[0].strip()
+        attrs: Dict[str, str] = {"serial": serial}
+        for token in tokens[2:]:
+            if ":" in token:
+                key, val = token.split(":", 1)
+                attrs[key.strip()] = val.strip()
+        entries.append(attrs)
+    return entries
+
+
+def _device_fingerprint(entry: Dict[str, str]) -> tuple[str, str, str]:
+    return (
+        str(entry.get("product") or ""),
+        str(entry.get("model") or ""),
+        str(entry.get("device") or ""),
+    )
+
+
+def _is_mumu_tcp_serial(serial: str) -> bool:
+    return serial.startswith("127.0.0.1:") or serial.startswith("localhost:")
+
+
+def _is_emulator_serial(serial: str) -> bool:
+    return serial.startswith("emulator-")
+
+
+def dedupe_mirror_adb_devices(entries: List[Dict[str, str]]) -> List[str]:
+    """MuMu 等会把同一实例同时注册为 ``127.0.0.1:port`` 与 ``emulator-5554``，去重后只保留 TCP 口。"""
+    grouped: Dict[tuple[str, str, str], List[Dict[str, str]]] = {}
+    for entry in entries:
+        fp = _device_fingerprint(entry)
+        if not any(fp):
+            grouped.setdefault(("__unique__", entry["serial"], ""), []).append(entry)
+            continue
+        grouped.setdefault(fp, []).append(entry)
+
+    chosen: List[str] = []
+    for fp, group in grouped.items():
+        if len(group) == 1:
+            chosen.append(group[0]["serial"])
+            continue
+        tcp = [e for e in group if _is_mumu_tcp_serial(e["serial"])]
+        emu = [e for e in group if _is_emulator_serial(e["serial"])]
+        if tcp and emu:
+            chosen.extend(e["serial"] for e in tcp)
+            continue
+        # 同指纹多开且无 TCP/emulator 成对：保留全部（真多实例）
+        chosen.extend(e["serial"] for e in group)
+    return sorted(set(chosen), key=lambda s: (0 if _is_mumu_tcp_serial(s) else 1, s))
 
 
 def adb_connect(device_id: str) -> Dict[str, Any]:
@@ -80,10 +137,11 @@ def prune_offline_tcp_entries() -> None:
 
 
 def discover_online_devices(*, prune_offline: bool = True) -> List[str]:
-    """All adb serials currently in ``device`` state (no fixed port assumption)."""
+    """All adb serials in ``device`` state; MuMu mirror ``emulator-*`` duplicates removed."""
     if prune_offline:
         prune_offline_tcp_entries()
-    return adb_devices()
+    entries = adb_device_entries()
+    return dedupe_mirror_adb_devices(entries)
 
 
 def resolve_benchmark_devices(

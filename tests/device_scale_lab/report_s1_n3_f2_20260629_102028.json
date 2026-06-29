@@ -1,0 +1,4426 @@
+{
+  "suite": "device_scale_lab_s1_n3",
+  "generated_at": "2026-06-29T02:15:49.510490+00:00",
+  "research_scope": {
+    "platform": "windows",
+    "device_types_in_scope": [
+      "commercial_emulator_mumu",
+      "google_avd",
+      "redroid",
+      "waydroid",
+      "aliyun_cloud_device",
+      "wetest_cloud_device"
+    ],
+    "measured_device_types": [
+      "commercial_emulator_mumu"
+    ],
+    "architecture_only_device_types": [
+      "google_avd",
+      "redroid",
+      "waydroid",
+      "aliyun_cloud_device",
+      "wetest_cloud_device"
+    ],
+    "cost_driven_exclusions": [
+      "physical_device_usb",
+      "linux_host_farm",
+      "google_avd_docker_kvm",
+      "kubernetes_device_pool"
+    ],
+    "container_scope": "windows_docker_worker_appium_redis_muMu_on_host",
+    "notes_zh": "报告以组合架构 A0-C3 + A4(Google AVD) 为主线；MuMu 有 E1/E2 实测；Google AVD/Redroid/Waydroid/云 待 E3/E4"
+  },
+  "cost_constraint_notice_zh": "本报告结论仅在 research_scope 范围内有效。cost_driven_exclusions 所列方案因现有成本未投入而未实测，不可解读为技术不可行。",
+  "verify_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\verify_config.json",
+  "benchmark_config_path": "D:\\EdgeCloudEngine-Lite\\startup_verify\\benchmark_config.json",
+  "output_dir": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab",
+  "host": {
+    "collected_at": "2026-06-29T02:16:47.933599+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 1.69,
+    "memory_used_gb": 12.03,
+    "memory_percent": 87.7,
+    "cpu_percent": 17.1
+  },
+  "experiments": [
+    {
+      "id": "E1-4",
+      "name": "adb_screencap_serial",
+      "rounds": 10,
+      "devices": [
+        {
+          "device_id": "127.0.0.1:16384",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 751.61,
+            "p95_ms": 984.04,
+            "mean_ms": 803.23,
+            "min_ms": 745.34,
+            "max_ms": 1093.61
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 687.42,
+            "p95_ms": 722.65,
+            "mean_ms": 688.32,
+            "min_ms": 646.76,
+            "max_ms": 743.14
+          }
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 699.5,
+            "p95_ms": 764.65,
+            "mean_ms": 704.62,
+            "min_ms": 667.2,
+            "max_ms": 801.02
+          }
+        },
+        {
+          "device_id": "emulator-5554",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 748.89,
+            "p95_ms": 843.89,
+            "mean_ms": 773.44,
+            "min_ms": 717.03,
+            "max_ms": 849.27
+          }
+        },
+        {
+          "device_id": "emulator-5556",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 676.13,
+            "p95_ms": 698.16,
+            "mean_ms": 666.49,
+            "min_ms": 585.47,
+            "max_ms": 701.88
+          }
+        },
+        {
+          "device_id": "emulator-5558",
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 693.85,
+            "p95_ms": 717.63,
+            "mean_ms": 684.27,
+            "min_ms": 596.24,
+            "max_ms": 721.57
+          }
+        }
+      ],
+      "host_before": {
+        "collected_at": "2026-06-29T02:16:48.511298+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.68,
+        "memory_used_gb": 12.04,
+        "memory_percent": 87.8,
+        "cpu_percent": 15.7
+      },
+      "host_after": {
+        "collected_at": "2026-06-29T02:17:32.933947+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.64,
+        "memory_used_gb": 12.08,
+        "memory_percent": 88.0,
+        "cpu_percent": 12.1
+      },
+      "host_delta": {
+        "available": true,
+        "cpu_percent_delta": -3.6,
+        "memory_available_gb_delta": -0.04,
+        "memory_used_gb_delta": 0.04,
+        "memory_percent_delta": 0.2
+      },
+      "resource_cost": {
+        "memory_used_gb_increase": 0.04,
+        "memory_available_gb_decrease": 0.04,
+        "cpu_percent_increase": -3.6,
+        "memory_percent_increase": 0.2,
+        "cpu_percent_peak_during": 27.5,
+        "memory_used_gb_peak_during": 12.09,
+        "memory_available_gb_min_during": 1.63,
+        "memory_percent_peak_during": 88.1
+      },
+      "host_during": {
+        "available": true,
+        "sample_count": 60,
+        "cpu_percent_avg": 19.57,
+        "cpu_percent_peak": 27.5,
+        "memory_used_gb_avg": 12.08,
+        "memory_used_gb_peak": 12.09,
+        "memory_percent_peak": 88.1,
+        "memory_available_gb_min": 1.63,
+        "host_total": {
+          "cpu_percent_avg": 19.57,
+          "cpu_percent_peak": 27.5,
+          "memory_used_gb_avg": 12.08,
+          "memory_used_gb_peak": 12.09,
+          "memory_percent_peak": 88.1,
+          "memory_available_gb_min": 1.63
+        },
+        "cursor_dingtalk": {
+          "processes": {
+            "Cursor": {
+              "count": 17,
+              "memory_mb_peak": 1707.7,
+              "memory_mb_avg": 1691.4
+            },
+            "DingTalk": {
+              "count": 0,
+              "memory_mb_peak": 0.0,
+              "memory_mb_avg": 0.0
+            }
+          },
+          "combined": {
+            "memory_mb_peak": 1707.7,
+            "memory_mb_avg": 1691.4,
+            "cpu_percent_peak_system": 9.43,
+            "cpu_percent_avg_system": 2.09
+          }
+        },
+        "host_net_of_cursor_dingtalk": {
+          "cpu_percent_peak": 24.19,
+          "cpu_percent_avg": 17.51,
+          "memory_used_gb_peak": 10.435,
+          "memory_used_gb_avg": 10.424
+        },
+        "cursor_deduction_method_zh": "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；再对 net 序列取 peak/avg（非固定 MB）"
+      }
+    },
+    {
+      "id": "E1-4b",
+      "name": "adb_screencap_concurrent",
+      "skipped": false,
+      "label": "screencap",
+      "levels": [
+        {
+          "concurrency": 1,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384"
+          ],
+          "wall_ms": 5555.2,
+          "latency_ms": {
+            "count": 5,
+            "p50_ms": 837.04,
+            "p95_ms": 841.92,
+            "mean_ms": 805.0,
+            "min_ms": 730.58,
+            "max_ms": 842.39
+          },
+          "errors": 0,
+          "host_before": {
+            "collected_at": "2026-06-29T02:17:33.434929+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.66,
+            "memory_used_gb": 12.06,
+            "memory_percent": 87.9,
+            "cpu_percent": 8.0
+          },
+          "host_after": {
+            "collected_at": "2026-06-29T02:17:38.489085+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.66,
+            "memory_used_gb": 12.06,
+            "memory_percent": 87.9,
+            "cpu_percent": 9.2
+          },
+          "host_delta": {
+            "available": true,
+            "cpu_percent_delta": 1.2,
+            "memory_available_gb_delta": 0.0,
+            "memory_used_gb_delta": 0.0,
+            "memory_percent_delta": 0.0
+          },
+          "resource_cost": {
+            "memory_used_gb_increase": 0.0,
+            "memory_available_gb_decrease": -0.0,
+            "cpu_percent_increase": 1.2,
+            "memory_percent_increase": 0.0,
+            "cpu_percent_peak_during": 20.0,
+            "memory_used_gb_peak_during": 12.08,
+            "memory_available_gb_min_during": 1.65,
+            "memory_percent_peak_during": 88.0
+          },
+          "host_during": {
+            "available": true,
+            "sample_count": 6,
+            "cpu_percent_avg": 14.68,
+            "cpu_percent_peak": 20.0,
+            "memory_used_gb_avg": 12.07,
+            "memory_used_gb_peak": 12.08,
+            "memory_percent_peak": 88.0,
+            "memory_available_gb_min": 1.65,
+            "host_total": {
+              "cpu_percent_avg": 14.68,
+              "cpu_percent_peak": 20.0,
+              "memory_used_gb_avg": 12.07,
+              "memory_used_gb_peak": 12.08,
+              "memory_percent_peak": 88.0,
+              "memory_available_gb_min": 1.65
+            },
+            "cursor_dingtalk": {
+              "processes": {
+                "Cursor": {
+                  "count": 17,
+                  "memory_mb_peak": 1681.2,
+                  "memory_mb_avg": 1680.4
+                },
+                "DingTalk": {
+                  "count": 0,
+                  "memory_mb_peak": 0.0,
+                  "memory_mb_avg": 0.0
+                }
+              },
+              "combined": {
+                "memory_mb_peak": 1681.2,
+                "memory_mb_avg": 1680.4,
+                "cpu_percent_peak_system": 1.9,
+                "cpu_percent_avg_system": 1.76
+              }
+            },
+            "host_net_of_cursor_dingtalk": {
+              "cpu_percent_peak": 18.31,
+              "cpu_percent_avg": 13.24,
+              "memory_used_gb_peak": 10.44,
+              "memory_used_gb_avg": 10.432
+            },
+            "cursor_deduction_method_zh": "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；再对 net 序列取 peak/avg（非固定 MB）"
+          }
+        },
+        {
+          "concurrency": 2,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416"
+          ],
+          "wall_ms": 5663.07,
+          "latency_ms": {
+            "count": 10,
+            "p50_ms": 800.89,
+            "p95_ms": 864.28,
+            "mean_ms": 802.58,
+            "min_ms": 659.47,
+            "max_ms": 871.46
+          },
+          "errors": 0,
+          "host_before": {
+            "collected_at": "2026-06-29T02:17:38.989812+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.65,
+            "memory_used_gb": 12.07,
+            "memory_percent": 88.0,
+            "cpu_percent": 8.6
+          },
+          "host_after": {
+            "collected_at": "2026-06-29T02:17:44.151872+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.62,
+            "memory_used_gb": 12.1,
+            "memory_percent": 88.2,
+            "cpu_percent": 22.1
+          },
+          "host_delta": {
+            "available": true,
+            "cpu_percent_delta": 13.5,
+            "memory_available_gb_delta": -0.03,
+            "memory_used_gb_delta": 0.03,
+            "memory_percent_delta": 0.2
+          },
+          "resource_cost": {
+            "memory_used_gb_increase": 0.03,
+            "memory_available_gb_decrease": 0.03,
+            "cpu_percent_increase": 13.5,
+            "memory_percent_increase": 0.2,
+            "cpu_percent_peak_during": 26.3,
+            "memory_used_gb_peak_during": 12.09,
+            "memory_available_gb_min_during": 1.63,
+            "memory_percent_peak_during": 88.1
+          },
+          "host_during": {
+            "available": true,
+            "sample_count": 6,
+            "cpu_percent_avg": 19.72,
+            "cpu_percent_peak": 26.3,
+            "memory_used_gb_avg": 12.08,
+            "memory_used_gb_peak": 12.09,
+            "memory_percent_peak": 88.1,
+            "memory_available_gb_min": 1.63,
+            "host_total": {
+              "cpu_percent_avg": 19.72,
+              "cpu_percent_peak": 26.3,
+              "memory_used_gb_avg": 12.08,
+              "memory_used_gb_peak": 12.09,
+              "memory_percent_peak": 88.1,
+              "memory_available_gb_min": 1.63
+            },
+            "cursor_dingtalk": {
+              "processes": {
+                "Cursor": {
+                  "count": 17,
+                  "memory_mb_peak": 1692.4,
+                  "memory_mb_avg": 1690.6
+                },
+                "DingTalk": {
+                  "count": 0,
+                  "memory_mb_peak": 0.0,
+                  "memory_mb_avg": 0.0
+                }
+              },
+              "combined": {
+                "memory_mb_peak": 1692.4,
+                "memory_mb_avg": 1690.6,
+                "cpu_percent_peak_system": 2.86,
+                "cpu_percent_avg_system": 2.24
+              }
+            },
+            "host_net_of_cursor_dingtalk": {
+              "cpu_percent_peak": 23.69,
+              "cpu_percent_avg": 17.73,
+              "memory_used_gb_peak": 10.441,
+              "memory_used_gb_avg": 10.431
+            },
+            "cursor_deduction_method_zh": "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；再对 net 序列取 peak/avg（非固定 MB）"
+          }
+        },
+        {
+          "concurrency": 4,
+          "rounds": 5,
+          "devices_used": [
+            "127.0.0.1:16384",
+            "127.0.0.1:16416",
+            "127.0.0.1:16448",
+            "emulator-5554"
+          ],
+          "wall_ms": 6621.5,
+          "latency_ms": {
+            "count": 20,
+            "p50_ms": 957.26,
+            "p95_ms": 1089.3,
+            "mean_ms": 946.8,
+            "min_ms": 778.16,
+            "max_ms": 1091.95
+          },
+          "errors": 0,
+          "host_before": {
+            "collected_at": "2026-06-29T02:17:44.653513+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.62,
+            "memory_used_gb": 12.1,
+            "memory_percent": 88.2,
+            "cpu_percent": 13.5
+          },
+          "host_after": {
+            "collected_at": "2026-06-29T02:17:50.774000+00:00",
+            "platform": "Windows-11-10.0.26100-SP0",
+            "python": "3.12.4",
+            "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+            "machine": "AMD64",
+            "cpu_count_logical": 16,
+            "cpu_count_physical": 8,
+            "memory_total_gb": 13.73,
+            "memory_available_gb": 1.6,
+            "memory_used_gb": 12.12,
+            "memory_percent": 88.3,
+            "cpu_percent": 19.1
+          },
+          "host_delta": {
+            "available": true,
+            "cpu_percent_delta": 5.6,
+            "memory_available_gb_delta": -0.02,
+            "memory_used_gb_delta": 0.02,
+            "memory_percent_delta": 0.1
+          },
+          "resource_cost": {
+            "memory_used_gb_increase": 0.02,
+            "memory_available_gb_decrease": 0.02,
+            "cpu_percent_increase": 5.6,
+            "memory_percent_increase": 0.1,
+            "cpu_percent_peak_during": 48.5,
+            "memory_used_gb_peak_during": 12.14,
+            "memory_available_gb_min_during": 1.59,
+            "memory_percent_peak_during": 88.4
+          },
+          "host_during": {
+            "available": true,
+            "sample_count": 6,
+            "cpu_percent_avg": 38.4,
+            "cpu_percent_peak": 48.5,
+            "memory_used_gb_avg": 12.12,
+            "memory_used_gb_peak": 12.14,
+            "memory_percent_peak": 88.4,
+            "memory_available_gb_min": 1.59,
+            "host_total": {
+              "cpu_percent_avg": 38.4,
+              "cpu_percent_peak": 48.5,
+              "memory_used_gb_avg": 12.12,
+              "memory_used_gb_peak": 12.14,
+              "memory_percent_peak": 88.4,
+              "memory_available_gb_min": 1.59
+            },
+            "cursor_dingtalk": {
+              "processes": {
+                "Cursor": {
+                  "count": 17,
+                  "memory_mb_peak": 1691.9,
+                  "memory_mb_avg": 1691.5
+                },
+                "DingTalk": {
+                  "count": 0,
+                  "memory_mb_peak": 0.0,
+                  "memory_mb_avg": 0.0
+                }
+              },
+              "combined": {
+                "memory_mb_peak": 1691.9,
+                "memory_mb_avg": 1691.5,
+                "cpu_percent_peak_system": 2.54,
+                "cpu_percent_avg_system": 2.03
+              }
+            },
+            "host_net_of_cursor_dingtalk": {
+              "cpu_percent_peak": 47.14,
+              "cpu_percent_avg": 36.6,
+              "memory_used_gb_peak": 10.488,
+              "memory_used_gb_avg": 10.47
+            },
+            "cursor_deduction_method_zh": "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；再对 net 序列取 peak/avg（非固定 MB）"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E1-2",
+      "name": "ocr_concurrency",
+      "skipped": true,
+      "reason": "e1_ocr_concurrency_enabled=false in benchmark_config.json",
+      "label": "screencap_ocr"
+    },
+    {
+      "id": "E1-dry",
+      "name": "dry_run_repeat",
+      "repeat": 5,
+      "latency_ms": {
+        "count": 5,
+        "p50_ms": 0.62,
+        "p95_ms": 1.07,
+        "mean_ms": 0.74,
+        "min_ms": 0.59,
+        "max_ms": 1.16
+      }
+    },
+    {
+      "id": "E1-3",
+      "name": "appium_serial_warmup",
+      "ok": true,
+      "partial_ok": false,
+      "success_count": 6,
+      "device_count": 6,
+      "devices": [
+        {
+          "device_id": "127.0.0.1:16384",
+          "label": "mumu-0",
+          "appium_port": 4723,
+          "system_port": 8200,
+          "ok": true,
+          "elapsed_ms": 10792.85
+        },
+        {
+          "device_id": "127.0.0.1:16416",
+          "label": "mumu-1",
+          "appium_port": 4723,
+          "system_port": 8201,
+          "ok": true,
+          "elapsed_ms": 4166.82
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "label": "mumu-2",
+          "appium_port": 4723,
+          "system_port": 8202,
+          "ok": true,
+          "elapsed_ms": 4407.89
+        },
+        {
+          "device_id": "emulator-5554",
+          "label": "device-3",
+          "appium_port": 4723,
+          "system_port": 8203,
+          "ok": true,
+          "elapsed_ms": 3765.64
+        },
+        {
+          "device_id": "emulator-5556",
+          "label": "device-4",
+          "appium_port": 4723,
+          "system_port": 8204,
+          "ok": true,
+          "elapsed_ms": 3875.75
+        },
+        {
+          "device_id": "emulator-5558",
+          "label": "device-5",
+          "appium_port": 4723,
+          "system_port": 8205,
+          "ok": true,
+          "elapsed_ms": 3697.37
+        }
+      ],
+      "elapsed_ms": 32675.67,
+      "timeout_sec": 45,
+      "dual_appium_server": false,
+      "shared_appium_port": 4723,
+      "note": "single shared Appium server",
+      "host_before": {
+        "collected_at": "2026-06-29T02:17:51.291603+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.6,
+        "memory_used_gb": 12.13,
+        "memory_percent": 88.4,
+        "cpu_percent": 16.6
+      },
+      "host_after": {
+        "collected_at": "2026-06-29T02:18:23.466296+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.08,
+        "memory_used_gb": 12.65,
+        "memory_percent": 92.1,
+        "cpu_percent": 14.4
+      },
+      "host_delta": {
+        "available": true,
+        "cpu_percent_delta": -2.2,
+        "memory_available_gb_delta": -0.52,
+        "memory_used_gb_delta": 0.52,
+        "memory_percent_delta": 3.7
+      },
+      "resource_cost": {
+        "memory_used_gb_increase": 0.52,
+        "memory_available_gb_decrease": 0.52,
+        "cpu_percent_increase": -2.2,
+        "memory_percent_increase": 3.7,
+        "cpu_percent_peak_during": 67.8,
+        "memory_used_gb_peak_during": 12.87,
+        "memory_available_gb_min_during": 0.85,
+        "memory_percent_peak_during": 93.8
+      },
+      "host_during": {
+        "available": true,
+        "sample_count": 35,
+        "cpu_percent_avg": 31.59,
+        "cpu_percent_peak": 67.8,
+        "memory_used_gb_avg": 12.24,
+        "memory_used_gb_peak": 12.87,
+        "memory_percent_peak": 93.8,
+        "memory_available_gb_min": 0.85,
+        "host_total": {
+          "cpu_percent_avg": 31.59,
+          "cpu_percent_peak": 67.8,
+          "memory_used_gb_avg": 12.24,
+          "memory_used_gb_peak": 12.87,
+          "memory_percent_peak": 93.8,
+          "memory_available_gb_min": 0.85
+        },
+        "cursor_dingtalk": {
+          "processes": {
+            "Cursor": {
+              "count": 17,
+              "memory_mb_peak": 1713.1,
+              "memory_mb_avg": 1699.0
+            },
+            "DingTalk": {
+              "count": 0,
+              "memory_mb_peak": 0.0,
+              "memory_mb_avg": 0.0
+            }
+          },
+          "combined": {
+            "memory_mb_peak": 1713.1,
+            "memory_mb_avg": 1699.0,
+            "cpu_percent_peak_system": 8.03,
+            "cpu_percent_avg_system": 2.44
+          }
+        },
+        "host_net_of_cursor_dingtalk": {
+          "cpu_percent_peak": 59.77,
+          "cpu_percent_avg": 29.19,
+          "memory_used_gb_peak": 11.211,
+          "memory_used_gb_avg": 10.578
+        },
+        "cursor_deduction_method_zh": "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；再对 net 序列取 peak/avg（非固定 MB）"
+      }
+    },
+    {
+      "id": "E1-1",
+      "name": "startup_verify_execute_plan_lite",
+      "ok": false,
+      "partial_ok": true,
+      "success_count": 1,
+      "device_count": 6,
+      "elapsed_ms": 123472.95,
+      "device_limit": 6,
+      "matched_devices": [
+        "127.0.0.1:16384",
+        "127.0.0.1:16416",
+        "127.0.0.1:16448",
+        "emulator-5554",
+        "emulator-5556",
+        "emulator-5558"
+      ],
+      "timeout_sec": 180,
+      "short_timeouts": true,
+      "lite_rpa": true,
+      "flow_note": "同城游：打开 App → 搜索 → 选首条结果 → 点击「开始玩」（N 台设备并行各跑一遍）",
+      "verify_config_used": "C:\\Users\\ctwl\\AppData\\Local\\Temp\\tmpl61uf6ua_scale_verify.json",
+      "reports": [
+        {
+          "device_id": "127.0.0.1:16416",
+          "label": "mumu-1",
+          "ok": false,
+          "flow": "benchmark_search_and_open_game",
+          "error": "Message: An unknown server-side error occurred while processing the command. Original error: The instrumentation process cannot be initialized. Make sure the application under test does not crash and investigate the logcat output.\nStacktrace:\nUnknownError: An unknown server-side error occurred while processing the command. Original error: The instrumentation process cannot be initialized. Make sure the application under test does not crash and investigate the logcat output.\n    at getResponseForW3CError (D:\\npm\\node_modules\\appium\\node_modules\\@appium\\base-driver\\lib\\protocol\\errors.js:1143:9)\n    at asyncHandler (D:\\npm\\node_modules\\appium\\node_modules\\@appium\\base-driver\\lib\\protocol\\protocol.js:487:57)",
+          "activity": "",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\benchmark\\experiments\\rpa_lite.py\", line 50, in _run_lite_job\n    bootstrap_appium_session(\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\appium_bootstrap.py\", line 153, in bootstrap_appium_session\n    init_appium(remote_url=f\"http://{host}:{port}/\", desired_caps=caps)\n  File \"D:\\EdgeCloudEngine-Lite\\DesktopClientSdk\\auto_engine_client\\api\\appium\\automator.py\", line 32, in init_appium\n    return engine_appium.init_appium(remote_url=remote_url, desired_caps=desired_caps)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\EdgeCloudEngine-Lite\\DesktopClientSdk\\auto_engine_client\\drivers\\appium_impl\\appium_impl.py\", line 162, in init_appium\n    raise last_err if last_err else RuntimeError(\"Appium 初始化失败（未知错误）\")\n  File \"D:\\EdgeCloudEngine-Lite\\DesktopClientSdk\\auto_engine_client\\drivers\\appium_impl\\appium_impl.py\", line 129, in init_appium\n    self.driver = appium_webdriver.Remote(  # type: ignore[arg-type]\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ctwl\\AppData\\Roaming\\Python\\Python312\\site-packages\\appium\\webdriver\\webdriver.py\", line 251, in __init__\n    super().__init__(\n  File \"C:\\Users\\ctwl\\AppData\\Roaming\\Python\\Python312\\site-packages\\selenium\\webdriver\\remote\\webdriver.py\", line 276, in __init__\n    self.start_session(capabilities)\n  File \"C:\\Users\\ctwl\\AppData\\Roaming\\Python\\Python312\\site-packages\\appium\\webdriver\\webdriver.py\", line 345, in start_session\n    response = self.execute(RemoteCommand.NEW_SESSION, w3c_caps)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ctwl\\AppData\\Roaming\\Python\\Python312\\site-packages\\selenium\\webdriver\\remote\\webdriver.py\", line 468, in execute\n    self.error_handler.check_response(response)\n  File \"C:\\Users\\ctwl\\AppData\\Roaming\\Python\\Python312\\site-packages\\selenium\\webdriver\\remote\\errorhandler.py\", line 232, in check_response\n    raise exception_class(message, screen, stacktrace)\nselenium.common.exceptions.WebDriverException: Message: An unknown server-side error occurred while processing the command. Original error: The instrumentation process cannot be initialized. Make sure the application under test does not crash and investigate the logcat output.\nStacktrace:\nUnknownError: An unknown server-side error occurred while processing the command. Original error: The instrumentation process cannot be initialized. Make sure the application under test does not crash and investigate the logcat output.\n    at getResponseForW3CError (D:\\npm\\node_modules\\appium\\node_modules\\@appium\\base-driver\\lib\\protocol\\errors.js:1143:9)\n    at asyncHandler (D:\\npm\\node_modules\\appium\\node_modules\\@appium\\base-driver\\lib\\protocol\\protocol.js:487:57)\n"
+        },
+        {
+          "device_id": "emulator-5556",
+          "label": "device-4",
+          "ok": false,
+          "flow": "benchmark_search_and_open_game",
+          "error": "[device-4] 打开搜索前不在同城游大厅",
+          "activity": "",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\benchmark\\experiments\\rpa_lite.py\", line 61, in _run_lite_job\n    activity = run_search_and_open_game(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 382, in run_search_and_open_game\n    open_search_page(\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 269, in open_search_page\n    raise RuntimeError(f\"[{label}] 打开搜索前不在同城游大厅\")\nRuntimeError: [device-4] 打开搜索前不在同城游大厅\n"
+        },
+        {
+          "device_id": "emulator-5558",
+          "label": "device-5",
+          "ok": false,
+          "flow": "benchmark_search_and_open_game",
+          "error": "未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标",
+          "activity": "",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\benchmark\\experiments\\rpa_lite.py\", line 61, in _run_lite_job\n    activity = run_search_and_open_game(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 382, in run_search_and_open_game\n    open_search_page(\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 277, in open_search_page\n    raise RuntimeError(\"未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标\")\nRuntimeError: 未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标\n"
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "label": "mumu-2",
+          "ok": false,
+          "flow": "benchmark_search_and_open_game",
+          "error": "未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标",
+          "activity": "",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\benchmark\\experiments\\rpa_lite.py\", line 61, in _run_lite_job\n    activity = run_search_and_open_game(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 382, in run_search_and_open_game\n    open_search_page(\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 277, in open_search_page\n    raise RuntimeError(\"未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标\")\nRuntimeError: 未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标\n"
+        },
+        {
+          "device_id": "127.0.0.1:16384",
+          "label": "mumu-0",
+          "ok": true,
+          "flow": "benchmark_search_and_open_game",
+          "error": "",
+          "activity": "com.uc108.mobile.runtime.PlatformCreatorActivityNew"
+        },
+        {
+          "device_id": "emulator-5554",
+          "label": "device-3",
+          "ok": false,
+          "flow": "benchmark_search_and_open_game",
+          "error": "未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标",
+          "activity": "",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\benchmark\\experiments\\rpa_lite.py\", line 61, in _run_lite_job\n    activity = run_search_and_open_game(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 382, in run_search_and_open_game\n    open_search_page(\n  File \"D:\\EdgeCloudEngine-Lite\\startup_verify\\rpa\\tongcheng_flow.py\", line 277, in open_search_page\n    raise RuntimeError(\"未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标\")\nRuntimeError: 未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标\n"
+        }
+      ],
+      "host_before": {
+        "collected_at": "2026-06-29T02:18:23.973699+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.21,
+        "memory_used_gb": 12.52,
+        "memory_percent": 91.2,
+        "cpu_percent": 31.2
+      },
+      "host_after": {
+        "collected_at": "2026-06-29T02:20:26.945620+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.92,
+        "memory_used_gb": 11.8,
+        "memory_percent": 86.0,
+        "cpu_percent": 29.3
+      },
+      "host_delta": {
+        "available": true,
+        "cpu_percent_delta": -1.9,
+        "memory_available_gb_delta": 0.71,
+        "memory_used_gb_delta": -0.72,
+        "memory_percent_delta": -5.2
+      },
+      "resource_cost": {
+        "memory_used_gb_increase": -0.72,
+        "memory_available_gb_decrease": -0.71,
+        "cpu_percent_increase": -1.9,
+        "memory_percent_increase": -5.2,
+        "cpu_percent_peak_during": 100.0,
+        "memory_used_gb_peak_during": 13.13,
+        "memory_available_gb_min_during": 0.6,
+        "memory_percent_peak_during": 95.6
+      },
+      "host_during": {
+        "available": true,
+        "sample_count": 79,
+        "cpu_percent_avg": 64.81,
+        "cpu_percent_peak": 100.0,
+        "memory_used_gb_avg": 12.41,
+        "memory_used_gb_peak": 13.13,
+        "memory_percent_peak": 95.6,
+        "memory_available_gb_min": 0.6,
+        "host_total": {
+          "cpu_percent_avg": 64.81,
+          "cpu_percent_peak": 100.0,
+          "memory_used_gb_avg": 12.41,
+          "memory_used_gb_peak": 13.13,
+          "memory_percent_peak": 95.6,
+          "memory_available_gb_min": 0.6
+        },
+        "cursor_dingtalk": {
+          "processes": {
+            "Cursor": {
+              "count": 17,
+              "memory_mb_peak": 1704.6,
+              "memory_mb_avg": 1164.2
+            },
+            "DingTalk": {
+              "count": 0,
+              "memory_mb_peak": 0.0,
+              "memory_mb_avg": 0.0
+            }
+          },
+          "combined": {
+            "memory_mb_peak": 1704.6,
+            "memory_mb_avg": 1164.2,
+            "cpu_percent_peak_system": 8.93,
+            "cpu_percent_avg_system": 3.58
+          }
+        },
+        "host_net_of_cursor_dingtalk": {
+          "cpu_percent_peak": 96.67,
+          "cpu_percent_avg": 61.27,
+          "memory_used_gb_peak": 12.156,
+          "memory_used_gb_avg": 11.274
+        },
+        "cursor_deduction_method_zh": "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；再对 net 序列取 peak/avg（非固定 MB）"
+      },
+      "skipped": false,
+      "reason": "one or more devices failed RPA flow; benchmark continued",
+      "failed_devices": [
+        {
+          "device_id": "127.0.0.1:16416",
+          "label": "mumu-1",
+          "error": "Message: An unknown server-side error occurred while processing the command. Original error: The instrumentation process cannot be initialized. Make sure the application under test does not crash and investigate the logcat output.\nStacktrace:\nUnknownError: An unknown server-side error occurred while processing the command. Original error: The instrumentation process cannot be initialized. Make sure the application under test does not crash and investigate the logcat output.\n    at getResponseForW3CError (D:\\npm\\node_modules\\appium\\node_modules\\@appium\\base-driver\\lib\\protocol\\errors.js:1143:9)\n    at asyncHandler (D:\\npm\\node_modules\\appium\\node_modules\\@appium\\base-driver\\lib\\protocol\\protocol.js:487:57)"
+        },
+        {
+          "device_id": "emulator-5556",
+          "label": "device-4",
+          "error": "[device-4] 打开搜索前不在同城游大厅"
+        },
+        {
+          "device_id": "emulator-5558",
+          "label": "device-5",
+          "error": "未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标"
+        },
+        {
+          "device_id": "127.0.0.1:16448",
+          "label": "mumu-2",
+          "error": "未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标"
+        },
+        {
+          "device_id": "emulator-5554",
+          "label": "device-3",
+          "error": "未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "experiment_count": 6,
+    "host_suite_delta": {
+      "available": true,
+      "cpu_percent_delta": 16.7,
+      "memory_available_gb_delta": 0.22,
+      "memory_used_gb_delta": -0.22,
+      "memory_percent_delta": -1.6
+    },
+    "screencap_concurrency_p95_ms": {
+      "1": 841.92,
+      "2": 864.28,
+      "4": 1089.3
+    },
+    "host_delta_by_experiment": {
+      "E1-4": {
+        "available": true,
+        "cpu_percent_delta": -3.6,
+        "memory_available_gb_delta": -0.04,
+        "memory_used_gb_delta": 0.04,
+        "memory_percent_delta": 0.2
+      },
+      "E1-3": {
+        "available": true,
+        "cpu_percent_delta": -2.2,
+        "memory_available_gb_delta": -0.52,
+        "memory_used_gb_delta": 0.52,
+        "memory_percent_delta": 3.7
+      },
+      "E1-1": {
+        "available": true,
+        "cpu_percent_delta": -1.9,
+        "memory_available_gb_delta": 0.71,
+        "memory_used_gb_delta": -0.72,
+        "memory_percent_delta": -5.2
+      }
+    },
+    "resource_analysis": {
+      "concurrency_resource_matrix": [
+        {
+          "workload": "screencap",
+          "concurrency": 1,
+          "latency_p95_ms": 841.92,
+          "wall_ms": 5555.2,
+          "memory_used_gb_delta": 0.0,
+          "cpu_percent_peak": 20.0,
+          "cpu_percent_avg": 14.68,
+          "memory_used_gb_peak": 12.08,
+          "memory_used_gb_avg": 12.07,
+          "memory_available_gb_min": 1.65,
+          "memory_percent_peak": 88.0,
+          "cursor_dingtalk": {
+            "processes": {
+              "Cursor": {
+                "count": 17,
+                "memory_mb_peak": 1681.2,
+                "memory_mb_avg": 1680.4
+              },
+              "DingTalk": {
+                "count": 0,
+                "memory_mb_peak": 0.0,
+                "memory_mb_avg": 0.0
+              }
+            },
+            "combined": {
+              "memory_mb_peak": 1681.2,
+              "memory_mb_avg": 1680.4,
+              "cpu_percent_peak_system": 1.9,
+              "cpu_percent_avg_system": 1.76
+            }
+          },
+          "host_net_of_cursor_dingtalk": {
+            "cpu_percent_peak": 18.31,
+            "cpu_percent_avg": 13.24,
+            "memory_used_gb_peak": 10.44,
+            "memory_used_gb_avg": 10.432
+          },
+          "net_resource_cost": {
+            "available": true,
+            "idle_cpu_percent_peak": 25.3,
+            "idle_cpu_percent_avg": 15.81,
+            "idle_memory_used_gb_peak": 12.46,
+            "idle_memory_used_gb_avg": 12.26,
+            "cpu_net": {
+              "peak_net": 0.0
+            },
+            "memory_used_gb_peak_net": 0.0,
+            "method_zh": "净增量 = 实验期间峰值 − 空闲基线峰值（容量规划按峰值，非均值）"
+          },
+          "errors": 0
+        },
+        {
+          "workload": "screencap",
+          "concurrency": 2,
+          "latency_p95_ms": 864.28,
+          "wall_ms": 5663.07,
+          "memory_used_gb_delta": 0.03,
+          "cpu_percent_peak": 26.3,
+          "cpu_percent_avg": 19.72,
+          "memory_used_gb_peak": 12.09,
+          "memory_used_gb_avg": 12.08,
+          "memory_available_gb_min": 1.63,
+          "memory_percent_peak": 88.1,
+          "cursor_dingtalk": {
+            "processes": {
+              "Cursor": {
+                "count": 17,
+                "memory_mb_peak": 1692.4,
+                "memory_mb_avg": 1690.6
+              },
+              "DingTalk": {
+                "count": 0,
+                "memory_mb_peak": 0.0,
+                "memory_mb_avg": 0.0
+              }
+            },
+            "combined": {
+              "memory_mb_peak": 1692.4,
+              "memory_mb_avg": 1690.6,
+              "cpu_percent_peak_system": 2.86,
+              "cpu_percent_avg_system": 2.24
+            }
+          },
+          "host_net_of_cursor_dingtalk": {
+            "cpu_percent_peak": 23.69,
+            "cpu_percent_avg": 17.73,
+            "memory_used_gb_peak": 10.441,
+            "memory_used_gb_avg": 10.431
+          },
+          "net_resource_cost": {
+            "available": true,
+            "idle_cpu_percent_peak": 25.3,
+            "idle_cpu_percent_avg": 15.81,
+            "idle_memory_used_gb_peak": 12.46,
+            "idle_memory_used_gb_avg": 12.26,
+            "cpu_net": {
+              "peak_net": 1.0
+            },
+            "memory_used_gb_peak_net": 0.0,
+            "method_zh": "净增量 = 实验期间峰值 − 空闲基线峰值（容量规划按峰值，非均值）"
+          },
+          "errors": 0
+        },
+        {
+          "workload": "screencap",
+          "concurrency": 4,
+          "latency_p95_ms": 1089.3,
+          "wall_ms": 6621.5,
+          "memory_used_gb_delta": 0.02,
+          "cpu_percent_peak": 48.5,
+          "cpu_percent_avg": 38.4,
+          "memory_used_gb_peak": 12.14,
+          "memory_used_gb_avg": 12.12,
+          "memory_available_gb_min": 1.59,
+          "memory_percent_peak": 88.4,
+          "cursor_dingtalk": {
+            "processes": {
+              "Cursor": {
+                "count": 17,
+                "memory_mb_peak": 1691.9,
+                "memory_mb_avg": 1691.5
+              },
+              "DingTalk": {
+                "count": 0,
+                "memory_mb_peak": 0.0,
+                "memory_mb_avg": 0.0
+              }
+            },
+            "combined": {
+              "memory_mb_peak": 1691.9,
+              "memory_mb_avg": 1691.5,
+              "cpu_percent_peak_system": 2.54,
+              "cpu_percent_avg_system": 2.03
+            }
+          },
+          "host_net_of_cursor_dingtalk": {
+            "cpu_percent_peak": 47.14,
+            "cpu_percent_avg": 36.6,
+            "memory_used_gb_peak": 10.488,
+            "memory_used_gb_avg": 10.47
+          },
+          "net_resource_cost": {
+            "available": true,
+            "idle_cpu_percent_peak": 25.3,
+            "idle_cpu_percent_avg": 15.81,
+            "idle_memory_used_gb_peak": 12.46,
+            "idle_memory_used_gb_avg": 12.26,
+            "cpu_net": {
+              "peak_net": 23.2
+            },
+            "memory_used_gb_peak_net": 0.0,
+            "method_zh": "净增量 = 实验期间峰值 − 空闲基线峰值（容量规划按峰值，非均值）"
+          },
+          "errors": 0
+        }
+      ],
+      "container_worker_scale": [],
+      "container_scheme_comparison": [],
+      "capacity_estimate": {
+        "memory_total_gb": 13.73,
+        "memory_available_at_start_gb": 1.69,
+        "min_memory_available_gb_target": 2.0,
+        "max_memory_percent_target": 90,
+        "os_reserve_memory_gb": 9.0,
+        "per_mumu_memory_gb_estimated": null,
+        "matched_devices_at_measure": 0,
+        "cpu_analysis": {
+          "idle_cpu_percent_avg": 15.81,
+          "idle_cpu_percent_peak": 25.3,
+          "max_cpu_percent_sustained_target": 85.0,
+          "cpu_headroom_vs_idle_avg": 69.19,
+          "per_workload": [
+            {
+              "workload": "screencap",
+              "concurrency": 1,
+              "cpu_percent_peak": 20.0,
+              "cpu_percent_avg": 14.68,
+              "cpu_percent_peak_net": 0.0,
+              "cpu_percent_avg_net": null,
+              "within_sustained_limit": true
+            },
+            {
+              "workload": "screencap",
+              "concurrency": 2,
+              "cpu_percent_peak": 26.3,
+              "cpu_percent_avg": 19.72,
+              "cpu_percent_peak_net": 1.0,
+              "cpu_percent_avg_net": null,
+              "within_sustained_limit": true
+            },
+            {
+              "workload": "screencap",
+              "concurrency": 4,
+              "cpu_percent_peak": 48.5,
+              "cpu_percent_avg": 38.4,
+              "cpu_percent_peak_net": 23.2,
+              "cpu_percent_avg_net": null,
+              "within_sustained_limit": true
+            }
+          ],
+          "cpu_net_increment_per_device": {
+            "screencap": 7.73,
+            "screencap_ocr": null
+          },
+          "estimated_max_concurrency_by_cpu": {
+            "screencap": 8,
+            "screencap_ocr": null
+          }
+        },
+        "pre_experiment_baseline": {
+          "method_zh": "实验前基线 = 正式压测前 20s 空闲采样（已含当时在线的 MuMu）；容量对比统一用 **峰值**：负载峰值 − 空闲峰值",
+          "measured_with_mumu_count": 0,
+          "idle_cpu_percent_avg": 15.81,
+          "idle_cpu_percent_peak": 25.3,
+          "idle_memory_used_gb_avg": 12.26,
+          "idle_memory_used_gb_peak": 12.46,
+          "idle_memory_percent_peak": 90.8,
+          "os_and_services_memory_gb": 9.0,
+          "per_mumu_idle_memory_gb": null,
+          "appium_server_memory_gb": 0.35,
+          "docker_worker_memory_gb_per_replica": 0.2,
+          "host_memory_total_gb_at_measure": 13.73
+        },
+        "estimated_extra_devices_by_memory": null,
+        "note": "need host memory snapshot with matched devices",
+        "hottest_workload": "screencap",
+        "hottest_concurrency": 4,
+        "cpu_percent_peak_observed": 48.5,
+        "rpa_lite_measured": {
+          "success_count": 1,
+          "device_count": 6,
+          "elapsed_ms": 123472.95,
+          "cpu_percent_peak": 100.0,
+          "cpu_percent_avg": 64.81,
+          "memory_percent_peak": 95.6
+        },
+        "bottlenecks": [
+          "memory_headroom_low_at_start"
+        ],
+        "primary_bottleneck": "memory_headroom_low_at_start"
+      },
+      "result_scopes": null,
+      "peak_increment_summary": {
+        "method_zh": "净增量 = 各 workload 宿主机峰值 − 压测前 20s 空闲峰值",
+        "idle_baseline_peak": {
+          "cpu_percent_peak": 25.3,
+          "memory_used_gb_peak": 12.46,
+          "memory_percent_peak": 90.8,
+          "memory_available_gb_min": 1.27
+        },
+        "workloads": []
+      },
+      "vs_desktop_baseline": {
+        "method_zh": "主对比：启动 N 台设备后的净增 CPU/内存（峰值+均值）− 初始桌面净基线。初始 = Windows 未开 MuMu/实验服务（host_baseline_desktop.json，逐采样扣 Cursor+钉钉）。内存净增均 = 方案内存均 − 初始内存峰（与净增峰同锚点，保证净增峰≥净增均）。Cursor/钉钉扣除为**动态**：每个采样点按当时进程 RSS 求和扣除，非固定 MB。次对比 increment_vs_scheme_online_net 仅看 workload 在设备已在线之上的增量。",
+        "cursor_deduction_method_zh": "每个采样点 (宿主机 − 当时 Cursor/钉钉 RSS)，再汇总 peak/avg；初始基线、每次压测 isolation、各 workload 采样均同口径",
+        "cursor_dingtalk_at_scheme_online": {
+          "processes": {
+            "Cursor": {
+              "count": 17,
+              "memory_mb_peak": 1669.3,
+              "memory_mb_avg": 1660.3
+            },
+            "DingTalk": {
+              "count": 0,
+              "memory_mb_peak": 0.0,
+              "memory_mb_avg": 0.0
+            }
+          },
+          "combined": {
+            "memory_mb_peak": 1669.3,
+            "memory_mb_avg": 1660.3,
+            "cpu_percent_peak_system": 10.34,
+            "cpu_percent_avg_system": 2.22
+          }
+        },
+        "cursor_memory_gb_peak_at_scheme_online": 1.63,
+        "cursor_memory_gb_avg_at_scheme_online": 1.621,
+        "desktop_baseline_label": "windows_desktop_baseline_v2",
+        "desktop_baseline_collected_at": "2026-06-26T08:05:17.520914+00:00",
+        "desktop_baseline_net": {
+          "cpu_percent_peak": 9.78,
+          "cpu_percent_avg": 4.33,
+          "memory_used_gb_peak": 4.493,
+          "memory_used_gb_avg": 4.41
+        },
+        "desktop_baseline_host_total": {
+          "cpu_percent_avg": 6.29,
+          "cpu_percent_peak": 14.8,
+          "memory_used_gb_avg": 7.61,
+          "memory_used_gb_peak": 7.69,
+          "memory_available_gb_min": 6.04,
+          "memory_percent_peak": 56.0,
+          "memory_total_gb": 13.73
+        },
+        "scheme_device_count": 6,
+        "scheme_online_idle": {
+          "state": "scheme_online_idle",
+          "note_zh": "N 台设备已在线、尚未跑 workload（压测开头采样）",
+          "host_total": {
+            "cpu_percent_peak": 25.3,
+            "cpu_percent_avg": 15.81,
+            "memory_used_gb_peak": 12.46,
+            "memory_used_gb_avg": 12.26,
+            "memory_percent_peak": 90.8
+          },
+          "host_net_of_cursor_dingtalk": {
+            "cpu_percent_peak": 23.06,
+            "cpu_percent_avg": 13.6,
+            "memory_used_gb_peak": 10.834,
+            "memory_used_gb_avg": 10.643
+          },
+          "increment_vs_desktop_net": {
+            "cpu_percent_peak": 13.28,
+            "cpu_percent_avg": 9.27,
+            "memory_used_gb_peak": 6.341,
+            "memory_used_gb_avg": 6.15
+          }
+        },
+        "workloads": []
+      }
+    },
+    "peak_increment_summary": {
+      "method_zh": "净增量 = 各 workload 宿主机峰值 − 压测前 20s 空闲峰值",
+      "idle_baseline_peak": {
+        "cpu_percent_peak": 25.3,
+        "memory_used_gb_peak": 12.46,
+        "memory_percent_peak": 90.8,
+        "memory_available_gb_min": 1.27
+      },
+      "workloads": []
+    },
+    "vs_desktop_baseline": {
+      "method_zh": "主对比：启动 N 台设备后的净增 CPU/内存（峰值+均值）− 初始桌面净基线。初始 = Windows 未开 MuMu/实验服务（host_baseline_desktop.json，逐采样扣 Cursor+钉钉）。内存净增均 = 方案内存均 − 初始内存峰（与净增峰同锚点，保证净增峰≥净增均）。Cursor/钉钉扣除为**动态**：每个采样点按当时进程 RSS 求和扣除，非固定 MB。次对比 increment_vs_scheme_online_net 仅看 workload 在设备已在线之上的增量。",
+      "cursor_deduction_method_zh": "每个采样点 (宿主机 − 当时 Cursor/钉钉 RSS)，再汇总 peak/avg；初始基线、每次压测 isolation、各 workload 采样均同口径",
+      "cursor_dingtalk_at_scheme_online": {
+        "processes": {
+          "Cursor": {
+            "count": 17,
+            "memory_mb_peak": 1669.3,
+            "memory_mb_avg": 1660.3
+          },
+          "DingTalk": {
+            "count": 0,
+            "memory_mb_peak": 0.0,
+            "memory_mb_avg": 0.0
+          }
+        },
+        "combined": {
+          "memory_mb_peak": 1669.3,
+          "memory_mb_avg": 1660.3,
+          "cpu_percent_peak_system": 10.34,
+          "cpu_percent_avg_system": 2.22
+        }
+      },
+      "cursor_memory_gb_peak_at_scheme_online": 1.63,
+      "cursor_memory_gb_avg_at_scheme_online": 1.621,
+      "desktop_baseline_label": "windows_desktop_baseline_v2",
+      "desktop_baseline_collected_at": "2026-06-26T08:05:17.520914+00:00",
+      "desktop_baseline_net": {
+        "cpu_percent_peak": 9.78,
+        "cpu_percent_avg": 4.33,
+        "memory_used_gb_peak": 4.493,
+        "memory_used_gb_avg": 4.41
+      },
+      "desktop_baseline_host_total": {
+        "cpu_percent_avg": 6.29,
+        "cpu_percent_peak": 14.8,
+        "memory_used_gb_avg": 7.61,
+        "memory_used_gb_peak": 7.69,
+        "memory_available_gb_min": 6.04,
+        "memory_percent_peak": 56.0,
+        "memory_total_gb": 13.73
+      },
+      "scheme_device_count": 6,
+      "scheme_online_idle": {
+        "state": "scheme_online_idle",
+        "note_zh": "N 台设备已在线、尚未跑 workload（压测开头采样）",
+        "host_total": {
+          "cpu_percent_peak": 25.3,
+          "cpu_percent_avg": 15.81,
+          "memory_used_gb_peak": 12.46,
+          "memory_used_gb_avg": 12.26,
+          "memory_percent_peak": 90.8
+        },
+        "host_net_of_cursor_dingtalk": {
+          "cpu_percent_peak": 23.06,
+          "cpu_percent_avg": 13.6,
+          "memory_used_gb_peak": 10.834,
+          "memory_used_gb_avg": 10.643
+        },
+        "increment_vs_desktop_net": {
+          "cpu_percent_peak": 13.28,
+          "cpu_percent_avg": 9.27,
+          "memory_used_gb_peak": 6.341,
+          "memory_used_gb_avg": 6.15
+        }
+      },
+      "workloads": []
+    },
+    "primary_resource_bottleneck": "memory_headroom_low_at_start",
+    "performance_vs_resources": [
+      {
+        "workload": "screencap",
+        "concurrency": 1,
+        "latency_p95_ms": 841.92,
+        "cpu_percent_peak": 20.0,
+        "memory_used_gb_peak": 12.08
+      },
+      {
+        "workload": "screencap",
+        "concurrency": 2,
+        "latency_p95_ms": 864.28,
+        "cpu_percent_peak": 26.3,
+        "memory_used_gb_peak": 12.09
+      },
+      {
+        "workload": "screencap",
+        "concurrency": 4,
+        "latency_p95_ms": 1089.3,
+        "cpu_percent_peak": 48.5,
+        "memory_used_gb_peak": 12.14
+      }
+    ]
+  },
+  "scale_round": {
+    "scheme_id": "S1",
+    "expected_device_count": 3,
+    "fold": 2,
+    "fold_label": "F2",
+    "fold_total": 5,
+    "adb_online_devices": [
+      "127.0.0.1:16384",
+      "127.0.0.1:16416",
+      "127.0.0.1:16448",
+      "emulator-5554",
+      "emulator-5556",
+      "emulator-5558"
+    ],
+    "adb_online_count": 6,
+    "device_discovery": "adb_devices",
+    "count_mismatch": true
+  },
+  "isolation": {
+    "duration_sec": 20.0,
+    "max_background_cpu_percent": 20.0,
+    "host_at_idle_end": {
+      "collected_at": "2026-06-29T02:16:47.343988+00:00",
+      "platform": "Windows-11-10.0.26100-SP0",
+      "python": "3.12.4",
+      "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+      "machine": "AMD64",
+      "cpu_count_logical": 16,
+      "cpu_count_physical": 8,
+      "memory_total_gb": 13.73,
+      "memory_available_gb": 1.7,
+      "memory_used_gb": 12.03,
+      "memory_percent": 87.6,
+      "cpu_percent": 12.6
+    },
+    "idle_during": {
+      "available": true,
+      "sample_count": 80,
+      "cpu_percent_avg": 15.81,
+      "cpu_percent_peak": 25.3,
+      "memory_used_gb_avg": 12.26,
+      "memory_used_gb_peak": 12.46,
+      "memory_percent_peak": 90.8,
+      "memory_available_gb_min": 1.27
+    },
+    "host_total": {
+      "cpu_percent_avg": 15.81,
+      "cpu_percent_peak": 25.3,
+      "memory_used_gb_avg": 12.26,
+      "memory_used_gb_peak": 12.46,
+      "memory_percent_peak": 90.8,
+      "memory_available_gb_min": 1.27
+    },
+    "cursor_dingtalk": {
+      "processes": {
+        "Cursor": {
+          "count": 17,
+          "memory_mb_peak": 1669.3,
+          "memory_mb_avg": 1660.3
+        },
+        "DingTalk": {
+          "count": 0,
+          "memory_mb_peak": 0.0,
+          "memory_mb_avg": 0.0
+        }
+      },
+      "combined": {
+        "memory_mb_peak": 1669.3,
+        "memory_mb_avg": 1660.3,
+        "cpu_percent_peak_system": 10.34,
+        "cpu_percent_avg_system": 2.22
+      }
+    },
+    "host_net_of_cursor_dingtalk": {
+      "cpu_percent_peak": 23.06,
+      "cpu_percent_avg": 13.6,
+      "memory_used_gb_peak": 10.834,
+      "memory_used_gb_avg": 10.643
+    },
+    "host_too_noisy": true,
+    "warning_zh": "空闲期间 CPU 峰值 25.3% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。"
+  },
+  "desktop_baseline_ref": {
+    "path": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab\\host_baseline_desktop.json",
+    "label": "windows_desktop_baseline_v2",
+    "collected_at": "2026-06-26T08:05:17.520914+00:00",
+    "host_net_of_cursor_dingtalk": {
+      "method_zh": "净占用 = 每个采样点 (宿主机 − Cursor − 钉钉)，再汇总峰值/均值；CPU 按进程 cpu_percent 之和 ÷ 逻辑核数 换算为系统占比",
+      "cpu_percent_peak": 9.78,
+      "cpu_percent_avg": 4.33,
+      "memory_used_gb_peak": 4.493,
+      "memory_used_gb_avg": 4.41
+    },
+    "host_total": {
+      "cpu_percent_avg": 6.29,
+      "cpu_percent_peak": 14.8,
+      "memory_used_gb_avg": 7.61,
+      "memory_used_gb_peak": 7.69,
+      "memory_available_gb_min": 6.04,
+      "memory_percent_peak": 56.0,
+      "memory_total_gb": 13.73
+    }
+  },
+  "host_end": {
+    "collected_at": "2026-06-29T02:20:27.448083+00:00",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.4",
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "machine": "AMD64",
+    "cpu_count_logical": 16,
+    "cpu_count_physical": 8,
+    "memory_total_gb": 13.73,
+    "memory_available_gb": 1.91,
+    "memory_used_gb": 11.81,
+    "memory_percent": 86.1,
+    "cpu_percent": 33.8
+  },
+  "host_suite_delta": {
+    "available": true,
+    "cpu_percent_delta": 16.7,
+    "memory_available_gb_delta": 0.22,
+    "memory_used_gb_delta": -0.22,
+    "memory_percent_delta": -1.6
+  },
+  "resource_analysis": {
+    "purpose_zh": "容器数量与性能调研的核心维度：宿主机 CPU/内存损耗与并发/容器副本关系",
+    "resource_limits": {
+      "min_memory_available_gb": 2.0,
+      "max_memory_percent": 90,
+      "max_cpu_percent_sustained": 85,
+      "host_sample_interval_sec": 0.25,
+      "os_reserve_memory_gb": 9.0,
+      "appium_server_memory_gb": 0.35,
+      "docker_worker_memory_gb_per_replica": 0.2
+    },
+    "isolation_idle": {
+      "duration_sec": 20.0,
+      "max_background_cpu_percent": 20.0,
+      "host_at_idle_end": {
+        "collected_at": "2026-06-29T02:16:47.343988+00:00",
+        "platform": "Windows-11-10.0.26100-SP0",
+        "python": "3.12.4",
+        "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+        "machine": "AMD64",
+        "cpu_count_logical": 16,
+        "cpu_count_physical": 8,
+        "memory_total_gb": 13.73,
+        "memory_available_gb": 1.7,
+        "memory_used_gb": 12.03,
+        "memory_percent": 87.6,
+        "cpu_percent": 12.6
+      },
+      "idle_during": {
+        "available": true,
+        "sample_count": 80,
+        "cpu_percent_avg": 15.81,
+        "cpu_percent_peak": 25.3,
+        "memory_used_gb_avg": 12.26,
+        "memory_used_gb_peak": 12.46,
+        "memory_percent_peak": 90.8,
+        "memory_available_gb_min": 1.27
+      },
+      "host_total": {
+        "cpu_percent_avg": 15.81,
+        "cpu_percent_peak": 25.3,
+        "memory_used_gb_avg": 12.26,
+        "memory_used_gb_peak": 12.46,
+        "memory_percent_peak": 90.8,
+        "memory_available_gb_min": 1.27
+      },
+      "cursor_dingtalk": {
+        "processes": {
+          "Cursor": {
+            "count": 17,
+            "memory_mb_peak": 1669.3,
+            "memory_mb_avg": 1660.3
+          },
+          "DingTalk": {
+            "count": 0,
+            "memory_mb_peak": 0.0,
+            "memory_mb_avg": 0.0
+          }
+        },
+        "combined": {
+          "memory_mb_peak": 1669.3,
+          "memory_mb_avg": 1660.3,
+          "cpu_percent_peak_system": 10.34,
+          "cpu_percent_avg_system": 2.22
+        }
+      },
+      "host_net_of_cursor_dingtalk": {
+        "cpu_percent_peak": 23.06,
+        "cpu_percent_avg": 13.6,
+        "memory_used_gb_peak": 10.834,
+        "memory_used_gb_avg": 10.643
+      },
+      "host_too_noisy": true,
+      "warning_zh": "空闲期间 CPU 峰值 25.3% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。"
+    },
+    "baseline_host": {
+      "collected_at": "2026-06-29T02:16:47.933599+00:00",
+      "platform": "Windows-11-10.0.26100-SP0",
+      "python": "3.12.4",
+      "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+      "machine": "AMD64",
+      "cpu_count_logical": 16,
+      "cpu_count_physical": 8,
+      "memory_total_gb": 13.73,
+      "memory_available_gb": 1.69,
+      "memory_used_gb": 12.03,
+      "memory_percent": 87.7,
+      "cpu_percent": 17.1
+    },
+    "suite_host_delta": {
+      "available": true,
+      "cpu_percent_delta": 16.7,
+      "memory_available_gb_delta": 0.22,
+      "memory_used_gb_delta": -0.22,
+      "memory_percent_delta": -1.6
+    },
+    "concurrency_resource_matrix": [
+      {
+        "workload": "screencap",
+        "concurrency": 1,
+        "latency_p95_ms": 841.92,
+        "wall_ms": 5555.2,
+        "memory_used_gb_delta": 0.0,
+        "cpu_percent_peak": 20.0,
+        "cpu_percent_avg": 14.68,
+        "memory_used_gb_peak": 12.08,
+        "memory_used_gb_avg": 12.07,
+        "memory_available_gb_min": 1.65,
+        "memory_percent_peak": 88.0,
+        "cursor_dingtalk": {
+          "processes": {
+            "Cursor": {
+              "count": 17,
+              "memory_mb_peak": 1681.2,
+              "memory_mb_avg": 1680.4
+            },
+            "DingTalk": {
+              "count": 0,
+              "memory_mb_peak": 0.0,
+              "memory_mb_avg": 0.0
+            }
+          },
+          "combined": {
+            "memory_mb_peak": 1681.2,
+            "memory_mb_avg": 1680.4,
+            "cpu_percent_peak_system": 1.9,
+            "cpu_percent_avg_system": 1.76
+          }
+        },
+        "host_net_of_cursor_dingtalk": {
+          "cpu_percent_peak": 18.31,
+          "cpu_percent_avg": 13.24,
+          "memory_used_gb_peak": 10.44,
+          "memory_used_gb_avg": 10.432
+        },
+        "net_resource_cost": {
+          "available": true,
+          "idle_cpu_percent_peak": 25.3,
+          "idle_cpu_percent_avg": 15.81,
+          "idle_memory_used_gb_peak": 12.46,
+          "idle_memory_used_gb_avg": 12.26,
+          "cpu_net": {
+            "peak_net": 0.0
+          },
+          "memory_used_gb_peak_net": 0.0,
+          "method_zh": "净增量 = 实验期间峰值 − 空闲基线峰值（容量规划按峰值，非均值）"
+        },
+        "errors": 0
+      },
+      {
+        "workload": "screencap",
+        "concurrency": 2,
+        "latency_p95_ms": 864.28,
+        "wall_ms": 5663.07,
+        "memory_used_gb_delta": 0.03,
+        "cpu_percent_peak": 26.3,
+        "cpu_percent_avg": 19.72,
+        "memory_used_gb_peak": 12.09,
+        "memory_used_gb_avg": 12.08,
+        "memory_available_gb_min": 1.63,
+        "memory_percent_peak": 88.1,
+        "cursor_dingtalk": {
+          "processes": {
+            "Cursor": {
+              "count": 17,
+              "memory_mb_peak": 1692.4,
+              "memory_mb_avg": 1690.6
+            },
+            "DingTalk": {
+              "count": 0,
+              "memory_mb_peak": 0.0,
+              "memory_mb_avg": 0.0
+            }
+          },
+          "combined": {
+            "memory_mb_peak": 1692.4,
+            "memory_mb_avg": 1690.6,
+            "cpu_percent_peak_system": 2.86,
+            "cpu_percent_avg_system": 2.24
+          }
+        },
+        "host_net_of_cursor_dingtalk": {
+          "cpu_percent_peak": 23.69,
+          "cpu_percent_avg": 17.73,
+          "memory_used_gb_peak": 10.441,
+          "memory_used_gb_avg": 10.431
+        },
+        "net_resource_cost": {
+          "available": true,
+          "idle_cpu_percent_peak": 25.3,
+          "idle_cpu_percent_avg": 15.81,
+          "idle_memory_used_gb_peak": 12.46,
+          "idle_memory_used_gb_avg": 12.26,
+          "cpu_net": {
+            "peak_net": 1.0
+          },
+          "memory_used_gb_peak_net": 0.0,
+          "method_zh": "净增量 = 实验期间峰值 − 空闲基线峰值（容量规划按峰值，非均值）"
+        },
+        "errors": 0
+      },
+      {
+        "workload": "screencap",
+        "concurrency": 4,
+        "latency_p95_ms": 1089.3,
+        "wall_ms": 6621.5,
+        "memory_used_gb_delta": 0.02,
+        "cpu_percent_peak": 48.5,
+        "cpu_percent_avg": 38.4,
+        "memory_used_gb_peak": 12.14,
+        "memory_used_gb_avg": 12.12,
+        "memory_available_gb_min": 1.59,
+        "memory_percent_peak": 88.4,
+        "cursor_dingtalk": {
+          "processes": {
+            "Cursor": {
+              "count": 17,
+              "memory_mb_peak": 1691.9,
+              "memory_mb_avg": 1691.5
+            },
+            "DingTalk": {
+              "count": 0,
+              "memory_mb_peak": 0.0,
+              "memory_mb_avg": 0.0
+            }
+          },
+          "combined": {
+            "memory_mb_peak": 1691.9,
+            "memory_mb_avg": 1691.5,
+            "cpu_percent_peak_system": 2.54,
+            "cpu_percent_avg_system": 2.03
+          }
+        },
+        "host_net_of_cursor_dingtalk": {
+          "cpu_percent_peak": 47.14,
+          "cpu_percent_avg": 36.6,
+          "memory_used_gb_peak": 10.488,
+          "memory_used_gb_avg": 10.47
+        },
+        "net_resource_cost": {
+          "available": true,
+          "idle_cpu_percent_peak": 25.3,
+          "idle_cpu_percent_avg": 15.81,
+          "idle_memory_used_gb_peak": 12.46,
+          "idle_memory_used_gb_avg": 12.26,
+          "cpu_net": {
+            "peak_net": 23.2
+          },
+          "memory_used_gb_peak_net": 0.0,
+          "method_zh": "净增量 = 实验期间峰值 − 空闲基线峰值（容量规划按峰值，非均值）"
+        },
+        "errors": 0
+      }
+    ],
+    "container_worker_scale": [],
+    "container_scheme_comparison": [],
+    "per_experiment_resources": [
+      {
+        "id": "E1-4",
+        "name": "adb_screencap_serial",
+        "resource_cost": {
+          "memory_used_gb_increase": 0.04,
+          "memory_available_gb_decrease": 0.04,
+          "cpu_percent_increase": -3.6,
+          "memory_percent_increase": 0.2,
+          "cpu_percent_peak_during": 27.5,
+          "memory_used_gb_peak_during": 12.09,
+          "memory_available_gb_min_during": 1.63,
+          "memory_percent_peak_during": 88.1
+        },
+        "host_delta": {
+          "available": true,
+          "cpu_percent_delta": -3.6,
+          "memory_available_gb_delta": -0.04,
+          "memory_used_gb_delta": 0.04,
+          "memory_percent_delta": 0.2
+        },
+        "host_during": {
+          "available": true,
+          "sample_count": 60,
+          "cpu_percent_avg": 19.57,
+          "cpu_percent_peak": 27.5,
+          "memory_used_gb_avg": 12.08,
+          "memory_used_gb_peak": 12.09,
+          "memory_percent_peak": 88.1,
+          "memory_available_gb_min": 1.63,
+          "host_total": {
+            "cpu_percent_avg": 19.57,
+            "cpu_percent_peak": 27.5,
+            "memory_used_gb_avg": 12.08,
+            "memory_used_gb_peak": 12.09,
+            "memory_percent_peak": 88.1,
+            "memory_available_gb_min": 1.63
+          },
+          "cursor_dingtalk": {
+            "processes": {
+              "Cursor": {
+                "count": 17,
+                "memory_mb_peak": 1707.7,
+                "memory_mb_avg": 1691.4
+              },
+              "DingTalk": {
+                "count": 0,
+                "memory_mb_peak": 0.0,
+                "memory_mb_avg": 0.0
+              }
+            },
+            "combined": {
+              "memory_mb_peak": 1707.7,
+              "memory_mb_avg": 1691.4,
+              "cpu_percent_peak_system": 9.43,
+              "cpu_percent_avg_system": 2.09
+            }
+          },
+          "host_net_of_cursor_dingtalk": {
+            "cpu_percent_peak": 24.19,
+            "cpu_percent_avg": 17.51,
+            "memory_used_gb_peak": 10.435,
+            "memory_used_gb_avg": 10.424
+          },
+          "cursor_deduction_method_zh": "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；再对 net 序列取 peak/avg（非固定 MB）"
+        }
+      },
+      {
+        "id": "E1-3",
+        "name": "appium_serial_warmup",
+        "resource_cost": {
+          "memory_used_gb_increase": 0.52,
+          "memory_available_gb_decrease": 0.52,
+          "cpu_percent_increase": -2.2,
+          "memory_percent_increase": 3.7,
+          "cpu_percent_peak_during": 67.8,
+          "memory_used_gb_peak_during": 12.87,
+          "memory_available_gb_min_during": 0.85,
+          "memory_percent_peak_during": 93.8
+        },
+        "host_delta": {
+          "available": true,
+          "cpu_percent_delta": -2.2,
+          "memory_available_gb_delta": -0.52,
+          "memory_used_gb_delta": 0.52,
+          "memory_percent_delta": 3.7
+        },
+        "host_during": {
+          "available": true,
+          "sample_count": 35,
+          "cpu_percent_avg": 31.59,
+          "cpu_percent_peak": 67.8,
+          "memory_used_gb_avg": 12.24,
+          "memory_used_gb_peak": 12.87,
+          "memory_percent_peak": 93.8,
+          "memory_available_gb_min": 0.85,
+          "host_total": {
+            "cpu_percent_avg": 31.59,
+            "cpu_percent_peak": 67.8,
+            "memory_used_gb_avg": 12.24,
+            "memory_used_gb_peak": 12.87,
+            "memory_percent_peak": 93.8,
+            "memory_available_gb_min": 0.85
+          },
+          "cursor_dingtalk": {
+            "processes": {
+              "Cursor": {
+                "count": 17,
+                "memory_mb_peak": 1713.1,
+                "memory_mb_avg": 1699.0
+              },
+              "DingTalk": {
+                "count": 0,
+                "memory_mb_peak": 0.0,
+                "memory_mb_avg": 0.0
+              }
+            },
+            "combined": {
+              "memory_mb_peak": 1713.1,
+              "memory_mb_avg": 1699.0,
+              "cpu_percent_peak_system": 8.03,
+              "cpu_percent_avg_system": 2.44
+            }
+          },
+          "host_net_of_cursor_dingtalk": {
+            "cpu_percent_peak": 59.77,
+            "cpu_percent_avg": 29.19,
+            "memory_used_gb_peak": 11.211,
+            "memory_used_gb_avg": 10.578
+          },
+          "cursor_deduction_method_zh": "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；再对 net 序列取 peak/avg（非固定 MB）"
+        }
+      },
+      {
+        "id": "E1-1",
+        "name": "startup_verify_execute_plan_lite",
+        "resource_cost": {
+          "memory_used_gb_increase": -0.72,
+          "memory_available_gb_decrease": -0.71,
+          "cpu_percent_increase": -1.9,
+          "memory_percent_increase": -5.2,
+          "cpu_percent_peak_during": 100.0,
+          "memory_used_gb_peak_during": 13.13,
+          "memory_available_gb_min_during": 0.6,
+          "memory_percent_peak_during": 95.6
+        },
+        "host_delta": {
+          "available": true,
+          "cpu_percent_delta": -1.9,
+          "memory_available_gb_delta": 0.71,
+          "memory_used_gb_delta": -0.72,
+          "memory_percent_delta": -5.2
+        },
+        "host_during": {
+          "available": true,
+          "sample_count": 79,
+          "cpu_percent_avg": 64.81,
+          "cpu_percent_peak": 100.0,
+          "memory_used_gb_avg": 12.41,
+          "memory_used_gb_peak": 13.13,
+          "memory_percent_peak": 95.6,
+          "memory_available_gb_min": 0.6,
+          "host_total": {
+            "cpu_percent_avg": 64.81,
+            "cpu_percent_peak": 100.0,
+            "memory_used_gb_avg": 12.41,
+            "memory_used_gb_peak": 13.13,
+            "memory_percent_peak": 95.6,
+            "memory_available_gb_min": 0.6
+          },
+          "cursor_dingtalk": {
+            "processes": {
+              "Cursor": {
+                "count": 17,
+                "memory_mb_peak": 1704.6,
+                "memory_mb_avg": 1164.2
+              },
+              "DingTalk": {
+                "count": 0,
+                "memory_mb_peak": 0.0,
+                "memory_mb_avg": 0.0
+              }
+            },
+            "combined": {
+              "memory_mb_peak": 1704.6,
+              "memory_mb_avg": 1164.2,
+              "cpu_percent_peak_system": 8.93,
+              "cpu_percent_avg_system": 3.58
+            }
+          },
+          "host_net_of_cursor_dingtalk": {
+            "cpu_percent_peak": 96.67,
+            "cpu_percent_avg": 61.27,
+            "memory_used_gb_peak": 12.156,
+            "memory_used_gb_avg": 11.274
+          },
+          "cursor_deduction_method_zh": "每个采样点：宿主机 − 当时所有 Cursor/钉钉进程 RSS；再对 net 序列取 peak/avg（非固定 MB）"
+        }
+      }
+    ],
+    "capacity_estimate": {
+      "memory_total_gb": 13.73,
+      "memory_available_at_start_gb": 1.69,
+      "min_memory_available_gb_target": 2.0,
+      "max_memory_percent_target": 90,
+      "os_reserve_memory_gb": 9.0,
+      "per_mumu_memory_gb_estimated": null,
+      "matched_devices_at_measure": 0,
+      "cpu_analysis": {
+        "idle_cpu_percent_avg": 15.81,
+        "idle_cpu_percent_peak": 25.3,
+        "max_cpu_percent_sustained_target": 85.0,
+        "cpu_headroom_vs_idle_avg": 69.19,
+        "per_workload": [
+          {
+            "workload": "screencap",
+            "concurrency": 1,
+            "cpu_percent_peak": 20.0,
+            "cpu_percent_avg": 14.68,
+            "cpu_percent_peak_net": 0.0,
+            "cpu_percent_avg_net": null,
+            "within_sustained_limit": true
+          },
+          {
+            "workload": "screencap",
+            "concurrency": 2,
+            "cpu_percent_peak": 26.3,
+            "cpu_percent_avg": 19.72,
+            "cpu_percent_peak_net": 1.0,
+            "cpu_percent_avg_net": null,
+            "within_sustained_limit": true
+          },
+          {
+            "workload": "screencap",
+            "concurrency": 4,
+            "cpu_percent_peak": 48.5,
+            "cpu_percent_avg": 38.4,
+            "cpu_percent_peak_net": 23.2,
+            "cpu_percent_avg_net": null,
+            "within_sustained_limit": true
+          }
+        ],
+        "cpu_net_increment_per_device": {
+          "screencap": 7.73,
+          "screencap_ocr": null
+        },
+        "estimated_max_concurrency_by_cpu": {
+          "screencap": 8,
+          "screencap_ocr": null
+        }
+      },
+      "pre_experiment_baseline": {
+        "method_zh": "实验前基线 = 正式压测前 20s 空闲采样（已含当时在线的 MuMu）；容量对比统一用 **峰值**：负载峰值 − 空闲峰值",
+        "measured_with_mumu_count": 0,
+        "idle_cpu_percent_avg": 15.81,
+        "idle_cpu_percent_peak": 25.3,
+        "idle_memory_used_gb_avg": 12.26,
+        "idle_memory_used_gb_peak": 12.46,
+        "idle_memory_percent_peak": 90.8,
+        "os_and_services_memory_gb": 9.0,
+        "per_mumu_idle_memory_gb": null,
+        "appium_server_memory_gb": 0.35,
+        "docker_worker_memory_gb_per_replica": 0.2,
+        "host_memory_total_gb_at_measure": 13.73
+      },
+      "estimated_extra_devices_by_memory": null,
+      "note": "need host memory snapshot with matched devices",
+      "hottest_workload": "screencap",
+      "hottest_concurrency": 4,
+      "cpu_percent_peak_observed": 48.5,
+      "rpa_lite_measured": {
+        "success_count": 1,
+        "device_count": 6,
+        "elapsed_ms": 123472.95,
+        "cpu_percent_peak": 100.0,
+        "cpu_percent_avg": 64.81,
+        "memory_percent_peak": 95.6
+      },
+      "bottlenecks": [
+        "memory_headroom_low_at_start"
+      ],
+      "primary_bottleneck": "memory_headroom_low_at_start"
+    },
+    "scheme_reports": {
+      "held_constant": {
+        "method_zh": "每次只改变「设备层 + 编排层」组合，其余条件保持一致；不同方案 **不得共用** 同一轮实验的 CPU/内存数字（MuMu 数据不能代入 Waydroid）。",
+        "host_hardware": {
+          "platform": "Windows-11-10.0.26100-SP0",
+          "cpu_logical": 16,
+          "cpu_physical": 8,
+          "memory_total_gb": 13.73,
+          "note_zh": "CPU 换算固定 **8 物理核**；初始基线全员引用 `host_baseline_desktop.json`（一次采集，不随轮次重采）"
+        },
+        "workloads_zh": "- **ADB 截屏**（`screencap`）并发 [1, 2, 4]\n- **精简 RPA（搜索并打开游戏）**（`rpa_lite`）并发 ['全设备并行']",
+        "device_count_range": "N = 1～10 台移动设备",
+        "scale_repeats_zh": "每个 N 须完成 F1～F5 五次压测（`report_*_n*_f*_*.json`），净增/建议取有效次数算术平均",
+        "capacity_formula_zh": "净增 = F1～F5 五次压测算术平均；建议 = 初始峰值 + 净增峰值（全员统一；初始固定引用 host_baseline_desktop.json）",
+        "isolation_zh": "对照基线：`host_baseline_desktop.json`（Windows 未启动方案，扣 Cursor+钉钉）；每方案每个 N 独立压测 F1～F5 → 启动 N 台 + 本方案编排 → 标准 workload"
+      },
+      "variable_matrix": [
+        {
+          "scheme_id": "S1_mumu_appium",
+          "title_zh": "Windows + MuMu + 宿主机 Appium",
+          "host_layer": "Windows",
+          "device_layer": "MuMu 商业模拟器",
+          "orchestration_layer": "宿主机 Appium",
+          "experiment_status": "部分完成"
+        },
+        {
+          "scheme_id": "S2_mumu_worker",
+          "title_zh": "Windows + MuMu + Appium + Docker Worker",
+          "host_layer": "Windows",
+          "device_layer": "MuMu 商业模拟器",
+          "orchestration_layer": "Appium + Docker Worker",
+          "experiment_status": "待实验"
+        },
+        {
+          "scheme_id": "S3_mumu_full_docker",
+          "title_zh": "Windows + MuMu + Worker + Appium容器 + Redis",
+          "host_layer": "Windows",
+          "device_layer": "MuMu 商业模拟器",
+          "orchestration_layer": "全容器栈（Worker+Appium+Redis）",
+          "experiment_status": "待实验"
+        },
+        {
+          "scheme_id": "S4_google_avd",
+          "title_zh": "Windows + Google AVD（官方 Android Emulator）+ Appium",
+          "host_layer": "Windows",
+          "device_layer": "Google AVD（Android Emulator）",
+          "orchestration_layer": "宿主机 Appium",
+          "experiment_status": "待实验"
+        },
+        {
+          "scheme_id": "S5_wsl2_redroid",
+          "title_zh": "Windows + WSL2 + Redroid（容器 Android）",
+          "host_layer": "Windows + WSL2",
+          "device_layer": "Redroid（Docker 内 Android）",
+          "orchestration_layer": "Appium + Worker",
+          "experiment_status": "待实验"
+        },
+        {
+          "scheme_id": "S6_wsl2_waydroid",
+          "title_zh": "Windows + WSL2 + Waydroid",
+          "host_layer": "Windows + WSL2",
+          "device_layer": "Waydroid",
+          "orchestration_layer": "Appium + Worker",
+          "experiment_status": "待实验"
+        },
+        {
+          "scheme_id": "S7_linux_redroid",
+          "title_zh": "Linux + Redroid×N + Worker（生产向 Android 容器）",
+          "host_layer": "Linux（裸机/KVM）",
+          "device_layer": "Redroid",
+          "orchestration_layer": "Appium + Worker",
+          "experiment_status": "待实验"
+        },
+        {
+          "scheme_id": "S8_linux_waydroid",
+          "title_zh": "Linux + Waydroid×N + Worker",
+          "host_layer": "Linux",
+          "device_layer": "Waydroid",
+          "orchestration_layer": "Appium + Worker",
+          "experiment_status": "待实验"
+        },
+        {
+          "scheme_id": "S9_aliyun_cloud",
+          "title_zh": "Windows + 阿里云云真机/云手机",
+          "host_layer": "Windows（编排机）",
+          "device_layer": "阿里云云真机/云手机",
+          "orchestration_layer": "Worker + 云 API",
+          "experiment_status": "待实验"
+        },
+        {
+          "scheme_id": "S10_wetest_cloud",
+          "title_zh": "Windows + WeTest 云测设备",
+          "host_layer": "Windows（编排机）",
+          "device_layer": "WeTest 云设备池",
+          "orchestration_layer": "Worker + WeTest OpenAPI",
+          "experiment_status": "待实验"
+        }
+      ],
+      "comparison_criteria": [
+        {
+          "id": "resource_efficiency",
+          "label_zh": "资源效率",
+          "desc_zh": "同等设备数下 CPU/内存占用更低"
+        },
+        {
+          "id": "deploy_simplicity",
+          "label_zh": "部署简易度",
+          "desc_zh": "Windows 本机可落地、依赖少、排错容易"
+        },
+        {
+          "id": "scale_1_to_10",
+          "label_zh": "规模扩展",
+          "desc_zh": "1～10 台设备线性扩容能力与上限"
+        },
+        {
+          "id": "rpa_performance",
+          "label_zh": "RPA 性能",
+          "desc_zh": "流程成功率与资源占用"
+        },
+        {
+          "id": "stability",
+          "label_zh": "稳定性",
+          "desc_zh": "长稳运行、重启/崩溃频率"
+        },
+        {
+          "id": "ops_cost",
+          "label_zh": "运维成本",
+          "desc_zh": "许可、云租、人力运维综合 TCO"
+        }
+      ],
+      "comparison_matrix": [
+        {
+          "scheme_id": "S1_mumu_appium",
+          "title_short": "Windows + MuMu + 宿主机 Appium",
+          "status": "部分完成",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        },
+        {
+          "scheme_id": "S2_mumu_worker",
+          "title_short": "Windows + MuMu + Appium + Do",
+          "status": "待实验",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        },
+        {
+          "scheme_id": "S3_mumu_full_docker",
+          "title_short": "Windows + MuMu + Worker + Ap",
+          "status": "待实验",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        },
+        {
+          "scheme_id": "S4_google_avd",
+          "title_short": "Windows + Google AVD（官方 Andr",
+          "status": "待实验",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        },
+        {
+          "scheme_id": "S5_wsl2_redroid",
+          "title_short": "Windows + WSL2 + Redroid（容器 ",
+          "status": "待实验",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        },
+        {
+          "scheme_id": "S6_wsl2_waydroid",
+          "title_short": "Windows + WSL2 + Waydroid",
+          "status": "待实验",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        },
+        {
+          "scheme_id": "S7_linux_redroid",
+          "title_short": "Linux + Redroid×N + Worker（生",
+          "status": "待实验",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        },
+        {
+          "scheme_id": "S8_linux_waydroid",
+          "title_short": "Linux + Waydroid×N + Worker",
+          "status": "待实验",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        },
+        {
+          "scheme_id": "S9_aliyun_cloud",
+          "title_short": "Windows + 阿里云云真机/云手机",
+          "status": "待实验",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        },
+        {
+          "scheme_id": "S10_wetest_cloud",
+          "title_short": "Windows + WeTest 云测设备",
+          "status": "待实验",
+          "weighted_total": null,
+          "resource_efficiency": null,
+          "deploy_simplicity": null,
+          "scale_1_to_10": null,
+          "rpa_performance": null,
+          "stability": null,
+          "ops_cost": null
+        }
+      ],
+      "conclusion": {
+        "status": "pending",
+        "status_zh": "待全部方案实验完成后评定",
+        "completed_count": 0,
+        "partial_count": 1,
+        "pending_count": 9,
+        "winner_scheme_id": null,
+        "winner_title_zh": null,
+        "summary_zh": "已完成 0 / 部分 1 / 待实验 9。请按 §4 实验路线逐方案补测，填写优缺点与评分后更新综合结论。"
+      },
+      "schemes": [
+        {
+          "scheme_id": "S1_mumu_appium",
+          "title_zh": "Windows + MuMu + 宿主机 Appium",
+          "components_zh": "Win10/11 · MuMu · Appium:4723 · 无 Docker",
+          "host_layer": "Windows",
+          "device_layer": "MuMu 商业模拟器",
+          "orchestration_layer": "宿主机 Appium",
+          "data_tier": "measured_partial",
+          "data_tier_label_zh": "部分实测",
+          "capacity_measured": true,
+          "measured_increments_by_n": {
+            "1": {
+              "memory_used_gb_peak": 3.673,
+              "memory_used_gb_avg": 3.638,
+              "cpu_percent_peak": 6.3,
+              "cpu_percent_avg": 2.0,
+              "fold_count": 5,
+              "fold_total": 5,
+              "folds": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "fold_reports": {
+                "1": "report_s1_n1_20260626_150858.json",
+                "2": "report_s1_n1_f2_20260626_161824.json",
+                "3": "report_s1_n1_f3_20260626_162422.json",
+                "4": "report_s1_n1_f4_20260626_162943.json",
+                "5": "report_s1_n1_f5_20260626_163513.json"
+              }
+            },
+            "2": {
+              "memory_used_gb_peak": 5.301,
+              "memory_used_gb_avg": 5.281,
+              "cpu_percent_peak": 8.85,
+              "cpu_percent_avg": 3.92,
+              "fold_count": 5,
+              "fold_total": 5,
+              "folds": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "fold_reports": {
+                "1": "report_s1_n2_20260626_152319.json",
+                "2": "report_s1_n2_f2_20260626_170130.json",
+                "3": "report_s1_n2_f3_20260626_170826.json",
+                "4": "report_s1_n2_f4_20260626_171304.json",
+                "5": "report_s1_n2_f5_20260626_173736.json"
+              }
+            },
+            "3": {
+              "memory_used_gb_peak": 7.328,
+              "memory_used_gb_avg": 7.141,
+              "cpu_percent_peak": 13.71,
+              "cpu_percent_avg": 6.27,
+              "fold_count": 1,
+              "fold_total": 5,
+              "folds": [
+                1
+              ],
+              "fold_reports": {
+                "1": "report_s1_n3_f1_20260626_174609.json"
+              }
+            }
+          },
+          "max_measured_n": 3,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E0/E1",
+          "experiment_status": "partial",
+          "prerequisites_zh": [
+            "宿主机：Windows（硬件见 §2 固定量）",
+            "开启目标数量 MuMu，adb connect；**关闭** Google AVD / Redroid / Waydroid / 其他模拟器",
+            "Appium 4723 宿主机运行；**不启动** Docker Worker"
+          ],
+          "hypothesis_zh": "最简路径，编排开销最小，适合 POC 与 4 路以内并发",
+          "experiment_conditions": {
+            "recorded": true,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB",
+            "device_layer_state_zh": "MuMu ×3 在线（本轮实测）",
+            "other_android_runtime_zh": "应关闭 Google AVD / Redroid / Waydroid / 其他模拟器（本轮仅 MuMu）",
+            "idle_baseline_zh": "压测前 20s 空闲：CPU 均值 15.81% · 内存 12.26 GB",
+            "per_device_idle_gb": null,
+            "measured_device_count": 3,
+            "note_zh": "条件仅适用于 MuMu 方案 S1～S3；非 MuMu 方案须单独开一轮实验"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "screencap",
+              "concurrency": 1,
+              "cpu_peak_pct": 20.0,
+              "cpu_increment_peak_pct": -5.3,
+              "memory_peak_gb": 12.08,
+              "memory_increment_gb": -0.38,
+              "latency_p95_ms": 841.92,
+              "source": "E1 实测"
+            },
+            {
+              "workload": "screencap",
+              "concurrency": 2,
+              "cpu_peak_pct": 26.3,
+              "cpu_increment_peak_pct": 1.0,
+              "memory_peak_gb": 12.09,
+              "memory_increment_gb": -0.37,
+              "latency_p95_ms": 864.28,
+              "source": "E1 实测"
+            },
+            {
+              "workload": "screencap",
+              "concurrency": 4,
+              "cpu_peak_pct": 48.5,
+              "cpu_increment_peak_pct": 23.2,
+              "memory_peak_gb": 12.14,
+              "memory_increment_gb": -0.32,
+              "latency_p95_ms": 1089.3,
+              "source": "E1 实测"
+            },
+            {
+              "workload": "rpa_lite",
+              "concurrency": 6,
+              "cpu_peak_pct": 100.0,
+              "cpu_increment_peak_pct": 74.7,
+              "memory_peak_gb": 13.13,
+              "memory_increment_gb": 0.67,
+              "latency_p95_ms": null,
+              "wall_sec": 123.5,
+              "source": "E1-1 实测"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": 8.2,
+              "recommended_cpu_cores": 1.3,
+              "cpu_data_source": "初始峰 + 净增峰",
+              "is_row_measured": true,
+              "is_row_fully_measured": true,
+              "fold_count": 5,
+              "fold_total": 5,
+              "folds": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "row_increment": {
+                "memory_used_gb_peak": 3.673,
+                "memory_used_gb_avg": 3.638,
+                "cpu_percent_peak": 6.3,
+                "cpu_percent_avg": 2.0
+              }
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": 9.8,
+              "recommended_cpu_cores": 1.5,
+              "cpu_data_source": "初始峰 + 净增峰",
+              "is_row_measured": true,
+              "is_row_fully_measured": true,
+              "fold_count": 5,
+              "fold_total": 5,
+              "folds": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "row_increment": {
+                "memory_used_gb_peak": 5.301,
+                "memory_used_gb_avg": 5.281,
+                "cpu_percent_peak": 8.85,
+                "cpu_percent_avg": 3.92
+              }
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": 11.8,
+              "recommended_cpu_cores": 1.9,
+              "cpu_data_source": "初始峰 + 净增峰",
+              "is_row_measured": true,
+              "is_row_fully_measured": false,
+              "fold_count": 1,
+              "fold_total": 5,
+              "folds": [
+                1
+              ],
+              "row_increment": {
+                "memory_used_gb_peak": 7.328,
+                "memory_used_gb_avg": 7.141,
+                "cpu_percent_peak": 13.71,
+                "cpu_percent_avg": 6.27
+              }
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": 14.3,
+              "recommended_cpu_cores": 2.3,
+              "cpu_data_source": "初始峰 + 净增峰（按已测最大 N 外推）",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": {
+                "memory_used_gb_peak": 9.771,
+                "memory_used_gb_avg": 9.521,
+                "cpu_percent_peak": 18.28,
+                "cpu_percent_avg": 8.36
+              }
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": 16.7,
+              "recommended_cpu_cores": 2.6,
+              "cpu_data_source": "初始峰 + 净增峰（按已测最大 N 外推）",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": {
+                "memory_used_gb_peak": 12.213,
+                "memory_used_gb_avg": 11.902,
+                "cpu_percent_peak": 22.85,
+                "cpu_percent_avg": 10.45
+              }
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": 19.1,
+              "recommended_cpu_cores": 3.0,
+              "cpu_data_source": "初始峰 + 净增峰（按已测最大 N 外推）",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": {
+                "memory_used_gb_peak": 14.656,
+                "memory_used_gb_avg": 14.282,
+                "cpu_percent_peak": 27.42,
+                "cpu_percent_avg": 12.54
+              }
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": 21.6,
+              "recommended_cpu_cores": 3.4,
+              "cpu_data_source": "初始峰 + 净增峰（按已测最大 N 外推）",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": {
+                "memory_used_gb_peak": 17.099,
+                "memory_used_gb_avg": 16.662,
+                "cpu_percent_peak": 31.99,
+                "cpu_percent_avg": 14.63
+              }
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": 24.0,
+              "recommended_cpu_cores": 3.7,
+              "cpu_data_source": "初始峰 + 净增峰（按已测最大 N 外推）",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": {
+                "memory_used_gb_peak": 19.541,
+                "memory_used_gb_avg": 19.043,
+                "cpu_percent_peak": 36.56,
+                "cpu_percent_avg": 16.72
+              }
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": 26.5,
+              "recommended_cpu_cores": 4.1,
+              "cpu_data_source": "初始峰 + 净增峰（按已测最大 N 外推）",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": {
+                "memory_used_gb_peak": 21.984,
+                "memory_used_gb_avg": 21.423,
+                "cpu_percent_peak": 41.13,
+                "cpu_percent_avg": 18.81
+              }
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": 28.9,
+              "recommended_cpu_cores": 4.5,
+              "cpu_data_source": "初始峰 + 净增峰（按已测最大 N 外推）",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": {
+                "memory_used_gb_peak": 24.427,
+                "memory_used_gb_avg": 23.803,
+                "cpu_percent_peak": 45.7,
+                "cpu_percent_avg": 20.9
+              }
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "partial",
+            "status_label_zh": "部分完成",
+            "pros_zh": [
+              "（实验后填写）"
+            ],
+            "cons_zh": [
+              "（实验后填写）"
+            ],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        },
+        {
+          "scheme_id": "S2_mumu_worker",
+          "title_zh": "Windows + MuMu + Appium + Docker Worker",
+          "components_zh": "Win · MuMu · Appium:4723 · Worker×N（Docker Desktop）",
+          "host_layer": "Windows",
+          "device_layer": "MuMu 商业模拟器",
+          "orchestration_layer": "Appium + Docker Worker",
+          "data_tier": "reference_only",
+          "data_tier_label_zh": "架构参考（待实测）",
+          "capacity_measured": false,
+          "measured_increments_by_n": {},
+          "max_measured_n": 0,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E0/E1/E2",
+          "experiment_status": "pending",
+          "prerequisites_zh": [
+            "同 S1，另启动 Docker Desktop + Worker 容器",
+            "Worker 仅编排，Android 仍在 MuMu 宿主机"
+          ],
+          "hypothesis_zh": "生产编排与 EngineCore 对齐，量化 Worker 额外内存/CPU",
+          "experiment_conditions": {
+            "recorded": false,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB（硬件固定量，各轮一致）",
+            "device_layer_state_zh": "待按方案启动：MuMu 商业模拟器",
+            "other_android_runtime_zh": "须关闭与本方案无关的 Android 运行时（见下方实验前置）",
+            "idle_baseline_zh": "待该方案首轮实验前采集 20s 空闲基线",
+            "per_device_idle_gb": null,
+            "measured_device_count": null,
+            "note_zh": "尚未执行 E0/E1/E2"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "—",
+              "concurrency": "—",
+              "cpu_peak_pct": "—",
+              "cpu_avg_pct": "—",
+              "memory_peak_gb": "—",
+              "memory_delta_gb": "—",
+              "source": "待本方案独立开一轮（不得复用其它方案实测）"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "pending",
+            "status_label_zh": "待实验",
+            "pros_zh": [],
+            "cons_zh": [],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        },
+        {
+          "scheme_id": "S3_mumu_full_docker",
+          "title_zh": "Windows + MuMu + Worker + Appium容器 + Redis",
+          "components_zh": "Win · MuMu · Appium:4724(容器) · Worker · Redis",
+          "host_layer": "Windows",
+          "device_layer": "MuMu 商业模拟器",
+          "orchestration_layer": "全容器栈（Worker+Appium+Redis）",
+          "data_tier": "reference_only",
+          "data_tier_label_zh": "架构参考（待实测）",
+          "capacity_measured": false,
+          "measured_increments_by_n": {},
+          "max_measured_n": 0,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E2 stack_*",
+          "experiment_status": "pending",
+          "prerequisites_zh": [
+            "同 S2，另启动 Appium 容器(4724) + Redis",
+            "需 Docker Desktop 运行；E2 压测对比各容器组合"
+          ],
+          "hypothesis_zh": "编排层完全容器化，便于多机扩展，但 Docker 额外开销",
+          "experiment_conditions": {
+            "recorded": false,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB（硬件固定量，各轮一致）",
+            "device_layer_state_zh": "待按方案启动：MuMu 商业模拟器",
+            "other_android_runtime_zh": "须关闭与本方案无关的 Android 运行时（见下方实验前置）",
+            "idle_baseline_zh": "待该方案首轮实验前采集 20s 空闲基线",
+            "per_device_idle_gb": null,
+            "measured_device_count": null,
+            "note_zh": "尚未执行 E2 stack_*"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "—",
+              "concurrency": "—",
+              "cpu_peak_pct": "—",
+              "cpu_avg_pct": "—",
+              "memory_peak_gb": "—",
+              "memory_delta_gb": "—",
+              "source": "待本方案独立开一轮（不得复用其它方案实测）"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "pending",
+            "status_label_zh": "待实验",
+            "pros_zh": [],
+            "cons_zh": [],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        },
+        {
+          "scheme_id": "S4_google_avd",
+          "title_zh": "Windows + Google AVD（官方 Android Emulator）+ Appium",
+          "components_zh": "Win · Android SDK Emulator · AVD×N · Appium:4723 · 无 Docker",
+          "host_layer": "Windows",
+          "device_layer": "Google AVD（Android Emulator）",
+          "orchestration_layer": "宿主机 Appium",
+          "data_tier": "reference_only",
+          "data_tier_label_zh": "架构参考（待实测）",
+          "capacity_measured": false,
+          "measured_increments_by_n": {},
+          "max_measured_n": 0,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E3-google-avd",
+          "experiment_status": "pending",
+          "prerequisites_zh": [
+            "**关闭 MuMu / Redroid / Waydroid** 等其它 Android 运行时",
+            "安装 Android SDK：`platform-tools` + `emulator` + 系统镜像（可运行 `setup_appium_env_win.bat`）",
+            "BIOS/Windows 启用虚拟化；Windows 上启用 **WHPX**（或 Hyper-V 下的加速器）",
+            "创建 AVD：`avdmanager create avd`；多实例用不同端口启动：`emulator -avd <name> -port 5554`",
+            "adb devices 可见 `emulator-5554` 等；`verify_config.json` 改为 emulator 设备 ID",
+            "宿主机 Appium 4723；**不启动** Docker Worker"
+          ],
+          "hypothesis_zh": "官方模拟器兼容性好、无商业许可；多开内存/CPU 开销通常高于 MuMu，待实测对比",
+          "experiment_conditions": {
+            "recorded": false,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB（硬件固定量，各轮一致）",
+            "device_layer_state_zh": "待按方案启动：Google AVD（Android Emulator）",
+            "other_android_runtime_zh": "须关闭与本方案无关的 Android 运行时（见下方实验前置）",
+            "idle_baseline_zh": "待该方案首轮实验前采集 20s 空闲基线",
+            "per_device_idle_gb": null,
+            "measured_device_count": null,
+            "note_zh": "尚未执行 E3-google-avd"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "—",
+              "concurrency": "—",
+              "cpu_peak_pct": "—",
+              "cpu_avg_pct": "—",
+              "memory_peak_gb": "—",
+              "memory_delta_gb": "—",
+              "source": "E3-google-avd — 尚无本机 benchmark 数据"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "pending",
+            "status_label_zh": "待实验",
+            "pros_zh": [],
+            "cons_zh": [],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        },
+        {
+          "scheme_id": "S5_wsl2_redroid",
+          "title_zh": "Windows + WSL2 + Redroid（容器 Android）",
+          "components_zh": "Win · WSL2 定制内核(binder) · Docker · Redroid×N",
+          "host_layer": "Windows + WSL2",
+          "device_layer": "Redroid（Docker 内 Android）",
+          "orchestration_layer": "Appium + Worker",
+          "data_tier": "reference_only",
+          "data_tier_label_zh": "架构参考（待实测）",
+          "capacity_measured": false,
+          "measured_increments_by_n": {},
+          "max_measured_n": 0,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E3-wsl2",
+          "experiment_status": "pending",
+          "prerequisites_zh": [
+            "**关闭 MuMu**；启用 WSL2 + 定制内核(binder)",
+            "Docker 内启动 Redroid×N；独立采一轮空闲基线"
+          ],
+          "hypothesis_zh": "Windows 上跑容器化 Android，密度可能优于 MuMu，但 WSL2 复杂度高",
+          "experiment_conditions": {
+            "recorded": false,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB（硬件固定量，各轮一致）",
+            "device_layer_state_zh": "待按方案启动：Redroid（Docker 内 Android）",
+            "other_android_runtime_zh": "须关闭与本方案无关的 Android 运行时（见下方实验前置）",
+            "idle_baseline_zh": "待该方案首轮实验前采集 20s 空闲基线",
+            "per_device_idle_gb": null,
+            "measured_device_count": null,
+            "note_zh": "尚未执行 E3-wsl2"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "—",
+              "concurrency": "—",
+              "cpu_peak_pct": "—",
+              "cpu_avg_pct": "—",
+              "memory_peak_gb": "—",
+              "memory_delta_gb": "—",
+              "source": "E3-wsl2 — 尚无本机 benchmark 数据"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "pending",
+            "status_label_zh": "待实验",
+            "pros_zh": [],
+            "cons_zh": [],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        },
+        {
+          "scheme_id": "S6_wsl2_waydroid",
+          "title_zh": "Windows + WSL2 + Waydroid",
+          "components_zh": "Win · WSL2 · Waydroid session×N",
+          "host_layer": "Windows + WSL2",
+          "device_layer": "Waydroid",
+          "orchestration_layer": "Appium + Worker",
+          "data_tier": "reference_only",
+          "data_tier_label_zh": "架构参考（待实测）",
+          "capacity_measured": false,
+          "measured_increments_by_n": {},
+          "max_measured_n": 0,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E3-wsl2-waydroid",
+          "experiment_status": "pending",
+          "prerequisites_zh": [
+            "**关闭 MuMu**；WSL2 内配置 Waydroid（systemd/binder）",
+            "独立采一轮空闲基线（含 WSL2 + Waydroid 待机）"
+          ],
+          "hypothesis_zh": "轻量 Android 容器，WSL2 路径稳定性待验证",
+          "experiment_conditions": {
+            "recorded": false,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB（硬件固定量，各轮一致）",
+            "device_layer_state_zh": "待按方案启动：Waydroid",
+            "other_android_runtime_zh": "须关闭与本方案无关的 Android 运行时（见下方实验前置）",
+            "idle_baseline_zh": "待该方案首轮实验前采集 20s 空闲基线",
+            "per_device_idle_gb": null,
+            "measured_device_count": null,
+            "note_zh": "尚未执行 E3-wsl2-waydroid"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "—",
+              "concurrency": "—",
+              "cpu_peak_pct": "—",
+              "cpu_avg_pct": "—",
+              "memory_peak_gb": "—",
+              "memory_delta_gb": "—",
+              "source": "E3-wsl2-waydroid — 尚无本机 benchmark 数据"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "pending",
+            "status_label_zh": "待实验",
+            "pros_zh": [],
+            "cons_zh": [],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        },
+        {
+          "scheme_id": "S7_linux_redroid",
+          "title_zh": "Linux + Redroid×N + Worker（生产向 Android 容器）",
+          "components_zh": "Linux KVM · privileged Docker · Redroid · Worker",
+          "host_layer": "Linux（裸机/KVM）",
+          "device_layer": "Redroid",
+          "orchestration_layer": "Appium + Worker",
+          "data_tier": "reference_only",
+          "data_tier_label_zh": "架构参考（待实测）",
+          "capacity_measured": false,
+          "measured_increments_by_n": {},
+          "max_measured_n": 0,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E3-linux-redroid",
+          "experiment_status": "pending",
+          "prerequisites_zh": [
+            "Linux 实验机（可与 Windows 分机）；**无 MuMu**",
+            "privileged Docker + Redroid 官方镜像"
+          ],
+          "hypothesis_zh": "生产级 Android-in-Docker，密度与资源优于 Windows+MuMu",
+          "experiment_conditions": {
+            "recorded": false,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB（硬件固定量，各轮一致）",
+            "device_layer_state_zh": "待按方案启动：Redroid",
+            "other_android_runtime_zh": "须关闭与本方案无关的 Android 运行时（见下方实验前置）",
+            "idle_baseline_zh": "待该方案首轮实验前采集 20s 空闲基线",
+            "per_device_idle_gb": null,
+            "measured_device_count": null,
+            "note_zh": "尚未执行 E3-linux-redroid"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "—",
+              "concurrency": "—",
+              "cpu_peak_pct": "—",
+              "cpu_avg_pct": "—",
+              "memory_peak_gb": "—",
+              "memory_delta_gb": "—",
+              "source": "E3-linux-redroid — 尚无本机 benchmark 数据"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "pending",
+            "status_label_zh": "待实验",
+            "pros_zh": [],
+            "cons_zh": [],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        },
+        {
+          "scheme_id": "S8_linux_waydroid",
+          "title_zh": "Linux + Waydroid×N + Worker",
+          "components_zh": "Linux · Waydroid · Appium · Worker",
+          "host_layer": "Linux",
+          "device_layer": "Waydroid",
+          "orchestration_layer": "Appium + Worker",
+          "data_tier": "reference_only",
+          "data_tier_label_zh": "架构参考（待实测）",
+          "capacity_measured": false,
+          "measured_increments_by_n": {},
+          "max_measured_n": 0,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E3-linux-waydroid",
+          "experiment_status": "pending",
+          "prerequisites_zh": [
+            "Linux 实验机；Waydroid 官方支持环境",
+            "**关闭 MuMu**；独立基线"
+          ],
+          "hypothesis_zh": "Waydroid 在原生 Linux 上比 WSL2 更可靠",
+          "experiment_conditions": {
+            "recorded": false,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB（硬件固定量，各轮一致）",
+            "device_layer_state_zh": "待按方案启动：Waydroid",
+            "other_android_runtime_zh": "须关闭与本方案无关的 Android 运行时（见下方实验前置）",
+            "idle_baseline_zh": "待该方案首轮实验前采集 20s 空闲基线",
+            "per_device_idle_gb": null,
+            "measured_device_count": null,
+            "note_zh": "尚未执行 E3-linux-waydroid"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "—",
+              "concurrency": "—",
+              "cpu_peak_pct": "—",
+              "cpu_avg_pct": "—",
+              "memory_peak_gb": "—",
+              "memory_delta_gb": "—",
+              "source": "E3-linux-waydroid — 尚无本机 benchmark 数据"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "pending",
+            "status_label_zh": "待实验",
+            "pros_zh": [],
+            "cons_zh": [],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        },
+        {
+          "scheme_id": "S9_aliyun_cloud",
+          "title_zh": "Windows + 阿里云云真机/云手机",
+          "components_zh": "Win 编排机 · 阿里云远程 Android · API/ADB 隧道",
+          "host_layer": "Windows（编排机）",
+          "device_layer": "阿里云云真机/云手机",
+          "orchestration_layer": "Worker + 云 API",
+          "data_tier": "reference_only",
+          "data_tier_label_zh": "架构参考（待实测）",
+          "capacity_measured": false,
+          "measured_increments_by_n": {},
+          "max_measured_n": 0,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E4-aliyun",
+          "experiment_status": "pending",
+          "prerequisites_zh": [
+            "**关闭本地所有 Android 运行时**（MuMu/Redroid/Waydroid）",
+            "阿里云实例就绪；测网络延迟与 API 稳定性"
+          ],
+          "hypothesis_zh": "本地零 Android 内存，弹性好；受网络与云租成本约束",
+          "experiment_conditions": {
+            "recorded": false,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB（硬件固定量，各轮一致）",
+            "device_layer_state_zh": "待按方案启动：阿里云云真机/云手机",
+            "other_android_runtime_zh": "须关闭与本方案无关的 Android 运行时（见下方实验前置）",
+            "idle_baseline_zh": "待该方案首轮实验前采集 20s 空闲基线",
+            "per_device_idle_gb": null,
+            "measured_device_count": null,
+            "note_zh": "尚未执行 E4-aliyun"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "—",
+              "concurrency": "—",
+              "cpu_peak_pct": "—",
+              "cpu_avg_pct": "—",
+              "memory_peak_gb": "—",
+              "memory_delta_gb": "—",
+              "source": "E4-aliyun — 尚无本机 benchmark 数据"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "pending",
+            "status_label_zh": "待实验",
+            "pros_zh": [],
+            "cons_zh": [],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        },
+        {
+          "scheme_id": "S10_wetest_cloud",
+          "title_zh": "Windows + WeTest 云测设备",
+          "components_zh": "Win 编排机 · WeTest 设备池 · OpenAPI",
+          "host_layer": "Windows（编排机）",
+          "device_layer": "WeTest 云设备池",
+          "orchestration_layer": "Worker + WeTest OpenAPI",
+          "data_tier": "reference_only",
+          "data_tier_label_zh": "架构参考（待实测）",
+          "capacity_measured": false,
+          "measured_increments_by_n": {},
+          "max_measured_n": 0,
+          "report_scheme_id": "S1_mumu_appium",
+          "desktop_baseline_net": {
+            "cpu_percent_peak": 9.78,
+            "cpu_percent_avg": 4.33,
+            "memory_used_gb_peak": 4.493,
+            "memory_used_gb_avg": 4.41
+          },
+          "experiment_phase": "E4-wetest",
+          "experiment_status": "pending",
+          "prerequisites_zh": [
+            "**关闭本地 Android 运行时**",
+            "WeTest 账号与设备池；测 OpenAPI 延迟"
+          ],
+          "hypothesis_zh": "托管设备池快速验证；厂商锁定与并发配额待评估",
+          "experiment_conditions": {
+            "recorded": false,
+            "host_hardware_zh": "Windows-11-10.0.26100-SP0 · 16 逻辑核 · 总内存 13.73 GB（硬件固定量，各轮一致）",
+            "device_layer_state_zh": "待按方案启动：WeTest 云设备池",
+            "other_android_runtime_zh": "须关闭与本方案无关的 Android 运行时（见下方实验前置）",
+            "idle_baseline_zh": "待该方案首轮实验前采集 20s 空闲基线",
+            "per_device_idle_gb": null,
+            "measured_device_count": null,
+            "note_zh": "尚未执行 E4-wetest"
+          },
+          "experiment_measurements": [
+            {
+              "workload": "—",
+              "concurrency": "—",
+              "cpu_peak_pct": "—",
+              "cpu_avg_pct": "—",
+              "memory_peak_gb": "—",
+              "memory_delta_gb": "—",
+              "source": "E4-wetest — 尚无本机 benchmark 数据"
+            }
+          ],
+          "capacity_1_to_10": [
+            {
+              "device_count": 1,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 2,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 3,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 4,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 5,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 6,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 7,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 8,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 9,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            },
+            {
+              "device_count": 10,
+              "recommended_memory_gb": null,
+              "recommended_cpu_cores": null,
+              "cpu_data_source": "—",
+              "is_row_measured": false,
+              "is_row_fully_measured": false,
+              "fold_count": 0,
+              "fold_total": 5,
+              "folds": [],
+              "row_increment": null
+            }
+          ],
+          "evaluation": {
+            "experiment_status": "pending",
+            "status_label_zh": "待实验",
+            "pros_zh": [],
+            "cons_zh": [],
+            "scores": {
+              "resource_efficiency": null,
+              "deploy_simplicity": null,
+              "scale_1_to_10": null,
+              "rpa_performance": null,
+              "stability": null,
+              "ops_cost": null
+            },
+            "weighted_total": null,
+            "verdict_zh": null,
+            "reviewer_notes_zh": ""
+          }
+        }
+      ]
+    },
+    "peak_increment_summary": {
+      "method_zh": "净增量 = 各 workload 宿主机峰值 − 压测前 20s 空闲峰值",
+      "idle_baseline_peak": {
+        "cpu_percent_peak": 25.3,
+        "memory_used_gb_peak": 12.46,
+        "memory_percent_peak": 90.8,
+        "memory_available_gb_min": 1.27
+      },
+      "workloads": []
+    },
+    "vs_desktop_baseline": {
+      "method_zh": "主对比：启动 N 台设备后的净增 CPU/内存（峰值+均值）− 初始桌面净基线。初始 = Windows 未开 MuMu/实验服务（host_baseline_desktop.json，逐采样扣 Cursor+钉钉）。内存净增均 = 方案内存均 − 初始内存峰（与净增峰同锚点，保证净增峰≥净增均）。Cursor/钉钉扣除为**动态**：每个采样点按当时进程 RSS 求和扣除，非固定 MB。次对比 increment_vs_scheme_online_net 仅看 workload 在设备已在线之上的增量。",
+      "cursor_deduction_method_zh": "每个采样点 (宿主机 − 当时 Cursor/钉钉 RSS)，再汇总 peak/avg；初始基线、每次压测 isolation、各 workload 采样均同口径",
+      "cursor_dingtalk_at_scheme_online": {
+        "processes": {
+          "Cursor": {
+            "count": 17,
+            "memory_mb_peak": 1669.3,
+            "memory_mb_avg": 1660.3
+          },
+          "DingTalk": {
+            "count": 0,
+            "memory_mb_peak": 0.0,
+            "memory_mb_avg": 0.0
+          }
+        },
+        "combined": {
+          "memory_mb_peak": 1669.3,
+          "memory_mb_avg": 1660.3,
+          "cpu_percent_peak_system": 10.34,
+          "cpu_percent_avg_system": 2.22
+        }
+      },
+      "cursor_memory_gb_peak_at_scheme_online": 1.63,
+      "cursor_memory_gb_avg_at_scheme_online": 1.621,
+      "desktop_baseline_label": "windows_desktop_baseline_v2",
+      "desktop_baseline_collected_at": "2026-06-26T08:05:17.520914+00:00",
+      "desktop_baseline_net": {
+        "cpu_percent_peak": 9.78,
+        "cpu_percent_avg": 4.33,
+        "memory_used_gb_peak": 4.493,
+        "memory_used_gb_avg": 4.41
+      },
+      "desktop_baseline_host_total": {
+        "cpu_percent_avg": 6.29,
+        "cpu_percent_peak": 14.8,
+        "memory_used_gb_avg": 7.61,
+        "memory_used_gb_peak": 7.69,
+        "memory_available_gb_min": 6.04,
+        "memory_percent_peak": 56.0,
+        "memory_total_gb": 13.73
+      },
+      "scheme_device_count": 6,
+      "scheme_online_idle": {
+        "state": "scheme_online_idle",
+        "note_zh": "N 台设备已在线、尚未跑 workload（压测开头采样）",
+        "host_total": {
+          "cpu_percent_peak": 25.3,
+          "cpu_percent_avg": 15.81,
+          "memory_used_gb_peak": 12.46,
+          "memory_used_gb_avg": 12.26,
+          "memory_percent_peak": 90.8
+        },
+        "host_net_of_cursor_dingtalk": {
+          "cpu_percent_peak": 23.06,
+          "cpu_percent_avg": 13.6,
+          "memory_used_gb_peak": 10.834,
+          "memory_used_gb_avg": 10.643
+        },
+        "increment_vs_desktop_net": {
+          "cpu_percent_peak": 13.28,
+          "cpu_percent_avg": 9.27,
+          "memory_used_gb_peak": 6.341,
+          "memory_used_gb_avg": 6.15
+        }
+      },
+      "workloads": []
+    }
+  },
+  "report_path": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab\\report_s1_n3_f2_20260629_102028.json",
+  "latest_path": "D:\\EdgeCloudEngine-Lite\\tests\\device_scale_lab\\latest_report.json"
+}

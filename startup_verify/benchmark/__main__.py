@@ -16,7 +16,10 @@
   # 部署并探测 Docker Worker（需 benchmark_config.json docker_worker.enabled=true）
   python -m startup_verify.benchmark --phase e2
 
-报告输出: tests/device_scale_lab/report_*.json + 技术方案报告.md
+  # 规模压测 S1 N=2 第 3 次重复（F3）
+  python -m startup_verify.benchmark --phase e1 --scale-n 2 --scheme S1 --fold 3
+
+报告输出: tests/device_scale_lab/report_*_n*_f*_*.json + 技术方案报告.md
 """
 from __future__ import annotations
 
@@ -33,7 +36,7 @@ if str(_REPO_ROOT) not in sys.path:
 if _SDK_ROOT.is_dir() and str(_SDK_ROOT) not in sys.path:
     sys.path.insert(0, str(_SDK_ROOT))
 
-from startup_verify.benchmark.config import DEFAULT_BENCHMARK_CONFIG, load_benchmark_config
+from startup_verify.benchmark.config import DEFAULT_BENCHMARK_CONFIG, load_benchmark_config, scale_fold_count
 from startup_verify.benchmark.run_suite import load_and_run
 from startup_verify.log_setup import setup_logging
 
@@ -71,6 +74,13 @@ def main(argv: list[str] | None = None) -> int:
         help="方案 ID，与 --scale-n 联用时写入报告名（默认 S1）",
     )
     parser.add_argument(
+        "--fold",
+        type=int,
+        default=0,
+        metavar="1-5",
+        help="规模子轮重复序号 F1～F5（与 --scale-n 联用；默认 1）",
+    )
+    parser.add_argument(
         "--deploy-lab",
         action="store_true",
         help="部署实验缺失服务（WSL/Ubuntu、Google AVD、Redroid、Waydroid）",
@@ -100,11 +110,20 @@ def main(argv: list[str] | None = None) -> int:
         return render_main([args.report_only, "-o", str(Path(load_benchmark_config(args.config).output_dir) / "技术方案报告.md")])
 
     setup_logging()
+    scale_n = max(0, int(args.scale_n or 0))
+    scale_fold = max(0, int(args.fold or 0))
+    if scale_n > 0 and scale_fold <= 0:
+        scale_fold = 1
+    if scale_fold > 0:
+        fold_total = scale_fold_count(load_benchmark_config(args.config).raw)
+        if scale_fold < 1 or scale_fold > fold_total:
+            parser.error(f"--fold 须在 1～{fold_total}（F1～F{fold_total}）")
     report = load_and_run(
         args.config,
         phase=args.phase,
-        scale_n=max(0, int(args.scale_n or 0)),
+        scale_n=scale_n,
         scheme_id=str(args.scheme or "S1"),
+        scale_fold=scale_fold,
     )
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

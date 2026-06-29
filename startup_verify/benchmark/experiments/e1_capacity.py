@@ -9,13 +9,13 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from startup_verify.benchmark.config import BenchmarkConfig
+from startup_verify.benchmark.desktop_baseline import HostResourceSamplerNetOfDesktop
 from startup_verify.benchmark.experiments.adb_utils import (
     adb_devices,
     make_temp_verify_config,
     resolve_benchmark_devices,
 )
 from startup_verify.benchmark.metrics import (
-    HostResourceSampler,
     Timer,
     latency_summary_ms,
     measure_host_resources,
@@ -60,7 +60,7 @@ def _run_appium_warmup_benchmark(verify_cfg: VerifyConfig, *, timeout_sec: int) 
     shared_port = verify_cfg.devices[0].appium_port if verify_cfg.devices else 4723
 
     with measure_host_resources() as host:
-        sampler = HostResourceSampler(interval_sec=0.25)
+        sampler = HostResourceSamplerNetOfDesktop(interval_sec=0.25)
         sampler.start()
         for device in verify_cfg.devices:
             dev_timer = Timer()
@@ -143,7 +143,7 @@ def _run_execute_plan_benchmark(cfg: BenchmarkConfig, *, matched_devices: List[s
         return run_execute_plan(verify_path, connect_adb=False)
 
     with measure_host_resources() as host:
-        sampler = HostResourceSampler(interval_sec=0.25)
+        sampler = HostResourceSamplerNetOfDesktop(interval_sec=0.25)
         sampler.start()
         exec_result, err = run_call_with_timeout(_execute, float(timeout_sec))
         during = sampler.stop()
@@ -266,7 +266,7 @@ def _run_concurrency_benchmark(
         samples: List[float] = []
         errors = 0
         wall_timer = Timer()
-        sampler = HostResourceSampler(interval_sec=sample_interval_sec)
+        sampler = HostResourceSamplerNetOfDesktop(interval_sec=sample_interval_sec)
         with measure_host_resources() as host:
             sampler.start()
             with ThreadPoolExecutor(max_workers=level) as pool:
@@ -335,7 +335,7 @@ def run_e1_capacity(cfg: BenchmarkConfig) -> List[Dict[str, Any]]:
         )
     else:
         with measure_host_resources() as serial_host:
-            sampler = HostResourceSampler(interval_sec=sample_interval)
+            sampler = HostResourceSamplerNetOfDesktop(interval_sec=sample_interval)
             sampler.start()
             per_device: List[Dict[str, Any]] = []
             for device_id in matched:

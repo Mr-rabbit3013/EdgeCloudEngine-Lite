@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from startup_verify.benchmark.config import BenchmarkConfig
+from startup_verify.benchmark.config import BenchmarkConfig, scale_fold_count
 
 # 全方案统一的固定 workload（控制变量 — 不变）
 STANDARD_WORKLOADS = [
@@ -556,10 +556,14 @@ def _build_held_constant(report: Dict[str, Any], cfg: BenchmarkConfig) -> Dict[s
         },
         "workloads_zh": workloads,
         "device_count_range": "N = 1～10 台移动设备",
+        "scale_repeats_zh": (
+            f"每个 N 须完成 F1～F{scale_fold_count(cfg.raw)} 五次压测"
+            f"（`report_*_n*_f*_*.json`），净增/建议取有效次数算术平均"
+        ),
         "capacity_formula_zh": lab_formula,
         "isolation_zh": (
             "对照基线：`host_baseline_desktop.json`（Windows 未启动方案，扣 Cursor+钉钉）；"
-            "每方案独立开一轮 → 启动 N 台 + 本方案编排 → 标准 workload"
+            f"每方案每个 N 独立压测 F1～F{scale_fold_count(cfg.raw)} → 启动 N 台 + 本方案编排 → 标准 workload"
         ),
     }
 
@@ -652,6 +656,33 @@ def _scale_increment_dict(inc: Dict[str, Any], from_n: int, to_n: int) -> Dict[s
     return out
 
 
+def _matched_device_count_from_report(data: Dict[str, Any]) -> int:
+    matched = int((data.get("summary") or {}).get("matched_device_count") or 0)
+    if matched:
+        return matched
+    for exp in data.get("experiments") or []:
+        if exp.get("id") == "E0-1b":
+            matched = int(exp.get("matched_count") or 0)
+            if matched:
+                return matched
+        if exp.get("id") == "E1-1" and not exp.get("skipped"):
+            dc = int(exp.get("device_count") or exp.get("success_count") or 0)
+            if dc:
+                return dc
+    scale = data.get("scale_round") or {}
+    online = int(scale.get("adb_online_count") or 0)
+    if online:
+        return online
+    vs = (data.get("summary") or {}).get("vs_desktop_baseline")
+    if not isinstance(vs, dict):
+        vs = (data.get("resource_analysis") or {}).get("vs_desktop_baseline")
+    if isinstance(vs, dict):
+        dc = vs.get("scheme_device_count")
+        if isinstance(dc, int) and dc > 0:
+            return dc
+    return 0
+
+
 def _scale_round_valid_for_n(data: Dict[str, Any], n: int) -> bool:
     """文件名 n 必须与 scale 轮次期望台数、实际 matched 一致，且无缺台。"""
     scale = data.get("scale_round") or {}
@@ -660,32 +691,66 @@ def _scale_round_valid_for_n(data: Dict[str, Any], n: int) -> bool:
         return False
     if scale.get("count_mismatch"):
         return False
-    matched = int((data.get("summary") or {}).get("matched_device_count") or 0)
-    if not matched:
-        for exp in data.get("experiments") or []:
-            if exp.get("id") == "E0-1b":
-                matched = int(exp.get("matched_count") or 0)
-                break
-    return matched == n
+    return _matched_device_count_from_report(data) == n
+
+
+def _parse_scale_report_filename(name: str) -> Optional[Dict[str, Any]]:
+    pattern = re.compile(
+        r"^report_(?P<prefix>s\d+)_n(?P<n>\d+)(?:_f(?P<fold>\d+))?_(?P<stamp>\d{8}_\d{6})\.json$",
+        re.I,
+    )
+    m = pattern.match(name)
+    if not m:
+        return None
+    fold_raw = m.group("fold")
+    return {
+        "prefix": m.group("prefix").lower(),
+        "n": int(m.group("n")),
+        "fold": int(fold_raw) if fold_raw else None,
+        "stamp": m.group("stamp"),
+    }
+
+
+def _average_increment_dicts(items: List[Dict[str, Any]]) -> Dict[str, Any]:
+    if not items:
+        return {}
+    out: Dict[str, Any] = {}
+    for key, ndigits in (
+        ("memory_used_gb_peak", 3),
+        ("memory_used_gb_avg", 3),
+        ("cpu_percent_peak", 2),
+        ("cpu_percent_avg", 2),
+    ):
+        vals = [float(x[key]) for x in items if isinstance(x.get(key), (int, float))]
+        if vals:
+            out[key] = round(sum(vals) / len(vals), ndigits)
+    return out
+
+
+def _increment_dict_without_meta(inc: Dict[str, Any]) -> Dict[str, Any]:
+    return {k: v for k, v in inc.items() if not str(k).startswith("_")}
 
 
 def _discover_scale_measured_increments(
     output_dir: Path,
     scheme_id: str,
+    *,
+    fold_total: int = 5,
 ) -> Dict[int, Dict[str, Any]]:
-    """合并同方案各 scale-n JSON 的净增（每 N 取最新一份 report_s*_n*.json）。"""
+    """合并同方案各 scale-n 的净增：每个 N 对 F1～F5 取算术平均（每 fold 取最新 JSON）。"""
     sid = _normalize_report_scheme_id(scheme_id)
     prefix = sid.split("_")[0].lower()
-    pattern = re.compile(rf"^report_{re.escape(prefix)}_n(\d+)_(\d{{8}}_\d{{6}})\.json$", re.I)
-    best: Dict[int, tuple[str, Dict[str, Any]]] = {}
+    best: Dict[tuple[int, int], tuple[str, Dict[str, Any], str]] = {}
+    legacy_best: Dict[int, tuple[str, Dict[str, Any], str]] = {}
     if not output_dir.is_dir():
         return {}
     for path in output_dir.glob(f"report_{prefix}_n*.json"):
-        m = pattern.match(path.name)
-        if not m:
+        parsed = _parse_scale_report_filename(path.name)
+        if not parsed or parsed["prefix"] != prefix:
             continue
-        n = int(m.group(1))
-        stamp = m.group(2)
+        n = parsed["n"]
+        fold = parsed["fold"]
+        stamp = parsed["stamp"]
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -698,27 +763,60 @@ def _discover_scale_measured_increments(
         inc = _increment_from_report_json(data)
         if not inc:
             continue
-        prev = best.get(n)
+        scale = data.get("scale_round") or {}
+        json_fold = scale.get("fold")
+        if fold is None:
+            if isinstance(json_fold, int) and json_fold > 0:
+                fold = int(json_fold)
+            else:
+                prev = legacy_best.get(n)
+                if prev is None or stamp > prev[0]:
+                    legacy_best[n] = (stamp, inc, path.name)
+                continue
+        if fold < 1 or fold > fold_total:
+            continue
+        key = (n, fold)
+        prev = best.get(key)
         if prev is None or stamp > prev[0]:
-            best[n] = (stamp, {**inc, "_report_json": path.name})
-    return {n: inc for n, (_stamp, inc) in sorted(best.items())}
+            best[key] = (stamp, inc, path.name)
+    for n, (stamp, inc, name) in legacy_best.items():
+        if (n, 1) not in best:
+            best[(n, 1)] = (stamp, inc, name)
+    result: Dict[int, Dict[str, Any]] = {}
+    for n in range(1, 11):
+        folds_present = sorted(f for (nn, f) in best if nn == n)
+        if not folds_present:
+            continue
+        incs = [best[(n, f)][1] for f in folds_present]
+        avg = _average_increment_dicts(incs)
+        result[n] = {
+            **avg,
+            "_fold_count": len(folds_present),
+            "_fold_total": fold_total,
+            "_folds": folds_present,
+            "_fold_reports": {str(f): best[(n, f)][2] for f in folds_present},
+        }
+    return result
 
 
 def _row_increment_for_n(
     n: int,
     measured_by_n: Dict[int, Dict[str, Any]],
-) -> tuple[Optional[Dict[str, Any]], bool]:
-    """返回 (净增字典, 是否该 N 有独立压测 JSON)。"""
+) -> tuple[Optional[Dict[str, Any]], bool, bool]:
+    """返回 (净增字典, 是否有≥1次 fold 实测, 是否已完成全部 fold)。"""
     if n in measured_by_n:
         raw = measured_by_n[n]
-        return {k: v for k, v in raw.items() if not str(k).startswith("_")}, True
+        inc = _increment_dict_without_meta(raw)
+        fold_count = int(raw.get("_fold_count") or 0)
+        fold_total = int(raw.get("_fold_total") or 5)
+        return inc, fold_count > 0, fold_count >= fold_total and fold_count > 0
     if not measured_by_n:
-        return None, False
+        return None, False, False
     max_n = max(measured_by_n)
     if n > max_n:
-        anchor = {k: v for k, v in measured_by_n[max_n].items() if not str(k).startswith("_")}
-        return _scale_increment_dict(anchor, max_n, n), False
-    return None, False
+        anchor = _increment_dict_without_meta(measured_by_n[max_n])
+        return _scale_increment_dict(anchor, max_n, n), False, False
+    return None, False, False
 
 
 def _increment_peak_scaled(
@@ -768,6 +866,10 @@ def _capacity_row_for_scheme_n(
     desktop_baseline_net: Optional[Dict[str, Any]] = None,
     row_increment: Optional[Dict[str, Any]] = None,
     is_row_measured: bool = False,
+    is_row_fully_measured: bool = False,
+    fold_count: int = 0,
+    fold_total: int = 5,
+    folds: Optional[List[int]] = None,
 ) -> Dict[str, Any]:
     """容量行：仅「初始峰 + 净增峰」；无实测/外推净增时建议填 —。"""
     desktop_net = desktop_baseline_net or {}
@@ -790,6 +892,10 @@ def _capacity_row_for_scheme_n(
         "recommended_cpu_cores": rec_cpu_cores,
         "cpu_data_source": cpu_src,
         "is_row_measured": is_row_measured,
+        "is_row_fully_measured": is_row_fully_measured,
+        "fold_count": fold_count,
+        "fold_total": fold_total,
+        "folds": folds or [],
         "row_increment": row_increment,
     }
 
@@ -829,8 +935,13 @@ def build_scheme_reports(
         baseline_net = dict((vs_desktop or {}).get("desktop_baseline_net") or {})
 
     host_physical = host_cpu_physical_cores(cfg.raw)
+    fold_total = scale_fold_count(cfg.raw)
 
-    measured_by_n_all = _discover_scale_measured_increments(cfg.output_dir, report_scheme_id)
+    measured_by_n_all = _discover_scale_measured_increments(
+        cfg.output_dir,
+        report_scheme_id,
+        fold_total=fold_total,
+    )
     max_measured_n_all = max(measured_by_n_all) if measured_by_n_all else 0
 
     out: List[Dict[str, Any]] = []
@@ -880,7 +991,8 @@ def build_scheme_reports(
 
         cap_rows = []
         for n in range(1, 11):
-            row_inc, is_row_measured = _row_increment_for_n(n, measured_by_n)
+            raw_row = measured_by_n.get(n) if measured_by_n else None
+            row_inc, is_row_measured, is_row_fully_measured = _row_increment_for_n(n, measured_by_n)
             cap_rows.append(
                 _capacity_row_for_scheme_n(
                     n,
@@ -888,6 +1000,10 @@ def build_scheme_reports(
                     desktop_baseline_net=baseline_net if row_inc else None,
                     row_increment=row_inc,
                     is_row_measured=is_row_measured,
+                    is_row_fully_measured=is_row_fully_measured,
+                    fold_count=int((raw_row or {}).get("_fold_count") or 0),
+                    fold_total=int((raw_row or {}).get("_fold_total") or fold_total),
+                    folds=list((raw_row or {}).get("_folds") or []),
                 )
             )
 
@@ -929,7 +1045,13 @@ def build_scheme_reports(
             "data_tier_label_zh": tier_label,
             "capacity_measured": scheme_measured,
             "measured_increments_by_n": {
-                str(k): {kk: vv for kk, vv in v.items() if not str(kk).startswith("_")}
+                str(k): {
+                    **_increment_dict_without_meta(v),
+                    "fold_count": v.get("_fold_count"),
+                    "fold_total": v.get("_fold_total"),
+                    "folds": v.get("_folds"),
+                    "fold_reports": v.get("_fold_reports"),
+                }
                 for k, v in measured_by_n.items()
             },
             "max_measured_n": max_measured_n,

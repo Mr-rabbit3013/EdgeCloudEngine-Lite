@@ -1,0 +1,477 @@
+2026-06-29 10:15:49 WARNING | startup_verify.benchmark.run_suite | [lab] scale N=3 but adb shows 6 device(s): ['127.0.0.1:16384', '127.0.0.1:16416', '127.0.0.1:16448', 'emulator-5554', 'emulator-5556', 'emulator-5558']
+2026-06-29 10:15:49 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 10:16:47 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 25.3% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 10:16:48 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 10:17:38 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=841.92 cpu_peak=20.0 mem_used_peak_gb=12.08
+2026-06-29 10:17:44 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=864.28 cpu_peak=26.3 mem_used_peak_gb=12.09
+2026-06-29 10:17:51 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=1089.3 cpu_peak=48.5 mem_used_peak_gb=12.14
+2026-06-29 10:17:51 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 10:17:51 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 10:17:51 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 10:17:51 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:17:51 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 10:17:52 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 10:17:57 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:17:57 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:17:57 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:17:57 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:18:01 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:18:02 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:18:03 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 10:18:03 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:03 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:18:03 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:03 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:18:05 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:18:06 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:18:07 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 10:18:07 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:07 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:18:07 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:07 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:18:10 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:18:11 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:18:11 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 10:18:11 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:12 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:18:12 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:12 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:18:13 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:18:15 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:18:15 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=emulator-5554 port=4723
+2026-06-29 10:18:15 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:15 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:18:15 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:15 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:18:17 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:18:18 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:18:19 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=emulator-5556 port=4723
+2026-06-29 10:18:19 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:19 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:18:19 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:18:19 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:18:21 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:18:22 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:18:22 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=emulator-5558 port=4723
+2026-06-29 10:18:25 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）6 台设备 worker=6 flow=benchmark_search_and_open_game
+2026-06-29 10:20:27 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=False success=1/6 elapsed_ms=123472.95
+2026-06-29 10:20:28 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 10:20:28 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f2_20260629_102028.json
+2026-06-29 10:20:28 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n3
+2026-06-29 10:20:28 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 10:20:28 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 10:20:28 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f2_20260629_102028.json
+2026-06-29 10:20:28 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 10:28:52 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 10:29:43 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 24.0% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 10:29:43 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 10:30:12 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=845.69 cpu_peak=19.2 mem_used_peak_gb=12.48
+2026-06-29 10:30:18 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=928.53 cpu_peak=34.8 mem_used_peak_gb=12.49
+2026-06-29 10:30:23 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=3 p95=938.22 cpu_peak=31.2 mem_used_peak_gb=12.51
+2026-06-29 10:30:23 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 10:30:23 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 10:30:23 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:30:23 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:30:23 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:30:25 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 10:30:27 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:30:27 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:30:27 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:30:27 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:30:29 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:30:30 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:30:30 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 10:30:30 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:30:30 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:30:30 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:30:30 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:30:32 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:30:33 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:30:33 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 10:30:33 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:30:33 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:30:33 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:30:33 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:30:35 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:30:36 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:30:36 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 10:30:38 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）3 台设备 worker=3 flow=benchmark_search_and_open_game
+2026-06-29 10:32:40 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=True success=3/3 elapsed_ms=123240.71
+2026-06-29 10:32:41 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 10:32:41 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f2_20260629_103241.json
+2026-06-29 10:32:41 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n3
+2026-06-29 10:32:41 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 10:32:41 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'matched_device_count', 'configured_device_count', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 10:32:41 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f2_20260629_103241.json
+2026-06-29 10:32:41 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 10:40:45 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 10:41:38 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 23.2% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 10:41:39 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 10:42:07 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=859.14 cpu_peak=21.5 mem_used_peak_gb=12.18
+2026-06-29 10:42:13 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=980.13 cpu_peak=37.7 mem_used_peak_gb=12.21
+2026-06-29 10:42:19 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=3 p95=925.21 cpu_peak=31.2 mem_used_peak_gb=12.23
+2026-06-29 10:42:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:42:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:42:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 10:42:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 10:42:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:42:20 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 10:42:22 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:42:22 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:42:22 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:42:22 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:42:24 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:42:25 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:42:26 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 10:42:26 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:42:26 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:42:26 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:42:26 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:42:27 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:42:28 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:42:29 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 10:42:29 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:42:29 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:42:29 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:42:29 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:42:30 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:42:31 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:42:32 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 10:42:33 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）3 台设备 worker=3 flow=benchmark_search_and_open_game
+2026-06-29 10:44:33 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=True success=3/3 elapsed_ms=120696.05
+2026-06-29 10:44:34 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 10:44:34 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f3_20260629_104433.json
+2026-06-29 10:44:34 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n3
+2026-06-29 10:44:34 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 10:44:34 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'matched_device_count', 'configured_device_count', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 10:44:34 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f3_20260629_104433.json
+2026-06-29 10:44:34 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 10:48:26 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 10:49:17 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 22.7% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 10:49:18 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 10:49:47 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=859.03 cpu_peak=23.6 mem_used_peak_gb=12.07
+2026-06-29 10:49:52 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=891.26 cpu_peak=29.3 mem_used_peak_gb=12.15
+2026-06-29 10:49:58 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=3 p95=905.65 cpu_peak=35.3 mem_used_peak_gb=11.91
+2026-06-29 10:49:58 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:49:58 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:49:58 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:49:58 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 10:49:58 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 10:49:59 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 10:50:01 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:50:01 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:50:01 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:50:01 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:50:03 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:50:04 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:50:05 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 10:50:05 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:50:05 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:50:05 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:50:05 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:50:07 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:50:08 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:50:08 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 10:50:08 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:50:08 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 10:50:08 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 10:50:08 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 10:50:10 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 10:50:11 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 10:50:11 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 10:50:12 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）3 台设备 worker=3 flow=benchmark_search_and_open_game
+2026-06-29 10:52:12 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=True success=3/3 elapsed_ms=120202.91
+2026-06-29 10:52:12 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 10:52:12 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f4_20260629_105212.json
+2026-06-29 10:52:12 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n3
+2026-06-29 10:52:12 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 10:52:12 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'matched_device_count', 'configured_device_count', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 10:52:12 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f4_20260629_105212.json
+2026-06-29 10:52:12 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:00:18 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 11:01:09 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 23.2% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 11:01:09 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 11:01:38 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=866.73 cpu_peak=27.0 mem_used_peak_gb=11.83
+2026-06-29 11:01:43 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=855.9 cpu_peak=38.8 mem_used_peak_gb=11.85
+2026-06-29 11:01:49 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=3 p95=930.95 cpu_peak=32.5 mem_used_peak_gb=11.87
+2026-06-29 11:01:49 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:01:49 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 11:01:49 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 11:01:49 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 11:01:49 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 11:01:51 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 11:01:52 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:01:52 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:01:52 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:01:52 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:01:54 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:01:55 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:01:55 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 11:01:55 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:01:55 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:01:55 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:01:55 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:01:57 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:01:58 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:01:58 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 11:01:58 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:01:58 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:01:58 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:01:58 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:02:00 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:02:01 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:02:01 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 11:02:03 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）3 台设备 worker=3 flow=benchmark_search_and_open_game
+2026-06-29 11:04:12 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=True success=3/3 elapsed_ms=130109.74
+2026-06-29 11:04:13 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:04:13 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f5_20260629_110413.json
+2026-06-29 11:04:13 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n3
+2026-06-29 11:04:13 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 11:04:13 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'matched_device_count', 'configured_device_count', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 11:04:13 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n3_f5_20260629_110413.json
+2026-06-29 11:04:13 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:08:39 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 11:09:36 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 35.4% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 11:09:37 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 11:10:15 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=867.77 cpu_peak=27.8 mem_used_peak_gb=11.58
+2026-06-29 11:10:21 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=946.72 cpu_peak=38.9 mem_used_peak_gb=11.59
+2026-06-29 11:10:27 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=1028.89 cpu_peak=45.0 mem_used_peak_gb=11.63
+2026-06-29 11:10:27 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 11:10:27 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:10:27 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 11:10:27 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 11:10:27 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:10:28 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 11:10:31 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:10:32 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:10:32 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:10:32 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:10:34 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:10:35 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:10:36 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 11:10:36 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:10:36 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:10:36 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:10:36 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:10:38 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:10:39 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:10:39 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 11:10:39 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:10:39 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:10:39 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:10:39 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:10:41 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:10:42 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:10:42 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 11:10:42 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:10:42 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:10:42 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:10:42 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:10:45 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:10:46 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:10:46 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16480 port=4723
+2026-06-29 11:10:48 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）4 台设备 worker=4 flow=benchmark_search_and_open_game
+2026-06-29 11:13:25 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=True success=4/4 elapsed_ms=157767.14
+2026-06-29 11:13:26 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:13:26 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f1_20260629_111326.json
+2026-06-29 11:13:26 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n4
+2026-06-29 11:13:26 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 11:13:26 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'matched_device_count', 'configured_device_count', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 11:13:26 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f1_20260629_111326.json
+2026-06-29 11:13:26 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:19:55 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 11:20:50 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 24.3% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 11:20:50 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 11:21:27 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=866.31 cpu_peak=26.2 mem_used_peak_gb=11.79
+2026-06-29 11:21:33 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=950.96 cpu_peak=33.8 mem_used_peak_gb=11.82
+2026-06-29 11:21:39 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=967.8 cpu_peak=45.8 mem_used_peak_gb=11.86
+2026-06-29 11:21:39 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 11:21:39 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:21:39 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 11:21:39 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:21:39 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:21:40 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 11:21:43 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:21:44 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:21:44 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:21:44 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:21:47 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:21:48 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:21:49 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 11:21:49 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:21:49 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:21:49 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:21:49 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:21:52 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:21:53 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:21:54 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 11:21:54 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:21:54 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:21:54 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:21:54 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:21:57 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:21:58 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:21:58 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 11:21:58 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:21:58 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:21:58 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:21:58 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:22:01 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:22:02 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:22:03 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16480 port=4723
+2026-06-29 11:22:05 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）4 台设备 worker=4 flow=benchmark_search_and_open_game
+2026-06-29 11:24:27 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=False success=3/4 elapsed_ms=143169.76
+2026-06-29 11:24:28 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:24:28 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f2_20260629_112428.json
+2026-06-29 11:24:28 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n4
+2026-06-29 11:24:28 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 11:24:28 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'matched_device_count', 'configured_device_count', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 11:24:28 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f2_20260629_112428.json
+2026-06-29 11:24:28 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:27:33 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 11:28:30 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 26.8% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 11:28:30 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 11:29:07 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=855.03 cpu_peak=20.8 mem_used_peak_gb=12.39
+2026-06-29 11:29:13 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=926.8 cpu_peak=36.0 mem_used_peak_gb=12.41
+2026-06-29 11:29:19 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=1050.43 cpu_peak=47.6 mem_used_peak_gb=12.44
+2026-06-29 11:29:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 11:29:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 11:29:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 11:29:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:29:19 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:29:21 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 11:29:23 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:29:23 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:29:23 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:29:23 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:29:26 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:29:27 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:29:27 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 11:29:27 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:29:27 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:29:27 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:29:27 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:29:29 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:29:30 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:29:31 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 11:29:31 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:29:31 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:29:31 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:29:31 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:29:33 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:29:34 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:29:35 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 11:29:35 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:29:35 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:29:35 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:29:35 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:29:37 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:29:38 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:29:38 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16480 port=4723
+2026-06-29 11:29:39 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）4 台设备 worker=4 flow=benchmark_search_and_open_game
+2026-06-29 11:31:56 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=True success=4/4 elapsed_ms=137218.34
+2026-06-29 11:31:56 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:31:56 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f3_20260629_113156.json
+2026-06-29 11:31:56 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n4
+2026-06-29 11:31:56 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 11:31:56 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'matched_device_count', 'configured_device_count', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 11:31:56 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f3_20260629_113156.json
+2026-06-29 11:31:56 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:47:01 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 11:47:55 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 25.0% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 11:47:56 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 11:48:32 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=908.6 cpu_peak=19.6 mem_used_peak_gb=12.35
+2026-06-29 11:48:38 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=915.49 cpu_peak=28.4 mem_used_peak_gb=12.36
+2026-06-29 11:48:44 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=1032.04 cpu_peak=40.4 mem_used_peak_gb=12.39
+2026-06-29 11:48:44 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:48:44 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 11:48:44 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 11:48:44 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 11:48:44 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 11:48:46 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 11:48:48 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:48:48 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:48:48 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:48:48 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:48:51 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:48:52 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:48:52 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 11:48:52 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:48:52 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:48:52 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:48:52 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:48:55 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:48:56 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:48:57 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 11:48:57 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:48:57 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:48:57 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:48:57 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:48:59 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:49:00 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:49:00 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 11:49:00 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:49:00 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 11:49:00 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 11:49:00 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 11:49:03 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 11:49:04 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 11:49:04 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16480 port=4723
+2026-06-29 11:49:06 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）4 台设备 worker=4 flow=benchmark_search_and_open_game
+2026-06-29 11:51:43 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=True success=4/4 elapsed_ms=157749.98
+2026-06-29 11:51:44 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 11:51:44 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f4_20260629_115143.json
+2026-06-29 11:51:44 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n4
+2026-06-29 11:51:44 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 11:51:44 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'matched_device_count', 'configured_device_count', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 11:51:44 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f4_20260629_115143.json
+2026-06-29 11:51:44 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 13:39:18 INFO | startup_verify.benchmark.isolation | [lab] 采样 20s：设备已在线时的宿主机资源（含 Cursor/钉钉拆分；非 Windows 无方案基线）
+2026-06-29 13:40:16 WARNING | startup_verify.benchmark.isolation | [lab] 空闲期间 CPU 峰值 28.1% 超过阈值 20.0%，建议关闭无关应用或使用专用实验机，否则数据易受本机其他服务干扰。
+2026-06-29 13:40:17 INFO | startup_verify.benchmark.run_suite | [lab] === Phase E1 capacity ===
+2026-06-29 13:40:54 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=1 p95=768.08 cpu_peak=32.5 mem_used_peak_gb=11.93
+2026-06-29 13:41:00 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=2 p95=827.2 cpu_peak=37.1 mem_used_peak_gb=11.96
+2026-06-29 13:41:06 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1] screencap concurrency=4 p95=1001.44 cpu_peak=41.7 mem_used_peak_gb=11.97
+2026-06-29 13:41:06 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 13:41:06 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 13:41:06 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 2, '响水滩': 2}
+2026-06-29 13:41:06 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 3, '响水滩': 1}
+2026-06-29 13:41:06 INFO | startup_verify.server.orchestrator | [server] mode assignments: {'仙人山': 1, '响水滩': 3}
+2026-06-29 13:41:07 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_06_29_runtime.log (状态: 加密)
+2026-06-29 13:41:09 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 13:41:09 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 13:41:09 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 13:41:09 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 13:41:13 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 13:41:14 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 13:41:14 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16384 port=4723
+2026-06-29 13:41:14 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 13:41:15 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 13:41:15 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 13:41:15 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 13:41:18 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 13:41:19 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 13:41:19 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16416 port=4723
+2026-06-29 13:41:19 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 13:41:19 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 13:41:19 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 13:41:19 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 13:41:21 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 13:41:22 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 13:41:22 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16448 port=4723
+2026-06-29 13:41:22 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-06-29 13:41:22 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-06-29 13:41:22 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-06-29 13:41:22 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-06-29 13:41:25 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-06-29 13:41:26 INFO | engineLog | [Appium] 停止 driver
+2026-06-29 13:41:26 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-3] Appium warmup ok device=127.0.0.1:16480 port=4723
+2026-06-29 13:41:28 INFO | startup_verify.benchmark.experiments.rpa_lite | [benchmark-lite] 并行 RPA（搜索+打开游戏）4 台设备 worker=4 flow=benchmark_search_and_open_game
+2026-06-29 13:44:11 INFO | startup_verify.benchmark.experiments.e1_capacity | [E1-1] execute_plan finished ok=True success=4/4 elapsed_ms=163966.77
+2026-06-29 13:44:12 INFO | startup_verify.benchmark.run_suite | [lab] 技术方案报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md
+2026-06-29 13:44:12 INFO | startup_verify.benchmark.run_suite | [lab] report written: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f5_20260629_134412.json
+2026-06-29 13:44:12 INFO | __main__ | [lab] 完成 suite=device_scale_lab_s1_n4
+2026-06-29 13:44:12 INFO | __main__ | [lab] 范围 platform=windows exclusions=['physical_device_usb', 'linux_host_farm', 'google_avd_docker_kvm', 'kubernetes_device_pool']
+2026-06-29 13:44:12 INFO | __main__ | [lab] summary keys=['experiment_count', 'host_suite_delta', 'screencap_concurrency_p95_ms', 'host_delta_by_experiment', 'matched_device_count', 'configured_device_count', 'resource_analysis', 'peak_increment_summary', 'vs_desktop_baseline', 'primary_resource_bottleneck', 'performance_vs_resources']
+2026-06-29 13:44:12 INFO | __main__ | [lab] 报告: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\report_s1_n4_f5_20260629_134412.json
+2026-06-29 13:44:12 INFO | __main__ | [lab] 技术方案: D:\EdgeCloudEngine-Lite\tests\device_scale_lab\技术方案报告.md

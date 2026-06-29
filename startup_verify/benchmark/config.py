@@ -70,6 +70,11 @@ def _resolve_benchmark_path(path: str | Path | None) -> Path:
     return DEFAULT_BENCHMARK_CONFIG
 
 
+def scale_fold_count(cfg_raw: Dict[str, Any] | None = None) -> int:
+    lab = (cfg_raw or {}).get("device_scale_lab") or {}
+    return max(1, int(lab.get("scale_fold_count") or 5))
+
+
 def load_benchmark_config(path: str | Path | None = None) -> BenchmarkConfig:
     cfg_path = _resolve_benchmark_path(path)
     raw = json.loads(cfg_path.read_text(encoding="utf-8"))

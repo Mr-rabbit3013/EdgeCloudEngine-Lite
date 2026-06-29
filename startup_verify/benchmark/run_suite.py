@@ -57,6 +57,12 @@ def _summarize(report: Dict[str, Any]) -> Dict[str, Any]:
                 }
     if host_by_experiment:
         summary["host_delta_by_experiment"] = host_by_experiment
+    if not summary.get("matched_device_count"):
+        scale = report.get("scale_round") or {}
+        online = int(scale.get("adb_online_count") or 0)
+        if online and not scale.get("count_mismatch"):
+            summary["matched_device_count"] = online
+            summary["configured_device_count"] = int(scale.get("expected_device_count") or online)
     return summary
 
 
@@ -95,6 +101,7 @@ def run_benchmark_suite(
     phase: str = "all",
     scale_n: int = 0,
     scheme_id: str = "S1",
+    scale_fold: int = 0,
 ) -> Dict[str, Any]:
     phase = (phase or "all").strip().lower()
     suite_name = f"device_scale_lab_{phase}"
@@ -102,12 +109,20 @@ def run_benchmark_suite(
         suite_name = f"device_scale_lab_{scheme_id.lower()}_n{scale_n}"
     report = new_report(cfg, suite=suite_name)
     if scale_n > 0:
+        from startup_verify.benchmark.config import scale_fold_count
         from startup_verify.benchmark.experiments.adb_utils import discover_online_devices
 
+        fold = max(1, int(scale_fold or 1))
+        fold_total = scale_fold_count(cfg.raw)
+        if fold > fold_total:
+            raise ValueError(f"scale fold F{fold} exceeds configured F1～F{fold_total}")
         online = discover_online_devices()
         report["scale_round"] = {
             "scheme_id": scheme_id,
             "expected_device_count": scale_n,
+            "fold": fold,
+            "fold_label": f"F{fold}",
+            "fold_total": fold_total,
             "adb_online_devices": online,
             "adb_online_count": len(online),
             "device_discovery": "adb_devices",
@@ -170,7 +185,8 @@ def run_benchmark_suite(
     out_dir = cfg.output_dir
     report_name = f"report_{phase}_{ts}.json"
     if scale_n > 0:
-        report_name = f"report_{scheme_id.lower()}_n{scale_n}_{ts}.json"
+        fold = int((report.get("scale_round") or {}).get("fold") or 1)
+        report_name = f"report_{scheme_id.lower()}_n{scale_n}_f{fold}_{ts}.json"
     report_path = write_report(report, out_dir, name=report_name)
     latest = write_latest_symlink_copy(report_path, out_dir)
     report["report_path"] = str(report_path)
@@ -197,6 +213,13 @@ def load_and_run(
     phase: str = "all",
     scale_n: int = 0,
     scheme_id: str = "S1",
+    scale_fold: int = 0,
 ) -> Dict[str, Any]:
     cfg = load_benchmark_config(config_path)
-    return run_benchmark_suite(cfg, phase=phase, scale_n=scale_n, scheme_id=scheme_id)
+    return run_benchmark_suite(
+        cfg,
+        phase=phase,
+        scale_n=scale_n,
+        scheme_id=scheme_id,
+        scale_fold=scale_fold,
+    )
