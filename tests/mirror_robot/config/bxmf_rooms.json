@@ -1,0 +1,43 @@
+{
+  "game_id": 673,
+  "game_abbr": "bxmf",
+  "game_display_name": "马队",
+  "search_keyword": "马队",
+  "hall_ui": {
+    "tier_labels": ["初级房", "中级房", "高级房"],
+    "entry_method": "ocr_click_tier_label",
+    "notes_zh": "大厅不显示房间号 724/1614/14536，按场次文字进房"
+  },
+  "rooms": {
+    "724": {
+      "tier_label": "初级房",
+      "role": "passive",
+      "mirror_role_zh": "被动映射房（被映射）",
+      "request_room": false
+    },
+    "1614": {
+      "tier_label": "中级房",
+      "role": "request",
+      "mirror_role_zh": "主动映射房",
+      "request_room": true,
+      "mirror_priority": 1
+    },
+    "14536": {
+      "tier_label": "高级房",
+      "role": "request",
+      "mirror_role_zh": "主动映射房（优先级更高）",
+      "request_room": true,
+      "mirror_priority": 2
+    }
+  },
+  "tier_to_room_id": {
+    "初级房": 724,
+    "中级房": 1614,
+    "高级房": 14536
+  },
+  "room_id_to_tier": {
+    "724": "初级房",
+    "1614": "中级房",
+    "14536": "高级房"
+  }
+}
