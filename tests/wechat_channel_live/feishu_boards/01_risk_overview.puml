@@ -1,0 +1,61 @@
+@startuml
+title 画板1 新媒体风控 分布式总体架构
+
+package 配置层 {
+[scheduling_config.json] as cfg
+[scheduling_config.py 加载] as loader
+}
+
+package 账号池 {
+[account_pool.py] as pool
+[account_policy_enforcement.py] as enforce
+}
+
+package 需求评分与调度 {
+[demand_scoring.py Step1] as score
+[scheduling_engine.py Step2-3] as engine
+}
+
+package 退场调度 {
+[exit_scheduler.py] as exit
+}
+
+package 行为前置 {
+[triggers.py 门槛与P值] as trig
+[behavior_a 主动氛围] as ba
+[behavior_b 主播话题] as bb
+[behavior_c 自然弹幕] as bc
+}
+
+package RPA执行 {
+[appium_behavior_executor] as rpa
+}
+
+package 话术去重 {
+[dedup.py PhraseCooldownBook] as dedup
+}
+
+cfg --> loader
+loader --> pool
+loader --> score
+loader --> engine
+loader --> exit
+loader --> trig
+score --> engine
+exit --> pool
+engine --> pool
+engine --> trig
+trig --> ba
+trig --> bb
+trig --> bc
+ba --> dedup
+bb --> dedup
+bc --> dedup
+ba --> rpa
+bb --> rpa
+bc --> rpa
+rpa --> enforce
+enforce --> pool
+dedup --> rpa
+
+@enduml

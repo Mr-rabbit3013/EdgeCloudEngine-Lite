@@ -1,0 +1,79 @@
+{
+  "app": {
+    "package": "com.uc108.mobile.gamecenter",
+    "activity": "com.uc108.mobile.gamecenter.ui.SplashActivity",
+    "search_keyword": "雷州升级",
+    "game_match_text": "雷州升级-雷州升级-android",
+    "start_play_button_text": "开始玩",
+    "game_name": "雷州升级",
+    "appcode": "lzsh"
+  },
+  "game_verify": {
+    "config_file": "game_config.json"
+  },
+  "devices": [
+    {
+      "device_id": "127.0.0.1:16384",
+      "label": "mumu-0",
+      "system_port": 8200,
+      "appium_port": 4723
+    },
+    {
+      "device_id": "127.0.0.1:16416",
+      "label": "mumu-1",
+      "system_port": 8201,
+      "appium_port": 4723
+    },
+    {
+      "device_id": "127.0.0.1:16448",
+      "label": "mumu-2",
+      "system_port": 8202,
+      "appium_port": 4723
+    },
+    {
+      "device_id": "127.0.0.1:16480",
+      "label": "mumu-3",
+      "system_port": 8203,
+      "appium_port": 4723
+    }
+  ],
+  "rpa": {
+    "appium_host": "127.0.0.1",
+    "dual_appium_server": false,
+    "appium_auto_start_server": true,
+    "session_bootstrap_interval_sec": 5.0,
+    "app_launch_wait_sec": 15.0,
+    "app_launch_retries": 3,
+    "step_wait_sec": 2.0,
+    "search_result_wait_sec": 4.0,
+    "mode_select_wait_sec": 5.0,
+    "mode_screen_timeout_sec": 120.0,
+    "mode_screen_poll_sec": 2.0,
+    "mode_sync_timeout_sec": 180.0,
+    "mode_sync_post_ready_delay_sec": 2.0,
+    "max_workers": 4,
+    "artifact_subdir": "mirror_robot_artifacts"
+  },
+  "mirror": {
+    "config_share_base": "\\\\192.168.105.41\\game",
+    "games_catalog_excel": "C:\\Users\\ctwl\\Downloads\\游戏管理库列表.xlsx"
+  },
+  "ocr": {
+    "api_url": "http://192.168.102.144:9001/ocr/rapidocr",
+    "serve_host": "",
+    "timeout_sec": 60,
+    "retries": 3
+  },
+  "areainfo": {
+    "base_url": "http://192.168.1.125:65503",
+    "path": "/api/mod(logon)/get_areainfo",
+    "timeout_sec": 15
+  },
+  "judgment": {
+    "mode": "rules",
+    "llm_fallback_to_rules": true,
+    "aggregator_base_url": "",
+    "aggregator_api_key": "",
+    "model": "glm-5.1"
+  }
+}

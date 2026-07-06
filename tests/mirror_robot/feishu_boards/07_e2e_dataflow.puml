@@ -1,0 +1,31 @@
+@startuml
+title 画板7 端到端数据流
+
+package Wiki_checklist {
+[开局 K项] as k
+[局中 P项] as p
+}
+
+package MirrorTest智能体大脑 {
+[Understand] as u
+[Plan] as pl
+[Act] as a
+[Perceive] as pe
+[Reflect] as r
+}
+
+[验收报告] as report
+[4台MuMu截图轨迹] as devices
+
+k --> u
+p --> u
+u --> pl
+pl --> a
+a --> pe
+pe --> r
+r --> pe
+r --> report
+a --> devices
+devices --> pe
+
+@enduml

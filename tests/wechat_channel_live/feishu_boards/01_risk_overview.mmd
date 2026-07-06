@@ -1,0 +1,32 @@
+flowchart TB
+  subgraph L1["配置"]
+    cfg["scheduling_config.json"]
+  end
+  subgraph L2["账号池"]
+    pool["account_pool.py"]
+  end
+  subgraph L3["评分调度"]
+    score["demand_scoring"]
+    engine["scheduling_engine"]
+  end
+  subgraph L4["退场"]
+    exit["exit_scheduler"]
+  end
+  subgraph L5["行为前置"]
+    tri["triggers + behavior ABC"]
+  end
+  subgraph L6["执行"]
+    rpa["RPA Appium"]
+  end
+  subgraph L7["去重"]
+    ded["dedup.py"]
+  end
+
+  cfg --> pool
+  cfg --> score
+  score --> engine
+  exit --> pool
+  engine --> tri
+  tri --> ded
+  ded --> rpa
+  rpa --> pool

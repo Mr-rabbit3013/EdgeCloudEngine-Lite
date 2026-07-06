@@ -1,0 +1,50 @@
+@startuml
+title 画板1 镜像机器人3.0马队全自动测试系统全景
+
+package 需求与验收知识源 {
+[飞书Wiki checklist与验收标准] as wiki
+[MirrorRobotConfig ini 724 1614 14536] as ini
+[ui_catalog bxmf.yaml OCR规则] as ui
+}
+
+package MirrorTest智能体大脑 {
+[1理解 读checklist] as s1
+[2规划 拆用例] as s2
+[3编排 4台时序] as s3
+[4决策 看OCR] as s4
+[5反思 对照验收] as s5
+}
+
+package 执行与感知 {
+[感知 adb OCR TableSync] as perceive
+[执行 Appium RPA INI] as act
+[产出 报告截图验收] as out
+}
+
+package 物理层4台MuMu {
+[Device-A 724初级房] as dA
+[Device-B 1614中级房] as dB
+[Device-C 14536高级房] as dC
+[Device-D 724初级房] as dD
+}
+
+wiki --> s1
+ini --> s3
+ui --> perceive
+s1 --> s2
+s2 --> s3
+s3 --> s4
+s4 --> s5
+s5 --> out
+s3 --> act
+s4 --> perceive
+perceive --> dA
+perceive --> dB
+perceive --> dC
+perceive --> dD
+act --> dA
+act --> dB
+act --> dC
+act --> dD
+
+@enduml

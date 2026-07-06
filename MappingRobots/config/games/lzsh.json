@@ -1,0 +1,15 @@
+{
+  "game_id": 0,
+  "abbr": "lzsh",
+  "display_name": "雷州升级",
+  "search_keyword": "雷州升级",
+  "game_match_text": "雷州升级-雷州升级-android",
+  "start_play_button_text": "开始玩",
+  "start_play_button_texts": ["开始玩", "玩玩看"],
+  "start_play_button": {
+    "click_ratio": [0.82, 0.52],
+    "notes": "详情页右侧按钮；文本/OCR 均失败时用比例坐标兜底"
+  },
+  "match_button_text": "快速开始",
+  "notes": "大厅/房间 OCR 文案由 get_areainfo 动态加载（先 hall 再 room），不在此静态配置"
+}

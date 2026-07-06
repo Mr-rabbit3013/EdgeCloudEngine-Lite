@@ -1,0 +1,31 @@
+@startuml
+title 画板2 单周期调度时序 scheduler_runner
+
+|scheduler_runner|
+start
+:读 scheduling_config;
+:build AccountPool;
+
+|exit_scheduler|
+:退场扫描 在场时长 发言上限 需求分回落;
+:schedule_pending_exit;
+
+|scheduling_engine|
+:Step1 demand_scoring 需求分;
+:Step2 过滤异常账号比例;
+:Step3 分配进房与续发;
+
+|triggers与behavior|
+:行为前置 门槛 P值 roll;
+:A B C 选话术 dedup;
+
+|RPA|
+:真机进房 发言 退场;
+
+|account_policy|
+:mark_enter_room 或 record_successful_message;
+:maybe_release 触发退场;
+
+stop
+
+@enduml

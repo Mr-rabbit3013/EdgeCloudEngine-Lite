@@ -1,0 +1,37 @@
+@startuml
+title 画板4 开局模块Agent泳道图 K-A1
+
+|智能体大脑|
+start
+:读验收项 K-A1;
+:理解724加1614镜像凑桌;
+:Plan编排时序;
+
+|配置层|
+:备份MirrorRobotConfig;
+:写入Enable等于1;
+
+|4设备RPA|
+:D-A进724初级房匹配;
+:D-B进1614中级房匹配;
+
+|感知OCR|
+:每2s四台截屏OCR;
+:识别matching或in_game;
+
+|智能体大脑|
+:TableSync跨房判定;
+
+|验收|
+if (跨房sync?) then (是)
+:K-A1 PASS;
+else (否)
+:K-A1 FAIL;
+endif
+
+|配置层|
+:恢复INI;
+
+stop
+
+@enduml

@@ -1,0 +1,171 @@
+{
+  "batch": {
+    "batch_id": "batch_20260703_172919_7cc60197",
+    "game_abbr": "lzsh",
+    "case_run_ids": [
+      "cr_lzsh_m1_001_ea22cf57"
+    ],
+    "relationship_note": "1 batch : N case_runs"
+  },
+  "case_runs": [
+    {
+      "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "batch_id": "batch_20260703_172919_7cc60197",
+      "title": "初级房×1+中级房×3 镜像局",
+      "rpa_exec_ids": [
+        "rpa_mumu-0_7d1beb76_00",
+        "rpa_mumu-1_ced1a935_01",
+        "rpa_mumu-2_230c83cd_02",
+        "rpa_mumu-3_2677151d_03"
+      ],
+      "judgment_ids": [
+        "jdgm_cr_lzsh_m1_001_ea22cf57_ecda4007"
+      ],
+      "relationship": "1:N",
+      "status": "failed"
+    }
+  ],
+  "rpa_executions": [
+    {
+      "rpa_exec_id": "rpa_mumu-0_7d1beb76_00",
+      "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-0",
+      "device_id": "127.0.0.1:16384",
+      "account": "acc_a",
+      "room_id": 11659,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-0_7d1beb76_00",
+        "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16384",
+        "label": "mumu-0",
+        "room_id": 11659,
+        "ok": false,
+        "error": "Appium driver 尚未初始化",
+        "steps": [],
+        "polls": []
+      }
+    },
+    {
+      "rpa_exec_id": "rpa_mumu-1_ced1a935_01",
+      "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-1",
+      "device_id": "127.0.0.1:16416",
+      "account": "acc_b",
+      "room_id": 14171,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-1_ced1a935_01",
+        "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16416",
+        "label": "mumu-1",
+        "room_id": 14171,
+        "ok": false,
+        "error": "未找到「开始玩」按钮",
+        "steps": [],
+        "polls": []
+      }
+    },
+    {
+      "rpa_exec_id": "rpa_mumu-2_230c83cd_02",
+      "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-2",
+      "device_id": "127.0.0.1:16448",
+      "account": "acc_c",
+      "room_id": 14171,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-2_230c83cd_02",
+        "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16448",
+        "label": "mumu-2",
+        "room_id": 14171,
+        "ok": false,
+        "error": "未找到「开始玩」按钮",
+        "steps": [],
+        "polls": []
+      }
+    },
+    {
+      "rpa_exec_id": "rpa_mumu-3_2677151d_03",
+      "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-3",
+      "device_id": "127.0.0.1:16480",
+      "account": "acc_d",
+      "room_id": 14171,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-3_2677151d_03",
+        "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16480",
+        "label": "mumu-3",
+        "room_id": 14171,
+        "ok": false,
+        "error": "未找到「开始玩」按钮",
+        "steps": [],
+        "polls": []
+      }
+    }
+  ],
+  "indexes": {
+    "case_id_to_case_run_ids": {
+      "lzsh_m1_001": [
+        "cr_lzsh_m1_001_ea22cf57"
+      ]
+    },
+    "case_id_to_rpa_exec_ids": {
+      "lzsh_m1_001": [
+        "rpa_mumu-0_7d1beb76_00",
+        "rpa_mumu-1_ced1a935_01",
+        "rpa_mumu-2_230c83cd_02",
+        "rpa_mumu-3_2677151d_03"
+      ]
+    },
+    "case_run_id_to_case_ids": {
+      "cr_lzsh_m1_001_ea22cf57": [
+        "lzsh_m1_001"
+      ]
+    },
+    "rpa_exec_id_to_case_ids": {
+      "rpa_mumu-0_7d1beb76_00": [
+        "lzsh_m1_001"
+      ],
+      "rpa_mumu-1_ced1a935_01": [
+        "lzsh_m1_001"
+      ],
+      "rpa_mumu-2_230c83cd_02": [
+        "lzsh_m1_001"
+      ],
+      "rpa_mumu-3_2677151d_03": [
+        "lzsh_m1_001"
+      ]
+    }
+  }
+}

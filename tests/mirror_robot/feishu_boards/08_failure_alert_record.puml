@@ -1,0 +1,41 @@
+@startuml
+title 画板8 可选 自动化失败处理 告警与记录
+
+start
+:用例执行中;
+
+if (异常?) then (否)
+:Reflect PASS;
+stop
+else (是)
+:FailureHandler 捕获;
+endif
+
+:记录层 写本地artifact;
+note right
+timeline jsonl
+截图 OCR json
+agent_log
+report.json
+end note
+
+:归因 模块 验收项 失败码;
+
+if (可重试?) then (是)
+:智能体换策略重试;
+stop
+else (否)
+:标记 FAIL;
+endif
+
+:告警层 推送;
+note right
+飞书群机器人
+可选 邮件
+end note
+
+:收尾 恢复INI 释放设备;
+
+stop
+
+@enduml

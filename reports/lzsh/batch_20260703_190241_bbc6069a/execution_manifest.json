@@ -1,0 +1,171 @@
+{
+  "batch": {
+    "batch_id": "batch_20260703_190241_bbc6069a",
+    "game_abbr": "lzsh",
+    "case_run_ids": [
+      "cr_lzsh_m1_001_53510310"
+    ],
+    "relationship_note": "1 batch : N case_runs"
+  },
+  "case_runs": [
+    {
+      "case_run_id": "cr_lzsh_m1_001_53510310",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "batch_id": "batch_20260703_190241_bbc6069a",
+      "title": "初级房×1+中级房×3 镜像局",
+      "rpa_exec_ids": [
+        "rpa_mumu-0_33654cac_00",
+        "rpa_mumu-1_65108e77_01",
+        "rpa_mumu-2_60deac6e_02",
+        "rpa_mumu-3_029f85f3_03"
+      ],
+      "judgment_ids": [
+        "jdgm_cr_lzsh_m1_001_53510310_d2d25d52"
+      ],
+      "relationship": "1:N",
+      "status": "failed"
+    }
+  ],
+  "rpa_executions": [
+    {
+      "rpa_exec_id": "rpa_mumu-0_33654cac_00",
+      "case_run_id": "cr_lzsh_m1_001_53510310",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-0",
+      "device_id": "127.0.0.1:16384",
+      "account": "acc_a",
+      "room_id": 11659,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-0_33654cac_00",
+        "case_run_id": "cr_lzsh_m1_001_53510310",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16384",
+        "label": "mumu-0",
+        "room_id": 11659,
+        "ok": false,
+        "error": "[mumu-0] OCR 点击失败: '经典玩法' (OCR 未找到目标文字 '经典玩法'；可见: 同城游, Debug, TowncheerGames, 本地人就要一起玩, 抵制不良游戏拒绝盗版游戏注意自我保护谨防受骗上当适度游戏益脑沉迷游戏伤身合理安排时间享受健康生活, 著作权人：浙江畅唐网络股份有限公司1出版服务单位：北京科海电子出版社1新广出审[2017]2842号11SBN978-7-7979-6253-7, 文网游备字〔2016】M-CBG8136号)",
+        "steps": [],
+        "polls": []
+      }
+    },
+    {
+      "rpa_exec_id": "rpa_mumu-1_65108e77_01",
+      "case_run_id": "cr_lzsh_m1_001_53510310",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-1",
+      "device_id": "127.0.0.1:16416",
+      "account": "acc_b",
+      "room_id": 14171,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-1_65108e77_01",
+        "case_run_id": "cr_lzsh_m1_001_53510310",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16416",
+        "label": "mumu-1",
+        "room_id": 14171,
+        "ok": false,
+        "error": "[mumu-1] OCR 点击失败: '经典玩法' (OCR 未找到目标文字 '经典玩法'；可见: 返回, 加载游戏资源失败, 请稍后再试, 确定, 正在加载游戏资源（73%）, 抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防上当受骗。, 适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。)",
+        "steps": [],
+        "polls": []
+      }
+    },
+    {
+      "rpa_exec_id": "rpa_mumu-2_60deac6e_02",
+      "case_run_id": "cr_lzsh_m1_001_53510310",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-2",
+      "device_id": "127.0.0.1:16448",
+      "account": "acc_c",
+      "room_id": 14171,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-2_60deac6e_02",
+        "case_run_id": "cr_lzsh_m1_001_53510310",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16448",
+        "label": "mumu-2",
+        "room_id": 14171,
+        "ok": false,
+        "error": "[mumu-2] OCR 点击失败: '经典玩法' (OCR 未找到目标文字 '经典玩法'；可见: 同城游, Debug, TowncheerGames, 本地人京就要一起玩, 抵制不良游戏拒绝盗版游戏注意自我保护谨防受骗上当适度游戏益脑沉迷游戏伤身合理安排时间享受健康生活, 著作权人：浙江畅唐网络股份有限公司1出版服务单位：北京科海电子出版社1新广出审[2017]2842号1ISBN978-7-7979-6253-7, 文网游备字〔2016】M-CBG8136号)",
+        "steps": [],
+        "polls": []
+      }
+    },
+    {
+      "rpa_exec_id": "rpa_mumu-3_029f85f3_03",
+      "case_run_id": "cr_lzsh_m1_001_53510310",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-3",
+      "device_id": "127.0.0.1:16480",
+      "account": "acc_d",
+      "room_id": 14171,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-3_029f85f3_03",
+        "case_run_id": "cr_lzsh_m1_001_53510310",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16480",
+        "label": "mumu-3",
+        "room_id": 14171,
+        "ok": false,
+        "error": "未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标",
+        "steps": [],
+        "polls": []
+      }
+    }
+  ],
+  "indexes": {
+    "case_id_to_case_run_ids": {
+      "lzsh_m1_001": [
+        "cr_lzsh_m1_001_53510310"
+      ]
+    },
+    "case_id_to_rpa_exec_ids": {
+      "lzsh_m1_001": [
+        "rpa_mumu-0_33654cac_00",
+        "rpa_mumu-1_65108e77_01",
+        "rpa_mumu-2_60deac6e_02",
+        "rpa_mumu-3_029f85f3_03"
+      ]
+    },
+    "case_run_id_to_case_ids": {
+      "cr_lzsh_m1_001_53510310": [
+        "lzsh_m1_001"
+      ]
+    },
+    "rpa_exec_id_to_case_ids": {
+      "rpa_mumu-0_33654cac_00": [
+        "lzsh_m1_001"
+      ],
+      "rpa_mumu-1_65108e77_01": [
+        "lzsh_m1_001"
+      ],
+      "rpa_mumu-2_60deac6e_02": [
+        "lzsh_m1_001"
+      ],
+      "rpa_mumu-3_029f85f3_03": [
+        "lzsh_m1_001"
+      ]
+    }
+  }
+}

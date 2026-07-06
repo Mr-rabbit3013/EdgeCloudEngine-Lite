@@ -280,13 +280,27 @@ def open_search_page(
 def input_search_keyword(keyword: str, step_wait_sec: float) -> None:
     from auto_engine_client.api.appium.automator import text, wait
 
-    for selector in _get_search_input_selectors():
-        if wait(selector, timeout=3.0):
-            if text(selector, keyword, timeout=5.0):
-                logger.info("[flow] input keyword=%s", keyword)
-                time.sleep(step_wait_sec)
-                return
-    raise RuntimeError(f"未找到搜索输入框，无法输入「{keyword}」")
+    last_err: Optional[Exception] = None
+    for attempt in range(1, 4):
+        for selector in _get_search_input_selectors():
+            try:
+                if wait(selector, timeout=3.0):
+                    if text(selector, keyword, timeout=5.0):
+                        logger.info("[flow] input keyword=%s attempt=%s", keyword, attempt)
+                        time.sleep(step_wait_sec)
+                        return
+            except Exception as exc:
+                last_err = exc
+                logger.warning(
+                    "[flow] search input failed attempt=%s selector=%s err=%s",
+                    attempt,
+                    selector,
+                    exc,
+                )
+                time.sleep(0.8)
+                break
+    detail = f" ({last_err})" if last_err else ""
+    raise RuntimeError(f"未找到搜索输入框，无法输入「{keyword}」{detail}")
 
 
 def click_first_search_result(
@@ -330,29 +344,77 @@ def click_first_search_result(
     raise RuntimeError(f"未能点击第一条搜索结果（期望：{first_result_text}）")
 
 
-def click_start_play_button(button_text: str, result_wait_sec: float, step_wait_sec: float) -> None:
-    """点击游戏详情页右侧的「开始玩」按钮。"""
+_DEFAULT_START_PLAY_TEXTS = ("开始玩", "玩玩看")
+
+
+def _resolve_start_play_texts(
+    button_text: str,
+    alternate_texts: Optional[Iterable[str]] = None,
+) -> list[str]:
+    texts: list[str] = []
+    for raw in [button_text, *(alternate_texts or ()), *_DEFAULT_START_PLAY_TEXTS]:
+        token = str(raw).strip()
+        if token and token not in texts:
+            texts.append(token)
+    return texts
+
+
+def click_start_play_button(
+    button_text: str,
+    result_wait_sec: float,
+    step_wait_sec: float,
+    *,
+    alternate_texts: Optional[Iterable[str]] = None,
+    click_ratio: Optional[Tuple[float, float]] = None,
+    click_point: Optional[Tuple[int, int]] = None,
+    device_id: str = "",
+) -> None:
+    """点击游戏详情页右侧的「开始玩」/「玩玩看」等入口按钮。"""
     from auto_engine_client.api.by import By
 
     time.sleep(result_wait_sec)
-    play_selectors = [
-        By.res("com.uc108.mobile.gamecenter:id/btn_open"),
-        By.text(button_text),
-        By.text_contains(button_text),
-        By.desc_contains(button_text),
-    ]
+    button_texts = _resolve_start_play_texts(button_text, alternate_texts)
+
+    play_selectors = [By.res("com.uc108.mobile.gamecenter:id/btn_open")]
+    for text in button_texts:
+        play_selectors.extend(
+            [
+                By.text(text),
+                By.text_contains(text),
+                By.desc_contains(text),
+            ]
+        )
 
     if _click_first(play_selectors, timeout=8.0):
-        logger.info("[flow] clicked start play button text=%s", button_text)
+        logger.info("[flow] clicked start play button texts=%s", button_texts)
         time.sleep(step_wait_sec)
         return
 
-    if _click_by_ocr(button_text):
-        logger.info("[flow] clicked start play button via OCR text=%s", button_text)
+    for text in button_texts:
+        if _click_by_ocr(text):
+            logger.info("[flow] clicked start play button via OCR text=%s", text)
+            time.sleep(step_wait_sec)
+            return
+
+    if click_point or click_ratio:
+        if click_point:
+            x, y = click_point
+            via = "click_point"
+        else:
+            assert click_ratio is not None
+            from startup_verify.rpa.ocr_helper import get_device_display_size
+
+            width, height = get_device_display_size(device_id)
+            x = max(1, min(width - 1, int(width * click_ratio[0])))
+            y = max(1, min(height - 1, int(height * click_ratio[1])))
+            via = "click_ratio"
+        _adb_tap(device_id, x, y)
+        logger.info("[flow] clicked start play button via=%s (%s,%s)", via, x, y)
         time.sleep(step_wait_sec)
         return
 
-    raise RuntimeError(f"未找到「{button_text}」按钮")
+    tried = " / ".join(button_texts)
+    raise RuntimeError(f"未找到开始按钮（已尝试：{tried}）")
 
 
 def run_search_and_open_game(

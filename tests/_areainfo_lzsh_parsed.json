@@ -1,0 +1,7 @@
+{
+  "file": "lzsh",
+  "len": 7008,
+  "hex_head": "12e91c7b0d0a092233393532223a207b0d0a0909226e616d65223a2022e68993",
+  "latin1_fixed_head": "\u0012é\u001c{\r\n\t\"3952\": {\r\n\t\t\"name\": \"æä¸å±\",\r\n\t\t\"type\": 0,\r\n\t\t\"tag\": {\r\n\t\t\t\"msg\": \"æ°æ¿é´\",\r\n\t\t\t\"support\": 0\r\n\t\t},\r\n\t\t\"room\": {\r\n\t\t\t\"11659\": {\r\n\t\t\t\t\"areaid\": 3952,\r\n\t\t\t\t\"name\": \"é·ç¥ç¥ 1\",\r\n\t\t\t\t\"type\": 3,\r\n\t\t\t\t\"base\": 1,\r\n\t\t\t\t\"prompt\": -1,\r\n\t\t\t\t\"fee\": 0,\r\n\t\t\t\t\"bgid\": 0,\r\n\t\t\t\t\"enlargescale\": 3,\r\n\t\t\t",
+  "json_err": "Expecting value: line 1 column 1 (char 0)"
+}

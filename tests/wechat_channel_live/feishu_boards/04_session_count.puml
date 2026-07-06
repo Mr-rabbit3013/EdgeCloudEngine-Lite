@@ -1,0 +1,30 @@
+@startuml
+title 画板4 单场发言计数规则
+
+start
+
+if (进房或换房?) then (是)
+:mark_enter_room;
+:messages_this_session 清零;
+:采样 presence_target_sec;
+else (否 续发同房)
+:messages_this_session 不清零;
+:跨多个300s周期累加;
+endif
+
+if (真机 text_comment 成功?) then (是)
+:record_successful_message;
+:session加1 daily加1;
+else (否)
+:不计数;
+endif
+
+if (达 session上限 或 在场目标?) then (是)
+:schedule_pending_exit 随机0-60s;
+else (否)
+:继续调度;
+endif
+
+stop
+
+@enduml

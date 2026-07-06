@@ -1,0 +1,31 @@
+@startuml
+title 画板5 需求评分与调度策略
+
+package Step1需求分 {
+[评论权重 0.5] as w1
+[点赞权重 0.3] as w2
+[在线权重 0.2] as w3
+[demand_score 0-100] as ds
+}
+
+package Step2过滤 {
+[异常账号比例告警 0.25] as alert
+[可分配账号池过滤] as filt
+}
+
+package Step3策略档位 {
+[80分 M目标 P0.70] as t1
+[60分 min_M P0.55] as t2
+[40分 min_M P0.40] as t3
+[20分 zero P0.15] as t4
+[0分 zero P0.00] as t5
+}
+
+w1 --> ds
+w2 --> ds
+w3 --> ds
+ds --> t1
+alert --> filt
+filt --> t1
+
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+title 画板3 账号级硬限制 account_policy
+
+package account_policy默认值 {
+[单场发言上限 session 10] as cap_s
+[日发言上限 daily 80] as cap_d
+[单场在场 max 120min 目标60-100pct] as pres
+[发言间隔 min 1.5min] as gap
+[退场冷却 10min] as cd
+[退场延迟 0-60s] as delay
+[需求分回落回收 delta 15] as delta
+}
+
+package 账号池状态 {
+[messages_this_session] as m_sess
+[messages_today] as m_day
+[presence_target_sec] as target
+[active_room_id] as room
+[cooldown_until] as cool
+}
+
+cap_s --> m_sess
+cap_d --> m_day
+pres --> target
+gap --> m_sess
+cd --> cool
+delay --> exit
+delta --> exit
+
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+title 画板5 马队bxmf开局房间拓扑
+
+package 被动房 {
+[724 初级房] as r724
+}
+
+package 主动房 {
+[1614 中级房 Priority1] as r1614
+[14536 高级房 Priority2优先] as r14536
+}
+
+r724 --> r1614
+r724 --> r14536
+r1614 --> r14536
+
+@enduml

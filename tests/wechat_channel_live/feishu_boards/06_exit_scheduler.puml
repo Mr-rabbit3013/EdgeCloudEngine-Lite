@@ -1,0 +1,23 @@
+@startuml
+title 画板6 退场调度 exit_scheduler
+
+start
+:扫描在场账号;
+
+if (在场时长 达 presence_target?) then (是)
+:触发退场;
+elseif (messages_this_session 达上限?) then (是)
+:触发退场;
+elseif (需求分回落 超 delta?) then (是)
+:触发退场;
+else (否)
+:保持;
+endif
+
+:exit_delay 随机0-60s;
+:RPA execute_due_live_room_exit;
+:release_with_cooldown 10min;
+
+stop
+
+@enduml

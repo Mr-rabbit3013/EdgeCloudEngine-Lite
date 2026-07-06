@@ -1,0 +1,3363 @@
+{
+  "cases": [
+    {
+      "id": "lzsh_m1_001",
+      "title": "初级房×1+中级房×3 镜像局",
+      "module": "M1",
+      "source_xmind": "§1 一对多 被动→主动",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "1-to-n"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_002",
+      "title": "初级房×2+中级房×2 镜像局",
+      "module": "M1",
+      "source_xmind": "§1 一对多 被动→主动",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "1-to-n"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_003",
+      "title": "初级房×3+中级房×1 镜像局",
+      "module": "M1",
+      "source_xmind": "§1 一对多 被动→主动",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "1-to-n"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_004",
+      "title": "初级房×1+高级房×3 镜像局",
+      "module": "M1",
+      "source_xmind": "§1 一对多 被动→主动",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "1-to-n"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_005",
+      "title": "初级房×2+高级房×2 镜像局",
+      "module": "M1",
+      "source_xmind": "§1 一对多 被动→主动",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "1-to-n"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_006",
+      "title": "初级房×3+高级房×1 镜像局",
+      "module": "M1",
+      "source_xmind": "§1 一对多 被动→主动",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "1-to-n"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_007",
+      "title": "初级房×1+大师房×3 镜像局",
+      "module": "M1",
+      "source_xmind": "§1 一对多 被动→主动",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "1-to-n"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_008",
+      "title": "初级房×2+大师房×2 镜像局",
+      "module": "M1",
+      "source_xmind": "§1 一对多 被动→主动",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "1-to-n"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_009",
+      "title": "初级房×3+大师房×1 镜像局",
+      "module": "M1",
+      "source_xmind": "§1 一对多 被动→主动",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "1-to-n"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_010",
+      "title": "多对1 初级房→大师房 1+3",
+      "module": "M1",
+      "source_xmind": "§1 多对1",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "n-to-1"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_011",
+      "title": "多对1 初级房→大师房 2+2",
+      "module": "M1",
+      "source_xmind": "§1 多对1",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "n-to-1"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_012",
+      "title": "多对1 初级房→大师房 3+1",
+      "module": "M1",
+      "source_xmind": "§1 多对1",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "n-to-1"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_013",
+      "title": "多对1 中级房→大师房 1+3",
+      "module": "M1",
+      "source_xmind": "§1 多对1",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "n-to-1"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_014",
+      "title": "多对1 中级房→大师房 2+2",
+      "module": "M1",
+      "source_xmind": "§1 多对1",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "n-to-1"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_015",
+      "title": "多对1 中级房→大师房 3+1",
+      "module": "M1",
+      "source_xmind": "§1 多对1",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "n-to-1"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_016",
+      "title": "多对1 高级房→大师房 1+3",
+      "module": "M1",
+      "source_xmind": "§1 多对1",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "n-to-1"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_017",
+      "title": "多对1 高级房→大师房 2+2",
+      "module": "M1",
+      "source_xmind": "§1 多对1",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "n-to-1"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_018",
+      "title": "多对1 高级房→大师房 3+1",
+      "module": "M1",
+      "source_xmind": "§1 多对1",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "n-to-1"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m1_019",
+      "title": "无被动 中级房+高级房 不应镜像",
+      "module": "M1",
+      "source_xmind": "§1 仅主动房",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "auto",
+      "tags": [
+        "topology",
+        "negative"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "no_mirror",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m2_001",
+      "title": "Enable=0 主房4真人普通局",
+      "module": "M2",
+      "source_xmind": "§2 Enable=0 主4人",
+      "ini_template": "",
+      "ini_override": {
+        "RequestRoom_14171": {
+          "Enable": "0"
+        }
+      },
+      "automation": "auto",
+      "tags": [
+        "enable"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "normal_game",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m2_002",
+      "title": "Enable=0 主2+被2 不开镜像",
+      "module": "M2",
+      "source_xmind": "§2 Enable=0 主2被2",
+      "ini_template": "",
+      "ini_override": {
+        "RequestRoom_14171": {
+          "Enable": "0"
+        }
+      },
+      "automation": "auto",
+      "tags": [
+        "enable"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "no_mirror",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m2_003",
+      "title": "Enable 1→0 匹配中关闭",
+      "module": "M2",
+      "source_xmind": "§2 开→关",
+      "ini_template": "enable_toggle_off",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "enable",
+        "dynamic"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "no_mirror",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m2_004",
+      "title": "RobotType=2 陪玩镜像",
+      "module": "M2",
+      "source_xmind": "§2 RobotType=2",
+      "ini_template": "",
+      "ini_override": {
+        "RequestRoom_14171": {
+          "RobotType": "2"
+        }
+      },
+      "automation": "auto",
+      "tags": [
+        "robot_type"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": "robot",
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m2_005",
+      "title": "TimeOut 内被动进人触发镜像",
+      "module": "M2",
+      "source_xmind": "§2 TimeOut 被动@10s",
+      "ini_template": "",
+      "ini_override": {
+        "RequestRoom_14171": {
+          "TimeOut": "30000"
+        }
+      },
+      "automation": "auto",
+      "tags": [
+        "timeout"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 8.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 11659,
+          "enter_at_sec": 8.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 11659,
+          "enter_at_sec": 8.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 180.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m2_006",
+      "title": "TimeOut 四玩家立即镜像",
+      "module": "M2",
+      "source_xmind": "§2 TimeOut 四玩家",
+      "ini_template": "",
+      "ini_override": {
+        "RequestRoom_14171": {
+          "TimeOut": "30000"
+        }
+      },
+      "automation": "auto",
+      "tags": [
+        "timeout"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 11659,
+          "enter_at_sec": 8.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 11659,
+          "enter_at_sec": 8.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m2_007",
+      "title": "TimeOutLongNeedRobot 3真人陪打",
+      "module": "M2",
+      "source_xmind": "§2 3真人陪打",
+      "ini_template": "",
+      "ini_override": {
+        "RequestRoom_14171": {
+          "TimeOutLongNeedRobot": "60000"
+        }
+      },
+      "automation": "auto",
+      "tags": [
+        "mate_robot"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mate_robot",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m2_008",
+      "title": "TimeOutLongNeedRobot 主房4真人",
+      "module": "M2",
+      "source_xmind": "§2 4真人普通",
+      "ini_template": "",
+      "ini_override": {
+        "RequestRoom_14171": {
+          "TimeOutLongNeedRobot": "60000"
+        }
+      },
+      "automation": "auto",
+      "tags": [
+        "mate_robot"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "normal_game",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_001",
+      "title": "BoutLimit 账号1局 房间11659",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_1",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_002",
+      "title": "BoutLimit 账号1局 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_1",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_003",
+      "title": "BoutLimit 账号1局 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_1",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_004",
+      "title": "BoutLimit 账号1局 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_1",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_005",
+      "title": "BoutLimit 账号1局 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_1",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_006",
+      "title": "BoutLimit 账号1局 房间15001",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_1",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_007",
+      "title": "BoutLimit 账号2局 房间11659",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_2",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_008",
+      "title": "BoutLimit 账号2局 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_2",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_009",
+      "title": "BoutLimit 账号2局 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_2",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_010",
+      "title": "BoutLimit 账号2局 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_2",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_011",
+      "title": "BoutLimit 账号2局 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_2",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_012",
+      "title": "BoutLimit 账号2局 房间15001",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_2",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_013",
+      "title": "BoutLimit 账号10局 房间11659",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_3",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_014",
+      "title": "BoutLimit 账号10局 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_3",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_015",
+      "title": "BoutLimit 账号10局 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_3",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_016",
+      "title": "BoutLimit 账号10局 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_3",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_017",
+      "title": "BoutLimit 账号10局 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_3",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_018",
+      "title": "BoutLimit 账号10局 房间15001",
+      "module": "M3",
+      "source_xmind": "§3 BoutLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "BoutLimit_1": "50"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "bout_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_bout_3",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_019",
+      "title": "DepositLimit 携银1000 房间11659",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_1000",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_020",
+      "title": "DepositLimit 携银1000 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_1000",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_021",
+      "title": "DepositLimit 携银1000 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_1000",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_022",
+      "title": "DepositLimit 携银1000 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_1000",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_023",
+      "title": "DepositLimit 携银1000 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_1000",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_024",
+      "title": "DepositLimit 携银1000 房间15001",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_1000",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_025",
+      "title": "DepositLimit 携银5000 房间11659",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_5000",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_026",
+      "title": "DepositLimit 携银5000 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_5000",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_027",
+      "title": "DepositLimit 携银5000 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_5000",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_028",
+      "title": "DepositLimit 携银5000 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_5000",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_029",
+      "title": "DepositLimit 携银5000 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_5000",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_030",
+      "title": "DepositLimit 携银5000 房间15001",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_5000",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_031",
+      "title": "DepositLimit 携银10000 房间11659",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_10000",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_032",
+      "title": "DepositLimit 携银10000 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_10000",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_033",
+      "title": "DepositLimit 携银10000 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_10000",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_034",
+      "title": "DepositLimit 携银10000 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_10000",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_035",
+      "title": "DepositLimit 携银10000 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_10000",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_036",
+      "title": "DepositLimit 携银10000 房间15001",
+      "module": "M3",
+      "source_xmind": "§3 DepositLimit",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorRoom_11659<15001>": {
+          "DepositLimit_1": "0"
+        }
+      },
+      "automation": "semi",
+      "tags": [
+        "deposit_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_dep_10000",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_037",
+      "title": "WinRateLimit 胜率0% 房间11659",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_0",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_038",
+      "title": "WinRateLimit 胜率0% 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_0",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_039",
+      "title": "WinRateLimit 胜率0% 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_0",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_040",
+      "title": "WinRateLimit 胜率0% 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_0",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_041",
+      "title": "WinRateLimit 胜率0% 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_0",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_042",
+      "title": "WinRateLimit 胜率0% 房间15001",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_0",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_043",
+      "title": "WinRateLimit 胜率5% 房间11659",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_5",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_044",
+      "title": "WinRateLimit 胜率5% 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_5",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_045",
+      "title": "WinRateLimit 胜率5% 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_5",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_046",
+      "title": "WinRateLimit 胜率5% 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_5",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_047",
+      "title": "WinRateLimit 胜率5% 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_5",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_048",
+      "title": "WinRateLimit 胜率5% 房间15001",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_5",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_049",
+      "title": "WinRateLimit 胜率50% 房间11659",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_50",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_050",
+      "title": "WinRateLimit 胜率50% 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_50",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_051",
+      "title": "WinRateLimit 胜率50% 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_50",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_052",
+      "title": "WinRateLimit 胜率50% 房间14171",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_50",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_053",
+      "title": "WinRateLimit 胜率50% 房间14717",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_50",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_054",
+      "title": "WinRateLimit 胜率50% 房间15001",
+      "module": "M3",
+      "source_xmind": "§3 WinRateLimit",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "winrate_limit"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_wr_50",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_055",
+      "title": "Time 窗口 19:59",
+      "module": "M3",
+      "source_xmind": "§3 Time",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "time",
+        "m3_time_in"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_time",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m3_056",
+      "title": "Time 窗口 20:01",
+      "module": "M3",
+      "source_xmind": "§3 Time",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "time",
+        "m3_time_out"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_time",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "no_mirror",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 1,
+        "min_in_game_devices": 1,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    },
+    {
+      "id": "lzsh_m4_001",
+      "title": "优先级 大师房 先于 高级房",
+      "module": "M4",
+      "source_xmind": "§4 优先级",
+      "ini_template": "",
+      "ini_override": {
+        "MirrorPriority": {
+          "15001": "3",
+          "14717": "1"
+        }
+      },
+      "automation": "auto",
+      "tags": [
+        "priority"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 10.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 11659,
+          "enter_at_sec": 10.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "mirror_matched",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": 15001
+      }
+    },
+    {
+      "id": "lzsh_m4_002",
+      "title": "四房同匹 不应镜像",
+      "module": "M4",
+      "source_xmind": "§4 四房间",
+      "ini_template": "",
+      "ini_override": {},
+      "automation": "semi",
+      "tags": [
+        "priority",
+        "negative"
+      ],
+      "actors": [
+        {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14717,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 15001,
+          "enter_at_sec": 0.0,
+          "hall": null
+        },
+        {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0,
+          "hall": null
+        }
+      ],
+      "expect": {
+        "outcome": "no_mirror",
+        "sync_window_sec": 5.0,
+        "min_distinct_rooms": 2,
+        "min_in_game_devices": 4,
+        "max_wait_sec": 120.0,
+        "robot_nick_prefix": null,
+        "priority_room_first": null
+      }
+    }
+  ]
+}

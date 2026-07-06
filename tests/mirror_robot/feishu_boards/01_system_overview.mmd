@@ -1,0 +1,43 @@
+flowchart TB
+  subgraph S1["需求与验收知识源"]
+    wiki["飞书Wiki checklist"]
+    ini["MirrorRobotConfig.ini"]
+    ui["ui_catalog bxmf.yaml"]
+  end
+
+  subgraph S2["MirrorTest 智能体大脑"]
+    s1["1 理解"]
+    s2["2 规划"]
+    s3["3 编排"]
+    s4["4 决策"]
+    s5["5 反思"]
+    s1 --> s2 --> s3 --> s4 --> s5
+  end
+
+  subgraph S3["执行与感知"]
+    perceive["感知 OCR TableSync"]
+    act["执行 Appium RPA"]
+    out["产出 报告验收"]
+  end
+
+  subgraph S4["物理层 4台 MuMu"]
+    dA["Device-A 724"]
+    dB["Device-B 1614"]
+    dC["Device-C 14536"]
+    dD["Device-D 724"]
+  end
+
+  wiki --> s1
+  ini --> s3
+  ui --> perceive
+  s5 --> out
+  s3 --> act
+  s4 --> perceive
+  perceive --> dA
+  perceive --> dB
+  perceive --> dC
+  perceive --> dD
+  act --> dA
+  act --> dB
+  act --> dC
+  act --> dD

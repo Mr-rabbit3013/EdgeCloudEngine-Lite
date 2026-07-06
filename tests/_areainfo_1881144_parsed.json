@@ -1,0 +1,7 @@
+{
+  "file": "1881144",
+  "len": 52,
+  "hex_head": "0a3208001210476574436f6e666967206661696c656418eb0522084d61696e2e",
+  "latin1_fixed_head": "\n2\b\u0000\u0012\u0010GetConfig failed\u0018ë\u0005\"\bMain.cpp*\u000fProcGetAreaInfo",
+  "json_err": "Extra data: line 2 column 2 (char 2)"
+}

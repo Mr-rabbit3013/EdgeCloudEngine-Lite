@@ -1,0 +1,42 @@
+@startuml
+title 画板6 局中出牌双桌Agent协同
+
+[MirrorTest智能体大脑] as brain
+
+package Actor真人桌 {
+[RPA出牌] as h1
+[RPA发短语] as h2
+[RPA发道具] as h3
+}
+
+package Actor映射桌 {
+[OCR机器人跟出] as m1
+[OCR同短语] as m2
+[OCR道具回敬] as m3
+}
+
+package SyncJudge {
+[P-F1跟牌态] as j1
+[P-G1短语一致] as j2
+[P-G2道具命中] as j3
+}
+
+[Reflect PASS或FAIL] as reflect
+
+brain --> h1
+brain --> m1
+h1 --> m1
+h2 --> m2
+h3 --> m3
+h1 --> j1
+m1 --> j1
+h2 --> j2
+m2 --> j2
+h3 --> j3
+m3 --> j3
+j1 --> reflect
+j2 --> reflect
+j3 --> reflect
+reflect --> brain
+
+@enduml

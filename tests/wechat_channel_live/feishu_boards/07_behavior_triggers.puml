@@ -1,0 +1,33 @@
+@startuml
+title 画板7 行为前置 triggers 与 ABC
+
+package triggers门槛 {
+[preconditions_proactive_a] as pa
+[preconditions_reactive_b] as pb
+[participation P roll] as pr
+}
+
+package behavior_a主动 {
+[进房延迟 0-120s] as ad
+[首发言 0-60s] as af
+}
+
+package behavior_b主播 {
+[观察窗 8-15s] as bw
+[自然回复降P 0.5] as bf
+}
+
+package behavior_c自然 {
+[即时P roll] as cr
+[回复延迟 0-3s] as cd
+}
+
+pa --> pr
+pb --> pr
+pr --> ad
+pr --> bw
+pr --> cr
+ad --> af
+bw --> bf
+
+@enduml

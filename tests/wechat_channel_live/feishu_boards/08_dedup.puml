@@ -1,0 +1,25 @@
+@startuml
+title 画板8 话术去重 dedup
+
+[behavior选话术] as pick
+
+package PhraseCooldownBook {
+[同话术同房冷却 120s] as r1
+[跨账号同文拦截 180s] as r2
+}
+
+[pick_first_available] as ok
+[is_blocked 跳过] as block
+[RPA发送] as send
+[confirm mark_used] as used
+
+pick --> r1
+pick --> r2
+r1 --> ok
+r2 --> block
+ok --> send
+send --> used
+used --> r1
+used --> r2
+
+@enduml

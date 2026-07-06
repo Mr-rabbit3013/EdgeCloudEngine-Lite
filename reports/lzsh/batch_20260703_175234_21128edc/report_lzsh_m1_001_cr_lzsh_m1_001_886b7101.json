@@ -1,0 +1,194 @@
+{
+  "ok": false,
+  "dry_run": false,
+  "batch_id": "batch_20260703_175234_21128edc",
+  "case_id": "lzsh_m1_001",
+  "case_run_id": "cr_lzsh_m1_001_886b7101",
+  "rpa_exec_ids": [
+    "rpa_mumu-0_caa46a6d_00",
+    "rpa_mumu-1_1ef24244_01",
+    "rpa_mumu-2_5689c56f_02",
+    "rpa_mumu-3_e1d4cd45_03"
+  ],
+  "judgment_id": "jdgm_cr_lzsh_m1_001_886b7101_eb22b9ff",
+  "plan": {
+    "case_id": "lzsh_m1_001",
+    "case_ids": [
+      "lzsh_m1_001"
+    ],
+    "case_run_id": "cr_lzsh_m1_001_886b7101",
+    "batch_id": "batch_20260703_175234_21128edc",
+    "title": "初级房×1+中级房×3 镜像局",
+    "game_abbr": "lzsh",
+    "game_name": "雷州升级",
+    "ini_template": "",
+    "ini_override": {},
+    "expect": {
+      "outcome": "mirror_matched",
+      "sync_window_sec": 5.0,
+      "min_distinct_rooms": 2,
+      "min_in_game_devices": 4,
+      "max_wait_sec": 120.0,
+      "robot_nick_prefix": null,
+      "priority_room_first": null,
+      "extra": {}
+    },
+    "jobs": [
+      {
+        "device_id": "127.0.0.1:16384",
+        "label": "mumu-0",
+        "actor": {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0
+        }
+      },
+      {
+        "device_id": "127.0.0.1:16416",
+        "label": "mumu-1",
+        "actor": {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0
+        }
+      },
+      {
+        "device_id": "127.0.0.1:16448",
+        "label": "mumu-2",
+        "actor": {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0
+        }
+      },
+      {
+        "device_id": "127.0.0.1:16480",
+        "label": "mumu-3",
+        "actor": {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0
+        }
+      }
+    ],
+    "ini_preview_head": "[RequestRoom_14171]\nEnable=1\nRobotType=2\nTimeOut=30000\nTimeOutLongNeedRobot=60000\n\n[RequestRoom_14717]\nEnable=1\nRobotType=2\nTimeOut=30000\nTimeOutLongNeedRobot=60000\n\n[RequestRoom_15001]\nEnable=1\nRobotType=2\nTimeOut=30000\nTimeOutLongNeedRobot=60000\n\n[MirrorRoom_11659<14171>]\nBoutLimit_1=50",
+    "adb": [
+      {
+        "device_id": "127.0.0.1:16384",
+        "ok": "True",
+        "message": "already connected to 127.0.0.1:16384"
+      },
+      {
+        "device_id": "127.0.0.1:16416",
+        "ok": "True",
+        "message": "already connected to 127.0.0.1:16416"
+      },
+      {
+        "device_id": "127.0.0.1:16448",
+        "ok": "True",
+        "message": "already connected to 127.0.0.1:16448"
+      },
+      {
+        "device_id": "127.0.0.1:16480",
+        "ok": "True",
+        "message": "already connected to 127.0.0.1:16480"
+      }
+    ],
+    "ocr": {
+      "api_url": "http://192.168.102.144:9001/ocr/rapidocr",
+      "serve_host": "192.168.58.39"
+    },
+    "judgment": {
+      "mode": "rules"
+    }
+  },
+  "device_reports": {
+    "mumu-0": {
+      "rpa_exec_id": "rpa_mumu-0_caa46a6d_00",
+      "case_run_id": "cr_lzsh_m1_001_886b7101",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16384",
+      "label": "mumu-0",
+      "room_id": 11659,
+      "ok": false,
+      "error": "Message: Cached elements 'By.xpath: //*[(@resource-id='com.uc108.mobile.gamecenter:id/search_et' or contains(@resource-id, 'com.uc108.mobile.gamecenter:id/search_et'))]' do not exist in DOM anymore; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#staleelementreferenceexception\nStacktrace:\nio.appium.uiautomator2.common.exceptions.StaleElementReferenceException: Cached elements 'By.xpath: //*[(@resource-id='com.uc108.mobile.gamecenter:id/search_et' or contains(@resource-id, 'com.uc108.mobile.gamecenter:id/search_et'))]' do not exist in DOM anymore\n\tat io.appium.uiautomator2.model.ElementsCache.restore(ElementsCache.java:78)\n\tat io.appium.uiautomator2.model.ElementsCache.get(ElementsCache.java:153)\n\tat io.appium.uiautomator2.handler.Clear.safeHandle(Clear.java:42)\n\tat io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleRequest(AppiumServlet.java:259)\n\tat io.appium.uiautomator2.server.AppiumServlet.handleHttpRequest(AppiumServlet.java:253)\n\tat io.appium.uiautomator2.http.ServerHandler.channelRead(ServerHandler.java:77)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:374)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:360)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:352)\n\tat io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:102)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:374)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:360)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:352)\n\tat io.netty.channel.CombinedChannelDuplexHandler$DelegatingChannelHandlerContext.fireChannelRead(CombinedChannelDuplexHandler.java:438)\n\tat io.netty.handler.codec.ByteToMessageDecoder.fireChannelRead(ByteToMessageDecoder.java:328)\n\tat io.netty.handler.codec.ByteToMessageDecoder.channelRead(ByteToMessageDecoder.java:302)\n\tat io.netty.channel.CombinedChannelDuplexHandler.channelRead(CombinedChannelDuplexHandler.java:253)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:374)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:360)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:352)\n\tat io.netty.handler.timeout.IdleStateHandler.channelRead(IdleStateHandler.java:287)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:374)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:360)\n\tat io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:352)\n\tat io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1422)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:374)\n\tat io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:360)\n\tat io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:931)\n\tat io.netty.channel.nio.AbstractNioByteChannel$NioByteUnsafe.read(AbstractNioByteChannel.java:163)\n\tat io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:700)\n\tat io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:635)\n\tat io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:552)\n\tat io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:514)\n\tat io.netty.util.concurrent.SingleThreadEventExecutor$6.run(SingleThreadEventExecutor.java:1044)\n\tat io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)\n\tat io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)\n\tat java.lang.Thread.run(Thread.java:920)\n",
+      "steps": [],
+      "polls": []
+    },
+    "mumu-2": {
+      "rpa_exec_id": "rpa_mumu-2_5689c56f_02",
+      "case_run_id": "cr_lzsh_m1_001_886b7101",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16448",
+      "label": "mumu-2",
+      "room_id": 14171,
+      "ok": false,
+      "error": "[mumu-2] OCR 点击失败: 'None' (OCR 未找到目标文字 'None'；可见: 同城游, Debug, TowncheerGames, 本地人京就要一起玩, 抵制不良游戏拒绝盗版游戏注意自我保护谨防受骗上当适度游戏益脑沉迷游戏伤身合理安排时间享受健康生活, 著作权人：浙江畅唐网络股份有限公司1出版服务单位：北京科海电子出版社1新广出审[2017]2842号1ISBN978-7-7979-6253-7, 文网游备字〔2016】M-CBG8136号)",
+      "steps": [],
+      "polls": []
+    },
+    "mumu-3": {
+      "rpa_exec_id": "rpa_mumu-3_e1d4cd45_03",
+      "case_run_id": "cr_lzsh_m1_001_886b7101",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16480",
+      "label": "mumu-3",
+      "room_id": 14171,
+      "ok": false,
+      "error": "未能点击第一条搜索结果（期望：雷州升级-雷州升级-android）",
+      "steps": [],
+      "polls": []
+    },
+    "mumu-1": {
+      "rpa_exec_id": "rpa_mumu-1_1ef24244_01",
+      "case_run_id": "cr_lzsh_m1_001_886b7101",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16416",
+      "label": "mumu-1",
+      "room_id": 14171,
+      "ok": false,
+      "error": "[mumu-1] OCR 点击失败: 'None' (OCR 未找到目标文字 'None'；可见: 5:56, 浙江同城游, Q斗地主, 推荐, 新游抢鲜经典棋牌同城棋牌, h5测试, 本地热门, 切换地区>)",
+      "steps": [],
+      "polls": []
+    }
+  },
+  "judgment": {
+    "judgment_id": "jdgm_cr_lzsh_m1_001_886b7101_eb22b9ff",
+    "case_run_id": "cr_lzsh_m1_001_886b7101",
+    "case_ids": [
+      "lzsh_m1_001"
+    ],
+    "mode": "rules",
+    "ok": false,
+    "outcome_expected": "mirror_matched",
+    "outcome_actual": "still_matching",
+    "message": "expected=mirror_matched actual=still_matching in_game=0 rooms=[]",
+    "engine": "rules",
+    "llm_raw": null,
+    "details": {
+      "table_sync": {
+        "first_in_game_sec": {},
+        "sync_delta_sec": 0.0,
+        "distinct_rooms": []
+      },
+      "timeline": []
+    }
+  },
+  "execution_manifest": "D:\\EdgeCloudEngine-Lite\\reports\\lzsh\\batch_20260703_175234_21128edc\\execution_manifest.json",
+  "relationship": {
+    "case_to_run": "1:1",
+    "run_to_rpa": "1:4"
+  }
+}

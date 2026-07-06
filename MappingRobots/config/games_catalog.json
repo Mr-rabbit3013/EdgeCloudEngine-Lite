@@ -1,0 +1,13 @@
+{
+  "games": [
+    {
+      "game_id": 0,
+      "abbr": "lzsh",
+      "display_name": "雷州升级",
+      "主缩写": "是",
+      "search_keyword": "雷州升级",
+      "game_match_text": "雷州升级-雷州升级-android",
+      "notes": "XMind 示例配置路径 game/lzsh；请按实际客户端校准 OCR 坐标"
+    }
+  ]
+}

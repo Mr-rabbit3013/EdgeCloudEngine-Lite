@@ -1,0 +1,233 @@
+{
+  "3952": {
+    "name": "打一局",
+    "type": 0,
+    "tag": {
+      "msg": "新房间",
+      "support": 0
+    },
+    "room": {
+      "11659": {
+        "areaid": 3952,
+        "name": "雷祖祠1",
+        "type": 3,
+        "base": 1,
+        "prompt": -1,
+        "fee": 0,
+        "bgid": 0,
+        "enlargescale": 3,
+        "ltag": {
+          "msg": "",
+          "support": ""
+        },
+        "rtag": {
+          "msg": "",
+          "support": ""
+        },
+        "pay": {
+          "tcy": {
+            "normprice": 6
+          },
+          "merge": {
+            "normprice": ""
+          },
+          "ios": {
+            "normprice": 6
+          }
+        },
+        "roomlimit": {
+          "minlimit": 30000,
+          "maxlimit": 150000
+        }
+      },
+      "13669": {
+        "areaid": 3952,
+        "name": "西湖公园",
+        "type": 5,
+        "base": 1,
+        "prompt": -1,
+        "fee": 0,
+        "bgid": 0,
+        "enlargescale": 3,
+        "ltag": {
+          "msg": "",
+          "support": ""
+        },
+        "rtag": {
+          "msg": "",
+          "support": ""
+        },
+        "pay": {
+          "tcy": {
+            "normprice": 6
+          },
+          "merge": {
+            "normprice": ""
+          },
+          "ios": {
+            "normprice": 6
+          }
+        },
+        "roomlimit": {
+          "minlimit": 100000,
+          "maxlimit": 300000
+        }
+      },
+      "14171": {
+        "areaid": 3952,
+        "name": "三元塔",
+        "type": 7,
+        "base": 1,
+        "prompt": -1,
+        "fee": 0,
+        "bgid": 0,
+        "enlargescale": 3,
+        "ltag": {
+          "msg": "",
+          "support": ""
+        },
+        "rtag": {
+          "msg": "",
+          "support": ""
+        },
+        "pay": {
+          "tcy": {
+            "normprice": 6
+          },
+          "merge": {
+            "normprice": ""
+          },
+          "ios": {
+            "normprice": 6
+          }
+        },
+        "roomlimit": {
+          "minlimit": 300000,
+          "maxlimit": 2000000000
+        }
+      }
+    }
+  },
+  "1558": {
+    "name": "打三局",
+    "type": 1,
+    "tag": {
+      "msg": "新房间",
+      "support": 0
+    },
+    "room": {
+      "5043": {
+        "areaid": 1558,
+        "name": "古骑楼",
+        "type": 4,
+        "base": 1,
+        "prompt": -1,
+        "fee": 0,
+        "bgid": 0,
+        "enlargescale": 3,
+        "ltag": {
+          "msg": "",
+          "support": ""
+        },
+        "rtag": {
+          "msg": "",
+          "support": ""
+        },
+        "pay": {
+          "tcy": {
+            "normprice": 6
+          },
+          "merge": {
+            "normprice": ""
+          },
+          "ios": {
+            "normprice": 6
+          }
+        },
+        "roomlimit": {
+          "minlimit": 30000,
+          "maxlimit": 150000
+        }
+      },
+      "5042": {
+        "areaid": 1558,
+        "name": "鼓城",
+        "type": 8,
+        "base": 1,
+        "prompt": -1,
+        "fee": 0,
+        "bgid": 0,
+        "enlargescale": 3,
+        "ltag": {
+          "msg": "",
+          "support": ""
+        },
+        "rtag": {
+          "msg": "",
+          "support": ""
+        },
+        "pay": {
+          "tcy": {
+            "normprice": 6
+          },
+          "merge": {
+            "normprice": ""
+          },
+          "ios": {
+            "normprice": 6
+          }
+        },
+        "roomlimit": {
+          "minlimit": 100000,
+          "maxlimit": 2000000000
+        }
+      }
+    }
+  },
+  "5956": {
+    "name": "好有同玩",
+    "type": 3,
+    "tag": {
+      "msg": "新房间",
+      "support": 0
+    },
+    "room": {
+      "13881": {
+        "areaid": 5956,
+        "name": "好友房",
+        "type": 20,
+        "base": 0,
+        "prompt": -1,
+        "fee": 0,
+        "bgid": 0,
+        "enlargescale": 0,
+        "ltag": {
+          "msg": "",
+          "support": ""
+        },
+        "rtag": {
+          "msg": "",
+          "support": ""
+        },
+        "pay": {
+          "tcy": {
+            "normprice": 0,
+            "tryprice": 0
+          },
+          "merge": {
+            "normprice": 0,
+            "tryprice": 0
+          },
+          "ios": {
+            "normprice": 0,
+            "tryprice": 0
+          }
+        },
+        "roomlimit": {
+          "minlimit": -2000000000,
+          "maxlimit": 2000000000
+        }
+      }
+    }
+  }
+}

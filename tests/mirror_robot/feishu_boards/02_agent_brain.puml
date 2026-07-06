@@ -1,0 +1,38 @@
+@startuml
+title 画板2 MirrorTest智能体大脑五层认知
+
+package 长期记忆知识库 {
+[Wiki开局checklist A-E] as m1
+[Wiki局中checklist F-L] as m2
+[验收标准 K项 P项] as m3
+[bxmf拓扑与UI规则] as m4
+}
+
+package 工作记忆单次用例 {
+[当前模块 开局或局中] as w1
+[当前验收项 K-A1或P-F1] as w2
+[4台状态 时间线 动作栈] as w3
+}
+
+package 认知五层 {
+[L1感知 Perceive] as l1
+[L2推理 Reason] as l2
+[L3规划 Plan] as l3
+[L4行动 Act] as l4
+[L5反思 Reflect] as l5
+}
+
+m1 --> w1
+m2 --> w1
+m3 --> w2
+m4 --> w3
+w1 --> l1
+w2 --> l2
+w3 --> l3
+l1 --> l4
+l2 --> l4
+l3 --> l4
+l4 --> l5
+l5 --> l1
+
+@enduml

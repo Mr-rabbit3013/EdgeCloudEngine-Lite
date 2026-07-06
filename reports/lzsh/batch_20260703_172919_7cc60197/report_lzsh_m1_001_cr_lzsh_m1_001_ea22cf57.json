@@ -1,0 +1,194 @@
+{
+  "ok": false,
+  "dry_run": false,
+  "batch_id": "batch_20260703_172919_7cc60197",
+  "case_id": "lzsh_m1_001",
+  "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+  "rpa_exec_ids": [
+    "rpa_mumu-0_7d1beb76_00",
+    "rpa_mumu-1_ced1a935_01",
+    "rpa_mumu-2_230c83cd_02",
+    "rpa_mumu-3_2677151d_03"
+  ],
+  "judgment_id": "jdgm_cr_lzsh_m1_001_ea22cf57_ecda4007",
+  "plan": {
+    "case_id": "lzsh_m1_001",
+    "case_ids": [
+      "lzsh_m1_001"
+    ],
+    "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+    "batch_id": "batch_20260703_172919_7cc60197",
+    "title": "初级房×1+中级房×3 镜像局",
+    "game_abbr": "lzsh",
+    "game_name": "雷州升级",
+    "ini_template": "",
+    "ini_override": {},
+    "expect": {
+      "outcome": "mirror_matched",
+      "sync_window_sec": 5.0,
+      "min_distinct_rooms": 2,
+      "min_in_game_devices": 4,
+      "max_wait_sec": 120.0,
+      "robot_nick_prefix": null,
+      "priority_room_first": null,
+      "extra": {}
+    },
+    "jobs": [
+      {
+        "device_id": "127.0.0.1:16384",
+        "label": "mumu-0",
+        "actor": {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0
+        }
+      },
+      {
+        "device_id": "127.0.0.1:16416",
+        "label": "mumu-1",
+        "actor": {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0
+        }
+      },
+      {
+        "device_id": "127.0.0.1:16448",
+        "label": "mumu-2",
+        "actor": {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0
+        }
+      },
+      {
+        "device_id": "127.0.0.1:16480",
+        "label": "mumu-3",
+        "actor": {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0
+        }
+      }
+    ],
+    "ini_preview_head": "[RequestRoom_14171]\nEnable=1\nRobotType=2\nTimeOut=30000\nTimeOutLongNeedRobot=60000\n\n[RequestRoom_14717]\nEnable=1\nRobotType=2\nTimeOut=30000\nTimeOutLongNeedRobot=60000\n\n[RequestRoom_15001]\nEnable=1\nRobotType=2\nTimeOut=30000\nTimeOutLongNeedRobot=60000\n\n[MirrorRoom_11659<14171>]\nBoutLimit_1=50",
+    "adb": [
+      {
+        "device_id": "127.0.0.1:16384",
+        "ok": "True",
+        "message": "already connected to 127.0.0.1:16384"
+      },
+      {
+        "device_id": "127.0.0.1:16416",
+        "ok": "True",
+        "message": "already connected to 127.0.0.1:16416"
+      },
+      {
+        "device_id": "127.0.0.1:16448",
+        "ok": "True",
+        "message": "already connected to 127.0.0.1:16448"
+      },
+      {
+        "device_id": "127.0.0.1:16480",
+        "ok": "True",
+        "message": "already connected to 127.0.0.1:16480"
+      }
+    ],
+    "ocr": {
+      "api_url": "http://192.168.102.144:9001/ocr/rapidocr",
+      "serve_host": "192.168.58.39"
+    },
+    "judgment": {
+      "mode": "rules"
+    }
+  },
+  "device_reports": {
+    "mumu-3": {
+      "rpa_exec_id": "rpa_mumu-3_2677151d_03",
+      "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16480",
+      "label": "mumu-3",
+      "room_id": 14171,
+      "ok": false,
+      "error": "未找到「开始玩」按钮",
+      "steps": [],
+      "polls": []
+    },
+    "mumu-0": {
+      "rpa_exec_id": "rpa_mumu-0_7d1beb76_00",
+      "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16384",
+      "label": "mumu-0",
+      "room_id": 11659,
+      "ok": false,
+      "error": "Appium driver 尚未初始化",
+      "steps": [],
+      "polls": []
+    },
+    "mumu-2": {
+      "rpa_exec_id": "rpa_mumu-2_230c83cd_02",
+      "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16448",
+      "label": "mumu-2",
+      "room_id": 14171,
+      "ok": false,
+      "error": "未找到「开始玩」按钮",
+      "steps": [],
+      "polls": []
+    },
+    "mumu-1": {
+      "rpa_exec_id": "rpa_mumu-1_ced1a935_01",
+      "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16416",
+      "label": "mumu-1",
+      "room_id": 14171,
+      "ok": false,
+      "error": "未找到「开始玩」按钮",
+      "steps": [],
+      "polls": []
+    }
+  },
+  "judgment": {
+    "judgment_id": "jdgm_cr_lzsh_m1_001_ea22cf57_ecda4007",
+    "case_run_id": "cr_lzsh_m1_001_ea22cf57",
+    "case_ids": [
+      "lzsh_m1_001"
+    ],
+    "mode": "rules",
+    "ok": false,
+    "outcome_expected": "mirror_matched",
+    "outcome_actual": "still_matching",
+    "message": "expected=mirror_matched actual=still_matching in_game=0 rooms=[]",
+    "engine": "rules",
+    "llm_raw": null,
+    "details": {
+      "table_sync": {
+        "first_in_game_sec": {},
+        "sync_delta_sec": 0.0,
+        "distinct_rooms": []
+      },
+      "timeline": []
+    }
+  },
+  "execution_manifest": "D:\\EdgeCloudEngine-Lite\\reports\\lzsh\\batch_20260703_172919_7cc60197\\execution_manifest.json",
+  "relationship": {
+    "case_to_run": "1:1",
+    "run_to_rpa": "1:4"
+  }
+}

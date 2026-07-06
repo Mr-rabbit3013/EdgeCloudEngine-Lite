@@ -1,0 +1,47 @@
+@startuml
+title 画板3 开局模块与局中出牌模块
+
+package 飞书Wiki {
+[版本需求checklist] as c1
+[版本验收标准] as c2
+}
+
+package 开局模块 {
+[checklist A B C D E] as a1
+[验收 K-A K-B K-D K-E] as a2
+}
+
+package 局中出牌模块 {
+[checklist F G H I J K L] as b1
+[验收 P-F P-G P-H P-I P-J] as b2
+}
+
+[MirrorTest智能体大脑] as brain
+
+package Skill开局 {
+[GameStartOrchestrator] as sk1
+[映射凑桌 Enable TimeOut] as sk1a
+[优先级 TableSync] as sk1b
+}
+
+package Skill局中 {
+[InGameSyncVerifier] as sk2
+[出牌聊天道具比对] as sk2a
+[结算 断镜像 掉线] as sk2b
+}
+
+[统一验收报告] as report
+
+c1 --> a1
+c2 --> a2
+c1 --> b1
+c2 --> b2
+a1 --> brain
+b1 --> brain
+brain --> sk1
+brain --> sk2
+sk1 --> sk2
+sk1 --> report
+sk2 --> report
+
+@enduml
