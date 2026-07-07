@@ -4,7 +4,15 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from MappingRobots.core.areainfo_client import fetch_areainfo, fix_mojibake_text, AreainfoSettings
-from MappingRobots.core.models import GameProfile, OcrClickTarget
+from MappingRobots.core.models import CaseActor, GameProfile, OcrClickTarget
+
+# room.name 含以下关键字时：先点大厅(hall)再点房间；否则只点房间
+TIER_HALL_ROOM_MARKERS = ("初级场", "中级场", "高级场", "大师场")
+
+
+def room_name_requires_hall(room_name: str) -> bool:
+    name = fix_mojibake_text(str(room_name or "").strip())
+    return any(marker in name for marker in TIER_HALL_ROOM_MARKERS)
 
 
 @dataclass
@@ -140,33 +148,101 @@ def apply_area_catalog_to_game(game: GameProfile, catalog: AreaCatalog) -> GameP
     return game
 
 
+def export_nav_config_from_areainfo(catalog: "AreaCatalog") -> Dict[str, Any]:
+    """将 areainfo 转为 games/*.json 可用的 nav 配置（供 --sync-nav 写入，执行期不自动拉取）。"""
+    halls: Dict[str, Any] = {}
+    for hall_id, hall_name in catalog.halls.items():
+        halls[hall_id] = {"text": hall_name, "skip": True, "notes": "默认跳过；需点击时设 skip:false"}
+
+    rooms: Dict[str, Any] = {}
+    tier_to_room_id: Dict[str, int] = {}
+    room_id_to_tier: Dict[int, str] = {}
+    for room_id, nav in catalog.rooms.items():
+        rooms[str(room_id)] = {
+            "text": nav.room_name,
+            "hall_key": nav.hall_id,
+        }
+        tier_to_room_id[nav.room_name] = room_id
+        room_id_to_tier[room_id] = nav.room_name
+
+    return {
+        "nav": {
+            "hall": {"skip": True},
+            "halls": halls,
+            "rooms": rooms,
+        },
+        "tier_to_room_id": tier_to_room_id,
+        "room_id_to_tier": {str(k): v for k, v in room_id_to_tier.items()},
+    }
+
+
 def resolve_hall_and_room_targets(
     *,
     game: GameProfile,
     catalog: Optional[AreaCatalog],
-    actor_room_id: int,
-    actor_hall: Optional[str] = None,
-) -> tuple[Optional[OcrClickTarget], OcrClickTarget]:
-    """按 areainfo 顺序：先 hall 再 room。"""
-    hall_target: Optional[OcrClickTarget] = None
-    actor_hall_token = (actor_hall or "").strip()
-    if actor_hall_token and actor_hall_token.lower() not in ("none", "null"):
-        hall_target = OcrClickTarget(text=actor_hall_token)
+    actor: CaseActor,
+) -> tuple[Optional[OcrClickTarget], OcrClickTarget, Dict[str, Any]]:
+    """根据 areainfo 动态决定：含场次关键字则 hall→room，否则仅 room。"""
+    room_id = int(actor.room_id)
+    meta: Dict[str, Any] = {"room_id": room_id, "hall_click": False, "source": "areainfo"}
+
+    actor_room_text = (actor.room_text or "").strip()
+    if actor_room_text and actor_room_text.lower() not in ("none", "null"):
+        room_target = OcrClickTarget(text=actor_room_text)
+        meta["source"] = "actor.room_text"
     elif catalog is not None:
-        hall_target = catalog.hall_target_for_room(actor_room_id)
-    elif game.hall is not None and game.hall.text:
-        hall_target = game.hall
+        room_target = catalog.room_target_for_room(room_id)
+        if room_target is None:
+            raise ValueError(f"areainfo 中未找到 room_id={room_id}")
+        meta["room_name"] = room_target.text
+    else:
+        room_target = game.resolve_room_target(room_id)
+        if room_target is None:
+            tier = game.room_id_to_tier.get(room_id, str(room_id))
+            room_target = OcrClickTarget(text=tier)
+        meta["source"] = "game_config"
 
-    room_target: Optional[OcrClickTarget] = None
-    if catalog is not None:
-        room_target = catalog.room_target_for_room(actor_room_id)
-    if room_target is None:
-        room_target = game.resolve_room_target(actor_room_id)
-    if room_target is None:
-        tier = game.room_id_to_tier.get(actor_room_id, str(actor_room_id))
-        room_target = OcrClickTarget(text=tier)
+    actor_hall = (actor.hall or "").strip()
+    if actor_hall and actor_hall.lower() not in ("none", "null"):
+        hall_target: Optional[OcrClickTarget] = OcrClickTarget(text=actor_hall)
+        meta["hall_click"] = True
+        meta["hall_reason"] = "actor.hall"
+        meta["hall_name"] = actor_hall
+        return hall_target, room_target, meta
 
-    return hall_target, room_target
+    if room_name_requires_hall(room_target.text):
+        meta["hall_click"] = True
+        meta["hall_reason"] = "tier_marker_in_room_name"
+        if catalog is not None:
+            hall_target = catalog.hall_target_for_room(room_id)
+            if hall_target is not None:
+                meta["hall_name"] = hall_target.text
+                return hall_target, room_target, meta
+        if game.hall is not None and game.hall.text:
+            meta["hall_name"] = game.hall.text
+            return game.hall, room_target, meta
+        raise ValueError(
+            f"房间 {room_target.text!r} 含场次关键字需点大厅，但 areainfo/配置中无 hall"
+        )
+
+    meta["hall_reason"] = "tier_marker_absent_skip_hall"
+    return None, room_target, meta
+
+
+def preview_nav_for_case(
+    catalog: AreaCatalog,
+    case: Any,
+    *,
+    game: Optional[GameProfile] = None,
+) -> List[Dict[str, Any]]:
+    game = game or GameProfile(
+        game_id=0, abbr="", display_name="", search_keyword="", game_match_text=""
+    )
+    rows: List[Dict[str, Any]] = []
+    for actor in case.actors:
+        _, _, meta = resolve_hall_and_room_targets(game=game, catalog=catalog, actor=actor)
+        rows.append({"device": actor.device, "account": actor.account, **meta})
+    return rows
 
 
 def list_primary_abbr_appcodes(

@@ -58,6 +58,9 @@
     "config_share_base": "\\\\192.168.105.41\\game",
     "games_catalog_excel": "C:\\Users\\ctwl\\Downloads\\游戏管理库列表.xlsx"
   },
+  "nav": {
+    "notes": "可选运行时覆盖 games/{abbr}.json 中的 nav；留空则完全走游戏配置"
+  },
   "ocr": {
     "api_url": "http://192.168.102.144:9001/ocr/rapidocr",
     "serve_host": "",

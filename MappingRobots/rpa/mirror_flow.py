@@ -140,15 +140,15 @@ def run_mirror_device_flow(
     catalog: Optional[AreaCatalog] = None
     if isinstance(area_catalog, AreaCatalog):
         catalog = area_catalog
-    elif isinstance(area_catalog, dict) and area_catalog:
+    elif isinstance(area_catalog, dict) and area_catalog.get("rooms"):
         catalog = AreaCatalog.from_dict(area_catalog)
 
-    hall_target, room_target = resolve_hall_and_room_targets(
+    hall_target, room_target, nav_meta = resolve_hall_and_room_targets(
         game=game,
         catalog=catalog,
-        actor_room_id=actor.room_id,
-        actor_hall=actor.hall,
+        actor=actor,
     )
+    report["nav"] = nav_meta
 
     if hall_target is not None and hall_target.text:
         click_target(

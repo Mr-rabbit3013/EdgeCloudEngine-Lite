@@ -1,0 +1,54 @@
+{
+  "appcode": "lzsh",
+  "base_url": "http://192.168.1.125:65503",
+  "halls": [
+    {
+      "area_id": "3952",
+      "hall_name": "打一局",
+      "rooms": [
+        {
+          "room_id": 11659,
+          "room_name": "雷祖祠1",
+          "area_type": 0
+        },
+        {
+          "room_id": 13669,
+          "room_name": "西湖公园",
+          "area_type": 0
+        },
+        {
+          "room_id": 14171,
+          "room_name": "三元塔",
+          "area_type": 0
+        }
+      ]
+    },
+    {
+      "area_id": "1558",
+      "hall_name": "打三局",
+      "rooms": [
+        {
+          "room_id": 5042,
+          "room_name": "鼓城",
+          "area_type": 1
+        },
+        {
+          "room_id": 5043,
+          "room_name": "古骑楼",
+          "area_type": 1
+        }
+      ]
+    },
+    {
+      "area_id": "5956",
+      "hall_name": "好有同玩",
+      "rooms": [
+        {
+          "room_id": 13881,
+          "room_name": "好友房",
+          "area_type": 3
+        }
+      ]
+    }
+  ]
+}

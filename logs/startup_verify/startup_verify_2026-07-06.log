@@ -1,0 +1,66 @@
+2026-07-06 14:24:21 INFO | MappingRobots.core.areainfo_client | [areainfo] appcode=lzsh areas=3
+2026-07-06 14:24:21 INFO | MappingRobots.runner | [areainfo] game=lzsh appcode=lzsh halls=3 rooms=6
+2026-07-06 14:24:24 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16384 -> connected to 127.0.0.1:16384
+2026-07-06 14:24:24 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> connected to 127.0.0.1:16416
+2026-07-06 14:24:24 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16448 -> connected to 127.0.0.1:16448
+2026-07-06 14:24:24 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> connected to 127.0.0.1:16480
+2026-07-06 14:24:24 INFO | startup_verify.rpa.concurrency | [RPA] 单 Appium Server 模式，共用 127.0.0.1:4723（systemPort 仍按设备区分）
+2026-07-06 14:24:25 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_07_06_runtime.log (状态: 加密)
+2026-07-06 14:24:27 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:24:27 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-07-06 14:24:27 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:24:27 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-07-06 14:24:30 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-07-06 14:24:31 INFO | engineLog | [Appium] 停止 driver
+2026-07-06 14:24:32 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:24:32 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-07-06 14:24:32 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:24:32 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-07-06 14:24:34 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-07-06 14:24:35 INFO | engineLog | [Appium] 停止 driver
+2026-07-06 14:24:35 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:24:35 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-07-06 14:24:35 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:24:35 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-07-06 14:24:38 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-07-06 14:24:39 INFO | engineLog | [Appium] 停止 driver
+2026-07-06 14:24:39 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:24:39 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-07-06 14:24:39 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:24:39 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-07-06 14:24:42 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-07-06 14:24:43 INFO | engineLog | [Appium] 停止 driver
+2026-07-06 14:24:43 INFO | MappingRobots.runner | [RPA] 多设备并行 execute，ProcessPool worker=4
+2026-07-06 14:56:46 INFO | MappingRobots.core.areainfo_client | [areainfo] appcode=lzsh areas=3
+2026-07-06 14:56:46 INFO | MappingRobots.runner | [areainfo] game=lzsh appcode=lzsh halls=3 rooms=6
+2026-07-06 14:56:46 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16384 -> already connected to 127.0.0.1:16384
+2026-07-06 14:56:46 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16416 -> already connected to 127.0.0.1:16416
+2026-07-06 14:56:46 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16448 -> already connected to 127.0.0.1:16448
+2026-07-06 14:56:46 INFO | startup_verify.server.orchestrator | [server] adb connect 127.0.0.1:16480 -> already connected to 127.0.0.1:16480
+2026-07-06 14:56:46 INFO | startup_verify.rpa.concurrency | [RPA] 单 Appium Server 模式，共用 127.0.0.1:4723（systemPort 仍按设备区分）
+2026-07-06 14:56:47 INFO | engineLog | will record log in path : C:\Users\ctwl\AppData\Local\Temp\auto_bee_ai\cloud_engine_2026_07_06_runtime.log (状态: 加密)
+2026-07-06 14:56:48 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:56:48 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-07-06 14:56:48 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:56:48 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-07-06 14:56:56 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-07-06 14:56:57 INFO | engineLog | [Appium] 停止 driver
+2026-07-06 14:56:58 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:56:58 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-07-06 14:56:58 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:56:58 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-07-06 14:57:00 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-07-06 14:57:01 INFO | engineLog | [Appium] 停止 driver
+2026-07-06 14:57:01 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:57:01 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-07-06 14:57:01 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:57:01 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-07-06 14:57:05 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-07-06 14:57:06 INFO | engineLog | [Appium] 停止 driver
+2026-07-06 14:57:06 INFO | engineLog | [Appium] 已从项目配置加载 Android SDK: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:57:06 INFO | engineLog | 检测到 Appium Server 已在 http://127.0.0.1:4723/status 监听。
+2026-07-06 14:57:06 INFO | engineLog | [Appium] 初始化前已加载 Android SDK 配置: D:/software/android_sdk/android-sdk-windows
+2026-07-06 14:57:06 INFO | engineLog | [Appium] 初始化 driver, remote_url=http://127.0.0.1:4723/
+2026-07-06 14:57:09 WARNING | engineLog | [Appium] remote_url=http://127.0.0.1:4723/ 创建会话失败，已自动切换到: http://127.0.0.1:4723
+2026-07-06 14:57:10 INFO | engineLog | [Appium] 停止 driver
+2026-07-06 14:57:11 INFO | MappingRobots.runner | [RPA] 多设备并行 execute，ProcessPool worker=4

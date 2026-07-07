@@ -12,10 +12,13 @@ class OcrClickTarget:
     click_point: Optional[Tuple[int, int]] = None
     click_ratio: Optional[Tuple[float, float]] = None
     ocr_region: Optional[Tuple[int, int, int, int]] = None
+    hall_key: str = ""
 
     @classmethod
     def from_dict(cls, raw: Any) -> Optional["OcrClickTarget"]:
         if not isinstance(raw, dict):
+            return None
+        if raw.get("skip"):
             return None
         text = str(raw.get("text", "")).strip()
         point = raw.get("click_point")
@@ -32,7 +35,8 @@ class OcrClickTarget:
             reg = (int(region[0]), int(region[1]), int(region[2]), int(region[3]))
         if not text and not cp and not cr:
             return None
-        return cls(text=text, click_point=cp, click_ratio=cr, ocr_region=reg)
+        hall_key = str(raw.get("hall_key", raw.get("hall", ""))).strip()
+        return cls(text=text, click_point=cp, click_ratio=cr, ocr_region=reg, hall_key=hall_key)
 
 
 @dataclass
@@ -46,6 +50,7 @@ class GameProfile:
     start_play_button_texts: List[str] = field(default_factory=list)
     start_play_button: Optional[OcrClickTarget] = None
     hall: Optional[OcrClickTarget] = None
+    halls: Dict[str, OcrClickTarget] = field(default_factory=dict)
     room_targets: Dict[str, OcrClickTarget] = field(default_factory=dict)
     tier_to_room_id: Dict[str, int] = field(default_factory=dict)
     room_id_to_tier: Dict[int, str] = field(default_factory=dict)
@@ -71,6 +76,7 @@ class CaseActor:
     room_id: int
     enter_at_sec: float = 0.0
     hall: Optional[str] = None
+    room_text: Optional[str] = None
 
     @classmethod
     def from_dict(cls, raw: dict) -> "CaseActor":
@@ -80,12 +86,19 @@ class CaseActor:
             token = str(hall_raw).strip()
             if token and token.lower() not in ("none", "null"):
                 hall = token
+        room_text_raw = raw.get("room_text", raw.get("room_ocr"))
+        room_text: Optional[str] = None
+        if room_text_raw is not None:
+            token = str(room_text_raw).strip()
+            if token and token.lower() not in ("none", "null"):
+                room_text = token
         return cls(
             device=str(raw.get("device", "")),
             account=str(raw.get("account", "")),
             room_id=int(raw.get("room", raw.get("room_id", 0))),
             enter_at_sec=float(raw.get("enter_at_sec", 0.0)),
             hall=hall,
+            room_text=room_text,
         )
 
 

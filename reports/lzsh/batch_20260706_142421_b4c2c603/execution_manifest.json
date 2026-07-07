@@ -1,0 +1,171 @@
+{
+  "batch": {
+    "batch_id": "batch_20260706_142421_b4c2c603",
+    "game_abbr": "lzsh",
+    "case_run_ids": [
+      "cr_lzsh_m1_001_5ffa8fcc"
+    ],
+    "relationship_note": "1 batch : N case_runs"
+  },
+  "case_runs": [
+    {
+      "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "batch_id": "batch_20260706_142421_b4c2c603",
+      "title": "初级房×1+中级房×3 镜像局",
+      "rpa_exec_ids": [
+        "rpa_mumu-0_a620adf9_00",
+        "rpa_mumu-1_4e30bc5b_01",
+        "rpa_mumu-2_4e180a3c_02",
+        "rpa_mumu-3_4319df94_03"
+      ],
+      "judgment_ids": [
+        "jdgm_cr_lzsh_m1_001_5ffa8fcc_f4ba5410"
+      ],
+      "relationship": "1:N",
+      "status": "failed"
+    }
+  ],
+  "rpa_executions": [
+    {
+      "rpa_exec_id": "rpa_mumu-0_a620adf9_00",
+      "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-0",
+      "device_id": "127.0.0.1:16384",
+      "account": "acc_a",
+      "room_id": 11659,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-0_a620adf9_00",
+        "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16384",
+        "label": "mumu-0",
+        "room_id": 11659,
+        "ok": false,
+        "error": "[127.0.0.1:16384] OCR 点击失败: '快速开始' (OCR 未找到目标文字 '快速开始'；可见: 成就, 任务, 卡包, 更多, 在线领奖, 特权月卡, 好运来, 鸿运翻牌)",
+        "steps": [],
+        "polls": []
+      }
+    },
+    {
+      "rpa_exec_id": "rpa_mumu-1_4e30bc5b_01",
+      "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-1",
+      "device_id": "127.0.0.1:16416",
+      "account": "acc_b",
+      "room_id": 14171,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-1_4e30bc5b_01",
+        "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16416",
+        "label": "mumu-1",
+        "room_id": 14171,
+        "ok": false,
+        "error": "[mumu-1] OCR 点击失败: '打一局' (OCR 未找到目标文字 '打一局'；可见: 同城游, Debug, TowncheerGames, 本地人京就要一起玩, 抵制不良游戏拒绝盗版游戏注意自我保护谨防受骗上当适度游戏益脑沉迷游戏伤身合理安排时间享受健康生活, 著作权人：浙江畅唐网络股份有限公司1出版服务单位：北京科海电子出版社1新广出审[2017]2842号1ISBN978-7-7979-6253-7, 文网游备字〔2016】M-CBG8136号)",
+        "steps": [],
+        "polls": []
+      }
+    },
+    {
+      "rpa_exec_id": "rpa_mumu-2_4e180a3c_02",
+      "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-2",
+      "device_id": "127.0.0.1:16448",
+      "account": "acc_c",
+      "room_id": 14171,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-2_4e180a3c_02",
+        "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16448",
+        "label": "mumu-2",
+        "room_id": 14171,
+        "ok": false,
+        "error": "[mumu-2] 当前不在同城游内，Activity=.accountmodule.ui.LoginActivity",
+        "steps": [],
+        "polls": []
+      }
+    },
+    {
+      "rpa_exec_id": "rpa_mumu-3_4319df94_03",
+      "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device": "mumu-3",
+      "device_id": "127.0.0.1:16480",
+      "account": "acc_d",
+      "room_id": 14171,
+      "status": "failed",
+      "report": {
+        "rpa_exec_id": "rpa_mumu-3_4319df94_03",
+        "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+        "case_ids": [
+          "lzsh_m1_001"
+        ],
+        "device_id": "127.0.0.1:16480",
+        "label": "mumu-3",
+        "room_id": 14171,
+        "ok": false,
+        "error": "未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标",
+        "steps": [],
+        "polls": []
+      }
+    }
+  ],
+  "indexes": {
+    "case_id_to_case_run_ids": {
+      "lzsh_m1_001": [
+        "cr_lzsh_m1_001_5ffa8fcc"
+      ]
+    },
+    "case_id_to_rpa_exec_ids": {
+      "lzsh_m1_001": [
+        "rpa_mumu-0_a620adf9_00",
+        "rpa_mumu-1_4e30bc5b_01",
+        "rpa_mumu-2_4e180a3c_02",
+        "rpa_mumu-3_4319df94_03"
+      ]
+    },
+    "case_run_id_to_case_ids": {
+      "cr_lzsh_m1_001_5ffa8fcc": [
+        "lzsh_m1_001"
+      ]
+    },
+    "rpa_exec_id_to_case_ids": {
+      "rpa_mumu-0_a620adf9_00": [
+        "lzsh_m1_001"
+      ],
+      "rpa_mumu-1_4e30bc5b_01": [
+        "lzsh_m1_001"
+      ],
+      "rpa_mumu-2_4e180a3c_02": [
+        "lzsh_m1_001"
+      ],
+      "rpa_mumu-3_4319df94_03": [
+        "lzsh_m1_001"
+      ]
+    }
+  }
+}

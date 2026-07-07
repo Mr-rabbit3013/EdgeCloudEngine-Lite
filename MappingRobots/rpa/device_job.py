@@ -49,7 +49,6 @@ class MirrorDeviceJob:
 def run_mirror_device_job(job: MirrorDeviceJob) -> Dict[str, Any]:
     """子进程入口：每台设备独立 Appium session（与 startup_verify 一致）。"""
     _ensure_paths()
-    from MappingRobots.core.area_catalog import AreaCatalog
     from MappingRobots.core.game_catalog import load_game_profile
     from MappingRobots.core.models import CaseActor
     from MappingRobots.core.ocr_client import OcrSettings, RemoteOcrClient
@@ -59,7 +58,7 @@ def run_mirror_device_job(job: MirrorDeviceJob) -> Dict[str, Any]:
     if job.startup_delay_sec > 0:
         time.sleep(job.startup_delay_sec)
 
-    game = load_game_profile(job.game_abbr, area_catalog=AreaCatalog.from_dict(job.area_catalog) if job.area_catalog else None)
+    game = load_game_profile(job.game_abbr)
     actor = CaseActor.from_dict(job.actor)
     artifact_dir = Path(job.artifact_dir) if job.artifact_dir else None
     ocr_settings = OcrSettings(

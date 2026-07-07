@@ -1,0 +1,22 @@
+{
+  "judgment_id": "jdgm_cr_lzsh_m1_001_3e938c71_4187f47e",
+  "case_run_id": "cr_lzsh_m1_001_3e938c71",
+  "case_ids": [
+    "lzsh_m1_001"
+  ],
+  "mode": "rules",
+  "ok": false,
+  "outcome_expected": "mirror_matched",
+  "outcome_actual": "still_matching",
+  "message": "expected=mirror_matched actual=still_matching in_game=0 rooms=[]",
+  "engine": "rules",
+  "llm_raw": null,
+  "details": {
+    "table_sync": {
+      "first_in_game_sec": {},
+      "sync_delta_sec": 0.0,
+      "distinct_rooms": []
+    },
+    "timeline": []
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "ok": false,
+  "dry_run": false,
+  "batch_id": "batch_20260706_142421_b4c2c603",
+  "case_id": "lzsh_m1_001",
+  "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+  "rpa_exec_ids": [
+    "rpa_mumu-0_a620adf9_00",
+    "rpa_mumu-1_4e30bc5b_01",
+    "rpa_mumu-2_4e180a3c_02",
+    "rpa_mumu-3_4319df94_03"
+  ],
+  "judgment_id": "jdgm_cr_lzsh_m1_001_5ffa8fcc_f4ba5410",
+  "plan": {
+    "case_id": "lzsh_m1_001",
+    "case_ids": [
+      "lzsh_m1_001"
+    ],
+    "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+    "batch_id": "batch_20260706_142421_b4c2c603",
+    "title": "初级房×1+中级房×3 镜像局",
+    "game_abbr": "lzsh",
+    "game_name": "雷州升级",
+    "ini_template": "",
+    "ini_override": {},
+    "expect": {
+      "outcome": "mirror_matched",
+      "sync_window_sec": 5.0,
+      "min_distinct_rooms": 2,
+      "min_in_game_devices": 4,
+      "max_wait_sec": 120.0,
+      "robot_nick_prefix": null,
+      "priority_room_first": null,
+      "extra": {}
+    },
+    "jobs": [
+      {
+        "device_id": "127.0.0.1:16384",
+        "label": "mumu-0",
+        "actor": {
+          "device": "mumu-0",
+          "account": "acc_a",
+          "room": 11659,
+          "enter_at_sec": 0.0
+        }
+      },
+      {
+        "device_id": "127.0.0.1:16416",
+        "label": "mumu-1",
+        "actor": {
+          "device": "mumu-1",
+          "account": "acc_b",
+          "room": 14171,
+          "enter_at_sec": 0.0
+        }
+      },
+      {
+        "device_id": "127.0.0.1:16448",
+        "label": "mumu-2",
+        "actor": {
+          "device": "mumu-2",
+          "account": "acc_c",
+          "room": 14171,
+          "enter_at_sec": 0.0
+        }
+      },
+      {
+        "device_id": "127.0.0.1:16480",
+        "label": "mumu-3",
+        "actor": {
+          "device": "mumu-3",
+          "account": "acc_d",
+          "room": 14171,
+          "enter_at_sec": 0.0
+        }
+      }
+    ],
+    "ini_preview_head": "[RequestRoom_14171]\nEnable=1\nRobotType=2\nTimeOut=30000\nTimeOutLongNeedRobot=60000\n\n[RequestRoom_14717]\nEnable=1\nRobotType=2\nTimeOut=30000\nTimeOutLongNeedRobot=60000\n\n[RequestRoom_15001]\nEnable=1\nRobotType=2\nTimeOut=30000\nTimeOutLongNeedRobot=60000\n\n[MirrorRoom_11659<14171>]\nBoutLimit_1=50",
+    "areainfo": {
+      "appcode": "lzsh",
+      "halls": {
+        "3952": "打一局",
+        "1558": "打三局",
+        "5956": "好有同玩"
+      },
+      "room_count": 6
+    },
+    "adb": [
+      {
+        "device_id": "127.0.0.1:16384",
+        "ok": "True",
+        "message": "connected to 127.0.0.1:16384"
+      },
+      {
+        "device_id": "127.0.0.1:16416",
+        "ok": "True",
+        "message": "connected to 127.0.0.1:16416"
+      },
+      {
+        "device_id": "127.0.0.1:16448",
+        "ok": "True",
+        "message": "connected to 127.0.0.1:16448"
+      },
+      {
+        "device_id": "127.0.0.1:16480",
+        "ok": "True",
+        "message": "connected to 127.0.0.1:16480"
+      }
+    ],
+    "ocr": {
+      "api_url": "http://192.168.102.144:9001/ocr/rapidocr",
+      "serve_host": "192.168.58.39"
+    },
+    "judgment": {
+      "mode": "rules"
+    }
+  },
+  "device_reports": {
+    "mumu-2": {
+      "rpa_exec_id": "rpa_mumu-2_4e180a3c_02",
+      "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16448",
+      "label": "mumu-2",
+      "room_id": 14171,
+      "ok": false,
+      "error": "[mumu-2] 当前不在同城游内，Activity=.accountmodule.ui.LoginActivity",
+      "steps": [],
+      "polls": []
+    },
+    "mumu-1": {
+      "rpa_exec_id": "rpa_mumu-1_4e30bc5b_01",
+      "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16416",
+      "label": "mumu-1",
+      "room_id": 14171,
+      "ok": false,
+      "error": "[mumu-1] OCR 点击失败: '打一局' (OCR 未找到目标文字 '打一局'；可见: 同城游, Debug, TowncheerGames, 本地人京就要一起玩, 抵制不良游戏拒绝盗版游戏注意自我保护谨防受骗上当适度游戏益脑沉迷游戏伤身合理安排时间享受健康生活, 著作权人：浙江畅唐网络股份有限公司1出版服务单位：北京科海电子出版社1新广出审[2017]2842号1ISBN978-7-7979-6253-7, 文网游备字〔2016】M-CBG8136号)",
+      "steps": [],
+      "polls": []
+    },
+    "mumu-3": {
+      "rpa_exec_id": "rpa_mumu-3_4319df94_03",
+      "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16480",
+      "label": "mumu-3",
+      "room_id": 14171,
+      "ok": false,
+      "error": "未找到搜索入口，请检查 UI 或在 verify_config 中补充坐标",
+      "steps": [],
+      "polls": []
+    },
+    "mumu-0": {
+      "rpa_exec_id": "rpa_mumu-0_a620adf9_00",
+      "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+      "case_ids": [
+        "lzsh_m1_001"
+      ],
+      "device_id": "127.0.0.1:16384",
+      "label": "mumu-0",
+      "room_id": 11659,
+      "ok": false,
+      "error": "[127.0.0.1:16384] OCR 点击失败: '快速开始' (OCR 未找到目标文字 '快速开始'；可见: 成就, 任务, 卡包, 更多, 在线领奖, 特权月卡, 好运来, 鸿运翻牌)",
+      "steps": [],
+      "polls": []
+    }
+  },
+  "judgment": {
+    "judgment_id": "jdgm_cr_lzsh_m1_001_5ffa8fcc_f4ba5410",
+    "case_run_id": "cr_lzsh_m1_001_5ffa8fcc",
+    "case_ids": [
+      "lzsh_m1_001"
+    ],
+    "mode": "rules",
+    "ok": false,
+    "outcome_expected": "mirror_matched",
+    "outcome_actual": "still_matching",
+    "message": "expected=mirror_matched actual=still_matching in_game=0 rooms=[]",
+    "engine": "rules",
+    "llm_raw": null,
+    "details": {
+      "table_sync": {
+        "first_in_game_sec": {},
+        "sync_delta_sec": 0.0,
+        "distinct_rooms": []
+      },
+      "timeline": []
+    }
+  },
+  "execution_manifest": "D:\\EdgeCloudEngine-Lite\\reports\\lzsh\\batch_20260706_142421_b4c2c603\\execution_manifest.json",
+  "relationship": {
+    "case_to_run": "1:1",
+    "run_to_rpa": "1:4"
+  }
+}

@@ -133,28 +133,36 @@ def resolve_catalog_appcode(game_abbr: str, *, excel_path: Optional[Path] = None
     return game_abbr
 
 
-def load_game_profile(
-    abbr: str,
-    config_dir: Optional[Path] = None,
-    *,
-    area_catalog: Optional[Any] = None,
-) -> GameProfile:
+def load_game_profile(abbr: str, config_dir: Optional[Path] = None) -> GameProfile:
     config_dir = config_dir or DEFAULT_GAME_CONFIG_DIR
     path = config_dir / f"{abbr}.json"
     if not path.is_file():
         raise FileNotFoundError(f"游戏配置不存在: {path}")
     raw = json.loads(path.read_text(encoding="utf-8"))
 
-    hall_raw = raw.get("hall")
+    nav_raw = raw.get("nav") if isinstance(raw.get("nav"), dict) else {}
+    hall_raw = nav_raw.get("hall", raw.get("hall"))
     hall = OcrClickTarget.from_dict(hall_raw) if hall_raw else None
     if isinstance(hall_raw, dict) and hall_raw.get("skip"):
         hall = None
 
+    halls: Dict[str, OcrClickTarget] = {}
+    halls_raw = nav_raw.get("halls", raw.get("halls")) or {}
+    if isinstance(halls_raw, dict):
+        for key, val in halls_raw.items():
+            if isinstance(val, dict) and val.get("skip"):
+                continue
+            target = OcrClickTarget.from_dict(val) if isinstance(val, dict) else OcrClickTarget(text=str(val).strip())
+            if target is not None:
+                halls[str(key)] = target
+
     room_targets: Dict[str, OcrClickTarget] = {}
-    for key, val in (raw.get("room_targets") or {}).items():
-        target = OcrClickTarget.from_dict(val)
-        if target:
-            room_targets[str(key)] = target
+    rooms_raw = nav_raw.get("rooms", raw.get("room_targets")) or {}
+    if isinstance(rooms_raw, dict):
+        for key, val in rooms_raw.items():
+            target = OcrClickTarget.from_dict(val)
+            if target:
+                room_targets[str(key)] = target
 
     tier_to_room_id = {str(k): int(v) for k, v in (raw.get("tier_to_room_id") or {}).items()}
     room_id_to_tier = {int(k): str(v) for k, v in (raw.get("room_id_to_tier") or {}).items()}
@@ -183,6 +191,7 @@ def load_game_profile(
         start_play_button_texts=start_play_button_texts,
         start_play_button=start_play_button,
         hall=hall,
+        halls=halls,
         room_targets=room_targets,
         tier_to_room_id=tier_to_room_id,
         room_id_to_tier=room_id_to_tier,
@@ -190,12 +199,8 @@ def load_game_profile(
         extra={k: v for k, v in raw.items() if k not in {
             "game_id", "abbr", "display_name", "search_keyword", "game_match_text",
             "start_play_button_text", "start_play_button_texts", "start_play_button",
-            "hall", "room_targets", "tier_to_room_id",
+            "nav", "hall", "halls", "room_targets", "tier_to_room_id",
             "room_id_to_tier", "match_button_text",
         }},
     )
-    if area_catalog is not None:
-        from MappingRobots.core.area_catalog import apply_area_catalog_to_game
-
-        apply_area_catalog_to_game(profile, area_catalog)
     return profile

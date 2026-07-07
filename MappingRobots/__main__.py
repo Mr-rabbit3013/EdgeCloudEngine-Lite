@@ -48,7 +48,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--generate-cases", action="store_true", help="从 MirrorRobotConfig 生成 M1-M4 用例 JSON")
     p.add_argument("--list-games", action="store_true", help="列出游戏库（Excel/JSON）")
     p.add_argument("--excel", default=r"C:\Users\ctwl\Downloads\游戏管理库列表.xlsx", help="游戏管理库 Excel")
-    p.add_argument("--json", action="store_true", help="JSON 输出")
+    p.add_argument("--sync-nav", action="store_true", help="从 areainfo 生成/更新 games/{game}.json 的 nav 配置")
     return p
 
 
@@ -79,6 +79,27 @@ def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     setup_logging()
     verify_path = Path(args.config).expanduser().resolve()
+
+    if args.sync_nav:
+        from MappingRobots.core.areainfo_client import AreainfoSettings
+        from MappingRobots.core.area_catalog import AreaCatalog, export_nav_config_from_areainfo
+        from MappingRobots.core.game_catalog import DEFAULT_GAME_CONFIG_DIR, resolve_catalog_appcode
+
+        verify_path = Path(args.config).expanduser().resolve()
+        raw = json.loads(verify_path.read_text(encoding="utf-8")) if verify_path.is_file() else {}
+        appcode = str(raw.get("app", {}).get("appcode", "")).strip() or resolve_catalog_appcode(
+            args.game, excel_path=Path(args.excel) if args.excel else None
+        )
+        settings = AreainfoSettings.from_dict(raw.get("areainfo"))
+        catalog = AreaCatalog.load(appcode=appcode, settings=settings)
+        nav_patch = export_nav_config_from_areainfo(catalog)
+
+        game_path = DEFAULT_GAME_CONFIG_DIR / f"{args.game}.json"
+        game_raw = json.loads(game_path.read_text(encoding="utf-8")) if game_path.is_file() else {"abbr": args.game}
+        game_raw.update(nav_patch)
+        game_path.write_text(json.dumps(game_raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"synced nav -> {game_path}")
+        return 0
 
     if args.list_games:
         excel = Path(args.excel) if args.excel else None

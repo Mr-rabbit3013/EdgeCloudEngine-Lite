@@ -11,7 +11,7 @@ from MappingRobots.core.case_loader import load_case, load_suite
 from MappingRobots.core.config_manager import ConfigManager
 from MappingRobots.core.execution_store import CaseRunRecord, ExecutionStore
 from MappingRobots.core.areainfo_client import AreainfoSettings
-from MappingRobots.core.area_catalog import AreaCatalog
+from MappingRobots.core.area_catalog import AreaCatalog, preview_nav_for_case
 from MappingRobots.core.game_catalog import load_game_profile, resolve_catalog_appcode
 from MappingRobots.core.judgment import JudgmentRecord, judge_case_run, load_judgment_settings
 from MappingRobots.core.models import MirrorCase
@@ -62,6 +62,11 @@ def _load_area_catalog_for_game(game_abbr: str, verify_config_path: Path) -> Are
         len(catalog.rooms),
     )
     return catalog
+
+
+def _nav_config_from_verify(path: Path) -> Dict[str, Any]:
+    raw = _load_mirror_raw_config(path).get("nav")
+    return raw if isinstance(raw, dict) else {}
 
 
 def _ocr_settings_from_verify(path: Path):
@@ -142,6 +147,20 @@ def run_case(
         batch_id=store.batch_id if store else batch_id,
     )
 
+    area_catalog_dict: Dict[str, Any] = {}
+    try:
+        area_catalog = _load_area_catalog_for_game(game_abbr, verify_config_path)
+        area_catalog_dict = area_catalog.to_dict()
+        plan["areainfo"] = {
+            "appcode": area_catalog.appcode,
+            "halls": area_catalog.halls,
+            "room_count": len(area_catalog.rooms),
+        }
+        plan["nav_preview"] = preview_nav_for_case(area_catalog, case, game=load_game_profile(game_abbr))
+    except Exception as exc:
+        logger.warning("[areainfo] 拉取失败: %s", exc)
+        plan["areainfo"] = {"error": str(exc)}
+
     cfg_mgr = ConfigManager(game_abbr)
     ini_preview = cfg_mgr.apply(
         ini_template=case.ini_template,
@@ -154,22 +173,8 @@ def run_case(
         return {"ok": True, "dry_run": True, "plan": plan}
 
     cfg = _load_verify_config(verify_config_path)
+    game = load_game_profile(game_abbr)
     judgment_settings = load_judgment_settings(_load_mirror_raw_config(verify_config_path))
-
-    area_catalog_dict: Dict[str, Any] = {}
-    try:
-        area_catalog = _load_area_catalog_for_game(game_abbr, verify_config_path)
-        game = load_game_profile(game_abbr, area_catalog=area_catalog)
-        area_catalog_dict = area_catalog.to_dict()
-        plan["areainfo"] = {
-            "appcode": area_catalog.appcode,
-            "halls": area_catalog.halls,
-            "room_count": len(area_catalog.rooms),
-        }
-    except Exception as exc:
-        logger.warning("[areainfo] 拉取失败，回退静态 games/*.json: %s", exc)
-        game = load_game_profile(game_abbr)
-        plan["areainfo"] = {"error": str(exc)}
 
     if connect_adb:
         from startup_verify.server.orchestrator import connect_adb_devices
