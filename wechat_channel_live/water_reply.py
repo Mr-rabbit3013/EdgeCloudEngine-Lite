@@ -28,7 +28,7 @@ from wechat_channel_live.config import AutoLiveRedisConfig
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_WATER_REPLY_URL = "http://192.168.58.23:8790/api/v1/water/reply"
+DEFAULT_WATER_REPLY_URL = "http://192.168.105.240:8822/api/v1/water/reply"
 
 
 class WaterBehaviorType(str, Enum):
