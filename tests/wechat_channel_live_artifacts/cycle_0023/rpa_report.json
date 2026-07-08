@@ -1,0 +1,175 @@
+{
+  "cycle_index": 23,
+  "devices": [
+    {
+      "device_id": "ADDK6R4B25004242",
+      "account_ids": [
+        "wx_001"
+      ],
+      "artifacts": null,
+      "navigation_ok": true,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "第一次看，挺有意思的",
+          "reason": "continuation_live_comment:local_fallback",
+          "delay": 0.5569385857772406,
+          "p_hit": true,
+          "p_roll": 0.5497,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_001",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_b",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.8376,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_b_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.0066,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "message",
+          "account_id": "wx_001"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
+      ],
+      "artifacts": {
+        "display_width": 1080,
+        "display_height": 2392,
+        "dump_xml": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0023\\e4acfeba\\wechat_live_e4acfeba_page.xml",
+        "snapshot_png": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_artifacts\\cycle_0023\\e4acfeba\\wechat_live_e4acfeba_screen.png",
+        "device_id": "e4acfeba",
+        "hint": "在 dump_xml 中搜索控件，将稳定片段填入 WeChatLiveUIConfig"
+      },
+      "navigation_ok": true,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "主播晚上好",
+          "reason": "live_comment:local_fallback",
+          "delay": 43.616035871174425,
+          "p_hit": true,
+          "p_roll": 0.3959,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_b",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.7295,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_b_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "participation_roll_miss_c",
+          "delay": 0.0,
+          "p_hit": false,
+          "p_roll": 0.9854,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "enter",
+          "account_id": "wx_002",
+          "room_id": "2042919065740154136",
+          "demand_score": 100.0
+        },
+        {
+          "type": "message",
+          "account_id": "wx_002"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
+    }
+  ],
+  "participation_gates": []
+}

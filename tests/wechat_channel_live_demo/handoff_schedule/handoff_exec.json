@@ -1,0 +1,51 @@
+{
+  "device_id": "ADDK6R4B25004242",
+  "phases": [
+    {
+      "phase": 1,
+      "task_id": "T1",
+      "account_id": "wx_001",
+      "wechat_role": "主微信",
+      "action": "bootstrap",
+      "message": "[南风知我意] 主微信任务1完成",
+      "message_sent": true,
+      "task_completed": true,
+      "exit_live_room": {
+        "ok": true,
+        "clicked": true
+      },
+      "wechat_instance": "main pkg=com.tencent.mm user=default"
+    },
+    {
+      "phase": 2,
+      "task_id": "T2",
+      "account_id": "wx_003",
+      "wechat_role": "微信分身",
+      "action": "switch",
+      "message": "[林总爱打牌] 分身任务2完成",
+      "message_sent": true,
+      "task_completed": true,
+      "exit_live_room": {
+        "ok": true,
+        "clicked": true
+      },
+      "wechat_instance": "clone pkg=com.tencent.mm user=128"
+    },
+    {
+      "phase": 3,
+      "task_id": "T3",
+      "account_id": "wx_001",
+      "wechat_role": "主微信",
+      "action": "switch",
+      "message": "[南风知我意] 主微信任务3完成",
+      "message_sent": true,
+      "task_completed": true,
+      "exit_live_room": {
+        "ok": true,
+        "clicked": true
+      },
+      "wechat_instance": "main pkg=com.tencent.mm user=default"
+    }
+  ],
+  "identity_switch_count": 2
+}

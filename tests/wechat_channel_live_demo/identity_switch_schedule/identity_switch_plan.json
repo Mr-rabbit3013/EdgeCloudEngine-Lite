@@ -1,0 +1,87 @@
+{
+  "device_id": "ADDK6R4B25004242",
+  "device_account_ids": [
+    "wx_001",
+    "wx_003"
+  ],
+  "assignment_count": 3,
+  "identity_switch_count": 2,
+  "assignments": [
+    {
+      "account_id": "wx_001",
+      "room_id": "switch_test_room",
+      "room_name": "switch_test_room",
+      "room_demand_score": 100.0,
+      "participation_prob": 1.0,
+      "continuation": false
+    },
+    {
+      "account_id": "wx_003",
+      "room_id": "switch_test_room",
+      "room_name": "switch_test_room",
+      "room_demand_score": 100.0,
+      "participation_prob": 1.0,
+      "continuation": false
+    },
+    {
+      "account_id": "wx_001",
+      "room_id": "switch_test_room",
+      "room_name": "switch_test_room",
+      "room_demand_score": 100.0,
+      "participation_prob": 1.0,
+      "continuation": false
+    }
+  ],
+  "identity_steps": [
+    {
+      "index": 0,
+      "account_id": "wx_001",
+      "nickname": "南风知我意",
+      "room_id": "switch_test_room",
+      "room_name": "switch_test_room",
+      "wechat_identity": "main",
+      "wechat_instance": "main pkg=com.tencent.mm user=default",
+      "needs_identity_switch": false
+    },
+    {
+      "index": 1,
+      "account_id": "wx_003",
+      "nickname": "林总爱打牌",
+      "room_id": "switch_test_room",
+      "room_name": "switch_test_room",
+      "wechat_identity": "clone",
+      "wechat_instance": "clone pkg=com.tencent.mm user=128",
+      "needs_identity_switch": true
+    },
+    {
+      "index": 2,
+      "account_id": "wx_001",
+      "nickname": "南风知我意",
+      "room_id": "switch_test_room",
+      "room_name": "switch_test_room",
+      "wechat_identity": "main",
+      "wechat_instance": "main pkg=com.tencent.mm user=default",
+      "needs_identity_switch": true
+    }
+  ],
+  "identity_switches": [
+    {
+      "after_assignment_index": 0,
+      "before_account_id": "wx_001",
+      "after_account_id": "wx_003",
+      "from": "main pkg=com.tencent.mm user=default",
+      "to": "clone pkg=com.tencent.mm user=128"
+    },
+    {
+      "after_assignment_index": 1,
+      "before_account_id": "wx_003",
+      "after_account_id": "wx_001",
+      "from": "clone pkg=com.tencent.mm user=128",
+      "to": "main pkg=com.tencent.mm user=default"
+    }
+  ],
+  "order": "round-trip",
+  "main_account_id": "wx_001",
+  "clone_account_id": "wx_003",
+  "mode": "plan_only"
+}

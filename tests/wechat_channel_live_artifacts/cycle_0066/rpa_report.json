@@ -1,0 +1,162 @@
+{
+  "cycle_index": 66,
+  "devices": [
+    {
+      "device_id": "ADDK6R4B25004242",
+      "account_ids": [
+        "wx_001"
+      ],
+      "artifacts": null,
+      "navigation_ok": true,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "主播晚上好",
+          "reason": "continuation_live_comment:local_fallback",
+          "delay": 2.1760299552257654,
+          "p_hit": true,
+          "p_roll": 0.4399,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_001",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "observation_window_pending:1.6s",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.0901,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_b_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.6699,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "message",
+          "account_id": "wx_001"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
+      ],
+      "artifacts": null,
+      "navigation_ok": true,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "刚进来围观下",
+          "reason": "continuation_live_comment:local_fallback",
+          "delay": 2.6198520314548013,
+          "p_hit": true,
+          "p_roll": 0.2126,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "host_topic_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.6989,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_b_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.3286,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "message",
+          "account_id": "wx_002"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
+    }
+  ],
+  "participation_gates": []
+}

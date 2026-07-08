@@ -1,0 +1,119 @@
+{
+  "cycle_index": 75,
+  "devices": [
+    {
+      "device_id": "ADDK6R4B25004242",
+      "account_ids": [
+        "wx_001"
+      ],
+      "artifacts": null,
+      "navigation_ok": true,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "wx_001",
+            "room_id": "2042917756374582967",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "路过学习下",
+          "reason": "continuation_live_comment:local_fallback",
+          "delay": 1.4100967609342971,
+          "p_hit": true,
+          "p_roll": 0.2282,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [],
+      "exit_live_room": null,
+      "error": "Message: An unknown server-side error occurred while processing the command. Original error: 'POST /actions' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details\nStacktrace:\nUnknownError: An unknown server-side error occurred while processing the command. Original error: 'POST /actions' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details\n    at UIA2Proxy.command (C:\\Users\\ctwl\\node_modules\\@appium\\base-driver\\lib\\jsonwp-proxy\\proxy.js:359:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at AndroidUiautomator2Driver.performActions (C:\\Users\\ctwl\\.appium\\node_modules\\appium-uiautomator2-driver\\lib\\commands\\actions.js:88:3)",
+      "session_kept": true
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
+      ],
+      "artifacts": null,
+      "navigation_ok": true,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "第一次看，挺有意思的",
+          "reason": "continuation_live_comment:local_fallback",
+          "delay": 1.0977680285571412,
+          "p_hit": true,
+          "p_roll": 0.0527,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_002",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "observation_window_pending:1.2s",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.2332,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_b_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_002",
+            "room_id": "2042919065740154136",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.1554,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "message",
+          "account_id": "wx_002"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
+    }
+  ],
+  "participation_gates": []
+}

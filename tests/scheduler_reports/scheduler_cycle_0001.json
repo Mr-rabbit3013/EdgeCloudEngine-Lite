@@ -1,0 +1,14 @@
+{
+  "cycle_index": 1,
+  "ts": 1779443083.296469,
+  "metrics_source": "auto_live",
+  "room_demand_scores": {},
+  "scheduling": {
+    "success": true,
+    "failure_reason": "",
+    "abnormal_account_ratio": 0.0,
+    "abnormal_ratio_alert": false,
+    "assignments": []
+  },
+  "participation_gates": []
+}

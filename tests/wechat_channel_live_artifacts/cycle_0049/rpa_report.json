@@ -1,0 +1,72 @@
+{
+  "cycle_index": 49,
+  "devices": [
+    {
+      "device_id": "ADDK6R4B25004242",
+      "account_ids": [
+        "wx_001"
+      ],
+      "artifacts": null,
+      "navigation_ok": null,
+      "participation_gates": [],
+      "behavior_a": [],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "release",
+          "account_id": "wx_001",
+          "room_id": "2042917756374582967",
+          "reason": "单场发言数达到上限 10 条",
+          "cooldown_minutes": 10,
+          "released_at": 1780297701.6163378,
+          "exit_live_room": {
+            "ok": true,
+            "clicked": true
+          }
+        }
+      ],
+      "exit_live_room": {
+        "ok": true,
+        "clicked": true
+      }
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
+      ],
+      "artifacts": null,
+      "navigation_ok": null,
+      "participation_gates": [],
+      "behavior_a": [],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "release",
+          "account_id": "wx_002",
+          "room_id": "2042919065740154136",
+          "reason": "单场发言数达到上限 10 条",
+          "cooldown_minutes": 10,
+          "released_at": 1780297728.3890882,
+          "exit_live_room": {
+            "ok": true,
+            "clicked": true
+          }
+        }
+      ],
+      "exit_live_room": {
+        "ok": true,
+        "clicked": true
+      }
+    }
+  ],
+  "participation_gates": []
+}

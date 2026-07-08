@@ -1,0 +1,110 @@
+{
+  "image": "D:\\EdgeCloudEngine-Lite\\tests\\fixtures\\mahjong_matching.png",
+  "target": "正在匹配牌友",
+  "found": true,
+  "best_match": {
+    "text": "正在匹配牌友",
+    "score": 0.9899170895417532,
+    "box": [
+      [
+        361.0,
+        324.0
+      ],
+      [
+        664.0,
+        319.0
+      ],
+      [
+        665.0,
+        365.0
+      ],
+      [
+        362.0,
+        366.0
+      ]
+    ],
+    "source": "center"
+  },
+  "all_texts": [
+    {
+      "text": "三",
+      "score": 0.8395117521286011,
+      "source": "full"
+    },
+    {
+      "text": "首充礼包在线领奖金龙藏宝",
+      "score": 0.9940536866585413,
+      "source": "full"
+    },
+    {
+      "text": "任务",
+      "score": 0.9956554472446442,
+      "source": "full"
+    },
+    {
+      "text": "机器人面板",
+      "score": 0.9953959345817566,
+      "source": "full"
+    },
+    {
+      "text": "0",
+      "score": 0.9675063490867615,
+      "source": "full"
+    },
+    {
+      "text": "正在匹配牌友..",
+      "score": 0.8720904253423214,
+      "source": "full"
+    },
+    {
+      "text": "河池麻将-初级房 底分：600",
+      "score": 0.9346438527107239,
+      "source": "full"
+    },
+    {
+      "text": "rate(FPS)",
+      "score": 0.9653256469302707,
+      "source": "full"
+    },
+    {
+      "text": "35250",
+      "score": 0.7790005683898926,
+      "source": "full"
+    },
+    {
+      "text": "call",
+      "score": 0.9598183482885361,
+      "source": "full"
+    },
+    {
+      "text": "time(ms)",
+      "score": 0.9456752464175224,
+      "source": "full"
+    },
+    {
+      "text": "ceCount",
+      "score": 0.9914588757923671,
+      "source": "full"
+    },
+    {
+      "text": "e",
+      "score": 0.841890275478363,
+      "source": "full"
+    },
+    {
+      "text": "576",
+      "score": 0.9987380901972452,
+      "source": "full"
+    },
+    {
+      "text": "0",
+      "score": 0.9705502986907959,
+      "source": "center"
+    },
+    {
+      "text": "正在匹配牌友",
+      "score": 0.9899170895417532,
+      "source": "center"
+    }
+  ]
+}

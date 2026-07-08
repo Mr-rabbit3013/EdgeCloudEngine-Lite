@@ -1,0 +1,100 @@
+{
+  "scenario": "main_send_then_clone_then_main",
+  "device_id": "ADDK6R4B25004242",
+  "task_count": 3,
+  "identity_switch_count": 2,
+  "task_timeline": [
+    {
+      "phase": 1,
+      "task_id": "T1",
+      "title": "主微信执行首发任务并发送消息",
+      "trigger": "调度器首轮分配",
+      "account_id": "wx_001",
+      "nickname": "南风知我意",
+      "wechat_role": "主微信",
+      "room_id": "handoff_test_room",
+      "room_name": "handoff_test_room",
+      "message": "[南风知我意] 主微信任务1完成",
+      "identity_switch_before": false,
+      "expected_action": "bootstrap → 进房 → 发弹幕 → 任务完成",
+      "wechat_identity": "main",
+      "wechat_instance": "main pkg=com.tencent.mm user=default",
+      "needs_identity_switch": false
+    },
+    {
+      "phase": 2,
+      "task_id": "T2",
+      "title": "新任务进入，微信分身接手",
+      "trigger": "T1（南风知我意）发完消息后，调度器分配新任务",
+      "account_id": "wx_003",
+      "nickname": "林总爱打牌",
+      "wechat_role": "微信分身",
+      "room_id": "handoff_test_room",
+      "room_name": "handoff_test_room",
+      "message": "[林总爱打牌] 分身任务2完成",
+      "identity_switch_before": true,
+      "expected_action": "切换分身 → 进房 → 发弹幕 → 任务完成",
+      "wechat_identity": "clone",
+      "wechat_instance": "clone pkg=com.tencent.mm user=128",
+      "needs_identity_switch": true,
+      "identity_switch": {
+        "after_phase": 1,
+        "before_task_id": "T1",
+        "after_task_id": "T2",
+        "from_account": "wx_001",
+        "to_account": "wx_003",
+        "from": "main pkg=com.tencent.mm user=default",
+        "to": "clone pkg=com.tencent.mm user=128"
+      }
+    },
+    {
+      "phase": 3,
+      "task_id": "T3",
+      "title": "新任务进入，主微信再次接手",
+      "trigger": "T2（林总爱打牌）完成后，调度器再次分配给主微信",
+      "account_id": "wx_001",
+      "nickname": "南风知我意",
+      "wechat_role": "主微信",
+      "room_id": "handoff_test_room",
+      "room_name": "handoff_test_room",
+      "message": "[南风知我意] 主微信任务3完成",
+      "identity_switch_before": true,
+      "expected_action": "切换主微信 → 进房 → 发弹幕 → 任务完成",
+      "wechat_identity": "main",
+      "wechat_instance": "main pkg=com.tencent.mm user=default",
+      "needs_identity_switch": true,
+      "identity_switch": {
+        "after_phase": 2,
+        "before_task_id": "T2",
+        "after_task_id": "T3",
+        "from_account": "wx_003",
+        "to_account": "wx_001",
+        "from": "clone pkg=com.tencent.mm user=128",
+        "to": "main pkg=com.tencent.mm user=default"
+      }
+    }
+  ],
+  "identity_switches": [
+    {
+      "after_phase": 1,
+      "before_task_id": "T1",
+      "after_task_id": "T2",
+      "from_account": "wx_001",
+      "to_account": "wx_003",
+      "from": "main pkg=com.tencent.mm user=default",
+      "to": "clone pkg=com.tencent.mm user=128"
+    },
+    {
+      "after_phase": 2,
+      "before_task_id": "T2",
+      "after_task_id": "T3",
+      "from_account": "wx_003",
+      "to_account": "wx_001",
+      "from": "clone pkg=com.tencent.mm user=128",
+      "to": "main pkg=com.tencent.mm user=default"
+    }
+  ],
+  "main_account_id": "wx_001",
+  "clone_account_id": "wx_003",
+  "mode": "execute_handoff"
+}

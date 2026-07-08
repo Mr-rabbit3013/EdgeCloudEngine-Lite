@@ -1,0 +1,85 @@
+{
+  "cycle_index": 6,
+  "devices": [
+    {
+      "device_id": "ADDK6R4B25004242",
+      "account_ids": [
+        "wx_001",
+        "wx_003"
+      ],
+      "artifacts": null,
+      "navigation_ok": true,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "assignment": {
+            "account_id": "wx_003",
+            "room_id": "2042927307458504205",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_a",
+          "action": "text_comment",
+          "text": "第一次看，挺有意思的",
+          "reason": "continuation_live_comment:local_fallback",
+          "delay": 2.705986942958977,
+          "p_hit": true,
+          "p_roll": 0.3803,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_a_exec": [
+        {
+          "account_id": "wx_003",
+          "ok": true,
+          "plan_action": "text_comment",
+          "behavior": "behavior_a"
+        }
+      ],
+      "behavior_b": [
+        {
+          "assignment": {
+            "account_id": "wx_003",
+            "room_id": "2042927307458504205",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_b",
+          "action": "none",
+          "text": null,
+          "reason": "host_topic_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.2517,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_b_exec": [],
+      "behavior_c": [
+        {
+          "assignment": {
+            "account_id": "wx_003",
+            "room_id": "2042927307458504205",
+            "participation_prob": 0.7
+          },
+          "behavior": "behavior_c",
+          "action": "none",
+          "text": null,
+          "reason": "natural_comment_reply_empty",
+          "delay": 0.0,
+          "p_hit": true,
+          "p_roll": 0.1169,
+          "participation_prob": 0.7
+        }
+      ],
+      "behavior_c_exec": [],
+      "account_policy_events": [
+        {
+          "type": "message",
+          "account_id": "wx_003"
+        }
+      ],
+      "exit_live_room": null,
+      "session_kept": true
+    }
+  ],
+  "participation_gates": []
+}

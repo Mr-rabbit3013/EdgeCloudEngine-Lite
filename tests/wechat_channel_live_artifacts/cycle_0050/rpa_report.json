@@ -1,0 +1,48 @@
+{
+  "cycle_index": 50,
+  "devices": [
+    {
+      "device_id": "ADDK6R4B25004242",
+      "account_ids": [
+        "wx_001"
+      ],
+      "artifacts": null,
+      "navigation_ok": null,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "note": "本设备无分配任务"
+        }
+      ],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [],
+      "exit_live_room": null
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": [
+        "wx_002"
+      ],
+      "artifacts": null,
+      "navigation_ok": null,
+      "participation_gates": [],
+      "behavior_a": [
+        {
+          "note": "本设备无分配任务"
+        }
+      ],
+      "behavior_a_exec": [],
+      "behavior_b": [],
+      "behavior_b_exec": [],
+      "behavior_c": [],
+      "behavior_c_exec": [],
+      "account_policy_events": [],
+      "exit_live_room": null
+    }
+  ],
+  "participation_gates": []
+}

@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "instance": "clone",
+  "device_id": "ADDK6R4B25004242",
+  "wechat_package": "com.tencent.mm",
+  "main_launcher_activity": "com.tencent.mm.ui.LauncherUI",
+  "android_user": 128,
+  "current_activity": ".ui.LauncherUI",
+  "navigate_to_live_search": false,
+  "adb_first": true,
+  "artifacts": {
+    "dump": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_demo\\ADDK6R4B25004242_clone\\launch_wechat_clone_dump.xml",
+    "snapshot": "D:\\EdgeCloudEngine-Lite\\tests\\wechat_channel_live_demo\\ADDK6R4B25004242_clone\\launch_wechat_clone_snapshot.png"
+  }
+}

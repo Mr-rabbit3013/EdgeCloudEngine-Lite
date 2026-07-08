@@ -1,0 +1,190 @@
+{
+  "metrics_source": "auto_live",
+  "scheduler": {
+    "max_accounts_per_room": 2,
+    "interval_sec": 300,
+    "decision_timeout_sec": 60,
+    "abnormal_account_ratio_alert_threshold": 0.25
+  },
+  "account_policy": {
+    "max_presence_minutes": 120,
+    "max_messages_per_session": 10,
+    "max_messages_per_day": 80,
+    "cooldown_after_exit_minutes": 10,
+    "min_gap_between_messages_minutes": 1.5,
+    "exit_delay_sec_min": 0,
+    "exit_delay_sec_max": 60,
+    "presence_target_ratio_min": 0.6,
+    "presence_target_ratio_max": 1.0,
+    "demand_score_recycle_delta": 15
+  },
+  "behavior_a": {
+    "randomization": {
+      "enter_delay_sec_min": 0,
+      "enter_delay_sec_max": 120,
+      "first_speak_after_enter_sec_min": 0,
+      "first_speak_after_enter_sec_max": 60
+    }
+  },
+  "behavior_b": {
+    "enabled": true,
+    "observation_window_sec_min": 8,
+    "observation_window_sec_max": 15,
+    "natural_reply_prob_factor": 0.5,
+    "min_host_content_length": 1,
+    "randomization": {
+      "reply_delay_sec_min": 0,
+      "reply_delay_sec_max": 3
+    }
+  },
+  "behavior_c": {
+    "enabled": true,
+    "min_comment_content_length": 1,
+    "randomization": {
+      "reply_delay_sec_min": 0,
+      "reply_delay_sec_max": 3
+    }
+  },
+  "timeline": {
+    "layout": "gantt",
+    "_comment_layout": "vertical | horizontal | gantt(仅HTML: timeline_YYYY-MM-DD_gantt.html)"
+  },
+  "rpa": {
+    "concurrent_devices": true,
+    "max_concurrent_devices": 0,
+    "multi_room_per_device": true,
+    "max_rooms_per_device_per_cycle": 0,
+    "device_startup_stagger_sec": 2,
+    "concurrent_min_stagger_sec": 15,
+    "send_initial_message_on_enter": false,
+    "dual_appium_server": true,
+    "appium_base_port": 4723,
+    "serial_session_bootstrap": true,
+    "session_bootstrap_interval_sec": 15,
+    "appium_session_caps": {
+      "uiautomator2ServerInstallTimeout": 120000,
+      "adbInstallTimeout": 120000,
+      "settingsAppStartupTimeout": 30000,
+      "adbSettingsAppLaunchTimeout": 30000
+    }
+  },
+  "demand_score": {
+    "weight_comment": 0.5,
+    "weight_like": 0.3,
+    "weight_online": 0.2,
+    "C_avg": 0.001,
+    "L_avg": 0.001,
+    "U_avg": 5,
+    "comment_score_bands": [
+      {"max_c_avg_ratio": 0.5, "score": 80},
+      {"max_c_avg_ratio": 1.0, "score": 50},
+      {"max_c_avg_ratio": 2.0, "score": 20},
+      {"max_c_avg_ratio": null, "score": 0}
+    ],
+    "online_score_bands": [
+      {"max_u_avg_ratio": 0.3, "score": 100},
+      {"max_u_avg_ratio": 0.7, "score": 70},
+      {"max_u_avg_ratio": 1.3, "score": 35},
+      {"max_u_avg_ratio": 2.0, "score": 10},
+      {"max_u_avg_ratio": null, "score": 0}
+    ],
+    "like_score_bands": [
+      {"max_l_avg_ratio": 0.5, "score": 80},
+      {"max_l_avg_ratio": 1.0, "score": 50},
+      {"max_l_avg_ratio": 2.0, "score": 20},
+      {"max_l_avg_ratio": null, "score": 0}
+    ]
+  },
+  "scheduling_strategy": {
+    "tiers": [
+      {"min_demand_score": 80, "target_accounts": "M", "probability": 0.70},
+      {"min_demand_score": 60, "target_accounts": "M", "probability": 0.55},
+      {"min_demand_score": 40, "target_accounts": "min_M_1", "probability": 0.40},
+      {"min_demand_score": 20, "target_accounts": "min_M_1", "probability": 0.15},
+      {"min_demand_score": 0, "target_accounts": "zero", "probability": 0.00}
+    ]
+  },
+  "auto_live": {
+    "enabled": true,
+    "host": "192.168.105.222",
+    "port": 6379,
+    "password": "autolive",
+    "db": 0,
+    "live_rooms_key": "auto_live:live_rooms",
+    "live_metrics_key": "auto_live:live_metrics",
+    "event_bus_key_template": "auto_live:bus:events:{live_id}",
+    "event_bus_topic_key_template": "auto_live:bus:events:{live_id}:topic",
+    "event_bus_comment_key_template": "auto_live:bus:events:{live_id}:comment",
+    "water_reply_url": "http://192.168.105.240:8822/api/v1/water/reply",
+    "water_reply_timeout_sec": 15,
+    "metrics_queue_scan_count": 200
+  },
+  "devices": [
+    {
+      "device_id": "ADDK6R4B25004242",
+      "account_ids": ["wx_001", "wx_003"],
+      "enabled": true,
+      "system_port": 8200,
+      "appium_port": 4723,
+      "wechat_ui": {
+        "clone_android_user": 128
+      }
+    },
+    {
+      "device_id": "e4acfeba",
+      "account_ids": ["wx_002"],
+      "enabled": false,
+      "system_port": 8201,
+      "appium_host": "",
+      "appium_port": 4724,
+      "wechat_ui": {
+        "live_message_send": [980, 2180]
+      }
+    }
+  ],
+  "wechat_ui": {
+    "live_room": ""
+  },
+  "rooms": [],
+  "accounts": [
+    {
+      "account_id": "wx_001",
+      "display_nickname": "南风知我意",
+      "enabled": true,
+      "remark": "",
+      "imported_at": "2026-02-10T00:00:00",
+      "room_enter_count": 6,
+      "already_following_anchor": false,
+      "seconds_since_last_message_global": 30.0,
+      "device_id": "ADDK6R4B25004242",
+      "wechat_identity": "main"
+    },
+    {
+      "account_id": "wx_002",
+      "display_nickname": "听风说",
+      "enabled": true,
+      "remark": "",
+      "imported_at": "2026-02-10T00:00:00",
+      "room_enter_count": 3,
+      "already_following_anchor": false,
+      "seconds_since_last_message_global": 45.0,
+      "device_id": "e4acfeba",
+      "wechat_identity": "main"
+    },
+    {
+      "account_id": "wx_003",
+      "display_nickname": "林总爱打牌",
+      "enabled": true,
+      "remark": "微信分身",
+      "imported_at": "2026-06-11T00:00:00",
+      "room_enter_count": 0,
+      "already_following_anchor": false,
+      "seconds_since_last_message_global": 30.0,
+      "device_id": "ADDK6R4B25004242",
+      "wechat_identity": "clone",
+      "wechat_android_user": 128
+    }
+  ]
+}
+
+
