@@ -28,8 +28,8 @@ def test_render_24h_and_zoom_bar():
     rec.mark_sent(when=datetime(2026, 6, 3, 14, 1, 48))
 
     text = rec.render()
-    assert "【12小时刻度】" in text
-    assert "09:00 ~ 21:00" in text
+    assert "【营业刻度】" in text
+    assert "07:00~次日02:30" in text
     assert "14:00" in text
     assert "14:01" in text
     assert "00s" in text

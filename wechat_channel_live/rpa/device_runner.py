@@ -709,16 +709,14 @@ def _run_rpa_on_device_impl(
         for assignment in rpa_assignments:
             room_id = assignment["room_id"]
             room_name = (assignment.get("room_name") or room_id).strip()
+            identity_switched = False
             assignment_instance = resolve_account_wechat_instance_by_id(
                 cfg, device, ui, assignment["account_id"]
             )
             if not active_instance.matches(assignment_instance):
-                snap_switch = pool.get_runtime_snapshot(assignment["account_id"])
-                already_in_for_switch = (
-                    snap_switch is not None and snap_switch.active_room_id == room_id
-                )
                 logger.info(
-                    "[wechat_identity] device=%s 账号=%s 切换 %s -> %s",
+                    "[wechat_identity] device=%s 账号=%s 切换 %s -> %s "
+                    "（主微信/分身为独立 App，必须完整导航并进房，不可续接）",
                     device.device_id,
                     assignment["account_id"],
                     active_instance.to_log_label(),
@@ -728,13 +726,14 @@ def _run_rpa_on_device_impl(
                     ui,
                     device=resolved_device,
                     wechat_instance=assignment_instance,
-                    navigate_to_live_search=not already_in_for_switch,
-                    resume_in_live_room=already_in_for_switch,
+                    navigate_to_live_search=True,
+                    resume_in_live_room=False,
                     **switch_bootstrap_kwargs,
                 )
                 active_instance = assignment_instance
                 ui = apply_instance_to_ui(ui, active_instance)
                 nav = WeChatChannelsNav(ui, engine_appium.driver)
+                identity_switched = True
 
             fallback_room = resolve_live_room_search_name(rpa_assignments, cfg)
             search_name = room_name or fallback_room
@@ -750,7 +749,9 @@ def _run_rpa_on_device_impl(
             score = float(room_scores.get(room_id, assignment.get("room_demand_score", 0.0)))
             snap_before = pool.get_runtime_snapshot(assignment["account_id"])
             already_in_room = (
-                snap_before is not None and snap_before.active_room_id == room_id
+                not identity_switched
+                and snap_before is not None
+                and snap_before.active_room_id == room_id
             )
             _path = (
                 "continuation"

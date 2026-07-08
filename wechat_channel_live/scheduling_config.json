@@ -150,7 +150,7 @@
     {
       "account_id": "wx_001",
       "display_nickname": "南风知我意",
-      "enabled": false,
+      "enabled": true,
       "remark": "",
       "imported_at": "2026-02-10T00:00:00",
       "room_enter_count": 6,

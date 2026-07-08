@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""甘特图 HTML：09:00~21:00 每小时一块画布；进/退房/弹幕合并一条时间轴。"""
+"""甘特图 HTML：07:00~次日02:30 每小时一块画布；进/退房/弹幕合并一条时间轴。"""
 
 from __future__ import annotations
 
@@ -11,10 +11,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-_WINDOW_START_MIN = 9 * 60
-_WINDOW_END_MIN = 21 * 60
-_SLOT_MINUTES = 60
-_SLOT_COUNT = (_WINDOW_END_MIN - _WINDOW_START_MIN) // _SLOT_MINUTES  # 12
+from wechat_channel_live.timeline_daily import (
+    gantt_slot_duration_minutes,
+    gantt_slot_start_minute,
+    timeline_gantt_slot_starts,
+    timeline_window_label,
+    timeline_window_total_minutes,
+)
+
 _SLOT_TICK_MINUTES = (0, 10, 20, 30, 40, 50)
 
 _HTML_LOCK = threading.Lock()
@@ -111,26 +115,29 @@ def _fmt_clock(dt: datetime) -> str:
 
 
 def slot_start_minute(dt: datetime) -> Optional[int]:
-    """小时画布起始分钟（540, 600, … 1200）。"""
-    m = _minute_of_day(dt)
-    if m < _WINDOW_START_MIN or m > _WINDOW_END_MIN:
-        return None
-    idx = min(_SLOT_COUNT - 1, (m - _WINDOW_START_MIN) // _SLOT_MINUTES)
-    return _WINDOW_START_MIN + idx * _SLOT_MINUTES
+    """小时画布起始分钟。"""
+    return gantt_slot_start_minute(dt)
 
 
 def percent_in_slot(dt: datetime, slot_start: int) -> float:
+    duration_sec = gantt_slot_duration_minutes(slot_start) * 60
     rel = _seconds_of_day(dt) - slot_start * 60
-    return max(0.0, min(100.0, rel / (_SLOT_MINUTES * 60) * 100.0))
+    return max(0.0, min(100.0, rel / duration_sec * 100.0))
 
 
 def send_minute_percent(dt: datetime) -> float:
-    """兼容测试：全天 09:00~21:00 内位置。"""
+    """兼容测试：营业窗口内位置。"""
+    from wechat_channel_live.timeline_daily import _in_window, _minute_of_day, _WINDOW_START_MIN
+
     m = _minute_of_day(dt)
-    if m < _WINDOW_START_MIN or m > _WINDOW_END_MIN:
+    if not _in_window(m):
         return 0.0
-    rel = (_seconds_of_day(dt) / 60.0) - _WINDOW_START_MIN
-    return max(0.0, min(720.0, rel)) / 720.0 * 100.0
+    total = timeline_window_total_minutes()
+    if m >= _WINDOW_START_MIN:
+        rel = m - _WINDOW_START_MIN
+    else:
+        rel = (24 * 60 - _WINDOW_START_MIN) + m
+    return max(0.0, min(100.0, rel / total * 100.0))
 
 
 def daily_gantt_html_path(timeline_dir: Path, day_iso: str) -> Path:
@@ -169,11 +176,16 @@ def _append_events(data_path: Path, items: List[GanttTimelineEvent]) -> None:
 
 
 def _slot_starts() -> List[int]:
-    return [_WINDOW_START_MIN + i * _SLOT_MINUTES for i in range(_SLOT_COUNT)]
+    return timeline_gantt_slot_starts()
+
+
+def _slot_count() -> int:
+    return len(_slot_starts())
 
 
 def _slot_label(slot_start: int) -> str:
-    end = slot_start + _SLOT_MINUTES
+    duration = gantt_slot_duration_minutes(slot_start)
+    end = slot_start + duration
     eh, em = divmod(end, 60)
     sh, sm = divmod(slot_start, 60)
     return f"{sh:02d}:{sm:02d} ~ {eh:02d}:{em:02d}"
@@ -310,9 +322,11 @@ def render_daily_gantt_html(day_iso: str, events: List[GanttTimelineEvent]) -> s
     enter_n = sum(1 for e in in_window if e.event == _EVENT_ENTER)
     exit_n = sum(1 for e in in_window if e.event == _EVENT_EXIT)
     send_n = sum(1 for e in in_window if e.event == _EVENT_SEND)
+    window_label = timeline_window_label()
+    slot_n = _slot_count()
     body = f"""
 <div class="day-card">
-  <div class="day-meta">{html.escape(day_iso)} · 进房 {enter_n} 次 · 弹幕 {send_n} 次 · 退房 {exit_n} 次 · 12 个小时画布（09:00~21:00）</div>
+  <div class="day-meta">{html.escape(day_iso)} · 进房 {enter_n} 次 · 弹幕 {send_n} 次 · 退房 {exit_n} 次 · {slot_n} 个小时画布（{html.escape(window_label)}）</div>
   <div class="legend">
     <span><i class="dot enter"></i>进入直播间</span>
     <span><i class="dot exit"></i>退出直播间</span>
@@ -332,13 +346,14 @@ def render_daily_gantt_html(day_iso: str, events: List[GanttTimelineEvent]) -> s
             for e in outside
         )
         body += (
-            f'<div class="outside">窗口外（不在 09:00~21:00）：<ul>{outside_rows}</ul></div>'
+            f'<div class="outside">窗口外（不在 {html.escape(window_label)}）：<ul>{outside_rows}</ul></div>'
         )
     body += "\n</div>\n"
     return _gantt_html_header() + body + _gantt_html_footer()
 
 
 def _gantt_html_header() -> str:
+    slot_n = _slot_count()
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -373,8 +388,8 @@ h2 {{ margin: 0 0 16px; font-size: 18px; font-weight: 600; }}
 .track {{ position: relative; border-radius: 4px; border: 1px solid #e5e6eb; }}
 .merged-track {{ height: 28px;
   background: repeating-linear-gradient(to right,
-    #f2f3f5 0, #f2f3f5 calc(100% / 12 - 1px),
-    #e5e6eb calc(100% / 12 - 1px), #e5e6eb calc(100% / 12));
+    #f2f3f5 0, #f2f3f5 calc(100% / {slot_n} - 1px),
+    #e5e6eb calc(100% / {slot_n} - 1px), #e5e6eb calc(100% / {slot_n}));
   margin-top: 2px; }}
 .marker {{ position: absolute; top: 50%; width: 9px; height: 9px; margin-left: -4.5px; margin-top: -4.5px;
   border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.1); cursor: default; }}

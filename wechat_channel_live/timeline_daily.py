@@ -6,7 +6,7 @@
 
 单条记录（``timeline.layout`` / ``WECHAT_TIMELINE_LAYOUT`` 切换）：
 
-- **vertical**：左列 09:00~21:00 分钟刻度，横轴 0~59 秒
+- **vertical**：左列 07:00~次日02:30 分钟刻度，横轴 0~59 秒
 - **horizontal**：24 条小时横线 + 事件纵轴行，横轴精确到秒
 - **gantt**：半小时画布甘特图 HTML（进/退房红；弹幕 A橙 B黄 C绿；坐标见 ``timeline_gantt``）
 - API 输出摘要（vertical/horizontal 写入 txt；gantt 文案写入发送明细表）
@@ -29,9 +29,9 @@ from wechat_channel_live.log_setup import resolve_log_dir
 
 logger = logging.getLogger(__name__)
 
-# vertical：营业窗口 09:00 ~ 21:00（含起止分钟）
-_WINDOW_START_MIN = 9 * 60
-_WINDOW_END_MIN = 21 * 60
+# vertical / gantt：营业窗口 07:00 ~ 次日 02:30（含起止分钟；跨午夜）
+_WINDOW_START_MIN = 7 * 60
+_WINDOW_OVERNIGHT_END_MIN = 2 * 60 + 30
 # vertical：每分钟行内横轴 0~59 秒（1 格 ≈ 1 秒）
 _MINUTE_CANVAS_WIDTH = 60
 # horizontal：每小时横轴宽度（映射 0~3599 秒）
@@ -80,7 +80,7 @@ def resolve_timeline_layout(explicit: Optional[str] = None) -> str:
 
 def timeline_12h_full_minutes() -> bool:
     """
-    ``1``：输出 09:00~21:00 每一分钟刻度（空行仅显示时刻）；
+    ``1``：输出 07:00~次日02:30 每一分钟刻度（空行仅显示时刻）；
     ``0``（默认）：仅整点 + 有事件分钟（中间空档不输出、不提示）。
     """
     raw = (os.environ.get("WECHAT_TIMELINE_12H_FULL") or "0").strip().lower()
@@ -126,8 +126,47 @@ def _label_minute(minute: int) -> str:
     return f"{h:02d}:{m:02d}"
 
 
+def timeline_window_label() -> str:
+    return "07:00~次日02:30"
+
+
+def timeline_window_total_minutes() -> int:
+    """07:00~24:00 与 00:00~02:30 合计分钟数。"""
+    return (24 * 60 - _WINDOW_START_MIN) + _WINDOW_OVERNIGHT_END_MIN
+
+
+def timeline_gantt_slot_starts() -> List[int]:
+    """甘特图小时画布起始分钟（07:00~23:00，再 00:00/01:00/02:00）。"""
+    return [h * 60 for h in range(7, 24)] + [0, 60, 120]
+
+
+def gantt_slot_duration_minutes(slot_start: int) -> int:
+    if slot_start == 120:
+        return 30
+    return 60
+
+
+def gantt_slot_start_minute(dt: datetime) -> Optional[int]:
+    m = _minute_of_day(dt)
+    if not _in_window(m):
+        return None
+    if m <= _WINDOW_OVERNIGHT_END_MIN:
+        if m < 60:
+            return 0
+        if m < 120:
+            return 60
+        return 120
+    if m < _WINDOW_START_MIN:
+        return None
+    return _WINDOW_START_MIN + ((m - _WINDOW_START_MIN) // 60) * 60
+
+
 def _in_window(minute: int) -> bool:
-    return _WINDOW_START_MIN <= minute <= _WINDOW_END_MIN
+    if minute <= _WINDOW_OVERNIGHT_END_MIN:
+        return True
+    if minute >= _WINDOW_START_MIN:
+        return True
+    return False
 
 
 def _seconds_of_day(dt: datetime) -> int:
@@ -339,9 +378,13 @@ def _minutes_to_show(
     by_minute: Dict[int, List[Tuple[int, str, str, str]]],
 ) -> List[int]:
     if timeline_12h_full_minutes():
-        return list(range(_WINDOW_START_MIN, _WINDOW_END_MIN + 1))
+        minutes = list(range(_WINDOW_START_MIN, 24 * 60))
+        minutes.extend(range(0, _WINDOW_OVERNIGHT_END_MIN + 1))
+        return minutes
     show: set[int] = set()
-    for h in range(9, 22):
+    for h in range(7, 24):
+        show.add(h * 60)
+    for h in range(0, 3):
         show.add(h * 60)
     show.update(by_minute.keys())
     return sorted(m for m in show if _in_window(m))
@@ -387,7 +430,7 @@ def _format_minute_row(
 
 def _render_12h_minute_scale(events: List[Tuple[str, datetime, str]]) -> List[str]:
     if not events:
-        return ["【12小时刻度】09:00 ~ 21:00 | 无事件"]
+        return [f"【营业刻度】{timeline_window_label()} | 无事件"]
 
     by_minute, outside = _group_events_by_minute(events)
     minutes = _minutes_to_show(by_minute)
@@ -395,7 +438,7 @@ def _render_12h_minute_scale(events: List[Tuple[str, datetime, str]]) -> List[st
     mode = "每分钟" if full else "整点+事件分钟"
 
     lines: List[str] = [
-        f"【12小时刻度】09:00 ~ 21:00 ({mode}) | 左列=分钟 | 横轴=0~59秒",
+        f"【营业刻度】{timeline_window_label()} ({mode}) | 左列=分钟 | 横轴=0~59秒",
         _minute_second_axis_header(_MINUTE_CANVAS_WIDTH),
         "  ------+-" + "-" * _MINUTE_CANVAS_WIDTH + "-+------------------",
     ]
@@ -407,7 +450,7 @@ def _render_12h_minute_scale(events: List[Tuple[str, datetime, str]]) -> List[st
 
     if outside:
         lines.append("  ------+-" + "-" * _MINUTE_CANVAS_WIDTH + "-+------------------")
-        lines.append("  (窗口外 09:00~21:00 之外)")
+        lines.append(f"  (窗口外 {timeline_window_label()} 之外)")
         for key, dt, sub in sorted(outside, key=lambda x: _seconds_of_day(x[1])):
             sec = _second_of_minute(dt)
             c = _col_in_minute(sec, _MINUTE_CANVAS_WIDTH)

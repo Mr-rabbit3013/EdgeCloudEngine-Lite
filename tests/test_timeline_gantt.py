@@ -17,8 +17,8 @@ from wechat_channel_live.timeline_gantt import (
 
 
 def test_send_minute_percent():
-    assert send_minute_percent(datetime(2026, 6, 3, 9, 0, 0)) == 0.0
-    assert send_minute_percent(datetime(2026, 6, 3, 21, 0, 0)) == 100.0
+    assert send_minute_percent(datetime(2026, 6, 3, 7, 0, 0)) == 0.0
+    assert send_minute_percent(datetime(2026, 6, 4, 2, 30, 0)) == 100.0
 
 
 def test_daily_gantt_hour_merged_panels():
@@ -53,9 +53,10 @@ def test_daily_gantt_hour_merged_panels():
         ),
     ]
     html = render_daily_gantt_html("2026-06-03", events)
-    assert "12 个小时画布" in html
-    assert html.count('class="slot-panel') == 12
-    assert html.count('class="track merged-track"') == 12
+    assert "个小时画布" in html
+    assert "07:00~次日02:30" in html
+    assert html.count('class="slot-panel') == 20
+    assert html.count('class="track merged-track"') == 20
     assert "marker-enter" in html
     assert "marker-send-a" in html
     assert "marker-send-b" in html
