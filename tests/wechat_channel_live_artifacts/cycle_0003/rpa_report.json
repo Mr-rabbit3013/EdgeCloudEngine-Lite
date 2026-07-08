@@ -13,23 +13,23 @@
       "behavior_a": [
         {
           "assignment": {
-            "account_id": "wx_003",
-            "room_id": "2042927307458504205",
+            "account_id": "wx_001",
+            "room_id": "2042932217764298985",
             "participation_prob": 0.7
           },
           "behavior": "behavior_a",
           "action": "text_comment",
-          "text": "刚进来围观下",
+          "text": "主播晚上好",
           "reason": "continuation_live_comment:local_fallback",
-          "delay": 1.5514001941180138,
+          "delay": 0.2742515886139608,
           "p_hit": true,
-          "p_roll": 0.4857,
+          "p_roll": 0.2285,
           "participation_prob": 0.7
         }
       ],
       "behavior_a_exec": [
         {
-          "account_id": "wx_003",
+          "account_id": "wx_001",
           "ok": true,
           "plan_action": "text_comment",
           "behavior": "behavior_a"
@@ -38,8 +38,8 @@
       "behavior_b": [
         {
           "assignment": {
-            "account_id": "wx_003",
-            "room_id": "2042927307458504205",
+            "account_id": "wx_001",
+            "room_id": "2042932217764298985",
             "participation_prob": 0.7
           },
           "behavior": "behavior_b",
@@ -48,7 +48,7 @@
           "reason": "host_topic_reply_empty",
           "delay": 0.0,
           "p_hit": true,
-          "p_roll": 0.6491,
+          "p_roll": 0.0011,
           "participation_prob": 0.7
         }
       ],
@@ -56,17 +56,17 @@
       "behavior_c": [
         {
           "assignment": {
-            "account_id": "wx_003",
-            "room_id": "2042927307458504205",
+            "account_id": "wx_001",
+            "room_id": "2042932217764298985",
             "participation_prob": 0.7
           },
           "behavior": "behavior_c",
           "action": "none",
           "text": null,
-          "reason": "natural_comment_reply_empty",
+          "reason": "no_natural_comment_content",
           "delay": 0.0,
           "p_hit": true,
-          "p_roll": 0.6491,
+          "p_roll": 0.1021,
           "participation_prob": 0.7
         }
       ],
@@ -74,7 +74,7 @@
       "account_policy_events": [
         {
           "type": "message",
-          "account_id": "wx_003"
+          "account_id": "wx_001"
         }
       ],
       "exit_live_room": null,

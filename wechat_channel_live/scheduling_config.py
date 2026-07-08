@@ -554,7 +554,7 @@ def _default_config_raw() -> Dict[str, Any]:
             "event_bus_key_template": "auto_live:bus:events:{live_id}",
             "event_bus_topic_key_template": "auto_live:bus:events:{live_id}:topic",
             "event_bus_comment_key_template": "auto_live:bus:events:{live_id}:comment",
-            "water_reply_url": "http://192.168.105.240:8822/api/v1/water/reply",
+            "water_reply_url": "http://192.168.105.225:8790/api/v1/water/reply",
             "water_reply_timeout_sec": 15,
         },
         "account_policy": {

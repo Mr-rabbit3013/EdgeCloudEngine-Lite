@@ -571,7 +571,7 @@ class AutoLiveRedisConfig:
     # 从指标队列尾部扫描条数，取各 live_id 最新一条
     metrics_queue_scan_count: int = 200
     # 水军弹幕生成 API
-    water_reply_url: str = "http://192.168.105.240:8822/api/v1/water/reply"
+    water_reply_url: str = "http://192.168.105.225:8790/api/v1/water/reply"
     water_reply_timeout_sec: float = 15.0
 
 
